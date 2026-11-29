@@ -173,7 +173,8 @@
 (*  Checked in reference/villain_reference.py,                            *)
 (*  reference/oddlevel_reference.py, reference/cech_reference.py,         *)
 (*  reference/star_reference.py, reference/grassmann_reference.py,        *)
-(*  reference/wilson_reference.py and reference/kuhn_reference.py.        *)
+(*  reference/wilson_reference.py, reference/kuhn_reference.py and        *)
+(*  reference/latticedb_reference.py.                                     *)
 (*                                                                        *)
 (*  Layer: lattice gauge theory.  Depends on: Lattice.                    *)
 (* ====================================================================== *)
@@ -263,6 +264,12 @@ CechDeRhamSpinStructureSign::usage = "CechDeRhamSpinStructureSign[{L1, L2, L3}, 
 CechDeRhamCupOnePairing::usage = "CechDeRhamCupOnePairing[nn1, nn2, {L1, L2, L3}] gives, modulo 2, the sum over the tetrahedra {p, q, r, s} of the triangulation of CechDeRhamSpinStructureSign of nn1[p, r, s] nn2[p, q, r] + nn1[p, q, s] nn2[q, r, s]: the cup-1 product of Steenrod of two Cech 2-cochains. For the cocycles of two flat Villain fields with the fluxes n and n2 it is the sum of HigherCup[1][n, n2] modulo 2.";
 
 CechDeRhamGrassmannSign::usage = "CechDeRhamGrassmannSign[{L1, L2, L3}][nn] gives the Grassmann integral of Gu and Wen for the Cech 2-cocycle nn[p, q, r] (integer, a cocycle modulo 2) on the triangulation of CechDeRhamSpinStructureSign: every triangle on which nn is odd carries one Grassmann variable in each of its two tetrahedra; the tetrahedron {v0, v1, v2, v3} with the faces f_i (v_i omitted) contributes the product of the variables of its odd faces in the order f0, f2, f1, f3 if its coefficient is 1 and f3, f1, f2, f0 if it is -1; and the pair of a triangle is integrated with the weight 1 for (the variable of the tetrahedron in which it is f_i with coefficient (-1)^i = 1)(the other one). The result is the sign of the permutation that sorts the variables into the pairs. When the coboundary of a function m on the edges is added to nn, it changes by (-1)^(CechDeRhamAnomaly + the sum of m over all the edges of the triangulation): the sum of all edges is the chain of the second Stiefel-Whitney class for this integral. CechDeRhamGrassmannSign[dims, {h1, h2, h3}][nn] multiplies it by (-1)^(the sum of nn over the triangles {p, p + e_mu, p + e_1 + e_2 + e_3}), whose boundary modulo 2 is the sum of all edges, and by h_rho for an odd Chern number of nn for the plane normal to rho: CechDeRhamGrassmannSign[dims, SpinStructureHolonomy[s]][nn] is CechDeRhamSpinStructureSign[dims, s][nn]. The result is $Failed if nn is not a cocycle modulo 2 on the triangulation.";
+
+LatticeDBCycle::usage = "LatticeDBCycle[{L1, L2, L3}] gives the lattice DB cycle of the three-torus of arXiv:2601.15939, eqs. (7.36), (7.38), (7.41) and (7.43), in the form of CechDeRhamFundamentalCycle. The patch x_(s1 s2 s3) of that paper, the unit cube centred at x + (s1, s2, s3) / 2, is the cube with the lowest corner x + (s - 1) / 2. The part on the sites is minus the expression printed in eq. (7.43) of version 1 of that paper: with the printed sign its Cech boundary is plus the boundary of the part on the links, and the condition b s1 + bc s0 = 0 fails; with the sign used here the three conditions of CechDeRhamFundamentalCycle hold. Its tetrahedra triangulate every dual cube with four tetrahedra around a body diagonal and one at each of two corners; none of them is a tetrahedron of CechDeRhamFundamentalCycle.";
+
+LatticeDBStarIntegral::usage = "LatticeDBStarIntegral[{conn1, lam1, nn1}, {conn2, lam2, nn2}, {L1, L2, L3}] gives the four contributions to the integral of the star product computed as in arXiv:2601.15939, eqs. (6.2), (6.9), (6.15) and (7.9): over LatticeDBCycle, with the patches of every term sorted by a total order of the patches (here the lexicographic order of the lowest corners) and the sign of the sorting permutation in front. The total does not change under CechDeRhamGaugeTransform with mm = 0, changes by an integer with mm not 0, and differs from the total of CechDeRhamStarIntegral by an integer: the two constructions give the same integral modulo 1. The integer depends on the total order and can be odd. LatticeDBStarIntegral[A, B, dims] for flat Villain fields uses CechDeRhamTriple.";
+
+CechDeRhamHalfIntegral::usage = "CechDeRhamHalfIntegral[{conn1, lam1, nn1}, {conn2, lam2, nn2}, {L1, L2, L3}] gives half of (the totals of CechDeRhamStarIntegral in the two orders plus CechDeRhamCupOnePairing[nn1, nn2, dims]): the half-integer integral of arXiv:2601.15939, eq. (7.53). It is defined modulo 1: it changes by an integer under CechDeRhamGaugeTransform of either factor, while half of the two totals alone changes by half-integers. For a cocycle with itself it is the total of CechDeRhamStarIntegral modulo 1. CechDeRhamHalfIntegral[A, B, dims] for flat Villain fields is, modulo 1, the total of CechDeRhamStarIntegral[B, A, dims] minus the sum of HigherCup[1][VillainCurvature[A], VillainCurvature[B]] / (2 (2 Pi)^2). For B with the connection 0 and the flux -b it is the sum of VillainFramedWilsonLoop[b][A] / (2 Pi) modulo 1: the framed Wilson line of that paper is the framed Wilson loop of arXiv:2303.06160.";
 
 StaggeredMomentumCount::usage = "StaggeredMomentumCount[{L1, ..., Ld}] gives the number of momenta p on the periodic lattice with sides L1, ..., Ld whose components add up to Pi modulo 2 Pi: L1 ... Ld / lcm(L1, ..., Ld) if the lcm is even, and 0 if all sides are odd.";
 
@@ -679,8 +686,15 @@ CechDeRhamChernNumbers[aa_VillainField, dims : {_Integer, _Integer, _Integer}] :
 (* the star product of two cocycles of Cech-de Rham type and its integral  *)
 (* ---------------------------------------------------------------------- *)
 
+(* a function that keeps the values it has computed *)
+cdrMemo[f_] := Module[{store}, store[args___] := store[args] = f[args]; store];
+
 CechDeRhamTriple[aa_VillainField, dims : {_Integer, _Integer, _Integer}] :=
-  {CechDeRhamConnection[aa, dims], CechDeRhamTransition[aa, dims], CechDeRhamChern[aa, dims]};
+  {
+    cdrMemo[CechDeRhamConnection[aa, dims]],
+    cdrMemo[CechDeRhamTransition[aa, dims]],
+    cdrMemo[CechDeRhamChern[aa, dims]]
+  };
 
 (* the cube with the lowest corner x - e_mu1 - e_mu2 - ... *)
 cdrDown[x_List, mus_List, dims_List] :=
@@ -735,8 +749,10 @@ cdrCurvature[conn_, dims_List][p_List, x_List, {al_Integer, be_Integer}] :=
   conn[p, x, al] + conn[p, Mod[x + UnitVector[3, al], dims], be] -
     conn[p, Mod[x + UnitVector[3, be], dims], al] - conn[p, x, be];
 
-CechDeRhamStarIntegral[{conn1_, lam1_, nn1_}, {conn2_, lam2_, nn2_}, dims : {_Integer, _Integer, _Integer}] :=
-  With[{cyc = CechDeRhamFundamentalCycle[dims], curv = cdrCurvature[conn2, dims]},
+(* the four pairings of the star product with a chain; the patches of a
+   term are taken in the order in which the term lists them *)
+cdrStarSum[{conn1_, lam1_, nn1_}, {conn2_, lam2_, nn2_}, dims_List, cyc_] :=
+  With[{curv = cdrCurvature[conn2, dims]},
     {
       Total[
         Map[
@@ -779,14 +795,17 @@ CechDeRhamStarIntegral[{conn1_, lam1_, nn1_}, {conn2_, lam2_, nn2_}, dims : {_In
     }
   ];
 
+CechDeRhamStarIntegral[t1 : {_, _, _}, t2 : {_, _, _}, dims : {_Integer, _Integer, _Integer}] :=
+  cdrStarSum[t1, t2, dims, CechDeRhamFundamentalCycle[dims]];
+
 CechDeRhamStarIntegral[aa_VillainField, bb_VillainField, dims : {_Integer, _Integer, _Integer}] :=
   CechDeRhamStarIntegral[CechDeRhamTriple[aa, dims], CechDeRhamTriple[bb, dims], dims];
 
 CechDeRhamGaugeTransform[{conn_, lam_, nn_}, xi_, mm_, dims : {_Integer, _Integer, _Integer}] :=
   {
-    Function[{p, x, mu}, conn[p, x, mu] + xi[p, Mod[x + UnitVector[3, mu], dims]] - xi[p, x]],
-    Function[{p, q, x}, lam[p, q, x] + xi[q, x] - xi[p, x] - mm[p, q]],
-    Function[{p, q, r}, nn[p, q, r] + mm[q, r] - mm[p, r] + mm[p, q]]
+    cdrMemo[Function[{p, x, mu}, conn[p, x, mu] + xi[p, Mod[x + UnitVector[3, mu], dims]] - xi[p, x]]],
+    cdrMemo[Function[{p, q, x}, lam[p, q, x] + xi[q, x] - xi[p, x] - mm[p, q]]],
+    cdrMemo[Function[{p, q, r}, nn[p, q, r] + mm[q, r] - mm[p, r] + mm[p, q]]]
   };
 
 (* the sum of the lattice 1-cochain m along the path of the tree of the
@@ -984,6 +1003,98 @@ CechDeRhamGrassmannSign[dims : {_Integer, _Integer, _Integer}, hol : {(1 | -1), 
       ]
     ]
   ];
+
+(* ---------------------------------------------------------------------- *)
+(* the cycle and the product of arXiv:2601.15939, taken literally          *)
+(* ---------------------------------------------------------------------- *)
+
+(* the patch x_(s1 s2 s3) of that paper, as the lowest corner of the cube *)
+ldbPatch[x_List, s_List, dims_List] := Mod[x + (s - 1) / 2, dims];
+
+(* eqs. (7.38), (7.41) and minus (7.43): {coefficient, directions, patches} *)
+ldbTable[2] = {
+    {-1, {2, 3}, {{1, 1, 1}, {-1, 1, 1}}},
+    {-1, {1, 3}, {{1, -1, 1}, {1, 1, 1}}},
+    {-1, {1, 2}, {{1, 1, 1}, {1, 1, -1}}}
+  };
+
+ldbTable[1] = {
+    {-1, {1}, {{1, 1, 1}, {1, 1, -1}, {1, -1, -1}}},
+    {-1, {1}, {{1, 1, 1}, {1, -1, -1}, {1, -1, 1}}},
+    {-1, {2}, {{1, 1, 1}, {-1, 1, 1}, {1, 1, -1}}},
+    {-1, {2}, {{-1, 1, -1}, {1, 1, -1}, {-1, 1, 1}}},
+    {-1, {3}, {{1, 1, 1}, {1, -1, 1}, {-1, -1, 1}}},
+    {-1, {3}, {{1, 1, 1}, {-1, -1, 1}, {-1, 1, 1}}}
+  };
+
+ldbTable[0] = {
+    {1, {}, {{-1, -1, -1}, {-1, 1, 1}, {1, 1, -1}, {-1, 1, -1}}},
+    {-1, {}, {{1, 1, 1}, {1, -1, -1}, {-1, -1, 1}, {1, -1, 1}}},
+    {1, {}, {{-1, -1, -1}, {1, -1, -1}, {1, 1, -1}, {-1, 1, 1}}},
+    {-1, {}, {{1, 1, 1}, {-1, 1, 1}, {-1, -1, 1}, {1, -1, -1}}},
+    {1, {}, {{-1, -1, -1}, {-1, -1, 1}, {1, -1, -1}, {-1, 1, 1}}},
+    {-1, {}, {{1, 1, 1}, {1, 1, -1}, {-1, 1, 1}, {1, -1, -1}}}
+  };
+
+LatticeDBCycle[dims : {_Integer, _Integer, _Integer}] :=
+  With[{sites = Tuples[Map[Function[len, Range[0, len - 1]], dims]]},
+    Association[
+      Join[
+        {3 -> Map[Function[x, {1, x, {1, 2, 3}, {x}}], sites]},
+        Map[
+          Function[key,
+            key -> Flatten[
+              Map[
+                Function[x,
+                  Map[
+                    Function[row,
+                      {row[[1]], x, row[[2]], Map[Function[s, ldbPatch[x, s, dims]], row[[3]]]}
+                    ],
+                    ldbTable[key]
+                  ]
+                ],
+                sites
+              ],
+              1
+            ]
+          ],
+          {2, 1, 0}
+        ]
+      ]
+    ]
+  ];
+
+(* the patches of every term in the lexicographic order of the lowest
+   corners, with the sign of the sorting permutation *)
+ldbSorted[cyc_] :=
+  Map[
+    Function[terms,
+      Map[
+        Function[term, {term[[1]] Signature[term[[4]]], term[[2]], term[[3]], Sort[term[[4]]]}],
+        terms
+      ]
+    ],
+    cyc
+  ];
+
+LatticeDBStarIntegral[t1 : {_, _, _}, t2 : {_, _, _}, dims : {_Integer, _Integer, _Integer}] :=
+  cdrStarSum[t1, t2, dims, ldbSorted[LatticeDBCycle[dims]]];
+
+LatticeDBStarIntegral[aa_VillainField, bb_VillainField, dims : {_Integer, _Integer, _Integer}] :=
+  LatticeDBStarIntegral[CechDeRhamTriple[aa, dims], CechDeRhamTriple[bb, dims], dims];
+
+(* ---------------------------------------------------------------------- *)
+(* the half-integer integral (arXiv:2601.15939, eq. (7.53))                *)
+(* ---------------------------------------------------------------------- *)
+
+CechDeRhamHalfIntegral[t1 : {_, _, nn1_}, t2 : {_, _, nn2_}, dims : {_Integer, _Integer, _Integer}] :=
+  (1 / 2) (
+    Total[CechDeRhamStarIntegral[t1, t2, dims]] + Total[CechDeRhamStarIntegral[t2, t1, dims]] +
+      CechDeRhamCupOnePairing[nn1, nn2, dims]
+  );
+
+CechDeRhamHalfIntegral[aa_VillainField, bb_VillainField, dims : {_Integer, _Integer, _Integer}] :=
+  CechDeRhamHalfIntegral[CechDeRhamTriple[aa, dims], CechDeRhamTriple[bb, dims], dims];
 
 End[];
 

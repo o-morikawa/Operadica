@@ -454,9 +454,32 @@ It also has a local formula, the Grassmann integral of Gu and Wen on the
 tetrahedra (`CechDeRhamGrassmannSign`): the chain of the second
 Stiefel-Whitney class is the sum of all edges, and a spin structure is a chain
 of triangles with that boundary.
-The pieces of the chain on the links and on the sites are fixed here by
-the cycle conditions; their signs have not been compared with the formulas of
-that paper.
+
+The formulas of that paper are also implemented as they stand, for comparison.
+There the patches of every simplex are sorted by a total order, and the cycle
+of the three-torus is a different chain: its tetrahedra triangulate a dual cube
+with four tetrahedra around a body diagonal and two at corners
+(`LatticeDBCycle`). The integral computed that way agrees with the one above
+modulo 1 (`LatticeDBStarIntegral`); the integer by which they differ depends
+on the order and can be odd. The half-integer integral of the paper,
+
+```wolfram
+CechDeRhamHalfIntegral[A, B, dims]
+(* (the two orders of the star integral + the cup-1 pairing) / 2, defined modulo 1 *)
+```
+
+is, in the Villain form, the star integral in one order minus half of the sum
+of `F_A cup_1 F_B / (2 Pi)^2`, and against the dual of a curve it is the framed
+Wilson loop above. The change of the integral of a square under a gauge
+transformation has the form of eq. (13.1) of the paper.
+
+One point differs from the printed text (version 1 of arXiv:2601.15939): with
+the part of the cycle on the sites as printed in eq. (7.43), the third cycle
+condition fails by the overall sign, and the integral changes under gauge
+transformations with a real parameter. `LatticeDBCycle` uses the opposite sign,
+with which the three conditions hold. The descent gives the correspondence
+from the Villain form to these cocycles; the map in the other direction is not
+there, so this is not a proof that the two formulations are equivalent.
 
 ## Category layer
 
@@ -989,6 +1012,7 @@ python3 reference/star_reference.py         # the star product and its integral 
 python3 reference/grassmann_reference.py    # the sign at odd level as a Grassmann integral
 python3 reference/wilson_reference.py       # framed Wilson loops: spin and linking
 python3 reference/kuhn_reference.py         # the triangulation of the dual lattice and the sign on its cocycles
+python3 reference/latticedb_reference.py    # the formulas of arXiv:2601.15939 as they stand, against the construction here
 ```
 
 ## Layout

@@ -1477,14 +1477,14 @@ VerificationTest[
           },
           With[{
               n3 = field[2, Function[{y, s}, CochainValue[n + Coboundary[m2], y, s]]],
-              nna = CechDeRhamChern[VillainField[0, n], dims],
-              nnb = CechDeRhamChern[VillainField[0, n2], dims],
+              nna = CechDeRhamTriple[VillainField[0, n], dims][[3]],
+              nnb = CechDeRhamTriple[VillainField[0, n2], dims][[3]],
               odd = Function[{p, q}, mm[p, q] + lg[p, q]]
             },
             With[{
                 z = CechDeRhamSpinStructureSign[dims, {1, 1, 1}],
                 z2 = CechDeRhamSpinStructureSign[dims, {-1, 1, -1}],
-                nnc = CechDeRhamChern[VillainField[0, n3], dims]
+                nnc = CechDeRhamTriple[VillainField[0, n3], dims][[3]]
               },
               {
                 Sort[Map[Function[term, {term[[1]], term[[4]]}], tets]] ===
@@ -1589,12 +1589,12 @@ VerificationTest[
           },
           With[{
               n3 = field[2, Function[{y, s}, CochainValue[n + Coboundary[m2], y, s]]],
-              nna = CechDeRhamChern[VillainField[0, n], dims],
-              nnb = CechDeRhamChern[VillainField[0, n2], dims],
+              nna = CechDeRhamTriple[VillainField[0, n], dims][[3]],
+              nnb = CechDeRhamTriple[VillainField[0, n2], dims][[3]],
               odd = Function[{p, q}, mm[p, q] + lg[p, q]],
               shift = Function[{coc, gau}, Function[{p, q, r}, coc[p, q, r] + gau[q, r] - gau[p, r] + gau[p, q]]]
             },
-            With[{nnc = CechDeRhamChern[VillainField[0, n3], dims], va = sg[nna]},
+            With[{nnc = CechDeRhamTriple[VillainField[0, n3], dims][[3]], va = sg[nna]},
               {
                 {va, sg[nnc], sg[nnb]},
                 Map[
@@ -1645,6 +1645,216 @@ VerificationTest[
     $Failed
   },
   TestID -> "Villain-Cech-de-Rham-Grassmann"
+]
+
+(* ---------------------------------------------------------------------- *)
+(* the formulas of arXiv:2601.15939, taken literally                       *)
+(* ---------------------------------------------------------------------- *)
+
+(* the lattice DB cycle of that paper, eqs. (7.36)-(7.43), with the part on
+   the sites taken with the sign that satisfies the cycle condition.  Its
+   tetrahedra triangulate the dual cubes (a closed 3-manifold), with four
+   tetrahedra around the body diagonal from x_(+--) to x_(-++); none of them
+   is a tetrahedron of CechDeRhamFundamentalCycle *)
+
+VerificationTest[
+  With[{dims = {3, 3, 3}},
+    With[{cyc = LatticeDBCycle[dims], own = CechDeRhamFundamentalCycle[dims]},
+      With[{
+          tets = Map[Function[term, Sort[term[[4]]]], Lookup[cyc, 0]],
+          kuhn = Map[Function[term, Sort[term[[4]]]], Lookup[own, 0]],
+          here = Select[Lookup[cyc, 0], Function[term, term[[2]] === {1, 1, 1}]]
+        },
+        {
+          Map[Function[key, Length[Lookup[cyc, key]]], {3, 2, 1, 0}],
+          Select[Lookup[cyc, 2], Function[term, term[[2]] === {1, 1, 1}]],
+          here,
+          With[{faces = Flatten[Map[Function[t, Subsets[t, {3}]], tets], 1]},
+            {Length[Union[tets]], Length[Union[faces]], Union[Values[Counts[faces]]]}
+          ],
+          Length[Intersection[tets, kuhn]],
+          Length[Select[here, Function[term, SubsetQ[term[[4]], {{1, 0, 0}, {0, 1, 1}}]]]]
+        }
+      ]
+    ]
+  ],
+  {
+    {27, 81, 162, 162},
+    {
+      {-1, {1, 1, 1}, {2, 3}, {{1, 1, 1}, {0, 1, 1}}},
+      {-1, {1, 1, 1}, {1, 3}, {{1, 0, 1}, {1, 1, 1}}},
+      {-1, {1, 1, 1}, {1, 2}, {{1, 1, 1}, {1, 1, 0}}}
+    },
+    {
+      {1, {1, 1, 1}, {}, {{0, 0, 0}, {0, 1, 1}, {1, 1, 0}, {0, 1, 0}}},
+      {-1, {1, 1, 1}, {}, {{1, 1, 1}, {1, 0, 0}, {0, 0, 1}, {1, 0, 1}}},
+      {1, {1, 1, 1}, {}, {{0, 0, 0}, {1, 0, 0}, {1, 1, 0}, {0, 1, 1}}},
+      {-1, {1, 1, 1}, {}, {{1, 1, 1}, {0, 1, 1}, {0, 0, 1}, {1, 0, 0}}},
+      {1, {1, 1, 1}, {}, {{0, 0, 0}, {0, 0, 1}, {1, 0, 0}, {0, 1, 1}}},
+      {-1, {1, 1, 1}, {}, {{1, 1, 1}, {1, 1, 0}, {0, 1, 1}, {1, 0, 0}}}
+    },
+    {162, 324, {2}},
+    0,
+    4
+  },
+  TestID -> "Villain-lattice-DB-cycle"
+]
+
+(* the integral computed as in that paper (its cycle, the patches sorted by
+   a total order) agrees with CechDeRhamStarIntegral modulo 1.  It does not
+   change under a gauge transformation with xi alone; with the part on the
+   sites as printed in eq. (7.43) it would change (here by -6/5).  Under a
+   gauge transformation with mm the integral of the square changes by an
+   integer *)
+
+VerificationTest[
+  With[{dims = {3, 3, 3}},
+    With[{
+        field = Function[{p, f},
+          PeriodicCochain[p, dims,
+            Association[Map[Function[c, {c[[1]], c[[2]]} -> f[c[[1]], c[[2]]]], LCells[dims, p]]]
+          ]
+        ],
+        flux = THooftFluxCochain[{{0, 1, -2}, {-1, 0, 3}, {2, -3, 0}}, dims],
+        n2 = THooftFluxCochain[{{0, 2, 0}, {-2, 0, -1}, {0, 1, 0}}, dims],
+        xi = Function[{p, x},
+          With[{r = Mod[x - p, dims]},
+            (Mod[2 p[[1]] + p[[2]] p[[3]] + 3 r[[1]] + r[[2]] (1 + p[[3]]) + 2 r[[3]] p[[1]], 7] - 3) / 5
+          ]
+        ],
+        mm = Function[{p, q},
+          With[{
+              w = Mod[q - p, dims, -1] . {1, 2, 4},
+              g = Function[c, Mod[c[[1]] + 2 c[[2]] c[[3]] + c[[3]] + c[[1]] c[[2]], 3]]
+            },
+            If[w === 0, 0, Sign[w] (Mod[g[p] + g[q] + Abs[w], 3] - 1)]
+          ]
+        ],
+        none = Function[{p, q}, 0]
+      },
+      With[{
+          e0 = field[1, Function[{y, s}, Mod[y[[1]] + 2 y[[2]] + 3 y[[3]] + s[[1]] (1 + y[[1]] y[[2]] + y[[3]]), 3] - 1]],
+          a = field[1, Function[{y, s}, Mod[2 y[[1]] + y[[2]] y[[3]] + s[[1]] y[[2]] + s[[1]], 5] - 2]],
+          b = field[1, Function[{y, s}, Mod[y[[1]] y[[2]] + 2 y[[3]] + s[[1]] (y[[1]] + 1), 5] - 2]]
+        },
+        With[{
+            n = field[2, Function[{y, s}, CochainValue[flux + Coboundary[e0], y, s]]]
+          },
+          With[{
+              t1 = CechDeRhamTriple[VillainField[a, n], dims],
+              t2 = CechDeRhamTriple[VillainField[b, n2], dims]
+            },
+            With[{
+                x1 = CechDeRhamGaugeTransform[t1, xi, none, dims],
+                x2 = CechDeRhamGaugeTransform[t2, xi, none, dims],
+                g1 = CechDeRhamGaugeTransform[t1, xi, mm, dims]
+              },
+              With[{
+                  l12 = LatticeDBStarIntegral[t1, t2, dims],
+                  lxx = LatticeDBStarIntegral[x1, x2, dims]
+                },
+                {
+                  Expand[l12 - {3 / (2 Pi) + 33 / (2 Pi)^2, 0, -3 + 10 / (2 Pi), 2}],
+                  Expand[Total[l12] - Total[CechDeRhamStarIntegral[t1, t2, dims]]],
+                  Expand[Total[lxx] - Total[l12]],
+                  Expand[(Total[lxx] - 2 lxx[[4]]) - (Total[l12] - 2 l12[[4]])],
+                  Expand[
+                    Total[LatticeDBStarIntegral[g1, g1, dims]] - Total[LatticeDBStarIntegral[t1, t1, dims]]
+                  ]
+                }
+              ]
+            ]
+          ]
+        ]
+      ]
+    ]
+  ],
+  {{0, 0, 0, 0}, -1, 0, -6 / 5, -7},
+  TestID -> "Villain-lattice-DB-star"
+]
+
+(* the half-integer integral, eq. (7.53) of that paper: half of the two
+   orders of the star integral plus the cup-1 pairing.  It changes by
+   integers under gauge transformations (half of the two orders alone
+   changes by 3/2).  In the Villain form it is the star integral in one
+   order minus half of the cup-1 product of the curvatures, and against the
+   dual of a curve it is the framed Wilson loop of arXiv:2303.06160 *)
+
+VerificationTest[
+  With[{dims = {3, 3, 3}},
+    With[{
+        field = Function[{p, f},
+          PeriodicCochain[p, dims,
+            Association[Map[Function[c, {c[[1]], c[[2]]} -> f[c[[1]], c[[2]]]], LCells[dims, p]]]
+          ]
+        ],
+        flux = THooftFluxCochain[{{0, 1, -2}, {-1, 0, 3}, {2, -3, 0}}, dims],
+        n2 = THooftFluxCochain[{{0, 2, 0}, {-2, 0, -1}, {0, 1, 0}}, dims],
+        tube = THooftFluxCochain[{{0, 1, 0}, {-1, 0, 0}, {0, 0, 0}}, dims],
+        zero = PeriodicCochain[1, dims, <||>],
+        xi = Function[{p, x},
+          With[{r = Mod[x - p, dims]},
+            (Mod[2 p[[1]] + p[[2]] p[[3]] + 3 r[[1]] + r[[2]] (1 + p[[3]]) + 2 r[[3]] p[[1]], 7] - 3) / 5
+          ]
+        ],
+        mm = Function[{p, q},
+          With[{
+              w = Mod[q - p, dims, -1] . {1, 2, 4},
+              g = Function[c, Mod[c[[1]] + 2 c[[2]] c[[3]] + c[[3]] + c[[1]] c[[2]], 3]]
+            },
+            If[w === 0, 0, Sign[w] (Mod[g[p] + g[q] + Abs[w], 3] - 1)]
+          ]
+        ]
+      },
+      With[{
+          e0 = field[1, Function[{y, s}, Mod[y[[1]] + 2 y[[2]] + 3 y[[3]] + s[[1]] (1 + y[[1]] y[[2]] + y[[3]]), 3] - 1]],
+          a = field[1, Function[{y, s}, Mod[2 y[[1]] + y[[2]] y[[3]] + s[[1]] y[[2]] + s[[1]], 5] - 2]],
+          b = field[1, Function[{y, s}, Mod[y[[1]] y[[2]] + 2 y[[3]] + s[[1]] (y[[1]] + 1), 5] - 2]],
+          opposite = field[2, Function[{y, s}, -CochainValue[tube, y, s]]]
+        },
+        With[{
+            n = field[2, Function[{y, s}, CochainValue[flux + Coboundary[e0], y, s]]]
+          },
+          With[{aa = VillainField[a, n], bb = VillainField[b, n2]},
+            With[{
+                t1 = CechDeRhamTriple[aa, dims],
+                t2 = CechDeRhamTriple[bb, dims],
+                dual = CechDeRhamTriple[VillainField[zero, opposite], dims],
+                both = Function[{u, v},
+                  Total[CechDeRhamStarIntegral[u, v, dims]] + Total[CechDeRhamStarIntegral[v, u, dims]]
+                ]
+              },
+              With[{
+                  g1 = CechDeRhamGaugeTransform[t1, xi, mm, dims],
+                  g2 = CechDeRhamGaugeTransform[t2, xi, mm, dims],
+                  h12 = CechDeRhamHalfIntegral[t1, t2, dims]
+                },
+                {
+                  Expand[h12 - (1 / 2 + (15 / 2) / (2 Pi))],
+                  Expand[{CechDeRhamHalfIntegral[g1, t2, dims], CechDeRhamHalfIntegral[t1, g2, dims]} - h12],
+                  Expand[(both[g1, t2] - both[t1, t2]) / 2],
+                  Expand[
+                    h12 - (
+                        Total[CechDeRhamStarIntegral[t2, t1, dims]] -
+                          CochainIntegrate[HigherCup[1][VillainCurvature[aa], VillainCurvature[bb]], dims] /
+                            (2 (2 Pi)^2)
+                      )
+                  ],
+                  Expand[
+                    CechDeRhamHalfIntegral[t1, dual, dims] -
+                      CochainIntegrate[VillainFramedWilsonLoop[tube][aa], dims] / (2 Pi)
+                  ],
+                  Expand[CechDeRhamHalfIntegral[t1, t1, dims] - Total[CechDeRhamStarIntegral[t1, t1, dims]]]
+                }
+              ]
+            ]
+          ]
+        ]
+      ]
+    ]
+  ],
+  {0, {1, 3}, 3 / 2, 1, 0, 0},
+  TestID -> "Villain-Cech-de-Rham-half-integral"
 ]
 
 (* ---------------------------------------------------------------------- *)
