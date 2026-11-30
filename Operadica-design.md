@@ -1,6 +1,6 @@
 # Operadica 設計文書
 
-最終更新: 2026-11-30(v0.32.0)
+最終更新: 2026-11-30(v0.33.0)
 
 ## 1. 目的
 
@@ -721,8 +721,8 @@ sector への分解、Villain の重みの変換(数値。誤差は 10⁻¹⁵ �
 (その格子と N については、すべての偶の重みに対する証明になる)。
 
 成り立つ範囲と、まだないもの:周期的な立方格子と偶の重みに限る。部分群を並べるので小さい格子に限られる(2×2×2 の Z₂ で、閉じた 2-cochain が 131072 個)。
-4 次元のゲージ理論の自己双対性は数え上げていない。U(1) そのものの双対性(整数の双対変数、monopole の気体、modified Villain の Lagrange 乗数を含む形)と、
-観測量を含む双対性(Wilson loop と 't Hooft loop)はまだない。
+4 次元のゲージ理論の自己双対性は数え上げていない。U(1) そのものの双対性(modified Villain の Lagrange 乗数を含む形、整数の双対変数、monopole の気体)は
+下の「分配関数、厳密な双対性、monopole の sector」にある。観測量を含む双対性(Wilson loop と 't Hooft loop)はまだない。
 
 **自由場としての modified Villain:期待値の厳密な式**(`VillainSelfEnergy`、`VillainFluxFactor`、`VillainExpectation`、`RectangleSurface`、
 `VillainWilsonLoopExpectation`。`reference/expectation_reference.py` で確認)
@@ -753,9 +753,75 @@ monopole のない Villain 理論(重み `exp(−(β/2)|F|²)`、`F = δa − 2�
 確かめたこと:参照実装で、G をスカラーの Green 関数で計算したものが、完全な cochain への射影(線形代数)と一致すること(次数 1〜3、辺の長さ 2 を含む 9 通りの格子)、
 上の性質、類の代表と調和な代表の差が完全であること、2 次元での指標展開との一致(3 通りの格子、3 通りの β、電荷 1〜3)。
 
-成り立つ範囲と、まだないもの:monopole のない理論に限る。3 次元以上の元の Villain 模型では、この値に monopole の気体の寄与が掛かる(まだない)。
+成り立つ範囲と、まだないもの:monopole のない理論に限る。3 次元以上の元の Villain 模型では、この値に monopole の気体の寄与が掛かる
+(分配関数についての分解は次の項にある。観測量についてはまだない)。
 3 次元以上では、式の部品(G、分解の直交性)は確かめたが、期待値そのものを独立な計算(数え上げ、Monte Carlo)と比べてはいない。
-分配関数の規格化(行列式)、't Hooft loop、大きい格子のための数値版(運動量空間での和)はまだない。厳密な線形方程式なので、site の数は数百までを想定している。
+'t Hooft loop、大きい格子のための数値版(運動量空間での和)はまだない。厳密な線形方程式なので、site の数は数百までを想定している。
+
+**分配関数、厳密な双対性、monopole の sector**(`TorusSpanningTreeCount`、`CoboundaryLatticeDeterminant`、`VillainPartitionFunction`、`VillainDualCoupling`、
+`VillainDualityFactor`、`VillainMonopoleEnergy`、`VillainSectorWeight`。`reference/monopole_reference.py` で確認)
+
+期待値では打ち消し合っていた規格化を含めて、分配関数そのものを閉じた式で出す。これで、U(1) の双対性と、monopole のある元の Villain 模型の分解が、
+等式として確かめられる。次数 p と次元 d は任意である。
+
+- **整数の cochain の格子**:トーラスのコホモロジーには torsion がないので、整数の k-coboundary の全体 `δC^(k−1)(Z)` は `C^k(Z)` の原始的な部分格子である。
+  その行列式(余体積の 2 乗)は
+
+  `D_k = τ^binom(d−2, k−1) V^binom(d−2, k−2)`(d ≥ 2)
+
+  である(`CoboundaryLatticeDeterminant[k, dims]`)。τ は格子をグラフと見たときの全域木の数(`TorusSpanningTreeCount[dims]`。行列木定理)、V は site の数。
+  k = 1 は「グラフの整数の cut の格子の行列式は全域木の数である」という古典的な事実で、k = d は和が 0 の整数の格子(行列式 V)である。
+  整数の k-cycle の格子も同じ行列式を持つ。漸化式 `D_0 = 1`、`D_(k+1) D_k = τ^binom(d−1, k) V^binom(d−1, k−1)` から計算する。
+  この漸化式は、`det′(δ†δ) = (Vτ)^binom(d−1, k)`(Hodge Laplacian が成分ごとにスカラーの Laplacian であること)と、
+  `det′(δ†δ) = (閉じた整数 k-cochain の格子の行列式) × D_(k+1)` から出る。
+  例:3×4 で τ = 367500、(D_0, D_1, D_2) = (1, 367500, 12)。2×2×2 で τ = 49152、D_2 = τV = 393216。
+- **modified Villain の分配関数**(`VillainPartitionFunction[β, p, dims]`):p-cell の角度 a を [0, 2π) で積分し、閉じた整数の n について足すと
+
+  `Z_p(β) = (2π)^(N_p − r_p) (2π/β)^(r_p/2) D_(p+1)^(−1/2) Π_{|S| = p+1} θ₃(0, exp(−2π²βV/L_S²))`
+
+  (N_p は p-cell の数、`r_p = binom(d−1, p)(V − 1)` は δ の階数)。n の coboundary の部分についての和が a を実数全体に広げる。
+  a の余完全な部分の Gauss 積分が `(2π/β)^(r_p/2) det′(δ†δ)^(−1/2)`、閉じた方向の体積が `(2π)^(N_p − r_p) ×`(閉じた整数 p-cochain の格子の余体積)、
+  類についての和が θ 関数を与え、行列式と余体積は `D_(p+1)^(−1/2)` にまとまる。
+  p = −1 は「場 a がなく、定数の整数 n について足す」もの(θ 関数 1 つ)で、双対性の端に現れる。
+- **双対性**(`VillainDualCoupling[β] = 1/(4π²β)`、`VillainDualityFactor`):
+
+  `Z_p(β) = (2π)^(N_p − N_(p+2)) (2πβ)^(−N_(p+1)/2) Z_(d−p−2)(1/(4π²β))`
+
+  n についての Poisson の和公式で出る。`δn = 0` を課す Lagrange 乗数(次数 p+2 の角度)が、双対格子の上の (d−p−2)-cochain の場になる。
+  2 次元の XY 模型(p = 0)と 4 次元のゲージ理論(p = 1)は自己双対で、β と `1/(4π²β)` が入れ替わる。3 次元ではゲージ理論(p = 1)と XY 模型(p = 0)が移り合う。
+  p = d − 1 の相手は p = −1 で、これは指標展開 `(2π)^(N_p) Σ_m c_m^V` と同じ式である。
+  閉じた式の上では、θ 関数の Jacobi の変換と、上の D_k の関係に帰着する。
+- **元の Villain 模型は、modified Villain と monopole の気体の積である**:n を自由に足すと(monopole `M = δn` を許すと)
+
+  `Z^V_p(β) = Z_p(β) × Σ_M W(M)`、`W = exp(−2π²β E) × Π_S ϑ_S(σ_S)/ϑ_S(0)`
+
+  - `E(n) = |P_coexact n|² = ⟨δn, Δ⁺ δn⟩`(`VillainMonopoleEnergy[n, dims]`):monopole の格子 Coulomb エネルギー。整数の n では有理数で、厳密に出る。
+    上の `VillainSelfEnergy`(完全な部分)、調和な部分 `Σ_S (S の cell の上の n の和)²/V` と合わせると、`Σ n²` になる。
+  - `ϑ_S(σ) = Σ_z exp(−2π²βV (z + σ)²/L_S²)`、`σ_S = (S の cell の上の n の和) × L_S/V`:monopole があると、平行な面を貫く flux が面ごとに違い、
+    その平均が整数からずれる。そのずれが σ_S である。
+  - `VillainSectorWeight[β, n, dims]` が W である。monopole の配位を、それを作る整数の場 n で指定する。W は `δn` だけで決まる
+    (n に閉じた整数の cochain を足しても変わらない)。
+  - 例:3 次元のゲージ理論で n が plaquette 1 つなら、M はその plaquette を共有する 2 つの立方体の monopole と反 monopole である。
+    2 次元の XY 模型で n が link 1 つなら渦と反渦、4 次元のゲージ理論で n が plaquette 1 つなら、それを囲む monopole の loop である。
+    2×3×4、β = 0.5 で、plaquette 1 つの sector の重みは、面の向きによって 0.021、0.031、0.069。
+- **整数の双対模型**:指標展開では `Z^V_p(β) = (2π)^(N_p) (2πβ)^(−N_(p+1)/2) Σ_m exp(−|m|²/2β)` で、和は整数の (p+1)-cycle m についてである。
+  双対格子の上では、閉じた整数の (d−p−1)-cochain についての和になる(2 次元の XY 模型と 3 次元のゲージ理論では、整数の高さの模型に、ひねった境界条件の和を付けたもの)。
+  この和を取る関数は Wolfram Language の側にはない(参照実装で数え上げている)。
+
+確かめたこと:参照実装で、(i) τ が Laplacian の固有値の積と合うこと、`det′(δ†δ) = (Vτ)^binom(d−1, k)`、整数の coboundary の格子と cycle の格子の行列式
+(整数の行基本変形で基底を作る)が上の式に一致すること(1〜4 次元の 14 通りの格子のすべての次数)、(ii) 完全・調和・余完全の 3 つの部分の和が `Σ n²` になること、
+(iii) 双対性(対数の差が 10⁻¹³ 以下。12 通りの格子、4 通りの β、p = −1 から d − 1)と、p = d − 1 での指標展開との一致、
+(iv) 「modified Villain × monopole の気体」と整数の双対模型の一致。(iv) は、整数の cycle と monopole の配位をそれぞれ数え上げて比べる(exp(−30) より小さい項を落とす)。
+2 次元の XY 模型(2×2、2×3、3×3)と 3 次元のゲージ理論(2×2×2、2×2×3)で、対数の差が 10⁻⁸ 以下である。辺の長さ 1 を含む格子
+(2×2×1 と、monopole が loop になる 2×2×1×1 のゲージ理論)でも一致する。2×2×2 の XY 模型(渦の loop)は、数え上げる格子の階数が大きく、
+打ち切りのために 10⁻⁴ までしか確かめられていない(打ち切りを上げると差は減る)。
+Wolfram Language のテストでは、双対性を厳密な β と 30 桁の数値で、格子の行列式を Hermite 標準形から独立に確かめ、
+2×1 と 3×1 の格子では monopole についての和を閉じた式(θ 関数、指標展開)と比べる。
+
+成り立つ範囲と、まだないもの:周期的な立方格子に限る。τ は V−1 次の整数の行列式、E は V−1 次の厳密な線形方程式なので、site の数は数百までを想定している。
+monopole についての無限和を取る関数はない。重みは個々の配位について出るので、和の範囲は利用者が決める(β が大きければ、少数の配位で足りる)。
+観測量への monopole の寄与(Wilson loop が monopole の磁場から受ける位相)はまだない。したがって、3 次元以上の元の Villain 模型の Wilson loop はまだ出ない。
+上の自由場の期待値の式を 3 次元以上で独立に確かめることも、その段階で行う。't Hooft loop、相関関数、大きい格子のための数値版もまだない。
 
 **背景場と 1-form 対称性のアノマリー**(橋の `ChernSimonsOneFormAnomalyQ` は 6 節。`reference/cech_reference.py` で確認)
 
@@ -1311,9 +1377,10 @@ c(a, b) とする。これは平面の向きの選び方で、逆に取ると `c
   実行時間(4 次元の 16⁴ で約 1 秒)も 3.9 節にある。次は、相関関数と 't Hooft loop、配位の集まりの上の平均を取る枠組み、
   Lüscher の位相電荷との符号・規格化の照合、SU(N) の位相電荷の構成との比較
 - 力学への橋:Villain の重みと、Z_N の模型の厳密な双対性(cochain 複体の上の Poisson の和公式)は 3.9 節にある。
-  自由場としての modified Villain(Wilson loop の期待値の厳密な式:格子 Coulomb エネルギーと flux の sector の θ 関数)も 3.9 節にある。
-  次は、monopole の気体(元の Villain 模型の 3 次元以上での補正)、U(1) の双対性(整数の双対変数、modified Villain の Lagrange 乗数を含む形)、
-  't Hooft loop と観測量を含む双対性、大きい格子のための数値版、Monte Carlo で作った配位との比較、4 次元の自己双対性
+  自由場としての modified Villain(Wilson loop の期待値の厳密な式:格子 Coulomb エネルギーと flux の sector の θ 関数)、その分配関数と
+  厳密な双対性(β と 1/(4π²β))、元の Villain 模型の monopole の sector の重みも 3.9 節にある。
+  次は、観測量への monopole の寄与(3 次元以上の元の Villain 模型の Wilson loop。自由場の式の独立な確認を兼ねる)、
+  't Hooft loop と観測量を含む双対性、大きい格子のための数値版、Monte Carlo で作った配位との比較
 - Z_N の背景場の続き:アノマリーの類と level kN² との関係は 3.9 節と 6 節にある。次は、背景場を入れた作用のゲージ変分(背景場のゲージ変換を含む)、
   ゲージ化した理論の線、`F_A∪₁F_B` のような格子に固有の項の系統的な扱い
 - 混合アノマリー(K(A, n) の積の上の cocycle)と 2-group(`δB = β(A)`)
@@ -1411,6 +1478,8 @@ operad の側の候補:
   単独の層のロードと、17 層すべてのロードも確認済み。`VillainWeight`、`VillainCharacter`、`ZNVillainWeights`、`ZNDualWeights`、`ZNPartitionFunction`、`ZNClosedCochainSum`、`ZNDualityQ` を含む。
 - v0.32.0:`wolframscript -file Scripts/RunTests.wls` で 379/379 が通過(2026-11-30、Wolfram Language 15.0.1、利用者の環境)。
   単独の層のロードと、17 層すべてのロードも確認済み。`VillainSelfEnergy`、`VillainFluxFactor`、`VillainExpectation`、`RectangleSurface`、`VillainWilsonLoopExpectation` を含む。
+- v0.33.0:`wolframscript -file Scripts/RunTests.wls` で 382/382 が通過(2026-11-30、Wolfram Language 15.0.1、利用者の環境)。
+  単独の層のロードと、17 層すべてのロードも確認済み。`TorusSpanningTreeCount`、`CoboundaryLatticeDeterminant`、`VillainPartitionFunction`、`VillainDualCoupling`、`VillainDualityFactor`、`VillainMonopoleEnergy`、`VillainSectorWeight` を含む。
 
 ### Python 参照実装(整数・有理数の厳密計算)
 
@@ -1504,3 +1573,7 @@ operad の側の候補:
 - `expectation_reference.py`:完全な部分の長さ G(s) を、スカラーの Green 関数で成分ごとに計算したものと、射影の線形代数で計算したものの一致
   (次数 1〜3。3×4、2×5、3×3×3、2×3×4、2×2×3、2⁴)、`G(δb) = |δb|²`、調和・余完全な cochain で 0、類の代表と調和な代表の差が完全であること、
   辺の長さが等しい格子の plaquette の値、2 次元で期待値の式が指標展開と一致すること(数値)。実行に 30 秒ほどかかる
+- `monopole_reference.py`:全域木の数(行列木定理と固有値の積)、`det′(δ†δ) = (Vτ)^binom(d−1, k)`、整数の coboundary・cycle の格子の行列式
+  (1〜4 次元の 14 通りの格子)、完全・調和・余完全の分解、modified Villain の分配関数の双対性(12 通りの格子、p = −1 から d − 1)と指標展開との一致、
+  元の Villain 模型の 2 つの形(整数の双対模型と、modified Villain × monopole の気体)の一致を数え上げで
+  (2 次元の XY 模型、3 次元のゲージ理論、辺の長さ 1 を含む格子、2×2×1×1 のゲージ理論。2×2×2 の XY 模型は 10⁻⁴ まで)。実行に 1 分ほどかかる

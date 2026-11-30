@@ -311,6 +311,20 @@ VillainExpectation::usage = "VillainExpectation[beta, s, dims] gives the expecta
 
 VillainWilsonLoopExpectation::usage = "VillainWilsonLoopExpectation[beta, q, {mu, r}, {nu, t}, dims] gives the expectation value of the r x t rectangular Wilson loop of charge q in the (mu, nu) plane, in the modified Villain U(1) gauge theory at the coupling beta on the periodic lattice with side lengths dims: VillainExpectation[beta, q RectangleSurface[{mu, r}, {nu, t}, dims], dims]. In two dimensions it equals the ratio of the sum over m of c_m^(V - A) c_(m+q)^A to the sum of c_m^V, with c_m = VillainCharacter[beta][m], A = r t and V the number of sites.";
 
+TorusSpanningTreeCount::usage = "TorusSpanningTreeCount[dims] gives the number of spanning trees of the periodic lattice with side lengths dims, as a graph (a side of length 2 gives double links, a side of length 1 gives loops): the determinant of the Laplacian with one site removed (matrix-tree theorem). It is the determinant of the lattice of integer 1-coboundaries.";
+
+CoboundaryLatticeDeterminant::usage = "CoboundaryLatticeDeterminant[k, dims] gives the determinant (the squared covolume) of the lattice of the integer k-coboundaries d C^(k-1)(Z) of the periodic lattice with side lengths dims, for k from 0 to the dimension d. With tau = TorusSpanningTreeCount[dims] and V the number of sites it is tau^Binomial[d - 2, k - 1] V^Binomial[d - 2, k - 2] for d >= 2 (tau for k = 1, V for k = d); it is computed from D_0 = 1 and D_(k+1) D_k = tau^Binomial[d - 1, k] V^Binomial[d - 1, k - 1]. The lattice of the integer k-cycles has the same determinant.";
+
+VillainPartitionFunction::usage = "VillainPartitionFunction[beta, p, dims] gives the partition function of the modified Villain theory of a p-cochain at the coupling beta on the periodic lattice with side lengths dims: the integral over the angles a in [0, 2 Pi) on the p-cells and the sum over the closed integer (p+1)-cochains n (no monopoles) of Exp[-(beta / 2) |da - 2 Pi n|^2]. In closed form it is (2 Pi)^(N_p - r_p) (2 Pi / beta)^(r_p / 2) / Sqrt[CoboundaryLatticeDeterminant[p + 1, dims]] times the product, over the sets S of p+1 directions, of EllipticTheta[3, 0, Exp[-2 Pi^2 beta V / L_S^2]], with N_p the number of p-cells, r_p = Binomial[d - 1, p] (V - 1) the rank of the coboundary, V the number of sites and L_S the product of the sides in S. p runs from -1 (no field a; the sum over the constant integers n) to d - 1. For inexact beta the theta functions are summed directly.";
+
+VillainDualCoupling::usage = "VillainDualCoupling[beta] gives the coupling 1 / (4 Pi^2 beta) of the dual of the Villain theory at the coupling beta.";
+
+VillainDualityFactor::usage = "VillainDualityFactor[beta, p, dims] gives the factor (2 Pi)^(N_p - N_(p+2)) (2 Pi beta)^(-N_(p+1) / 2) of the exact duality of the modified Villain theories on the periodic lattice with side lengths dims: VillainPartitionFunction[beta, p, dims] equals VillainDualityFactor[beta, p, dims] VillainPartitionFunction[VillainDualCoupling[beta], d - p - 2, dims] (N_k is the number of k-cells, d the dimension). It follows from Poisson summation over n, with a Lagrange multiplier for dn = 0 that becomes the dual field.";
+
+VillainMonopoleEnergy::usage = "VillainMonopoleEnergy[n, dims] gives the squared length of the coexact part of the k-cochain n on the periodic lattice with side lengths dims: the pairing of dn with the inverse of the Laplacian applied to dn, computed exactly with the scalar Green function for each component of dn. For an integer (p+1)-cochain n of a Villain field it is the Coulomb energy of the monopoles dn: the sector of dn has the weight Exp[-2 Pi^2 beta VillainMonopoleEnergy[n, dims]] times a factor of the flux sectors (VillainSectorWeight). VillainSelfEnergy[n, dims] (the exact part), VillainMonopoleEnergy[n, dims] and the harmonic part, the sum over the sets S of directions of (the sum of n over the cells with the directions S)^2 / V, add up to the sum of the squares of n.";
+
+VillainSectorWeight::usage = "VillainSectorWeight[beta, n, dims] gives the weight of the monopole sector of the integer (p+1)-cochain n in the original Villain model of a p-cochain (n summed freely), relative to the sector without monopoles: the sum over the integer fields with the same dn as n, integrated over a, divided by VillainPartitionFunction[beta, p, dims]. It is Exp[-2 Pi^2 beta VillainMonopoleEnergy[n, dims]] times the product, over the sets S of p+1 directions, of vartheta_S(sigma_S) / vartheta_S(0), with vartheta_S(sigma) the sum over the integers z of Exp[-2 Pi^2 beta V (z + sigma)^2 / L_S^2] and sigma_S = (the sum of n over the cells with the directions S) L_S / V. It depends only on dn. The partition function of the original Villain model is VillainPartitionFunction[beta, p, dims] times the sum of VillainSectorWeight over the monopole configurations. For exact beta the result is written with EllipticTheta; for inexact beta the sums are done directly.";
+
 VillainChernSimonsPhase::usage = "VillainChernSimonsPhase[k, {L1, L2, L3}, {h1, h2, h3}][A] gives, modulo 1, the phase of the Chern-Simons weight at level k of the flat Villain field A = VillainField[a, n] on the periodic lattice: the sum of VillainChernSimons[k] / (2 Pi), plus 1/2 if k is odd and GuWenGrassmannSign[dims, {h1, h2, h3}][n] is -1 (h_rho is 1 for periodic and -1 for antiperiodic fermions in the direction rho). It does not change under VillainGaugeTransform and VillainLargeGaugeTransform, so for A = VillainFromLinks[theta, dims] with admissible theta it is a function of the link variables, and it does not change when (2 Pi / k) w is added to the angles, for a closed integer 1-cochain w. VillainChernSimonsPhase[k, dims][A] for even k needs no boundary conditions. The result is $Failed if the flux of A is not closed.";
 
 StaggeredMomentumCount::usage = "StaggeredMomentumCount[{L1, ..., Ld}] gives the number of momenta p on the periodic lattice with sides L1, ..., Ld whose components add up to Pi modulo 2 Pi: L1 ... Ld / lcm(L1, ..., Ld) if the lcm is even, and 0 if all sides are odd.";
@@ -1533,6 +1547,137 @@ VillainWilsonLoopExpectation[beta_, 0, {mu_Integer, r_Integer?Positive}, {nu_Int
 VillainWilsonLoopExpectation[beta_, q_Integer, {mu_Integer, r_Integer?Positive}, {nu_Integer, t_Integer?Positive},
     dims : {__Integer}] /; mu =!= nu && 1 <= mu <= Length[dims] && 1 <= nu <= Length[dims] :=
   VillainExpectation[beta, q * RectangleSurface[{mu, r}, {nu, t}, dims], dims];
+
+
+(* ---------------------------------------------------------------------- *)
+(* the partition function of the modified Villain theory, its duality,    *)
+(* and the monopole sectors of the original Villain model                 *)
+(* (checked in reference/monopole_reference.py)                           *)
+(*                                                                        *)
+(* closed n = dl + class: the sum over l unfolds a to all real cochains   *)
+(* modulo 2 Pi (closed integer cochains); the Gaussian integral over the  *)
+(* coexact part of a and the volume of the closed directions combine to   *)
+(* 1 / Sqrt[determinant of the lattice of integer (p+1)-coboundaries].    *)
+(* For general n, with dn = M:  -2 Pi n = exact (absorbed in a)           *)
+(*   + coexact (the Coulomb field of M) + harmonic (shifted by sigma_S).  *)
+(* ---------------------------------------------------------------------- *)
+
+TorusSpanningTreeCount[dims : {__Integer?Positive}] :=
+  If[Apply[Times, dims] === 1,
+    1,
+    With[{grad = znCoboundaryColumns[dims, 0]},
+      Det[(grad . Transpose[grad])[[2 ;; , 2 ;; ]]]
+    ]
+  ];
+
+(* D_0 = 1,  D_(j+1) D_j = tau^Binomial[d - 1, j] V^Binomial[d - 1, j - 1] *)
+vpLatticeDeterminant[k_Integer, dims_List, tau_] :=
+  With[{len = Length[dims], vol = Apply[Times, dims]},
+    Fold[
+      Function[{acc, j}, tau^Binomial[len - 1, j] * vol^Binomial[len - 1, j - 1] / acc],
+      1,
+      Range[0, k - 1]
+    ]
+  ];
+
+CoboundaryLatticeDeterminant[k_Integer?NonNegative, dims : {__Integer?Positive}] :=
+  vpLatticeDeterminant[k, dims, TorusSpanningTreeCount[dims]];
+
+(* the sum over the integers z of Exp[-Pi t (z + sigma)^2], for inexact t:
+   summed directly for t >= 1 and after Poisson resummation for t < 1, over
+   the terms above Exp[-700], so that no term underflows *)
+vpThetaSum[t_, sigma_] :=
+  If[t >= 1,
+    With[{radius = Sqrt[700 / (Pi * t)]},
+      Total[Table[Exp[-Pi * t * (z + sigma)^2], {z, Ceiling[-radius - sigma], Floor[radius - sigma]}]]
+    ],
+    With[{radius = Floor[Sqrt[700 * t / Pi]]},
+      Total[Table[Exp[-Pi * w^2 / t] * Cos[2 * Pi * w * sigma], {w, -radius, radius}]] / Sqrt[t]
+    ]
+  ];
+
+(* Exp, with 0. where a machine number would underflow *)
+vpExp[x_] := If[MachineNumberQ[x] && Re[x] < -700, 0., Exp[x]];
+
+(* theta_3(0, Exp[-Pi t]) *)
+vpThetaZero[t_] :=
+  If[NumericQ[t] && InexactNumberQ[t], vpThetaSum[t, 0], EllipticTheta[3, 0, Exp[-Pi * t]]];
+
+(* (the sum of Exp[-Pi t (z + sigma)^2]) / (the same at sigma = 0); the exact
+   form uses the Poisson-resummed series, whose argument is real *)
+vpThetaRatio[t_, sigma_] :=
+  If[sigma === 0,
+    1,
+    If[NumericQ[t] && InexactNumberQ[t],
+      vpThetaSum[t, sigma] / vpThetaSum[t, 0],
+      With[{nome = Exp[-Pi / t]}, EllipticTheta[3, Pi * sigma, nome] / EllipticTheta[3, 0, nome]]
+    ]
+  ];
+
+VillainPartitionFunction[beta_, p_Integer, dims : {__Integer?Positive}] /; -1 <= p <= Length[dims] - 1 :=
+  With[{len = Length[dims], vol = Apply[Times, dims]},
+    With[{
+        count = Binomial[len, p] * vol,
+        rank = Binomial[len - 1, p] * (vol - 1),
+        volume = CoboundaryLatticeDeterminant[p + 1, dims],
+        areas = Map[Function[dirs, Apply[Times, Part[dims, dirs]]], Subsets[Range[len], {p + 1}]]
+      },
+      (2 Pi)^(count - rank) * (2 Pi / beta)^(rank / 2) / Sqrt[volume] *
+        Apply[Times, Map[Function[area, vpThetaZero[2 Pi beta vol / area^2]], areas]]
+    ]
+  ];
+
+VillainDualCoupling[beta_] := 1 / (4 Pi^2 beta);
+
+VillainDualityFactor[beta_, p_Integer, dims : {__Integer?Positive}] /; -1 <= p <= Length[dims] - 1 :=
+  With[{len = Length[dims], vol = Apply[Times, dims]},
+    (2 Pi)^((Binomial[len, p] - Binomial[len, p + 2]) * vol) * (2 Pi beta)^(-Binomial[len, p + 1] * vol / 2)
+  ];
+
+(* the monopole charge dn, as a matrix sites x components; each component
+   sums to 0, and the Hodge Laplacian acts on it as the scalar Laplacian *)
+VillainMonopoleEnergy[n_, dims : {__Integer?Positive}] :=
+  With[{k = CochainDegree[n], len = Length[dims], vol = Apply[Times, dims]},
+    If[! IntegerQ[k] || k < 0 || k > len,
+      $Failed,
+      If[k === len || vol === 1,
+        0,
+        With[{vec = vxVector[n, dims, k], grad = znCoboundaryColumns[dims, 0]},
+          With[{
+              charge = Partition[vec . znCoboundaryColumns[dims, k], Binomial[len, k + 1]],
+              lap = grad . Transpose[grad]
+            },
+            Total[Rest[charge] * LinearSolve[lap[[2 ;; , 2 ;; ]], Rest[charge]], 2]
+          ]
+        ]
+      ]
+    ]
+  ];
+
+VillainSectorWeight[beta_, n_, dims : {__Integer?Positive}] :=
+  With[{energy = VillainMonopoleEnergy[n, dims], len = Length[dims], vol = Apply[Times, dims]},
+    If[energy === $Failed,
+      $Failed,
+      With[{k = CochainDegree[n]},
+        With[{
+            sums = Total[Partition[vxVector[n, dims, k], Binomial[len, k]]],
+            areas = Map[Function[dirs, Apply[Times, Part[dims, dirs]]], Subsets[Range[len], {k}]]
+          },
+          vpExp[-2 Pi^2 beta energy] *
+            Apply[Times,
+              MapThread[
+                Function[{total, area},
+                  With[{sigma = total * area / vol},
+                    vpThetaRatio[2 Pi beta vol / area^2, sigma - Round[sigma]]
+                  ]
+                ],
+                {sums, areas}
+              ]
+            ]
+        ]
+      ]
+    ]
+  ];
 
 End[];
 

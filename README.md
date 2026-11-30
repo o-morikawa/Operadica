@@ -477,8 +477,8 @@ ZNDualWeights[{w0, w1, w1}]                        (* {w0 + 2 w1, w0 - w1, w0 - 
 ZNDualityQ[2, 1, {2, 2, 2}]                        (* True: the Z_2 gauge theory and the Ising model with twists *)
 ```
 
-The subgroups are enumerated, so this is for small lattices. The duality of
-U(1) itself (integer dual variables, the monopole gas) is not there yet.
+The subgroups are enumerated, so this is for small lattices. For U(1) itself,
+see the partition function and the monopole sectors below.
 
 **Exact expectation values.** Without monopoles the Villain theory is a free
 field, and on a torus it is solved exactly.
@@ -498,6 +498,41 @@ VillainWilsonLoopExpectation[1., 1, {1, 2}, {2, 2}, {4, 4, 4}]              (* 0
 In two dimensions this agrees with the character expansion. In three and more
 dimensions the value has not been compared with an independent computation,
 and the original Villain model, which has monopoles, is not solved by it.
+
+**The partition function, duality and monopoles.**
+`VillainPartitionFunction[beta, p, dims]` is the partition function of the
+modified Villain theory of a p-cochain on a torus, in closed form: powers of
+`2 Pi` and `beta`, the theta functions of the flux sectors, and the determinant
+of the lattice of integer coboundaries (`CoboundaryLatticeDeterminant`), which
+is a power of the number of spanning trees of the lattice
+(`TorusSpanningTreeCount`) times a power of the number of sites. The duality
+between `beta` and `1 / (4 Pi^2 beta)` is exact, with an explicit factor:
+
+```wolfram
+TorusSpanningTreeCount[{3, 4}]   (* 367500 *)
+N[VillainPartitionFunction[3/5, 0, {3, 4}] /
+    (VillainDualityFactor[3/5, 0, {3, 4}] VillainPartitionFunction[VillainDualCoupling[3/5], 0, {3, 4}]), 20]
+                                 (* 1.0000000000000000000: the XY model in two dimensions is self-dual *)
+```
+
+The original Villain model, where the integer field is summed freely, is the
+modified theory times a gas of monopoles. `VillainSectorWeight[beta, n, dims]`
+is the weight of the monopole configuration `dn`, relative to the sector
+without monopoles: `Exp[-2 Pi^2 beta E]`, with `E` the Coulomb energy of the
+monopoles (`VillainMonopoleEnergy`, an exact rational number), times a ratio of
+theta functions.
+
+```wolfram
+plaquette = PeriodicCochain[2, {2, 3, 4}, <|{{0, 0, 0}, {2, 3}} -> 1|>];
+VillainMonopoleEnergy[plaquette, {2, 3, 4}]      (* 8983/33264: a monopole and an antimonopole in adjacent cubes *)
+VillainSectorWeight[0.5, plaquette, {2, 3, 4}]   (* 0.0688918 *)
+```
+
+The decomposition is checked against the character expansion (a sum over
+integer cycles) by enumeration on small lattices: the XY model in two
+dimensions and the gauge theory in three dimensions. The sum over the monopole
+configurations is left to the user, and the effect of the monopoles on Wilson
+loops is not there yet.
 
 Framed Wilson loops follow arXiv:2303.06160: for the Poincare dual `b` of a
 curve of the dual lattice, `VillainFramedWilsonLoop[b][A]` is the cochain
@@ -1139,6 +1174,7 @@ python3 reference/array_reference.py        # cochain operations on arrays again
 python3 reference/observables_reference.py  # Wilson loops, Polyakov loops and paths of link variables
 python3 reference/duality_reference.py      # the Villain weight and the exact duality of Z_N cochain models
 python3 reference/expectation_reference.py  # exact expectation values of the modified Villain theory
+python3 reference/monopole_reference.py     # the partition function, its duality, the monopole sectors (about one minute)
 ```
 
 ## Layout
