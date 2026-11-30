@@ -3340,6 +3340,95 @@ VerificationTest[
   TestID -> "Villain-monopole-translations"
 ]
 
+(* all pairs of a monopole and an antimonopole (reference/pairs_reference.py):
+   the five entries on 3 x 4 (the XY model) and 2 x 3 x 4; the average over
+   the sectors against the explicit list of all 276 pairs on 2 x 3 x 4; 16^3,
+   where the pair weight is 14 at beta = 1.5 and 0.003 at beta = 2.5; the XY
+   model on 32 x 32 *)
+
+VerificationTest[
+  With[{
+      near = Function[{result, values, tol},
+        MapThread[
+          Function[{key, value}, Abs[Lookup[result, key] / value - 1] < tol],
+          {{"Free", "PairWeight", "Ratio", "FirstOrder", "Exponentiated"}, values}
+        ]
+      ]
+    },
+    {
+      near[
+        VillainMonopolePairExpectation[
+          0.6, PeriodicCochain[1, {3, 4}, <|{{0, 0}, {1}} -> 1, {{1, 0}, {2}} -> 1|>], {3, 4}
+        ],
+        {0.6197416792651474, 0.091809330436548, 0.5977138986940682, 0.5956915429088341, 0.5961522179412335},
+        10^-10
+      ],
+      With[{dims = {2, 3, 4}},
+        With[{
+            two = PeriodicCochain[2, dims, <|{{0, 0, 0}, {2, 3}} -> 1, {{0, 1, 0}, {2, 3}} -> 1|>],
+            cubes = Map[First, LCells[dims, 3]]
+          },
+          {
+            near[
+              VillainMonopolePairExpectation[4 / 5, two, dims],
+              {0.4401119123468899, 0.7443038526402433, 0.3987066063164239, 0.3678884775181998, 0.37350321398636244},
+              10^-10
+            ],
+            Abs[
+              Lookup[VillainMonopolePairExpectation[0.8, two, dims], "Ratio"] -
+                VillainMonopoleGasExpectation[
+                  0.8,
+                  two,
+                  Map[
+                    Function[pair, VillainMonopoleField[Association[pair[[1]] -> -1, pair[[2]] -> 1], dims]],
+                    Subsets[cubes, {2}]
+                  ],
+                  dims,
+                  Method -> "Fourier"
+                ]
+            ] < 10^-10
+          }
+        ]
+      ],
+      With[{dims = {16, 16, 16}},
+        With[{loop = RectangleSurface[{1, 4}, {2, 4}, dims]},
+          {
+            near[
+              VillainMonopolePairExpectation[1.5, loop, dims],
+              {0.14358992806698562, 13.858940250315339, 0.13808060019863772, 0.0617271544518069, 0.0811944181639496},
+              10^-8
+            ],
+            near[
+              VillainMonopolePairExpectation[2.5, loop, dims],
+              {0.3135791044212046, 0.0028599368640257372, 0.31356121364292555, 0.3135611624764292, 0.3135611629897084},
+              10^-8
+            ]
+          }
+        ]
+      ],
+      near[
+        VillainMonopolePairExpectation[
+          1.5, PeriodicCochain[1, {32, 32}, Association[Table[{{i, 0}, {1}} -> 1, {i, 0, 7}]]], {32, 32}
+        ],
+        {0.6829637189481677, 0.00153044238054765, 0.6829530781779709, 0.6829530618928852, 0.6829530619760318},
+        10^-8
+      ],
+      {
+        VillainMonopolePairExpectation[1., PeriodicCochain[1, {2, 3, 4}, <|{{0, 0, 0}, {1}} -> 1|>], {2, 3, 4}],
+        Keys[VillainMonopolePairExpectation[1., PeriodicCochain[1, {3, 4}, <|{{0, 0}, {1}} -> 1|>], {3, 4}]]
+      }
+    }
+  ],
+  {
+    {True, True, True, True, True},
+    {{True, True, True, True, True}, True},
+    {{True, True, True, True, True}, {True, True, True, True, True}},
+    {True, True, True, True, True},
+    {$Failed, {"Free", "PairWeight", "Ratio", "FirstOrder", "Exponentiated"}}
+  },
+  TestID -> "Villain-monopole-pair-expectation"
+]
+
 (* ---------------------------------------------------------------------- *)
 (* background fields of the 1-form symmetry                               *)
 (* ---------------------------------------------------------------------- *)

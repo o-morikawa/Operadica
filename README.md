@@ -576,19 +576,27 @@ is still the default.
 
 With `Method -> "Translations"`, `VillainMonopoleGasExpectation` sums over all
 translates of the listed sectors and of their negatives, every different
-sector once, by Fourier transformation.
-`VillainMonopoleShapes[p, dims]` lists one smallest sector for every set of
-directions, so that the sum runs over all nearest pairs:
+sector once, by Fourier transformation. `VillainMonopoleShapes[p, dims]` lists
+one smallest sector for every set of directions.
+
+`VillainMonopolePairExpectation[beta, s, dims]` sums over all pairs of a
+monopole and an antimonopole at any two cells (vortices of the XY model in two
+dimensions, monopoles of the gauge theory in three), and returns the estimates
+together with the total weight of the pairs:
 
 ```wolfram
 dims = {16, 16, 16}; loop = RectangleSurface[{1, 4}, {2, 4}, dims];
-VillainExpectation[0.7, loop, dims, Method -> "Fourier"]                                                   (* 0.0155524: no monopoles *)
-VillainMonopoleGasExpectation[0.7, loop, VillainMonopoleShapes[1, dims], dims, Method -> "Translations"]   (* 0.0154376: 24576 sectors *)
+VillainMonopolePairExpectation[2.5, loop, dims]
+(* <|"Free" -> 0.313579, "PairWeight" -> 0.00285994, "Ratio" -> 0.313561, "FirstOrder" -> 0.313561, "Exponentiated" -> 0.313561|> *)
 ```
 
-This is a fast sum over the chosen kinds of sectors. How close the nearest
-pairs alone come to the Villain model is known only on small lattices, where
-they give about two thirds of the correction.
+The pair weight tells whether such a sum means anything: it must be small. On
+this lattice it is 0.003 at `beta = 2.5`, but 14 at `beta = 1.5` and 1400 at
+`beta = 1`. There the monopoles are not dilute, and a sum over sectors with a
+single pair, whether nearest pairs or all pairs, is not an approximation to
+the Villain model. Where the pair weight is small, the estimates agree with
+the sum over all monopole configurations on small lattices: on 3 x 3 x 3 at
+`beta = 1.8` the error goes from 3e-5 without monopoles to 2e-7.
 
 Framed Wilson loops follow arXiv:2303.06160: for the Poincare dual `b` of a
 curve of the dual lattice, `VillainFramedWilsonLoop[b][A]` is the cochain
@@ -1234,6 +1242,7 @@ python3 reference/monopole_reference.py     # the partition function, its dualit
 python3 reference/gas_reference.py          # expectation values as sums over monopole sectors (about 90 seconds)
 python3 reference/fourier_reference.py      # the same quantities by Fourier transformation, on large lattices
 python3 reference/translations_reference.py # the sum over all translates of monopole sectors
+python3 reference/pairs_reference.py        # all pairs of a monopole and an antimonopole, and how dilute they are
 ```
 
 ## Layout

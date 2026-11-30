@@ -337,6 +337,8 @@ VillainMonopoleField::usage = "VillainMonopoleField[<|x1 -> q1, x2 -> q2, ...|>,
 
 VillainMonopoleShapes::usage = "VillainMonopoleShapes[p, dims] gives the basis (p+1)-cochains of the (p+1)-cells at the origin of the periodic lattice with side lengths dims, one for every set of p+1 directions. With VillainMonopoleGasExpectation[beta, s, VillainMonopoleShapes[p, dims], dims, Method -> \"Translations\"] the sum runs over all smallest monopole sectors (those of VillainMonopolePairs[p, dims]). In general, VillainMonopoleGasExpectation[beta, s, {n1, n2, ...}, dims, Method -> \"Translations\"] sums over the sector without monopoles and over all translates of the sectors of n1, n2, ... and of their negatives, every different sector once, with machine numbers by Fourier transformation: translates that give the same sector are counted once, and an ni whose monopole charge is a translate of the charge of an earlier one, up to the sign, is dropped.";
 
+VillainMonopolePairExpectation::usage = "VillainMonopolePairExpectation[beta, s, dims] gives estimates of the expectation value of Exp[I <s, F>] in the original Villain model of a (d-2)-cochain on the periodic lattice with side lengths dims (the XY model in two dimensions, the gauge theory in three), from the sector without monopoles and all sectors with one monopole and one antimonopole at any two d-cells. The result is an association: \"Free\" (no monopoles), \"PairWeight\" (the sum of VillainSectorWeight over all pairs and their negatives), \"Ratio\" (the average over these sectors), \"FirstOrder\" (the first order in the weights) and \"Exponentiated\" (independent pairs). The estimates mean something only if the pair weight is small; they are computed with machine numbers, by Fourier transformation, in a time proportional to the number of sites.";
+
 VillainLogPartitionFunction::usage = "VillainLogPartitionFunction[beta, p, dims] gives the logarithm of VillainPartitionFunction[beta, p, dims] as a machine number. The number of spanning trees is taken from the eigenvalues of the Laplacian (the sum of their logarithms), so that it also works on lattices where the exact determinant is out of reach.";
 
 VillainChernSimonsPhase::usage = "VillainChernSimonsPhase[k, {L1, L2, L3}, {h1, h2, h3}][A] gives, modulo 1, the phase of the Chern-Simons weight at level k of the flat Villain field A = VillainField[a, n] on the periodic lattice: the sum of VillainChernSimons[k] / (2 Pi), plus 1/2 if k is odd and GuWenGrassmannSign[dims, {h1, h2, h3}][n] is -1 (h_rho is 1 for periodic and -1 for antiperiodic fermions in the direction rho). It does not change under VillainGaugeTransform and VillainLargeGaugeTransform, so for A = VillainFromLinks[theta, dims] with admissible theta it is a function of the link variables, and it does not change when (2 Pi / k) w is added to the angles, for a closed integer 1-cochain w. VillainChernSimonsPhase[k, dims][A] for even k needs no boundary conditions. The result is $Failed if the flux of A is not closed.";
@@ -2185,6 +2187,78 @@ VillainMonopoleGasExpectation[beta_, s_, shapes_List, dims : {__Integer?Positive
               ]
             },
             gauss * totals[[1]] / totals[[2]]
+          ]
+        ]
+      ]
+    ]
+  ];
+
+(* ---------------------------------------------------------------------- *)
+(* all pairs of a monopole and an antimonopole, in the top dimension      *)
+(* (checked in reference/pairs_reference.py)                              *)
+(*                                                                        *)
+(* the pair -1 at x, +1 at x + r (a string with r_mu steps forward):      *)
+(*   energy  2 (g(0) - g(r)),  g the Green function of the Laplacian      *)
+(*   shifts  sigma_S = -(-1)^(mu - 1) r_mu / L_mu, S all directions but mu *)
+(*   flux    U(x + r) - U(x),  U = Laplacian^+ ds                         *)
+(* The sum over x of the phases is the correlation of Exp[-2 Pi I U] with *)
+(* itself.                                                                *)
+(* ---------------------------------------------------------------------- *)
+
+VillainMonopolePairExpectation[beta_, s_, dims : {__Integer?Positive}] :=
+  With[{len = Length[dims], vol = Apply[Times, dims], coupling = N[beta], k = vfDegree[s, dims, 1]},
+    If[k === $Failed || k =!= len - 1,
+      $Failed,
+      With[{sdata = vfArrays[s, dims], inv = vfInverse[dims], origin = ConstantArray[1, len]},
+        With[{
+            ssums = vfSums[sdata, dims, k],
+            gauss = Exp[-vfExactPart[sdata, dims, k] / (2 coupling)],
+            charge = Lookup[vfCoboundary[sdata, dims, k], Key[Range[len]]],
+            green = Re[InverseFourier[inv]] / Sqrt[N[vol]],
+            tables = Table[
+              With[{
+                  t = 2 Pi coupling dims[[mu]]^2 / vol,
+                  x = -Total[Lookup[sdata, Key[Delete[Range[len], mu]]], Infinity] * dims[[mu]] / vol
+                },
+                Table[
+                  With[{sigma = -(-1)^(mu - 1) * j / dims[[mu]]},
+                    {vpThetaRatio[t, sigma - Round[sigma]], vgPhaseRatio[t, sigma - Round[sigma], x]}
+                  ],
+                  {j, 0, dims[[mu]] - 1}
+                ]
+              ],
+              {mu, 1, len}
+            ]
+          },
+          With[{
+              free = Re[vfFactor[coupling, ssums, 0 * ssums, dims, k]],
+              logs = -4 Pi^2 coupling * (Extract[green, origin] - green) +
+                Apply[Outer,
+                  Prepend[
+                    Map[Function[tab, Log[Map[Function[entry, Max[entry[[1]], 10.^-300]], tab]]], tables],
+                    Plus
+                  ]
+                ],
+              ratios = Apply[Outer, Prepend[Map[Function[tab, Map[Last, tab]], tables], Times]],
+              psi = Exp[-2 Pi * I * Re[InverseFourier[Fourier[charge] * inv]]]
+            },
+            With[{
+                weights = ReplacePart[Exp[Clip[logs, {-600., 700.}]] * UnitStep[logs + 600.], origin -> 0.],
+                corr = Sqrt[N[vol]] * InverseFourier[Abs[Fourier[psi]]^2]
+              },
+              With[{
+                  pair = vol * Total[weights, Infinity],
+                  num = free + Total[weights * Re[ratios * corr], Infinity]
+                },
+                Association[
+                  "Free" -> gauss * free,
+                  "PairWeight" -> pair,
+                  "Ratio" -> gauss * num / (1 + pair),
+                  "FirstOrder" -> gauss * (num - free * pair),
+                  "Exponentiated" -> If[free > 0, gauss * free * vpExp[num / free - 1 - pair], Indeterminate]
+                ]
+              ]
+            ]
           ]
         ]
       ]
