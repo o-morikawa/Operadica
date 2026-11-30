@@ -3685,6 +3685,126 @@ VerificationTest[
   TestID -> "Villain-thooft-large"
 ]
 
+(* the theta term on the torus with four directions
+   (reference/theta_reference.py): Z(beta, theta) / Z(beta, 0) and its period;
+   on lattices with equal sides it does not depend on the side length; the
+   dual coupling; Z (2 Pi beta)^(3 V / 2) does not change under
+   theta -> theta + 2 Pi and under tau -> -1 / tau *)
+
+VerificationTest[
+  With[{
+      invariant = Function[{b, t, lat},
+        VillainLogPartitionFunction[b, 1, lat] + Log[VillainThetaFactor[b, t, lat]] +
+          (3 / 2) * Apply[Times, lat] * Log[2 Pi b]
+      ]
+    },
+    {
+      MapThread[
+        Function[{theta, value}, Abs[VillainThetaFactor[1 / 4, theta, {2, 2, 2, 2}] / value - 1] < 10^-10],
+        {{1, Pi, 2 Pi - 1, 2 Pi}, {0.9997227349630876, 0.998794083409988, 0.9997227349630876, 1.}}
+      ],
+      MapThread[
+        Function[{theta, value}, Abs[VillainThetaFactor[0.3, theta, {2, 2, 2, 3}] / value - 1] < 10^-10],
+        {{1, Pi}, {0.9999857804415461, 0.9999381375278212}}
+      ],
+      MapThread[
+        Function[{b, value}, Abs[VillainThetaFactor[b, Pi, {8, 8, 8, 8}] / value - 1] < 10^-10],
+        {{0.1, 1 / (2 Pi), 0.3}, {0.7426151649992363, 0.9625076434204559, 0.9998294055690857}}
+      ],
+      VillainThetaFactor[0.1, Pi, {3, 3, 3, 3}] == VillainThetaFactor[0.1, Pi, {8, 8, 8, 8}],
+      VillainThetaDualCoupling[3 / 10, 0] == {VillainDualCoupling[3 / 10], 0},
+      VillainThetaDualCoupling[1 / (2 Pi), 0] == {1 / (2 Pi), 0},
+      Max[Abs[VillainThetaDualCoupling[0.2, 1.5] - {0.1222396850460818, -0.9167976378456135}]] < 10^-13,
+      Map[
+        Function[pair,
+          With[{sides = First[pair], dual = VillainThetaDualCoupling[0.2, 1.5]},
+            With[{base = invariant[0.2, 1.5, sides]},
+              {
+                Abs[base - Last[pair]] < 10^-8,
+                Abs[invariant[0.2, 1.5 + 2 Pi, sides] - base] < 10^-8,
+                Abs[invariant[First[dual], Last[dual], sides] - base] < 10^-8,
+                Abs[invariant[First[dual], Last[dual] + 2 Pi, sides] - base] < 10^-8
+              }
+            ]
+          ]
+        ],
+        {{{2, 2, 2, 3}, 132.22720934838785}, {{4, 4, 4, 4}, 1372.6566558944546}}
+      ]
+    }
+  ],
+  {
+    {True, True, True, True},
+    {True, True},
+    {True, True, True},
+    True,
+    True,
+    True,
+    True,
+    {{True, True, True, True}, {True, True, True, True}}
+  },
+  TestID -> "Villain-theta-factor"
+]
+
+(* Wilson operators with the theta term (reference/theta_reference.py): on
+   2 x 2 x 2 x 3 three plaquettes, two of them in complementary planes, with
+   the exact self energy and by Fourier transformation; the value at theta = 0
+   is VillainExpectation, and the values are even in theta with the period
+   2 Pi; on 4^4 a 2 x 2 loop, and two loops in complementary planes *)
+
+VerificationTest[
+  {
+    With[{dims = {2, 2, 2, 3}},
+      With[{
+          s = PeriodicCochain[2, dims,
+            <|{{0, 0, 0, 0}, {1, 2}} -> 1, {{1, 0, 1, 2}, {3, 4}} -> 1, {{0, 1, 0, 1}, {1, 3}} -> -1|>]
+        },
+        {
+          MapThread[
+            Function[{theta, value}, Abs[VillainThetaExpectation[0.3, theta, s, dims] / value - 1] < 10^-9],
+            {
+              {0, 1.3, Pi, -1.3, 1.3 + 2 Pi},
+              {0.09038934710660156, 0.09039071248609434, 0.09039307510443527, 0.09039071248609434, 0.09039071248609434}
+            }
+          ],
+          Abs[VillainThetaExpectation[0.3, 0, s, dims] - VillainExpectation[0.3, s, dims]] < 10^-12,
+          Abs[
+            VillainThetaExpectation[0.3, 1.3, s, dims, Method -> "Fourier"] /
+              VillainThetaExpectation[0.3, 1.3, s, dims] - 1
+          ] < 10^-10,
+          VillainThetaExpectation[0.3, 1., PeriodicCochain[1, dims, <|{{0, 0, 0, 0}, {1}} -> 1|>], dims]
+        }
+      ]
+    ],
+    With[{dims = {4, 4, 4, 4}},
+      With[{rect = RectangleSurface[{1, 2}, {2, 2}, dims], other = RectangleSurface[{3, 2}, {4, 2}, dims]},
+        {
+          MapThread[
+            Function[{theta, value},
+              Abs[VillainThetaExpectation[0.3, theta, rect, dims, Method -> "Fourier"] / value - 1] < 10^-9
+            ],
+            {{0, Pi}, {0.11159861671813923, 0.11160496347413702}}
+          ],
+          MapThread[
+            Function[{theta, value},
+              Abs[VillainThetaExpectation[0.3, theta, rect + other, dims, Method -> "Fourier"] / value - 1] < 10^-9
+            ],
+            {{0, Pi, Pi / 2, -Pi / 2}, {0.012454251253402146, 0.012454959542592145, 0.012454605387954381, 0.012454605387954381}}
+          ],
+          Abs[
+            VillainThetaExpectation[0.3, 0, rect, dims, Method -> "Fourier"] -
+              VillainExpectation[0.3, rect, dims, Method -> "Fourier"]
+          ] < 10^-12
+        }
+      ]
+    ]
+  },
+  {
+    {{True, True, True, True, True}, True, True, $Failed},
+    {{True, True}, {True, True, True, True}, True}
+  },
+  TestID -> "Villain-theta-expectation"
+]
+
 (* ---------------------------------------------------------------------- *)
 (* background fields of the 1-form symmetry                               *)
 (* ---------------------------------------------------------------------- *)

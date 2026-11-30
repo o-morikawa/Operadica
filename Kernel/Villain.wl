@@ -345,6 +345,12 @@ VillainDualCochain::usage = "VillainDualCochain[c, dims] gives the dual of the k
 
 VillainTHooftExpectation::usage = "VillainTHooftExpectation[beta, n, dims] gives the expectation value of the 't Hooft operator of the integer (p+1)-cochain n in the modified Villain theory of a p-cochain at the coupling beta on the periodic lattice with side lengths dims. The operator replaces the condition dn = 0 on the integer field by the monopoles dn of the given n (n is the Dirac sheet), and the expectation value is VillainSectorWeight[beta, n, dims]: the correlation function of vortices for p = 0 in two dimensions and of monopoles for p = 1 in three dimensions; for p = 1 in four dimensions n = VillainDualCochain[RectangleSurface[...], dims] gives the 't Hooft loop around a rectangle of the dual lattice. VillainTHooftExpectation[beta, s, n, dims] gives the expectation value of the 't Hooft operator together with the Wilson operator Exp[I <s, F>]: VillainSectorWeight[beta, n, dims] VillainSectorExpectation[beta, s, n, dims]. The duality exchanges the two operators: for integer s and n of degree k with 1 <= k <= d - 1 the value equals VillainTHooftExpectation[VillainDualCoupling[beta], VillainDualCochain[n, dims], -VillainDualCochain[s, dims], dims]; in particular the 't Hooft operator of n at beta is the Wilson operator of VillainDualCochain[n, dims] at the dual coupling. For s and n that are not integers the first value is Exp[-2 Pi I <s, n>] times the second. With Method -> \"Fourier\" as the last argument it is computed with machine numbers by Fourier transformation.";
 
+VillainThetaFactor::usage = "VillainThetaFactor[beta, theta, dims] gives Z(beta, theta) / Z(beta, 0) for the modified Villain gauge theory on the periodic lattice with four directions and side lengths dims, where the weight is Exp[-(beta / 2) |F|^2 + I theta Q] and Q is the sum of the theta term (1 / (8 Pi^2)) Cup[F, F] (VillainThetaTerm). Without monopoles Q is the Pfaffian of the fluxes of n through the six planes, so theta is seen only by the flux sectors: the result is a product over the three pairs of complementary planes of sums over two integers, computed with machine numbers. It has the period 2 Pi in theta, is even in theta, and on a lattice with equal sides it does not depend on the side length. With tau = theta / (2 Pi) + 2 Pi I beta, the partition function Z(beta, theta) times (2 Pi beta)^(3 V / 2), V the number of sites, does not change under tau -> tau + 1 and tau -> -1 / tau (VillainThetaDualCoupling).";
+
+VillainThetaDualCoupling::usage = "VillainThetaDualCoupling[beta, theta] gives the pair {beta', theta'} with theta' / (2 Pi) + 2 Pi I beta' = -1 / (theta / (2 Pi) + 2 Pi I beta). At theta = 0 it is {VillainDualCoupling[beta], 0}.";
+
+VillainThetaExpectation::usage = "VillainThetaExpectation[beta, theta, s, dims] gives the expectation value of Exp[I <s, F>] for a 2-cochain s in the modified Villain gauge theory with the theta term on the periodic lattice with four directions: Exp[-VillainSelfEnergy[s, dims] / (2 beta)] times the ratio of the sums over the flux sectors with and without the phases of s, computed with machine numbers. At theta = 0 it is VillainExpectation[beta, s, dims]; it is even in theta and has the period 2 Pi. The self energy does not depend on theta: theta enters through the fluxes only, where the electric flux through a plane is moved by theta / (2 Pi) times the magnetic flux through the complementary plane (the Witten effect). With Method -> \"Fourier\" as the last argument the self energy is computed by Fourier transformation.";
+
 VillainChernSimonsPhase::usage = "VillainChernSimonsPhase[k, {L1, L2, L3}, {h1, h2, h3}][A] gives, modulo 1, the phase of the Chern-Simons weight at level k of the flat Villain field A = VillainField[a, n] on the periodic lattice: the sum of VillainChernSimons[k] / (2 Pi), plus 1/2 if k is odd and GuWenGrassmannSign[dims, {h1, h2, h3}][n] is -1 (h_rho is 1 for periodic and -1 for antiperiodic fermions in the direction rho). It does not change under VillainGaugeTransform and VillainLargeGaugeTransform, so for A = VillainFromLinks[theta, dims] with admissible theta it is a function of the link variables, and it does not change when (2 Pi / k) w is added to the angles, for a closed integer 1-cochain w. VillainChernSimonsPhase[k, dims][A] for even k needs no boundary conditions. The result is $Failed if the flux of A is not closed.";
 
 StaggeredMomentumCount::usage = "StaggeredMomentumCount[{L1, ..., Ld}] gives the number of momenta p on the periodic lattice with sides L1, ..., Ld whose components add up to Pi modulo 2 Pi: L1 ... Ld / lcm(L1, ..., Ld) if the lcm is even, and 0 if all sides are odd.";
@@ -2356,6 +2362,102 @@ VillainTHooftExpectation[beta_, s_, n_, dims : {__Integer?Positive}, Method -> "
     If[weight === $Failed || value === $Failed, $Failed, weight * value]
   ];
 
+
+(* ---------------------------------------------------------------------- *)
+(* the theta term on the torus with four directions                       *)
+(* (checked in reference/theta_reference.py)                              *)
+(*                                                                        *)
+(* Without monopoles the sum of Cup[F, F] / (8 Pi^2) is the Pfaffian of   *)
+(* the fluxes z of n: z12 z34 - z13 z24 + z14 z23.  The sum over the flux *)
+(* sectors is a product over the three pairs of complementary planes.     *)
+(* With g = 2 Pi beta and a = V / L_S^2 the sum of a pair is              *)
+(*   sum of Exp[-Pi g (a m^2 + n^2 / a) + I theta m n]                    *)
+(*     = Sqrt[a / g] sum of Exp[-Pi a Abs[k + m tau]^2 / g],              *)
+(* tau = theta / (2 Pi) + I g, which gives the action of SL(2, Z).        *)
+(* ---------------------------------------------------------------------- *)
+
+vqPlanes = {{{1, 2}, {3, 4}}, {{1, 3}, {2, 4}}, {{1, 4}, {2, 3}}};
+
+(* the sum over the fluxes m, n through a pair of complementary planes of
+   Exp[-Pi g (a m^2 + n^2 / a) + I theta m n - 2 Pi I (m x + n y)]; it is
+   real, and even in theta *)
+vqPairSum[g_, theta_, a_, x_, y_] :=
+  With[{rm = Ceiling[Sqrt[700. / (Pi * g * a)]], rn = Ceiling[Sqrt[700. * a / (Pi * g)]]},
+    Re[
+      Total[
+        Table[
+          vgTerm[-Pi * g * (a * m^2 + n^2 / a), theta * m * n - 2 * Pi * (m * x + n * y)],
+          {m, -rm, rm}, {n, -rn, rn}
+        ],
+        2
+      ]
+    ]
+  ];
+
+VillainThetaFactor[beta_, theta_, dims : {__Integer?Positive}] /; Length[dims] === 4 :=
+  With[{g = 2 * Pi * N[beta], angle = N[theta], vol = Apply[Times, dims]},
+    Apply[Times,
+      Map[
+        Function[pair,
+          With[{a = vol / Apply[Times, Part[dims, First[pair]]]^2},
+            vqPairSum[g, angle, a, 0, 0] / vqPairSum[g, 0., a, 0, 0]
+          ]
+        ],
+        vqPlanes
+      ]
+    ]
+  ];
+
+VillainThetaDualCoupling[beta_, theta_] :=
+  With[{norm = (theta / (2 Pi))^2 + (2 Pi beta)^2}, {beta / norm, -theta / norm}];
+
+(* totals: the sums of s over the plaquettes of the six planes, in the order
+   of Subsets[Range[4], {2}] *)
+vqExpectation[beta_, theta_, energy_, totals_List, dims_List] :=
+  With[{
+      g = 2 * Pi * N[beta],
+      angle = N[theta],
+      vol = Apply[Times, dims],
+      sums = Association[Thread[Subsets[Range[4], {2}] -> totals]]
+    },
+    Exp[-N[energy] / (2 * N[beta])] *
+      Apply[Times,
+        Map[
+          Function[pair,
+            With[{
+                first = Apply[Times, Part[dims, First[pair]]],
+                second = Apply[Times, Part[dims, Last[pair]]]
+              },
+              vqPairSum[
+                  g, angle, vol / first^2,
+                  Lookup[sums, Key[First[pair]]] / first,
+                  Lookup[sums, Key[Last[pair]]] / second
+                ] / vqPairSum[g, angle, vol / first^2, 0, 0]
+            ]
+          ],
+          vqPlanes
+        ]
+      ]
+  ];
+
+VillainThetaExpectation[beta_, theta_, s_, dims : {__Integer?Positive}] /; Length[dims] === 4 :=
+  With[{energy = VillainSelfEnergy[s, dims], k = CochainDegree[s]},
+    If[energy === $Failed || k =!= 2,
+      $Failed,
+      vqExpectation[beta, theta, energy, Total[Partition[vxVector[s, dims, 2], 6]], dims]
+    ]
+  ];
+
+VillainThetaExpectation[beta_, theta_, s_, dims : {__Integer?Positive}, Method -> "Exact"] /; Length[dims] === 4 :=
+  VillainThetaExpectation[beta, theta, s, dims];
+
+VillainThetaExpectation[beta_, theta_, s_, dims : {__Integer?Positive}, Method -> "Fourier"] /; Length[dims] === 4 :=
+  If[vfDegree[s, dims, 1] =!= 2,
+    $Failed,
+    With[{data = vfArrays[s, dims]},
+      vqExpectation[beta, theta, vfExactPart[data, dims, 2], vfSums[data, dims, 2], dims]
+    ]
+  ];
 
 End[];
 

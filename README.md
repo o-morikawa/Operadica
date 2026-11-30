@@ -623,6 +623,27 @@ depends on its surface, and then the two sides differ by the phase
 `1 / (2 Pi)` the 't Hooft loop equals the Wilson loop of the same shape
 (0.013555 for the 2 x 2 loop on 8^4, with `Method -> "Fourier"`).
 
+**The theta term.** On a lattice with four directions the theta term
+`(theta / (8 Pi^2)) F cup F` of the modified Villain theory sums to `theta`
+times the Pfaffian of the fluxes of `n`, because `dn = 0`. So `theta` is seen
+only by the flux sectors. `VillainThetaFactor[beta, theta, dims]` gives
+`Z(beta, theta) / Z(beta, 0)`, and `VillainThetaExpectation[beta, theta, s, dims]`
+the expectation value of a Wilson operator.
+
+```wolfram
+VillainThetaFactor[0.1, Pi, {8, 8, 8, 8}]     (* 0.742615 *)
+VillainThetaDualCoupling[0.2, 1.5]            (* {0.12224, -0.916798} *)
+```
+
+With `tau = theta / (2 Pi) + 2 Pi I beta`, the partition function times
+`(2 Pi beta)^(3 V / 2)` does not change under `tau -> tau + 1` and
+`tau -> -1 / tau`, on every periodic lattice with four directions (`V` is the
+number of sites). The dependence on `theta` is an effect of the finite torus:
+on a lattice with equal sides the factor does not depend on the side length,
+and at `beta = 1` it is 1 within rounding. 't Hooft operators with the theta
+term are not there yet; they need the term that couples the connection to the
+monopole current.
+
 Framed Wilson loops follow arXiv:2303.06160: for the Poincare dual `b` of a
 curve of the dual lattice, `VillainFramedWilsonLoop[b][A]` is the cochain
 `(a cup b + b cup a) / 2 - Pi b cup_1 n`, two lines of charge 1/2 and the sheet
@@ -1269,6 +1290,7 @@ python3 reference/fourier_reference.py      # the same quantities by Fourier tra
 python3 reference/translations_reference.py # the sum over all translates of monopole sectors
 python3 reference/pairs_reference.py        # all pairs of a monopole and an antimonopole, and how dilute they are
 python3 reference/thooft_reference.py       # 't Hooft operators and the duality that exchanges them with Wilson operators
+python3 reference/theta_reference.py        # the theta term on the four-dimensional torus and SL(2, Z) (about one minute)
 ```
 
 ## Layout

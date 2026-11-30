@@ -1,6 +1,6 @@
 # Operadica 設計文書
 
-最終更新: 2026-12-01(v0.38.0)
+最終更新: 2026-12-01(v0.39.0)
 
 ## 1. 目的
 
@@ -757,7 +757,7 @@ monopole のない Villain 理論(重み `exp(−(β/2)|F|²)`、`F = δa − 2�
 (分配関数についての分解は次の項に、観測量についてはその次の項にある)。
 3 次元では、monopole の sector についての和の 1 項として、整数の双対模型(指標展開)と突き合わせて確かめた(2 つ下の項。2×2×2 と 2×2×3)。
 4 次元以上では、式の部品(G、分解の直交性)は確かめたが、期待値そのものを独立な計算と比べてはいない。
-'t Hooft loop はまだない。厳密な線形方程式なので、site の数は数百までを想定している(大きい格子では、下の `Method -> "Fourier"` を使う)。
+'t Hooft 演算子は下の項にある。厳密な線形方程式なので、site の数は数百までを想定している(大きい格子では、下の `Method -> "Fourier"` を使う)。
 
 **分配関数、厳密な双対性、monopole の sector**(`TorusSpanningTreeCount`、`CoboundaryLatticeDeterminant`、`VillainPartitionFunction`、`VillainDualCoupling`、
 `VillainDualityFactor`、`VillainMonopoleEnergy`、`VillainSectorWeight`。`reference/monopole_reference.py` で確認)
@@ -821,7 +821,7 @@ Wolfram Language のテストでは、双対性を厳密な β と 30 桁の数�
 
 成り立つ範囲と、まだないもの:周期的な立方格子に限る。τ は V−1 次の整数の行列式、E は V−1 次の厳密な線形方程式なので、site の数は数百までを想定している。
 monopole についての無限和を取る関数はない。重みは個々の配位について出るので、和の範囲は利用者が決める。
-観測量への monopole の寄与は次の項にある。't Hooft loop はまだない。
+観測量への monopole の寄与は次の項に、't Hooft 演算子はその後の項にある。
 
 **monopole の sector の上の期待値:元の Villain 模型の Wilson loop**(`VillainMonopoleFlux`、`VillainSectorExpectation`、`VillainMonopoleGasExpectation`、
 `VillainMonopolePairs`、`VillainMonopoleField`。`reference/gas_reference.py` で確認)
@@ -861,7 +861,7 @@ Wolfram Language のテストでは、参照実装の値との一致と、3×1 �
 最近接の対だけで打ち切ると、確かめられる小さい格子では monopole の補正の 3 分の 2 ほどしか出ない(2×2×2 の plaquette、β = 0.7〜1.1)。
 残りは主に、対が 2 つ並んでトーラスを貫く flux のずれが整数になる配位で、小さいトーラスに固有のものである。
 重みの大きい sector を順に尽くす関数はなく、sector の選び方は利用者の側にある。大きな体積では、離れた monopole が効くことが知られているが
-(3 次元の閉じ込め)、ここでは確かめていない。't Hooft loop、4 次元以上での独立な確認はまだない。
+(3 次元の閉じ込め)、ここでは確かめていない。4 次元以上での独立な確認はまだない('t Hooft 演算子は下の項にある)。
 
 **大きい格子のための数値版:`Method -> "Fourier"`**(`VillainLogPartitionFunction`。`reference/fourier_reference.py` で確認)
 
@@ -994,7 +994,42 @@ Wolfram Language のテストでは、厳密な結合での 25 桁の一致(2×2
 
 成り立つ範囲と、まだないもの:これは modified Villain 理論(monopole を禁じた自由場)での、厳密な双対性である。
 元の Villain 模型(monopole を足し上げる)の 't Hooft 演算子は、monopole の気体の中に置くことになり、P が小さくないところでは、上と同じく配位の生成が要る。
-θ 項や Chern–Simons 項を入れた理論での双対性(Witten 効果で Wilson 演算子と 't Hooft 演算子が混ざる)は、まだない。
+θ 項を入れた分配関数と Wilson 演算子は次の項にある。θ 項のもとでの 't Hooft 演算子(dyon)と、Chern–Simons 項を入れた理論での双対性は、まだない。
+
+**θ 項と SL(2, ℤ):4 次元のトーラス**(`VillainThetaFactor`、`VillainThetaDualCoupling`、`VillainThetaExpectation`。`reference/theta_reference.py` で確認)
+
+4 次元のゲージ理論(p = 1)に θ 項を入れる。重みは `exp(−(β/2)|F|² + iθQ)`、`Q = (1/8π²) Σ F∪F`(`VillainThetaTerm` の和)。
+
+- **monopole がなければ、θ は flux の sector にしか効かない**:`δn = 0` なので、a を含む項は全微分で、`Q = (1/2) Σ n∪n = Pf(z) = z₁₂z₃₄ − z₁₃z₂₄ + z₁₄z₂₃`
+  (z は n の類。6 つの平面を貫く flux)。Q は整数なので、θ の周期は 2π である。
+- flux の sector の和は、互いに補集合になる平面の対 (12, 34)、(13, 24)、(14, 23) ごとの積になる。`g = 2πβ`、`a = V/L_S²` として、対の和は
+
+  `P_a = Σ_(m,n) exp(−πg(a m² + n²/a) + iθ m n) = √(a/g) Σ_(m,k) exp(−πa |k + mτ|²/g)`、`τ = θ/2π + i g`
+
+  である(2 つ目は n についての Poisson の和公式)。`VillainThetaFactor[β, θ, dims]` は `Z(β, θ)/Z(β, 0) = Π P_a(θ)/P_a(0)` を返す。θ について偶で、周期 2π。
+- **SL(2, ℤ)**:2 つ目の形は格子 `ℤ + ℤτ` の上の和で、`τ → τ + 1` と `τ → −1/τ` で変わらない。Gauss 積分の部分は β^(−3(V−1)/2) に比例するので、
+
+  `Z(τ) (Im τ)^(3V/2)` が SL(2, ℤ) で不変、すなわち `Z(−1/τ) = |τ|^(3V) Z(τ)`
+
+  が、4 方向の周期的な格子のすべて(辺の長さが違ってもよい)で成り立つ。3V は plaquette の数の半分で、θ = 0 では上の双対性 `Z(β) = (2πβ)^(−3V) Z(1/(4π²β))` になる。
+  `VillainThetaDualCoupling[β, θ]` が `−1/τ` にあたる `{β′, θ′}` を返す。
+- **Witten 効果(flux について)**:2 つ目の形では、平面 S を貫く磁束 m の sector で、補集合の平面の電束 k が `θ m/2π` だけずれている。
+- Wilson 演算子:`VillainThetaExpectation[β, θ, s, dims]` は `exp(−G(s)/2β)` × flux の sector の比。完全な部分 G(s) は θ によらず、
+  θ は sector の比にだけ入る(対の和に位相 `exp(−2πi(m x_S + n x_(S の補集合)))` を入れたものの比)。θ = 0 で `VillainExpectation` になる。θ について偶。
+- **θ への依存は、有限のトーラスの効果である**:辺の長さが等しい格子では a = 1 で、比は辺の長さによらない。θ = π での値は、
+  β = 0.1 で 0.7426、β = 1/(2π) で 0.9625、β = 0.3 で 0.99983、β = 1 では丸めの範囲で 1。体積に比例する θ 依存性はない(monopole がないため)。
+  4⁴、β = 0.3 の 2×2 の Wilson loop は、θ = 0 で 0.1115986、θ = π で 0.1116050。
+
+確かめたこと:参照実装で、(a) 閉じた整数の n と有理数の a について `Σ F∪F` が Pfaffian の式になること(27 個の場。厳密)、
+(b) `Z(θ)/Z(0)` と Wilson 演算子の期待値が、定義からの計算(coboundary の正規方程式で exact な部分を除き、閉じた整数の場を「類 × 整数の cocycle」として足し、
+Q はその cocycle の cup 積から取る)と一致すること(2⁴ と 2×2×2×3、26 例、差は 10⁻¹³ 以下)、
+(c) `Z(τ)(Im τ)^(3V/2)` が `τ + 1`、`−1/τ` とその合成で変わらないこと(2⁴、2×2×2×3、3×2×4×2、4⁴、3×4×5×6 の 100 例、相対差 10⁻¹⁵)、(d) 対の和の 2 つの形の一致。
+Wolfram Language のテストでは、参照実装の値との一致、周期、辺の長さによらないこと、2×2×2×3 と 4⁴ での SL(2, ℤ)、Wilson 演算子(厳密な G と Fourier 変換の G)を確かめる。
+
+成り立つ範囲と、まだないもの:4 方向の周期的な格子の、monopole のない(modified Villain の)理論に限る。flux の sector の和は機械精度の数の直接の和である。
+**θ 項のもとでの 't Hooft 演算子はまだない**:`δn ≠ 0` では θ 項は全微分でなくなり、a と monopole の流れを結ぶ項(`VillainWittenTerm`)が残る。
+monopole が電荷 θ/2π を持つ(dyon になる)という Witten 効果の本体と、SL(2, ℤ) が Wilson 演算子と 't Hooft 演算子をどう混ぜるかは、その項を入れた Gauss 積分が要る。
+トーラス以外の多様体(交差形式が偶でないと θ の周期は 4π になる)も扱っていない。
 
 **背景場と 1-form 対称性のアノマリー**(橋の `ChernSimonsOneFormAnomalyQ` は 6 節。`reference/cech_reference.py` で確認)
 
@@ -1557,7 +1592,8 @@ c(a, b) とする。これは平面の向きの選び方で、逆に取ると `c
   すべての対の和と希薄さの目安(`VillainMonopolePairExpectation`)も 3.9 節にある。対 1 つまでの和が使えるのは monopole が希薄なときだけで、
   3 次元の大きい格子では β がかなり大きくないと希薄にならない。
   't Hooft 演算子と、Wilson 演算子と入れ替わる厳密な双対性(`VillainTHooftExpectation`、`VillainDualCochain`)も 3.9 節にある。
-  次は、θ 項を入れた理論での双対性と Witten 効果(2 次元の例は arXiv:2505.19412)、希薄でない領域のための配位の生成
+  θ 項を入れた 4 次元の分配関数と、その SL(2, ℤ)(`VillainThetaFactor`。monopole がないので、θ は flux の sector にだけ効く)も 3.9 節にある。
+  次は、θ 項のもとでの 't Hooft 演算子(dyon の loop。`VillainWittenTerm` を入れた Gauss 積分)、2 次元の例(arXiv:2505.19412)、希薄でない領域のための配位の生成
   (整数の双対模型か Villain 模型の Monte Carlo)
 - Z_N の背景場の続き:アノマリーの類と level kN² との関係は 3.9 節と 6 節にある。次は、背景場を入れた作用のゲージ変分(背景場のゲージ変換を含む)、
   ゲージ化した理論の線、`F_A∪₁F_B` のような格子に固有の項の系統的な扱い
@@ -1675,6 +1711,8 @@ operad の側の候補:
   単独の層のロードと、17 層すべてのロードも確認済み。`VillainMonopolePairExpectation` を含む。
 - v0.38.0:`wolframscript -file Scripts/RunTests.wls` で 391/391 が通過(2026-12-01、Wolfram Language 15.0.1、利用者の環境)。
   単独の層のロードと、17 層すべてのロードも確認済み。`VillainDualCochain`、`VillainTHooftExpectation` を含む。
+- v0.39.0:`wolframscript -file Scripts/RunTests.wls` で 393/393 が通過(2026-12-01、Wolfram Language 15.0.1、利用者の環境)。
+  単独の層のロードと、17 層すべてのロードも確認済み。`VillainThetaFactor`、`VillainThetaDualCoupling`、`VillainThetaExpectation` を含む。
 
 ### Python 参照実装(整数・有理数の厳密計算)
 
@@ -1783,3 +1821,5 @@ operad の側の候補:
   すべての monopole の配位の和と比べたときの 3 つの見積もりの誤差(3×3 と 4×4 の XY 模型、2×2×3、3×3×3)、16³ と 32×32 の値。実行に 20 秒ほどかかる
 - `thooft_reference.py`:双対 cochain の性質、Wilson 演算子と 't Hooft 演算子の期待値の式が、Hodge 分解を使わない直接の計算と一致すること、
   演算子を含む双対性(整数の cochain では位相なし、有理数の cochain では位相つき。2 次元から 4 次元の小さい格子)、32×32・16³・8⁴ の値。実行に 30 秒ほどかかる
+- `theta_reference.py`:4 次元のトーラスの上で `Σ F∪F` が flux の Pfaffian になること、θ 項を入れた分配関数の比と Wilson 演算子の期待値が定義からの計算と一致すること、
+  `Z(τ)(Im τ)^(3V/2)` の SL(2, ℤ) 不変性(5 つの格子、100 例)、対の和の 2 つの形(Witten 効果)。実行に 1 分ほどかかる
