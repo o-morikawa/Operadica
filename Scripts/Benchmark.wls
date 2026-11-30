@@ -3,9 +3,10 @@
 
 (* Timings of the evaluation on arrays (CochainArray), for compact U(1) link
    variables in four dimensions: the Villain field of a link configuration,
-   the admissibility test, the monopoles and the topological charge.  The
-   configuration has constant curvature with the Chern numbers zz (charge -2)
-   plus random noise, in machine numbers.
+   the admissibility test, the monopoles, the topological charge, the 2 x 2
+   Wilson loops and the Polyakov loops.  The configuration has constant
+   curvature with the Chern numbers zz (charge -2) plus random noise, in
+   machine numbers.
 
      wolframscript -file Scripts/Benchmark.wls            sides 4, 8, 12, 16
      wolframscript -file Scripts/Benchmark.wls 6 24       the given sides
@@ -83,12 +84,25 @@ measure[theta_, dims_List] :=
     Print["    admissible: ", adm, "   monopoles: ", Length[mono], "   charge: ", charge];
   ];
 
+(* the mean of the cosine of the 2 x 2 Wilson loops, and the mean Polyakov
+   loop in the direction 4 *)
+loops[theta_, dims_List] :=
+  Module[{wilson, tWilson, polyakov, tPolyakov},
+    {tWilson, wilson} = AbsoluteTiming[WilsonLoopAverage[theta, 2, 2, dims]];
+    {tPolyakov, polyakov} = AbsoluteTiming[Mean[Flatten[Exp[I PolyakovLoopAngles[theta, 4, dims]]]]];
+    Print["    Wilson loops 2 x 2 ", seconds[tWilson], " s   Polyakov loops ", seconds[tPolyakov], " s"];
+    Print["    mean cosine of the 2 x 2 loops: ", wilson, "   mean Polyakov loop: ", polyakov];
+  ];
+
 Print[];
 Print["on arrays, machine numbers"];
 Do[
   With[{dims = ConstantArray[len, 4]},
-    Print["  side ", len, "  (", len^4, " sites)"];
-    measure[machineLinks[dims], dims]
+    With[{theta = machineLinks[dims]},
+      Print["  side ", len, "  (", len^4, " sites)"];
+      measure[theta, dims];
+      loops[theta, dims]
+    ]
   ],
   {len, sides}
 ];

@@ -61,6 +61,8 @@ PeriodicCochain::usage = "PeriodicCochain[p, dims, data] is the p-cochain on the
 
 ArrayCochain::usage = "ArrayCochain[p, dims, data] is the p-cochain on the periodic lattice with side lengths dims whose values are stored in arrays: data is an Association with one key for every increasing list s of p directions, and its value is an array of dimensions dims whose entry at the position x + 1 is the value on the cell with base point x and directions s. It is a cochain expression: CochainValue, Coboundary, Cup and the other operations accept it. CochainArray produces it.";
 
+ArrayCochainQ::usage = "ArrayCochainQ[c] gives True if c is ArrayCochain[p, dims, data] with exactly one array of dimensions dims for every increasing list of p directions, and False otherwise. An ArrayCochain can be assembled directly from arrays, for example from the link angles of a simulation: ArrayCochain[1, dims, <|{1} -> array1, ..., {d} -> arrayd|>].";
+
 CochainArray::usage = "CochainArray[c, dims] evaluates the cochain expression c on all cells of the periodic lattice with side lengths dims at once and gives ArrayCochain[p, dims, data]. Coboundary, Cup, HigherCup and LocalOperation act on whole arrays by cyclic shifts, so every subexpression is evaluated once and the cost grows linearly with the number of sites. A Cochain[p, f] in c is tabulated on the base points with 0 <= x < dims and continued periodically. The entries may be exact numbers, symbolic expressions or machine numbers. The result is $Failed if c is not a homogeneous cochain expression or contains an ArrayCochain with other side lengths.";
 
 RandomCochain::usage = "RandomCochain[p, dims] is a p-cochain on the periodic lattice with random integer values. RandomCochain[p, dims, {min, max}] sets the range.";
@@ -461,6 +463,11 @@ CochainArray[c_, dims : {__Integer}] :=
       $Failed
     ]
   ];
+
+ArrayCochainQ[ArrayCochain[p_Integer, dims : {__Integer}, data_Association]] :=
+  p >= 0 && Sort[Keys[data]] === caSubsets[dims, p] &&
+    AllTrue[Values[data], Function[arr, ListQ[arr] && Dimensions[arr, Length[dims]] === dims]];
+ArrayCochainQ[_] := False;
 
 (* the sum over the top cells *)
 caTotal[ArrayCochain[p_, dims_, data_], dims_] :=

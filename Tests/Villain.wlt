@@ -2175,6 +2175,183 @@ VerificationTest[
   TestID -> "Villain-links-arrays-large"
 ]
 
+(* observables of the link variables (expected values:
+   reference/observables_reference.py).  The sum of the angles along a path:
+   around a plaquette it is the coboundary, around a 1 x 2 rectangle the sum
+   over its two plaquettes, and along a path of a pure gauge field the
+   difference of the gauge function between the end points *)
+
+VerificationTest[
+  With[{a = Cochain[1, link], lam = Cochain[0, gauge]},
+    {
+      LinkPathAngle[a, {x1, x2}, {1, 2, -1, -2}] === CochainValue[Coboundary[a], {x1, x2}, {1, 2}],
+      LinkPathAngle[a, {x1, x2, x3}, {3, 1, -3, -1}] === CochainValue[Coboundary[a], {x1, x2, x3}, {3, 1}],
+      LinkPathAngle[a, {0, 0}, {1, 1, 2}],
+      LinkPathAngle[a, {0, 0}, {-2}],
+      LinkPathAngle[a, {x1, x2}, {}],
+      LinkPathAngle[a, {x1, x2}, {1, 2, 2, -1, -2, -2}] ===
+        CochainValue[Coboundary[a], {x1, x2}, {1, 2}] + CochainValue[Coboundary[a], {x1, x2 + 1}, {1, 2}],
+      LinkPathAngle[a, {x1, x2}, {1, 2, -2, -1}],
+      LinkPathAngle[Coboundary[lam], {0, 0}, {1, 2, 2, -1}],
+      Head[LinkPathAngle[a, {0, 0}, {3}]]
+    }
+  ],
+  {
+    True,
+    True,
+    link[{0, 0}, {1}] + link[{1, 0}, {1}] + link[{2, 0}, {2}],
+    -link[{0, -1}, {2}],
+    0,
+    True,
+    0,
+    gauge[{0, 2}, {}] - gauge[{0, 0}, {}],
+    LinkPathAngle
+  },
+  TestID -> "Villain-link-path"
+]
+
+(* rectangular Wilson loops on arrays: the angles are the sums along the
+   paths (also when a side is as long as the lattice or longer), the 1 x 1
+   loops are the plaquette angles, the angles do not change under a gauge
+   transformation of the links, and they differ from the sum of the curvature
+   of the Villain field over the rectangle by multiples of 2 Pi.  With
+   constant curvature the r x t loop in the (mu, nu) plane is
+   Exp[2 Pi I r t z / (L_mu L_nu)] *)
+
+VerificationTest[
+  With[{dims = {3, 4, 5}, cube = {4, 4, 4}, zz = {{0, 1, -1}, {-1, 0, 0}, {1, 0, 0}}},
+    With[{
+        noise = Cochain[1,
+          Function[{y, s}, 2 Pi (Mod[y[[1]] + 2 y[[2]] + 3 y[[3]] + s[[1]] (1 + y[[1]] y[[2]]), 7] - 3) / 252]
+        ],
+        lam = Cochain[0, Function[{y, s}, 2 Pi Mod[2 y[[1]] + y[[2]] y[[3]] + 3 y[[2]], 11] / 3]]
+      },
+      With[{
+          theta = CochainArray[UniformFluxLinks[zz, dims] + noise + Coboundary[lam], dims],
+          bare = CochainArray[UniformFluxLinks[zz, dims] + noise, dims],
+          flat = UniformFluxLinks[zz, cube],
+          around = Function[{mu, r, nu, t},
+            Join[ConstantArray[mu, r], ConstantArray[nu, t], ConstantArray[-mu, r], ConstantArray[-nu, t]]
+          ],
+          points = Tuples[Map[Function[len, Range[0, len - 1]], dims]]
+        },
+        With[{
+            aa = VillainFromLinks[theta, dims],
+            plaq = Lookup[CochainArray[Coboundary[theta], dims][[3]], Key[{1, 2}]]
+          },
+          {
+            Map[
+              Function[c,
+                With[{w = WilsonLoopAngles[theta, {c[[1]], c[[2]]}, {c[[3]], c[[4]]}, dims]},
+                  Dimensions[w] === dims &&
+                    AllTrue[points,
+                      Function[x, Extract[w, x + 1] === LinkPathAngle[theta, x, around[c[[1]], c[[2]], c[[3]], c[[4]]]]]
+                    ]
+                ]
+              ],
+              {{1, 1, 2, 1}, {1, 2, 3, 3}, {3, 2, 1, 2}, {2, 4, 3, 1}, {1, 4, 2, 2}}
+            ],
+            {
+              WilsonLoopAngles[theta, {1, 1}, {2, 1}, dims] === plaq,
+              WilsonLoopAngles[theta, {2, 1}, {1, 1}, dims] === -plaq,
+              WilsonLoopAngles[theta, {1, 2}, {3, 3}, dims] === WilsonLoopAngles[bare, {1, 2}, {3, 3}, dims]
+            },
+            {
+              WilsonLoopAngles[theta, {1, 2}, {3, 3}, dims][[2, 3, 4]] / (2 Pi),
+              WilsonLoopAngles[theta, {1, 2}, {3, 3}, dims][[1, 1, 1]] / (2 Pi),
+              WilsonLoopAngles[theta, {2, 4}, {3, 1}, dims][[2, 3, 4]] / (2 Pi)
+            },
+            {
+              VillainAdmissibleQ[aa, dims],
+              With[{f12 = Lookup[CochainArray[VillainCurvature[aa], dims][[3]], Key[{1, 2}]]},
+                Union[
+                  Flatten[
+                    (WilsonLoopAngles[theta, {1, 2}, {2, 2}, dims] -
+                        Total[Flatten[Table[RotateLeft[f12, {i, j, 0}], {i, 0, 1}, {j, 0, 1}], 1]]) / (2 Pi)
+                  ]
+                ]
+              ]
+            },
+            {
+              WilsonLoopAverage[flat, 2, 2, cube],
+              WilsonLoopAverage[flat, 2, 4, cube],
+              WilsonLoopAverage[flat, 4, 4, cube],
+              Simplify[WilsonLoopAverage[flat, 1, 1, cube] - (1 + 2 Cos[Pi / 8]) / 3],
+              Simplify[WilsonLoopAverage[flat, 1, 2, cube] - (1 + Sqrt[2]) / 3],
+              WilsonLoopAverage[flat + Coboundary[lam], 2, 2, cube],
+              WilsonLoopAverage[Cochain[2, link], 1, 1, cube]
+            }
+          }
+        ]
+      ]
+    ]
+  ],
+  {
+    {True, True, True, True, True},
+    {True, True, True},
+    {781 / 1260, -529 / 1260, 1 / 126},
+    {True, {-1, 0}},
+    {1 / 3, -1 / 3, 1, 0, 0, 1 / 3, $Failed}
+  },
+  TestID -> "Villain-Wilson-loops"
+]
+
+(* Polyakov loops: the sums around a direction of the torus.  They do not
+   change under a gauge transformation of the links; a closed integer
+   1-cochain that winds once around the direction 2, times 2 Pi / 3, adds
+   2 Pi / 3 to the loops in that direction and changes neither the other
+   Polyakov loops nor the rectangular loops (the Z_3 1-form symmetry).  With
+   constant curvature the loops around the direction nu turn by
+   2 Pi z / L_mu from one site to the next in the direction mu *)
+
+VerificationTest[
+  With[{dims = {3, 4, 5}, cube = {4, 4, 4}, zz = {{0, 1, -1}, {-1, 0, 0}, {1, 0, 0}}},
+    With[{
+        noise = Cochain[1,
+          Function[{y, s}, 2 Pi (Mod[y[[1]] + 2 y[[2]] + 3 y[[3]] + s[[1]] (1 + y[[1]] y[[2]]), 7] - 3) / 252]
+        ],
+        lam = Cochain[0, Function[{y, s}, 2 Pi Mod[2 y[[1]] + y[[2]] y[[3]] + 3 y[[2]], 11] / 3]],
+        wall = Cochain[1, Function[{y, s}, Boole[s === {2} && y[[2]] === 0]]]
+      },
+      With[{
+          theta = CochainArray[UniformFluxLinks[zz, dims] + noise + Coboundary[lam], dims],
+          bare = CochainArray[UniformFluxLinks[zz, dims] + noise, dims],
+          points = Tuples[Map[Function[len, Range[0, len - 1]], dims]]
+        },
+        With[{pol = PolyakovLoopAngles[theta, 2, dims], shifted = theta + (2 Pi / 3) wall},
+          {
+            Dimensions[pol],
+            pol / (2 Pi),
+            AllTrue[points, Function[x, Extract[pol, Delete[x, 2] + 1] === LinkPathAngle[theta, x, {2, 2, 2, 2}]]],
+            pol === PolyakovLoopAngles[bare, 2, dims],
+            {
+              PolyakovLoopAngles[shifted, 2, dims] - pol === ConstantArray[2 Pi / 3, {3, 5}],
+              PolyakovLoopAngles[shifted, 1, dims] === PolyakovLoopAngles[theta, 1, dims],
+              WilsonLoopAngles[shifted, {2, 2}, {3, 2}, dims] === WilsonLoopAngles[theta, {2, 2}, {3, 2}, dims]
+            },
+            Mod[PolyakovLoopAngles[UniformFluxLinks[zz, cube], 2, cube] / (2 Pi), 1],
+            Mod[PolyakovLoopAngles[UniformFluxLinks[zz, cube], 1, cube] / (2 Pi), 1]
+          }
+        ]
+      ]
+    ]
+  ],
+  {
+    {3, 5},
+    {
+      {1 / 252, -1 / 252, -1 / 84, 1 / 126, 0},
+      {20 / 63, 85 / 252, 83 / 252, 22 / 63, 43 / 126},
+      {83 / 126, 19 / 28, 9 / 14, 29 / 42, 55 / 84}
+    },
+    True,
+    True,
+    {True, True, True},
+    {{0, 0, 0, 0}, {1 / 4, 1 / 4, 1 / 4, 1 / 4}, {1 / 2, 1 / 2, 1 / 2, 1 / 2}, {3 / 4, 3 / 4, 3 / 4, 3 / 4}},
+    {{0, 1 / 4, 1 / 2, 3 / 4}, {3 / 4, 0, 1 / 4, 1 / 2}, {1 / 2, 3 / 4, 0, 1 / 4}, {1 / 4, 1 / 2, 3 / 4, 0}}
+  },
+  TestID -> "Villain-Polyakov-loops"
+]
+
 (* ---------------------------------------------------------------------- *)
 (* background fields of the 1-form symmetry                               *)
 (* ---------------------------------------------------------------------- *)

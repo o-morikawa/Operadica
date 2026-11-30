@@ -1,6 +1,6 @@
 # Operadica 設計文書
 
-最終更新: 2026-11-30(v0.29.0)
+最終更新: 2026-11-30(v0.30.0)
 
 ## 1. 目的
 
@@ -51,7 +51,7 @@ operad の標準的な理論を、Mathematica 上で実際に計算しながら�
 | 格子ゲージ理論 | ``Operadica`Lattice` `` | なし | cochain、δ、∪、∪ᵢ、局所的な多重線形演算、周期的な格子の上の配列での評価 |
 | 格子ゲージ理論 | ``Operadica`Gauge` `` | Lattice | 多重線形展開、ゲージ変分、作用 |
 | 格子ゲージ理論 | ``Operadica`Simplicial` `` | Lattice | 同じ cochain の式を単体の上で評価する:Steenrod の ∪ᵢ |
-| 格子ゲージ理論 | ``Operadica`Villain` `` | Lattice | modified Villain 形式の U(1) ゲージ場、differential cochain、Deligne–Beilinson 積、BF・Chern–Simons の作用、θ 項、奇数 level の障害とそれを消す符号(Grassmann 積分)、framing のある Wilson loop、Čech–de Rham の形と星積(arXiv:2601.15939 との照合) |
+| 格子ゲージ理論 | ``Operadica`Villain` `` | Lattice | modified Villain 形式の U(1) ゲージ場、differential cochain、Deligne–Beilinson 積、BF・Chern–Simons の作用、θ 項、奇数 level の障害とそれを消す符号(Grassmann 積分)、framing のある Wilson loop、Čech–de Rham の形と星積(arXiv:2601.15939 との照合)、コンパクトな link 変数からの Villain 場とその観測量(位相電荷、Chern–Simons の位相、Wilson loop、Polyakov loop) |
 | 橋 | ``Operadica`EInfinity` `` | Graded, BarrattEccles, Lattice | 格子 cochain への E∞ operad の作用:∪ᵢ とその間のホモトピー |
 | 橋 | ``Operadica`Bridge` `` | Trees, Operads, LittleCubes, Loops, Graded, Presented, BarrattEccles, BarConstruction, Lattice, Simplicial, Villain, EnCategories | 層をつなぐ主張 |
 
@@ -360,6 +360,8 @@ braid 群の作用:右に寄せた積 `a₁(a₂(a₃…))` の上で、生成�
   - 成分は厳密な数、記号、機械精度の数のどれでもよい。式の中の `Cochain[p, f]` は基点 `0 ≤ x < dims` で表にして、周期的に延ばす。
   - 確かめていること:辺の長さが等しくない格子(2×3、2×3×4、3×2×2、2×3×2×3)で、すべての次数の δ、∪、∪ᵢ と、
     項を乱数で決めた `LocalOperation`(arity 2 と 3)が、cell ごとの値と一致する。
+  - `ArrayCochain` は配列から直接組み立ててもよい(シミュレーションの link の角度など)。形が正しいか(方向の組ごとに 1 つ、大きさ dims の配列)は
+    `ArrayCochainQ` で確かめられる。
   - 配列は数値を入れたあとの評価のためのもので、記号的な操作(`CochainExpand`、`GaugeVariation`)は `ArrayCochain` に対応していない。
     恒等式の証明(`CochainZeroQ` の記号的な基点での検査)は、これまでどおり式の上で行う。
 - `CochainExpand` で多重線形に展開し(δ² = 0 を使う)、`GaugeVariation` でゲージ変分を出し、
@@ -656,8 +658,31 @@ Wilson 流の格子ゲージ理論の配位(link の角度 θ、link 変数は `
 - 値は cell ごとの計算と一致する(3×3×3 の上の配位で、場の値、monopole の一覧、位相)。
 - 6⁴ の格子の admissible な配位で、位相電荷が Chern 数の Pfaffian(−2)になる。6³ の格子で、Chern–Simons の位相が link のゲージ変換で不変である
   (符号は −1 から 1 に変わる)。どちらも厳密な数での計算である。
-- 機械精度の数の配列でも同じ関数が使える。実行時間は `Scripts/Benchmark.wls` で測る(4 次元で辺の長さ 4、8、12、16。この文書を書いた時点では未計測)。
+- 機械精度の数の配列でも同じ関数が使える。`Scripts/Benchmark.wls` での計測(2026-11-30、Wolfram Language 15.0.1、ARM の Mac。4 次元で、
+  場を作る・admissibility・monopole・位相電荷の合計):辺の長さ 4 で 0.007 秒、8 で 0.08 秒、12 で 0.37 秒、16(65536 site)で 1.1 秒。
+  site の数にほぼ比例する。位相電荷は機械精度の数でも −2 になる(ずれは丸めの範囲)。辺の長さ 4 の厳密な数では、配列で 0.023 秒、cell ごとで 0.18 秒。
 - 奇数 level の符号(`GuWenGrassmannSign`)と `THooftFlux` は、`ArrayCochain` を受け取るが、cell ごとの評価のままである。
+
+**link 配位の観測量**(`LinkPathAngle`、`WilsonLoopAngles`、`WilsonLoopAverage`、`PolyakovLoopAngles`。`reference/observables_reference.py` で確認)
+
+- `LinkPathAngle[θ, x, 歩の列]`:site x から出る道に沿った角度の和。歩 μ は link (y; μ) の角度を足して y + μ̂ へ進み、歩 −μ は link (y − μ̂; μ) の角度を引いて戻る。
+  閉じた道では `exp(i × 和)` が Wilson loop で、和そのものが link のゲージ変換で変わらない。一般の cochain では記号的な式になり、
+  plaquette の周りでは `δθ` の値、1×2 の長方形の周りでは 2 つの plaquette の値の和である。
+- `WilsonLoopAngles[θ, {μ, r}, {ν, t}, dims]`:r×t の長方形(μ 方向に r 歩、ν 方向に t 歩、戻る)の loop の角度を、すべての基点について配列で返す。
+  link の配列を回して足すだけで、辺が格子の長さ以上でもよい。1×1 は plaquette の角度(μ < ν なら `δθ` の値)。
+- **Stokes**:`A = VillainFromLinks[θ]` について、loop の角度と、長方形の上の曲率 F の和の差は 2π の整数倍である
+  (長方形の中の n の和と、link の取り直しの整数)。Wilson loop は `exp(i Σ F)` で、整数の場 n は現れない。
+- `WilsonLoopAverage[θ, r, t, dims]`:すべての基点、すべての面、2 通りの形(r×t と t×r)についての cos の平均。1 つの配位の Wilson loop の実部である。
+  `r = t = 1` は plaquette の平均で、Wilson 作用は `β × (plaquette の数) × (1 − 平均)` になる。
+- `PolyakovLoopAngles[θ, μ, dims]`:方向 μ に格子を一周する直線に沿った和。隣り合う 2 本の差は、その間の plaquette の角度の和である。
+- **1-form 対称性**:方向 ν に 1 回巻く閉じた整数 1-cochain w について `θ → θ + (2π/k) w` とすると、方向 ν の Polyakov loop の角度に 2π/k が足され、
+  ほかの方向の Polyakov loop と長方形の loop は変わらない。Chern–Simons の位相を変えない変換(上の Z_k)が、巻きついた線には位相として働く。
+- **一様な flux**:(μ, ν) 面の r×t の loop は `exp(2πi r t z_μν/(L_μ L_ν))`。方向 ν の Polyakov loop は、μ 方向に 1 つ進むごとに `2π z_μν/L_μ` だけ回る。
+  4×4×4 で z₁₂ = 1、z₁₃ = −1、z₂₃ = 0 のとき、cos の平均は 2×2 で 1/3、2×4 で −1/3、4×4 で 1。
+
+確かめたのは、3×4、3×4×5、2×3×2×3 のトーラスの上の乱数の配位(道に沿った和との一致、ゲージ不変性、Stokes、Polyakov loop の差と 1-form 対称性)と、
+一様な flux(4³、3×4×5、3⁴)である。ここにあるのは 1 つの配位の上の値で、配位の集まりの上の平均(期待値、Creutz 比、誤差)は利用者の側で取る。
+相関関数(Polyakov loop の 2 点関数など)と、双対格子の上の 't Hooft loop はまだない。
 
 **背景場と 1-form 対称性のアノマリー**(橋の `ChernSimonsOneFormAnomalyQ` は 6 節。`reference/cech_reference.py` で確認)
 
@@ -1209,8 +1234,8 @@ c(a, b) とする。これは平面の向きの選び方で、逆に取ると `c
   星積の積分が level 2 の Chern–Simons の作用に等しいこと、同論文の cycle・積・半整数の積分・(13.1) との照合は 3.9 節にある。
   次は、逆向きの写像(一般の 3 つ組から Villain 場へ)、同論文の cycle と全順序の積に合わせた符号 z、Hodge 分解と経路積分(同論文の 8〜11 節)
 - 格子ゲージ理論への橋:U(1) の link 変数から Villain 場を作ること、admissibility、4 次元の位相電荷、3 次元の Chern–Simons の位相は 3.9 節にある。
-  cochain の式を配列の上で評価すること(`CochainArray`)は 3.8 節にある。
-  次は、実行時間の計測と機械精度の配列での最適化、Wilson loop などの観測量を link 配位から直接読む関数、
+  cochain の式を配列の上で評価すること(`CochainArray`)は 3.8 節にある。Wilson loop と Polyakov loop を link 配位から読むこと、
+  実行時間(4 次元の 16⁴ で約 1 秒)も 3.9 節にある。次は、相関関数と 't Hooft loop、配位の集まりの上の平均を取る枠組み、
   monopole を許す元の Villain 形式と Poisson 和による双対性、Lüscher の位相電荷との符号・規格化の照合、SU(N) の位相電荷の構成との比較
 - Z_N の背景場の続き:アノマリーの類と level kN² との関係は 3.9 節と 6 節にある。次は、背景場を入れた作用のゲージ変分(背景場のゲージ変換を含む)、
   ゲージ化した理論の線、`F_A∪₁F_B` のような格子に固有の項の系統的な扱い
@@ -1303,6 +1328,8 @@ operad の側の候補:
   単独の層のロードと、17 層すべてのロードも確認済み。`VillainFromLinks`、`VillainAdmissibleQ`、`VillainMonopoles`、`UniformFluxLinks`、`VillainChernSimonsPhase` を含む。
 - v0.29.0:`wolframscript -file Scripts/RunTests.wls` で 370/370 が通過(2026-11-30、Wolfram Language 15.0.1、利用者の環境)。
   単独の層のロードと、17 層すべてのロードも確認済み。`CochainArray`、`ArrayCochain` と、`VillainFromLinks`・`VillainAdmissibleQ`・`VillainMonopoles` の配列の形を含む。
+- v0.30.0:`wolframscript -file Scripts/RunTests.wls` で 374/374 が通過(2026-11-30、Wolfram Language 15.0.1、利用者の環境)。
+  単独の層のロードと、17 層すべてのロードも確認済み。`LinkPathAngle`、`WilsonLoopAngles`、`WilsonLoopAverage`、`PolyakovLoopAngles`、`ArrayCochainQ` を含む。
 
 ### Python 参照実装(整数・有理数の厳密計算)
 
@@ -1387,3 +1414,6 @@ operad の側の候補:
 - `array_reference.py`:配列の上の δ、∪、∪ᵢ(配列を 1 つ回すことが x + μ̂ での値)が `cubical_reference.py` の cell ごとの式と一致すること
   (2×3、2×3×4、3×2×2、2×3×2×3 のすべての次数)、項を乱数で決めた局所的な演算(arity 2 と 3)、link の角度から作る Villain 場・admissibility・monopole が
   `links_reference.py` と一致すること(3×3×3、3×4×5、3⁴)、6⁴ の位相電荷が Pfaffian であること、6³ の Chern–Simons の位相がゲージ不変であること
+- `observables_reference.py`:長方形の loop の角度(配列)が道に沿った和と一致すること(辺が格子の長さ以上の場合を含む)、閉じた道のゲージ不変性、
+  loop の角度と曲率の和の差が整数であること(Stokes)、Polyakov loop とその差、Z_k の 1-form 対称性(3×4、3×4×5、2×3×2×3)、
+  一様な flux の loop が `exp(2πi r t z/(L L))` であること(4³、3×4×5、3⁴)

@@ -874,3 +874,37 @@ VerificationTest[
   },
   TestID -> "Lattice-array-local-operation"
 ]
+
+(* an ArrayCochain assembled by hand, and the test of its shape *)
+
+VerificationTest[
+  With[{dims = {2, 3}},
+    With[{
+        links = ArrayCochain[1, dims, <|{1} -> {{1, 2, 3}, {4, 5, 6}}, {2} -> {{0, 1, 0}, {-1, 0, 2}}|>]
+      },
+      {
+        ArrayCochainQ[links],
+        ArrayCochainQ[CochainArray[Coboundary[links], dims]],
+        CochainArray[Coboundary[links], dims][[3]],
+        CochainValue[links, {1, 2}, {1}],
+        ArrayCochainQ[ArrayCochain[1, dims, <|{2} -> {{0, 1, 0}, {-1, 0, 2}}, {1} -> {{1, 2, 3}, {4, 5, 6}}|>]],
+        ArrayCochainQ[ArrayCochain[1, dims, <|{1} -> {{1, 2, 3}, {4, 5, 6}}|>]],
+        ArrayCochainQ[ArrayCochain[1, dims, <|{1} -> {{1, 2, 3}, {4, 5, 6}}, {2} -> {{0, 1}, {-1, 0}}|>]],
+        ArrayCochainQ[ArrayCochain[2, dims, <|{1} -> {{1, 2, 3}, {4, 5, 6}}, {2} -> {{0, 1, 0}, {-1, 0, 2}}|>]],
+        ArrayCochainQ[Cochain[1, f]]
+      }
+    ]
+  ],
+  {
+    True,
+    True,
+    <|{1, 2} -> {{-2, -2, 4}, {0, 0, 0}}|>,
+    6,
+    True,
+    False,
+    False,
+    False,
+    False
+  },
+  TestID -> "Lattice-array-cochain-q"
+]

@@ -433,6 +433,31 @@ CochainIntegrate[VillainThetaTerm[1][A], dims]            (* -2 *)
 ```
 
 `Scripts/Benchmark.wls` prints timings for sides 4 to 16 in four dimensions.
+With machine numbers, on an ARM Mac with Wolfram Language 15.0.1, the field,
+the admissibility test, the monopoles and the charge of a 16^4 lattice take
+about one second together, and the time grows linearly with the number of
+sites.
+
+Wilson loops and Polyakov loops are read off the same angles.
+`WilsonLoopAngles[theta, {mu, r}, {nu, t}, dims]` is the array of the angles
+of the `r x t` rectangular loops at all base points,
+`WilsonLoopAverage[theta, r, t, dims]` the mean of their cosines over all base
+points and planes (the mean plaquette for `r = t = 1`),
+`PolyakovLoopAngles[theta, mu, dims]` the angles of the straight loops around
+the direction `mu`, and `LinkPathAngle[theta, x, steps]` the sum along any
+lattice path. The angle of a rectangular loop differs from the sum of the
+curvature of the Villain field over the rectangle by a multiple of `2 Pi`.
+
+```wolfram
+dims = {4, 4, 4};  z3 = {{0, 1, -1}, {-1, 0, 0}, {1, 0, 0}};
+theta = UniformFluxLinks[z3, dims];
+WilsonLoopAverage[theta, 2, 2, dims]                             (* 1/3 *)
+Mod[PolyakovLoopAngles[theta, 2, dims] / (2 Pi), 1][[All, 1]]    (* {0, 1/4, 1/2, 3/4} *)
+LinkPathAngle[Cochain[1, A], {x1, x2}, {1, 2, -1, -2}]           (* around a plaquette: the value of Coboundary *)
+```
+
+These are values on one configuration; averages over an ensemble are left to
+the user.
 
 Framed Wilson loops follow arXiv:2303.06160: for the Poincare dual `b` of a
 curve of the dual lattice, `VillainFramedWilsonLoop[b][A]` is the cochain
@@ -1071,6 +1096,7 @@ python3 reference/kuhn_reference.py         # the triangulation of the dual latt
 python3 reference/latticedb_reference.py    # the formulas of arXiv:2601.15939 as they stand, against the construction here
 python3 reference/links_reference.py        # from compact U(1) link variables to Villain fields
 python3 reference/array_reference.py        # cochain operations on arrays against the cell-by-cell formulas
+python3 reference/observables_reference.py  # Wilson loops, Polyakov loops and paths of link variables
 ```
 
 ## Layout

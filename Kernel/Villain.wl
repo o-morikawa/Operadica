@@ -279,6 +279,14 @@ VillainMonopoles::usage = "VillainMonopoles[A, dims] lists the 3-cells of the pe
 
 UniformFluxLinks::usage = "UniformFluxLinks[z, {L1, ..., Ld}] gives link angles (a 1-cochain) on the periodic lattice with the plaquette angle 2 Pi z[[mu, nu]] / (L_mu L_nu) modulo 2 Pi in every (mu, nu) plane, for an antisymmetric integer matrix z: a field of constant curvature with the first Chern numbers z. The flux n of VillainFromLinks[UniformFluxLinks[z, dims], dims] has THooftFlux[n, dims] equal to -z.";
 
+LinkPathAngle::usage = "LinkPathAngle[theta, x, {s1, s2, ...}] gives the sum of the link angles theta (a 1-cochain) along the lattice path that starts at the site x and makes the steps s1, s2, ...: a step mu goes from y to y + e_mu and adds the angle of the link (y; mu), a step -mu goes from y to y - e_mu and subtracts the angle of the link (y - e_mu; mu). For a closed path, Exp[I LinkPathAngle[...]] is the Wilson loop, and the angle does not change under gauge transformations of the links. With a generic cochain the result is symbolic: around a plaquette it is the value of Coboundary[theta]. The coordinates are not reduced, so on a periodic lattice theta has to be periodic (PeriodicCochain, ArrayCochain, UniformFluxLinks).";
+
+WilsonLoopAngles::usage = "WilsonLoopAngles[theta, {mu, r}, {nu, t}, dims] gives the array of the angles of the r x t rectangular Wilson loops of the link angles theta on the periodic lattice with side lengths dims: the entry at the position x + 1 is the sum of the angles along the path from x with r steps in the direction mu, t steps in the direction nu, r steps back and t steps back. It is computed on arrays (theta is evaluated with CochainArray if it is not an ArrayCochain). The 1 x 1 loops are the plaquette angles: the values of Coboundary[theta] for mu < nu. For A = VillainFromLinks[theta, dims] the angle of a loop differs from the sum of the curvature of A over the rectangle by an integer multiple of 2 Pi.";
+
+WilsonLoopAverage::usage = "WilsonLoopAverage[theta, r, t, dims] gives the mean of the cosine of the angles of the r x t rectangular Wilson loops of the link angles theta on the periodic lattice with side lengths dims, over all base points, all planes and both shapes (r along the first direction of the plane, and t along it): the real part of the Wilson loop of one configuration. WilsonLoopAverage[theta, 1, 1, dims] is the mean plaquette. With exact angles the result is exact, and can be a long sum of cosines; apply N to the angles for numbers.";
+
+PolyakovLoopAngles::usage = "PolyakovLoopAngles[theta, mu, dims] gives the array of the angles of the Polyakov loops in the direction mu of the link angles theta on the periodic lattice with side lengths dims: the sums of the angles of the L_mu links of the straight closed lines in the direction mu. The array has the dimensions dims without the entry mu; its position is the base point without the coordinate mu, plus 1. The angles do not change under gauge transformations of the links, and adding (2 Pi / k) w to theta, for a closed integer 1-cochain w that winds once around the direction mu, adds 2 Pi / k to them (the Z_k 1-form symmetry).";
+
 VillainChernSimonsPhase::usage = "VillainChernSimonsPhase[k, {L1, L2, L3}, {h1, h2, h3}][A] gives, modulo 1, the phase of the Chern-Simons weight at level k of the flat Villain field A = VillainField[a, n] on the periodic lattice: the sum of VillainChernSimons[k] / (2 Pi), plus 1/2 if k is odd and GuWenGrassmannSign[dims, {h1, h2, h3}][n] is -1 (h_rho is 1 for periodic and -1 for antiperiodic fermions in the direction rho). It does not change under VillainGaugeTransform and VillainLargeGaugeTransform, so for A = VillainFromLinks[theta, dims] with admissible theta it is a function of the link variables, and it does not change when (2 Pi / k) w is added to the angles, for a closed integer 1-cochain w. VillainChernSimonsPhase[k, dims][A] for even k needs no boundary conditions. The result is $Failed if the flux of A is not closed.";
 
 StaggeredMomentumCount::usage = "StaggeredMomentumCount[{L1, ..., Ld}] gives the number of momenta p on the periodic lattice with sides L1, ..., Ld whose components add up to Pi modulo 2 Pi: L1 ... Ld / lcm(L1, ..., Ld) if the lcm is even, and 0 if all sides are odd.";
@@ -1214,6 +1222,77 @@ VillainChernSimonsPhase[k_Integer, dims : {_Integer, _Integer, _Integer}, hol : 
 
 VillainChernSimonsPhase[k_Integer?EvenQ, dims : {_Integer, _Integer, _Integer}][aa_VillainField] :=
   VillainChernSimonsPhase[k, dims, {1, 1, 1}][aa];
+
+
+(* ---------------------------------------------------------------------- *)
+(* observables of the link variables: paths, Wilson loops, Polyakov loops *)
+(* (checked in reference/observables_reference.py)                        *)
+(* ---------------------------------------------------------------------- *)
+
+(* the sum along a path: the state is {sum so far, site} *)
+LinkPathAngle[theta_, x_List, steps : {___Integer}] /;
+    AllTrue[steps, Function[st, 1 <= Abs[st] <= Length[x]]] :=
+  First[
+    Fold[
+      Function[{state, st},
+        With[{y = state[[2]], unit = UnitVector[Length[x], Abs[st]]},
+          If[st > 0,
+            {state[[1]] + CochainValue[theta, y, {Abs[st]}], y + unit},
+            {state[[1]] - CochainValue[theta, y - unit, {Abs[st]}], y - unit}
+          ]
+        ]
+      ],
+      {0, x},
+      steps
+    ]
+  ];
+
+(* the arrays of the link angles, direction -> array *)
+vlLinkArrays[theta_, dims_List] :=
+  With[{links = CochainArray[theta, dims]},
+    If[ArrayCochainQ[links] && CochainDegree[links] === 1, vlData[links], $Failed]
+  ];
+
+(* the sums over r consecutive links in the direction mu, from every site *)
+vlLine[arr_, len_Integer, mu_Integer, r_Integer] :=
+  Total[Table[RotateLeft[arr, j * UnitVector[len, mu]], {j, 0, r - 1}]];
+
+WilsonLoopAngles[theta_, {mu_Integer, r_Integer?Positive}, {nu_Integer, t_Integer?Positive}, dims : {__Integer}] /;
+    mu =!= nu && 1 <= mu <= Length[dims] && 1 <= nu <= Length[dims] :=
+  With[{data = vlLinkArrays[theta, dims], len = Length[dims]},
+    If[data === $Failed,
+      $Failed,
+      With[{
+          lm = vlLine[Lookup[data, Key[{mu}]], len, mu, r],
+          ln = vlLine[Lookup[data, Key[{nu}]], len, nu, t]
+        },
+        lm + RotateLeft[ln, r * UnitVector[len, mu]] - RotateLeft[lm, t * UnitVector[len, nu]] - ln
+      ]
+    ]
+  ];
+
+WilsonLoopAverage[theta_, r_Integer?Positive, t_Integer?Positive, dims : {__Integer}] /; Length[dims] >= 2 :=
+  With[{links = CochainArray[theta, dims]},
+    If[! ArrayCochainQ[links] || CochainDegree[links] =!= 1,
+      $Failed,
+      Mean[
+        Flatten[
+          Table[
+            {
+              Cos[WilsonLoopAngles[links, {mu, r}, {nu, t}, dims]],
+              Cos[WilsonLoopAngles[links, {mu, t}, {nu, r}, dims]]
+            },
+            {mu, 1, Length[dims] - 1}, {nu, mu + 1, Length[dims]}
+          ]
+        ]
+      ]
+    ]
+  ];
+
+PolyakovLoopAngles[theta_, mu_Integer, dims : {__Integer}] /; 1 <= mu <= Length[dims] :=
+  With[{data = vlLinkArrays[theta, dims]},
+    If[data === $Failed, $Failed, Total[Lookup[data, Key[{mu}]], {mu}]]
+  ];
 
 End[];
 
