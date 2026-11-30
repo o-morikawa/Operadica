@@ -311,3 +311,50 @@ VerificationTest[
   {0, 0, 0, 2, 0},
   TestID -> "EInfinity-Hirsch-homotopy-components"
 ]
+
+(* the operations of the E-infinity operad are local operations, and
+   CochainArray evaluates them on all cells of a periodic lattice at once:
+   the Hirsch homotopy (arity 3) and the cup-i products, on a lattice with
+   unequal sides.  The values are those of CochainValue *)
+
+VerificationTest[
+  With[{dims = {2, 3, 4}},
+    With[{
+        field = Function[{p, f},
+          PeriodicCochain[p, dims,
+            Association[Map[Function[c, {c[[1]], c[[2]]} -> f[c[[1]], c[[2]]]], LCells[dims, p]]]
+          ]
+        ]
+      },
+      With[{
+          aa = field[1, Function[{y, s}, Mod[y[[1]] y[[2]] + 2 y[[3]] + s[[1]] (1 + y[[2]]) + y[[1]], 7] - 3]],
+          bb = field[1, Function[{y, s}, Mod[2 y[[1]] + y[[2]] y[[3]] + s[[1]]^2 + s[[1]] y[[3]], 5] - 2]],
+          cc = field[2,
+            Function[{y, s}, Mod[y[[1]] + y[[2]] + y[[3]] y[[1]] + s[[1]] + 2 s[[2]] + s[[2]] y[[2]], 6] - 2]
+          ],
+          agree = Function[u,
+            With[{arr = CochainArray[u, dims]},
+              Head[arr] === ArrayCochain &&
+                AllTrue[LCells[dims, CochainDegree[u]],
+                  Function[c, CochainValue[arr, c[[1]], c[[2]]] === CochainValue[u, c[[1]], c[[2]]]]
+                ]
+            ]
+          ]
+        },
+        {
+          agree[HirschHomotopy[aa, bb, cc]],
+          agree[HirschHomotopy[aa, cc, cc]],
+          agree[HirschHomotopy[cc, aa, cc]],
+          agree[Coboundary[HirschHomotopy[aa, bb, cc]]],
+          agree[EInfinityOperation[HigherCupElement[2]][cc, cc]],
+          CochainArray[EInfinityOperation[HigherCupElement[1]][aa, cc], dims] ===
+            CochainArray[-HigherCup[1][aa, cc], dims],
+          CochainIntegrate[CochainArray[HirschHomotopy[aa, cc, cc], dims], dims] ===
+            CochainIntegrate[HirschHomotopy[aa, cc, cc], dims]
+        }
+      ]
+    ]
+  ],
+  {True, True, True, True, True, True, True},
+  TestID -> "EInfinity-array-operations"
+]

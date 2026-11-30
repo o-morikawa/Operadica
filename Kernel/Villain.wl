@@ -271,7 +271,7 @@ LatticeDBStarIntegral::usage = "LatticeDBStarIntegral[{conn1, lam1, nn1}, {conn2
 
 CechDeRhamHalfIntegral::usage = "CechDeRhamHalfIntegral[{conn1, lam1, nn1}, {conn2, lam2, nn2}, {L1, L2, L3}] gives half of (the totals of CechDeRhamStarIntegral in the two orders plus CechDeRhamCupOnePairing[nn1, nn2, dims]): the half-integer integral of arXiv:2601.15939, eq. (7.53). It is defined modulo 1: it changes by an integer under CechDeRhamGaugeTransform of either factor, while half of the two totals alone changes by half-integers. For a cocycle with itself it is the total of CechDeRhamStarIntegral modulo 1. CechDeRhamHalfIntegral[A, B, dims] for flat Villain fields is, modulo 1, the total of CechDeRhamStarIntegral[B, A, dims] minus the sum of HigherCup[1][VillainCurvature[A], VillainCurvature[B]] / (2 (2 Pi)^2). For B with the connection 0 and the flux -b it is the sum of VillainFramedWilsonLoop[b][A] / (2 Pi) modulo 1: the framed Wilson line of that paper is the framed Wilson loop of arXiv:2303.06160.";
 
-VillainFromLinks::usage = "VillainFromLinks[theta, {L1, ..., Ld}] gives the Villain field of the compact U(1) link variables Exp[I theta], for a 1-cochain theta of real angles on the periodic lattice: VillainField[a, n] with a the angles reduced to the interval from -Pi (included) to Pi, and n the integer 2-cochain for which Coboundary[a] - 2 Pi n is the plaquette angle reduced to the same interval. Both are tabulated as PeriodicCochain. A gauge transformation of the links, theta + Coboundary[lam], gives the Villain field transformed by VillainGaugeTransform with lam and by VillainLargeGaugeTransform with the integers of the reduction, with the same curvature.";
+VillainFromLinks::usage = "VillainFromLinks[theta, {L1, ..., Ld}] gives the Villain field of the compact U(1) link variables Exp[I theta], for a 1-cochain theta of real angles on the periodic lattice: VillainField[a, n] with a the angles reduced to the interval from -Pi (included) to Pi, and n the integer 2-cochain for which Coboundary[a] - 2 Pi n is the plaquette angle reduced to the same interval. Both are tabulated as PeriodicCochain; if theta is an ArrayCochain (see CochainArray), both are computed on arrays and given as ArrayCochain, which is the form for large lattices. A gauge transformation of the links, theta + Coboundary[lam], gives the Villain field transformed by VillainGaugeTransform with lam and by VillainLargeGaugeTransform with the integers of the reduction, with the same curvature.";
 
 VillainAdmissibleQ::usage = "VillainAdmissibleQ[A, dims] gives True if the curvature of the Villain field A is smaller than Pi / 3 in absolute value on every plaquette of the periodic lattice. Then the flux of A = VillainFromLinks[theta, dims] is closed (no monopoles): the sum of the six plaquette angles of a cube is a multiple of 2 Pi and smaller than 2 Pi in absolute value. VillainAdmissibleQ[A, dims, bound] uses another bound.";
 
@@ -1119,6 +1119,20 @@ vlTable[p_Integer, dims_List, f_] :=
 (* the integer nearest to an angle over 2 Pi (half-integers are rounded up) *)
 vlTurns[angle_] := Floor[angle / (2 Pi) + 1 / 2];
 
+(* the same on arrays *)
+vlData[ArrayCochain[_, _, data_]] := data;
+
+VillainFromLinks[ArrayCochain[1, dims_List, data_Association], dims_List] :=
+  With[{a = ArrayCochain[1, dims, Map[Function[arr, arr - 2 Pi vlTurns[arr]], data]]},
+    VillainField[
+      a,
+      ArrayCochain[2, dims, Map[vlTurns, vlData[CochainArray[Coboundary[a], dims]]]]
+    ]
+  ];
+
+(* an ArrayCochain of another degree or with other side lengths *)
+VillainFromLinks[_ArrayCochain, _] := $Failed;
+
 VillainFromLinks[theta_, dims : {__Integer}] :=
   With[{
       a = vlTable[1, dims,
@@ -1132,9 +1146,35 @@ VillainFromLinks[theta_, dims : {__Integer}] :=
 
 VillainAdmissibleQ[aa_VillainField, dims : {__Integer}] := VillainAdmissibleQ[aa, dims, Pi / 3];
 
+VillainAdmissibleQ[aa : VillainField[_ArrayCochain, _ArrayCochain], dims : {__Integer}, bound_] :=
+  With[{curv = CochainArray[VillainCurvature[aa], dims]},
+    If[Head[curv] === ArrayCochain, Max[Abs[Values[vlData[curv]]]] < bound, $Failed]
+  ];
+
 VillainAdmissibleQ[aa_VillainField, dims : {__Integer}, bound_] :=
   With[{curv = VillainCurvature[aa]},
     AllTrue[LCells[dims, 2], Function[c, Abs[CochainValue[curv, c[[1]], c[[2]]]] < bound]]
+  ];
+
+VillainMonopoles[VillainField[_, n_ArrayCochain], dims : {__Integer}] :=
+  With[{dn = CochainArray[Coboundary[n], dims]},
+    If[Head[dn] === ArrayCochain,
+      Sort[
+        Flatten[
+          KeyValueMap[
+            Function[{s, arr},
+              Map[
+                Function[pos, {pos - 1, s} -> Extract[arr, pos]],
+                Position[arr, Except[0], {Length[dims]}, Heads -> False]
+              ]
+            ],
+            vlData[dn]
+          ],
+          1
+        ]
+      ],
+      $Failed
+    ]
   ];
 
 VillainMonopoles[VillainField[a_, n_], dims : {__Integer}] :=

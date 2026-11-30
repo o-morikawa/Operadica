@@ -13,6 +13,8 @@
 (*      HigherCup[i][a, b]     higher cup product                         *)
 (*      sums and scalar multiples                                         *)
 (*  and stays symbolic until CochainValue evaluates it on a cell.         *)
+(*  On a periodic lattice CochainArray evaluates it on all cells at once, *)
+(*  on arrays (ArrayCochain).                                             *)
 (*                                                                        *)
 (*  Conventions (checked in reference/cubical_reference.py):              *)
 (*                                                                        *)
@@ -45,7 +47,7 @@ HigherCup::usage = "HigherCup[i][a, b] is the higher cup product of a p-cochain 
 
 LocalOperation::usage = "LocalOperation[f, d][a1, ..., ar] is the cochain of degree p1 + ... + pr - d given by a local multilinear formula. On a cell with base point x and directions s = {mu_1 < ... < mu_n} its value is the sum, over the terms {c, {row_1, ..., row_r}} of the list f[n], of c a1(x + shift_1; s_1) ... ar(x + shift_r; s_r): row_j is a list of n entries, 2 if aj extends in the direction mu_k, 1 if aj is shifted by one step in that direction, 0 otherwise. Cup and HigherCup are of this form; Operadica`EInfinity` builds the operations of an E-infinity operad in this way.";
 
-CochainQ::usage = "CochainQ[c] gives True if c is a cochain expression: built from Cochain, Coboundary, Cup, HigherCup, LocalOperation, sums and scalar multiples.";
+CochainQ::usage = "CochainQ[c] gives True if c is a cochain expression: built from Cochain, ArrayCochain, Coboundary, Cup, HigherCup, LocalOperation, sums and scalar multiples.";
 
 CochainDegree::usage = "CochainDegree[c] gives the degree of a homogeneous cochain expression.";
 
@@ -57,13 +59,17 @@ CochainEqualQ::usage = "CochainEqualQ[a, b, d] gives True if the cochain express
 
 PeriodicCochain::usage = "PeriodicCochain[p, dims, data] is the p-cochain on the periodic lattice with side lengths dims whose values are given by the Association data, with keys {x, s}; missing cells have value 0.";
 
+ArrayCochain::usage = "ArrayCochain[p, dims, data] is the p-cochain on the periodic lattice with side lengths dims whose values are stored in arrays: data is an Association with one key for every increasing list s of p directions, and its value is an array of dimensions dims whose entry at the position x + 1 is the value on the cell with base point x and directions s. It is a cochain expression: CochainValue, Coboundary, Cup and the other operations accept it. CochainArray produces it.";
+
+CochainArray::usage = "CochainArray[c, dims] evaluates the cochain expression c on all cells of the periodic lattice with side lengths dims at once and gives ArrayCochain[p, dims, data]. Coboundary, Cup, HigherCup and LocalOperation act on whole arrays by cyclic shifts, so every subexpression is evaluated once and the cost grows linearly with the number of sites. A Cochain[p, f] in c is tabulated on the base points with 0 <= x < dims and continued periodically. The entries may be exact numbers, symbolic expressions or machine numbers. The result is $Failed if c is not a homogeneous cochain expression or contains an ArrayCochain with other side lengths.";
+
 RandomCochain::usage = "RandomCochain[p, dims] is a p-cochain on the periodic lattice with random integer values. RandomCochain[p, dims, {min, max}] sets the range.";
 
 THooftFluxCochain::usage = "THooftFluxCochain[z, dims] is the closed 2-cochain on the periodic lattice with side lengths dims that equals z[[mu, nu]] on the plaquette in the (mu, nu) plane at the sites whose mu and nu coordinates are both maximal, and 0 elsewhere. z is an antisymmetric matrix.";
 
 THooftFlux::usage = "THooftFlux[n, dims] gives the antisymmetric matrix of the fluxes of the 2-cochain n on the periodic lattice with side lengths dims: the entry (mu, nu) with mu < nu is the sum of n over the plaquettes of the (mu, nu) plane through the origin. For a closed n the sums do not depend on the position of the plane, and a closed integer n differs from THooftFluxCochain[THooftFlux[n, dims], dims] by the coboundary of an integer 1-cochain.";
 
-CochainIntegrate::usage = "CochainIntegrate[c, dims] sums the top-degree cochain c over all top cells of the periodic lattice with side lengths dims.";
+CochainIntegrate::usage = "CochainIntegrate[c, dims] sums the top-degree cochain c over all top cells of the periodic lattice with side lengths dims. If c contains an ArrayCochain, the expression is evaluated on arrays with CochainArray.";
 
 PontryaginSquare::usage = "PontryaginSquare[b] gives Cup[b, b] - HigherCup[1][b, Coboundary[b]].";
 
@@ -96,6 +102,7 @@ LCells[dims_List, p_Integer?NonNegative] :=
 (* ---------------------------------------------------------------------- *)
 
 CochainQ[_Cochain] = True;
+CochainQ[_ArrayCochain] = True;
 CochainQ[Coboundary[c_]] := CochainQ[c];
 CochainQ[Cup[a_, b__]] := AllTrue[{a, b}, CochainQ];
 CochainQ[HigherCup[_][a_, b_]] := CochainQ[a] && CochainQ[b];
@@ -108,6 +115,7 @@ CochainQ[_] = False;
 CochainDegree::inhom = "`1` is not a homogeneous cochain expression.";
 
 CochainDegree[Cochain[p_, _]] := p;
+CochainDegree[ArrayCochain[p_, _, _]] := p;
 CochainDegree[Coboundary[c_]] := CochainDegree[c] + 1;
 CochainDegree[Cup[a_, b__]] := Total[Map[CochainDegree, {a, b}]];
 CochainDegree[HigherCup[i_][a_, b_]] := CochainDegree[a] + CochainDegree[b] - i;
@@ -142,6 +150,9 @@ CochainValue::notcochain = "`1` is not a cochain expression.";
 cv[0, _, _] := 0;
 
 cv[Cochain[p_, f_], x_, s_] := If[Length[s] === p, f[x, s], 0];
+
+cv[ArrayCochain[p_, dims_, data_], x_, s_] :=
+  If[Length[s] === p, Extract[Lookup[data, Key[s]], Mod[x, dims] + 1], 0];
 
 cv[u_Plus, x_, s_] := Map[cv[#, x, s] &, u];
 
@@ -277,6 +288,186 @@ cv[LocalOperation[f_, d_Integer][as__], x_, s_] :=
 cv[u_, _, _] := (Message[CochainValue::notcochain, u]; $Failed);
 
 
+(* ---------------------------------------------------------------------- *)
+(* evaluation on all cells of a periodic lattice at once                  *)
+(*                                                                        *)
+(* ca[c, dims] is the Association  s -> array  of the values of c: the    *)
+(* entry of the array at the position x + 1 is the value on LCell[x, s].  *)
+(* The array of the values at x + e_mu is the array rotated to the left   *)
+(* by one step at the level mu.  The formulas are those of cv.            *)
+(* (checked in reference/array_reference.py)                              *)
+(* ---------------------------------------------------------------------- *)
+
+CochainArray::dims = "An ArrayCochain with the side lengths `1` cannot be evaluated on the lattice with the side lengths `2`.";
+
+caSubsets[dims_List, p_] :=
+  If[IntegerQ[p] && 0 <= p <= Length[dims], Subsets[Range[Length[dims]], {p}], {}];
+
+caShift[arr_, dims_List, {}] := arr;
+caShift[arr_, dims_List, dirs_List] :=
+  RotateLeft[arr, Total[Map[Function[mu, UnitVector[Length[dims], mu]], dirs]]];
+
+caSum[{}, dims_List] := ConstantArray[0, dims];
+caSum[terms_List, dims_List] := Total[terms];
+
+(* the values f[x, s] at all base points x: the points in lexicographic
+   order, arranged into an array of dimensions dims *)
+caTabulate[f_, s_List, dims_List] :=
+  Fold[Partition, Map[Function[x, f[x, s]], latPoints[dims]], Reverse[Rest[dims]]];
+
+ca[ArrayCochain[_, dims_, data_Association], dims_] := data;
+
+ca[ArrayCochain[_, other_, _], dims_] :=
+  (Message[CochainArray::dims, other, dims]; Throw[$Failed, caFail]);
+
+ca[Cochain[p_, f_], dims_] :=
+  Association[Map[Function[s, s -> caTabulate[f, s, dims]], caSubsets[dims, p]]];
+
+ca[u_Plus, dims_] :=
+  Merge[Map[Function[term, ca[term, dims]], List @@ u], Total];
+
+ca[u_Times, dims_] :=
+  With[{
+      cs = Select[List @@ u, CochainQ],
+      ks = Select[List @@ u, Function[t, ! CochainQ[t]]]
+    },
+    If[Length[cs] === 1,
+      With[{k = Times @@ ks}, Map[Function[arr, k * arr], ca[First[cs], dims]]],
+      Message[CochainValue::notcochain, u]; Throw[$Failed, caFail]
+    ]
+  ];
+
+ca[Coboundary[c_], dims_] :=
+  With[{inner = ca[c, dims], p = CochainDegree[c]},
+    Association[
+      Map[
+        Function[s,
+          s -> caSum[
+            Table[
+              With[{face = Lookup[inner, Key[Delete[s, k]]]},
+                (-1)^(k - 1) * (caShift[face, dims, {s[[k]]}] - face)
+              ],
+              {k, 1, Length[s]}
+            ],
+            dims
+          ]
+        ],
+        caSubsets[dims, p + 1]
+      ]
+    ]
+  ];
+
+ca[Cup[a_, b_], dims_] :=
+  With[{
+      va = ca[a, dims], vb = ca[b, dims],
+      p = CochainDegree[a], q = CochainDegree[b]
+    },
+    Association[
+      Map[
+        Function[s,
+          s -> caSum[
+            Map[
+              Function[front,
+                With[{back = Complement[s, front]},
+                  Signature[Join[front, back]] *
+                    Lookup[va, Key[front]] * caShift[Lookup[vb, Key[back]], dims, front]
+                ]
+              ],
+              Subsets[s, {p}]
+            ],
+            dims
+          ]
+        ],
+        caSubsets[dims, p + q]
+      ]
+    ]
+  ];
+
+ca[Cup[a_, b_, rest__], dims_] := ca[Cup[Cup[a, b], rest], dims];
+
+ca[HigherCup[i_Integer][a_, b_], dims_] :=
+  With[{
+      va = ca[a, dims], vb = ca[b, dims],
+      p = CochainDegree[a], q = CochainDegree[b]
+    },
+    Association[
+      Map[
+        Function[s,
+          s -> If[i < 0 || i > Min[p, q],
+            ConstantArray[0, dims],
+            (-1)^(i (p + q + 1)) *
+              caSum[
+                Map[
+                  Function[w,
+                    With[{sp = hcSplit[w, s]},
+                      hcWordSign[w] *
+                        caShift[Lookup[va, Key[sp[[1]]]], dims, sp[[3]]] *
+                        caShift[Lookup[vb, Key[sp[[2]]]], dims, sp[[4]]]
+                    ]
+                  ],
+                  hcWords[p, q, i]
+                ],
+                dims
+              ]
+          ]
+        ],
+        caSubsets[dims, p + q - i]
+      ]
+    ]
+  ];
+
+ca[LocalOperation[f_, d_Integer][as__], dims_] :=
+  With[{
+      vals = Map[Function[c, ca[c, dims]], {as}],
+      degs = Map[CochainDegree, {as}]
+    },
+    Association[
+      Map[
+        Function[s,
+          s -> caSum[
+            Map[
+              Function[term,
+                term[[1]] *
+                  Apply[Times,
+                    Table[
+                      caShift[
+                        Lookup[vals[[j]], Key[Pick[s, term[[2, j]], 2]]],
+                        dims,
+                        Pick[s, term[[2, j]], 1]
+                      ],
+                      {j, 1, Length[vals]}
+                    ]
+                  ]
+              ],
+              Select[
+                f[Length[s]],
+                Function[term, Map[Function[row, Count[row, 2]], term[[2]]] === degs]
+              ]
+            ],
+            dims
+          ]
+        ],
+        caSubsets[dims, Total[degs] - d]
+      ]
+    ]
+  ];
+
+ca[u_, _] := (Message[CochainValue::notcochain, u]; Throw[$Failed, caFail]);
+
+CochainArray[c_, dims : {__Integer}] :=
+  With[{p = CochainDegree[c]},
+    If[IntegerQ[p] && p >= 0,
+      Catch[ArrayCochain[p, dims, ca[c, dims]], caFail],
+      $Failed
+    ]
+  ];
+
+(* the sum over the top cells *)
+caTotal[ArrayCochain[p_, dims_, data_], dims_] :=
+  If[p === Length[dims], Total[Flatten[Lookup[data, Key[Range[p]]]]], 0];
+caTotal[_, _] := $Failed;
+
+
 CochainValue[c_, LCell[x_List, s_List]] := CochainValue[c, x, s];
 
 CochainValue[c_, x_List, s_List] :=
@@ -381,8 +572,11 @@ THooftFlux[n_, dims : {__Integer}] :=
   ];
 
 CochainIntegrate[c_, dims_List] :=
-  With[{top = Range[Length[dims]]},
-    Total[Map[CochainValue[c, #, top] &, latPoints[dims]]]
+  If[FreeQ[c, _ArrayCochain],
+    With[{top = Range[Length[dims]]},
+      Total[Map[CochainValue[c, #, top] &, latPoints[dims]]]
+    ],
+    caTotal[CochainArray[c, dims], dims]
   ];
 
 

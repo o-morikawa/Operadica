@@ -1,6 +1,6 @@
 # Operadica 設計文書
 
-最終更新: 2026-11-30(v0.28.0)
+最終更新: 2026-11-30(v0.29.0)
 
 ## 1. 目的
 
@@ -48,7 +48,7 @@ operad の標準的な理論を、Mathematica 上で実際に計算しながら�
 | operad | ``Operadica`BarrattEccles` `` | Graded | Barratt–Eccles operad(E∞)、Eₙ の段、区間と立方体への作用、無順序の配置と braid 群のホモロジー |
 | operad | ``Operadica`BarConstruction` `` | Graded | delooping:アーベル群の反復 bar 構成、Eilenberg–MacLane 空間 K(A, n) |
 | カテゴリ | ``Operadica`EnCategories` `` | なし | 点付き Eₙ モノイダル圏:五角形、六角形、spin |
-| 格子ゲージ理論 | ``Operadica`Lattice` `` | なし | cochain、δ、∪、∪ᵢ、局所的な多重線形演算 |
+| 格子ゲージ理論 | ``Operadica`Lattice` `` | なし | cochain、δ、∪、∪ᵢ、局所的な多重線形演算、周期的な格子の上の配列での評価 |
 | 格子ゲージ理論 | ``Operadica`Gauge` `` | Lattice | 多重線形展開、ゲージ変分、作用 |
 | 格子ゲージ理論 | ``Operadica`Simplicial` `` | Lattice | 同じ cochain の式を単体の上で評価する:Steenrod の ∪ᵢ |
 | 格子ゲージ理論 | ``Operadica`Villain` `` | Lattice | modified Villain 形式の U(1) ゲージ場、differential cochain、Deligne–Beilinson 積、BF・Chern–Simons の作用、θ 項、奇数 level の障害とそれを消す符号(Grassmann 積分)、framing のある Wilson loop、Čech–de Rham の形と星積(arXiv:2601.15939 との照合) |
@@ -350,6 +350,18 @@ braid 群の作用:右に寄せた積 `a₁(a₂(a₃…))` の上で、生成�
 - `Coboundary[c]`、`Cup[a, b]`(組み込みの `Cup`。`a ⌣ b` と入力できる)、
   `HigherCup[i][a, b]`、和、スカラー倍。
 - `CochainValue[c, x, s]` で cell 上の値に展開する。
+- **周期的な格子の上では、すべての cell の値を配列でまとめて評価できる**(`CochainArray[c, dims]`。`reference/array_reference.py` で確認)。
+  結果は `ArrayCochain[p, dims, data]` で、data は「方向の組 s → 大きさ dims の配列」の Association、配列の位置 x + 1 の成分が cell (x; s) の上の値である。
+  x + μ̂ での値は、配列を μ 番目の階層で 1 つ回したものなので、δ、∪、∪ᵢ、`LocalOperation` は `CochainValue` と同じ式を配列全体に対して計算する。
+  - `CochainValue` は式の木を cell ごとにたどるので、入れ子の深い式(`F∪F` の F が `δa − 2πn` であるなど)では同じ部分を何度も評価する。
+    配列では部分式ごとに 1 回で、手間は site の数に比例する。
+  - `ArrayCochain` は cochain の式の 1 つで、`Coboundary`、`Cup` などにそのまま入れられ、`CochainValue` で値を読める。
+    `ArrayCochain` を含む式の `CochainIntegrate` は配列の上で計算する。
+  - 成分は厳密な数、記号、機械精度の数のどれでもよい。式の中の `Cochain[p, f]` は基点 `0 ≤ x < dims` で表にして、周期的に延ばす。
+  - 確かめていること:辺の長さが等しくない格子(2×3、2×3×4、3×2×2、2×3×2×3)で、すべての次数の δ、∪、∪ᵢ と、
+    項を乱数で決めた `LocalOperation`(arity 2 と 3)が、cell ごとの値と一致する。
+  - 配列は数値を入れたあとの評価のためのもので、記号的な操作(`CochainExpand`、`GaugeVariation`)は `ArrayCochain` に対応していない。
+    恒等式の証明(`CochainZeroQ` の記号的な基点での検査)は、これまでどおり式の上で行う。
 - `CochainExpand` で多重線形に展開し(δ² = 0 を使う)、`GaugeVariation` でゲージ変分を出し、
   `TotalDerivativeQ` で全微分であることを確かめる。
 - **補正項の探索**(`CochainLinearSolve[target, {c1, …, cr}, d]`。`reference/correction_reference.py` で確認):
@@ -635,7 +647,17 @@ Wilson 流の格子ゲージ理論の配位(link の角度 θ、link 変数は `
 
 角度が π の有理数倍なら計算は厳密で、浮動小数でも計算できる(取り直しの境界 ±π と admissibility の境界 π/3 の近くでは丸めに注意)。
 確かめたのは 3 次元と 4 次元のトーラスである(参照実装で 3×3×3、3×4×5、3⁴、3×4×3×4)。ここで作ったのは配位から不変量を読む側だけで、
-配位を生成する側(Wilson や Villain の作用での Monte Carlo)と、大きな格子での速度(値を 1 つずつ評価している)はまだである。
+配位を生成する側(Wilson や Villain の作用での Monte Carlo)はまだである。
+
+**配列の上で**(`reference/array_reference.py` で確認):θ を `ArrayCochain`(3.8 節。`CochainArray[θ, dims]` で作るか、link の角度の配列から直接組み立てる)で与えると、
+`VillainFromLinks` は a と n を配列の上で計算して `ArrayCochain` で返す。`VillainAdmissibleQ`、`VillainMonopoles`、位相電荷の和、
+`VillainChernSimonsPhase` の作用の和も配列の上で計算する。
+
+- 値は cell ごとの計算と一致する(3×3×3 の上の配位で、場の値、monopole の一覧、位相)。
+- 6⁴ の格子の admissible な配位で、位相電荷が Chern 数の Pfaffian(−2)になる。6³ の格子で、Chern–Simons の位相が link のゲージ変換で不変である
+  (符号は −1 から 1 に変わる)。どちらも厳密な数での計算である。
+- 機械精度の数の配列でも同じ関数が使える。実行時間は `Scripts/Benchmark.wls` で測る(4 次元で辺の長さ 4、8、12、16。この文書を書いた時点では未計測)。
+- 奇数 level の符号(`GuWenGrassmannSign`)と `THooftFlux` は、`ArrayCochain` を受け取るが、cell ごとの評価のままである。
 
 **背景場と 1-form 対称性のアノマリー**(橋の `ChernSimonsOneFormAnomalyQ` は 6 節。`reference/cech_reference.py` で確認)
 
@@ -1187,7 +1209,8 @@ c(a, b) とする。これは平面の向きの選び方で、逆に取ると `c
   星積の積分が level 2 の Chern–Simons の作用に等しいこと、同論文の cycle・積・半整数の積分・(13.1) との照合は 3.9 節にある。
   次は、逆向きの写像(一般の 3 つ組から Villain 場へ)、同論文の cycle と全順序の積に合わせた符号 z、Hodge 分解と経路積分(同論文の 8〜11 節)
 - 格子ゲージ理論への橋:U(1) の link 変数から Villain 場を作ること、admissibility、4 次元の位相電荷、3 次元の Chern–Simons の位相は 3.9 節にある。
-  次は、大きな格子で使える速度(cochain の演算を配列の上で評価する backend)、Wilson loop などの観測量を link 配位から直接読む関数、
+  cochain の式を配列の上で評価すること(`CochainArray`)は 3.8 節にある。
+  次は、実行時間の計測と機械精度の配列での最適化、Wilson loop などの観測量を link 配位から直接読む関数、
   monopole を許す元の Villain 形式と Poisson 和による双対性、Lüscher の位相電荷との符号・規格化の照合、SU(N) の位相電荷の構成との比較
 - Z_N の背景場の続き:アノマリーの類と level kN² との関係は 3.9 節と 6 節にある。次は、背景場を入れた作用のゲージ変分(背景場のゲージ変換を含む)、
   ゲージ化した理論の線、`F_A∪₁F_B` のような格子に固有の項の系統的な扱い
@@ -1278,6 +1301,8 @@ operad の側の候補:
   単独の層のロードと、17 層すべてのロードも確認済み。`LatticeDBCycle`、`LatticeDBStarIntegral`、`CechDeRhamHalfIntegral` を含む。
 - v0.28.0:`wolframscript -file Scripts/RunTests.wls` で 364/364 が通過(2026-11-30、Wolfram Language 15.0.1、利用者の環境)。
   単独の層のロードと、17 層すべてのロードも確認済み。`VillainFromLinks`、`VillainAdmissibleQ`、`VillainMonopoles`、`UniformFluxLinks`、`VillainChernSimonsPhase` を含む。
+- v0.29.0:`wolframscript -file Scripts/RunTests.wls` で 370/370 が通過(2026-11-30、Wolfram Language 15.0.1、利用者の環境)。
+  単独の層のロードと、17 層すべてのロードも確認済み。`CochainArray`、`ArrayCochain` と、`VillainFromLinks`・`VillainAdmissibleQ`・`VillainMonopoles` の配列の形を含む。
 
 ### Python 参照実装(整数・有理数の厳密計算)
 
@@ -1359,3 +1384,6 @@ operad の側の候補:
 - `links_reference.py`:link の角度から作った Villain 場(`δn = −δf`、ゲージ変換が λ と m になること、粗い配位の monopole。3×3×3、3×4×5、3⁴)、
   一様な flux の配位の Chern 数と降下、4 次元の位相電荷が Pfaffian であること(3⁴ と 3×4×3×4)、3 次元の Chern–Simons の位相が
   ゲージ変換と Z_k の 1-form 対称性で不変であること(level 1〜4、2 通りの境界条件。3×3×3 と 3×4×5)
+- `array_reference.py`:配列の上の δ、∪、∪ᵢ(配列を 1 つ回すことが x + μ̂ での値)が `cubical_reference.py` の cell ごとの式と一致すること
+  (2×3、2×3×4、3×2×2、2×3×2×3 のすべての次数)、項を乱数で決めた局所的な演算(arity 2 と 3)、link の角度から作る Villain 場・admissibility・monopole が
+  `links_reference.py` と一致すること(3×3×3、3×4×5、3⁴)、6⁴ の位相電荷が Pfaffian であること、6³ の Chern–Simons の位相がゲージ不変であること

@@ -49,7 +49,7 @@ automatically; the lattice and category layers do not need the operad layer.
 | operad | ``Operadica`BarrattEccles` `` | Graded | the Barratt-Eccles operad (E-infinity), its E_n stages, its action on cubes, unordered configurations and the homology of braid groups |
 | operad | ``Operadica`BarConstruction` `` | Graded | delooping: the iterated bar construction of an abelian group, the Eilenberg-MacLane spaces K(A, n) |
 | category | ``Operadica`EnCategories` `` | | pointed E_n-monoidal categories: pentagon, hexagons, spins |
-| lattice gauge theory | ``Operadica`Lattice` `` | | cochains, coboundary, cup and higher cup products, local multilinear operations |
+| lattice gauge theory | ``Operadica`Lattice` `` | | cochains, coboundary, cup and higher cup products, local multilinear operations, evaluation on arrays |
 | lattice gauge theory | ``Operadica`Gauge` `` | Lattice | multilinear expansion, gauge variations, actions |
 | lattice gauge theory | ``Operadica`Simplicial` `` | Lattice | the same cochain expressions on simplices: Steenrod's cup-i products |
 | lattice gauge theory | ``Operadica`Villain` `` | Lattice | U(1) gauge fields in the modified Villain form, differential cochains, the Deligne-Beilinson product, BF and Chern-Simons actions, the theta term, the anomaly at odd level |
@@ -121,6 +121,25 @@ CochainEqualQ[
   Cup[Coboundary[a], b] - Cup[a, Coboundary[b]],
   4]
 ```
+
+**Numbers on a periodic lattice: arrays.** `CochainValue` evaluates an
+expression on one cell. `CochainArray[c, dims]` evaluates it on all cells of
+the periodic lattice with side lengths `dims` at once. The result,
+`ArrayCochain[p, dims, data]`, holds one array of dimensions `dims` for every
+set of `p` directions; the coboundary and the products act on whole arrays by
+cyclic shifts, so the cost is linear in the number of sites. An `ArrayCochain`
+is again a cochain expression, and `CochainIntegrate` evaluates every
+expression that contains one on arrays. The entries may be exact numbers,
+symbols or machine numbers.
+
+```wolfram
+h = Cochain[0, H];
+CochainValue[CochainArray[Coboundary[h], {2, 2}], {1, 1}, {2}]
+(* H[{1, 0}, {}] - H[{1, 1}, {}]: the lattice is periodic *)
+```
+
+The symbolic tools (`CochainExpand`, `GaugeVariation`) do not act on an
+`ArrayCochain`; arrays are for evaluation once the fields are given.
 
 **Gauge variations.** Replace a field, expand by multilinearity, and verify a
 proposed total derivative:
@@ -400,6 +419,20 @@ structure at odd level; it is invariant under gauge transformations of the
 links and under the Z_k 1-form symmetry. This reads invariants off a given
 configuration; generating configurations (Monte Carlo) is not part of the
 package.
+
+For larger lattices give the angles as an `ArrayCochain`: the field, the
+admissibility test, the monopoles and the sums are then computed on arrays,
+with the same results.
+
+```wolfram
+dims = {6, 6, 6, 6};
+theta = CochainArray[UniformFluxLinks[z, dims], dims];    (* or arrays of angles from a simulation *)
+A = VillainFromLinks[theta, dims];
+{VillainAdmissibleQ[A, dims], VillainMonopoles[A, dims]}  (* {True, {}} *)
+CochainIntegrate[VillainThetaTerm[1][A], dims]            (* -2 *)
+```
+
+`Scripts/Benchmark.wls` prints timings for sides 4 to 16 in four dimensions.
 
 Framed Wilson loops follow arXiv:2303.06160: for the Poincare dual `b` of a
 curve of the dual lattice, `VillainFramedWilsonLoop[b][A]` is the cochain
@@ -1037,6 +1070,7 @@ python3 reference/wilson_reference.py       # framed Wilson loops: spin and link
 python3 reference/kuhn_reference.py         # the triangulation of the dual lattice and the sign on its cocycles
 python3 reference/latticedb_reference.py    # the formulas of arXiv:2601.15939 as they stand, against the construction here
 python3 reference/links_reference.py        # from compact U(1) link variables to Villain fields
+python3 reference/array_reference.py        # cochain operations on arrays against the cell-by-cell formulas
 ```
 
 ## Layout
@@ -1064,6 +1098,7 @@ Kernel/Bridge.wl
 Tests/*.wlt               one VerificationTest file per layer file
 Scripts/RunTests.wls      test runner
 Scripts/RunExamples.wls   evaluates the input cells of Examples/*.nb in a plain kernel
+Scripts/Benchmark.wls     timings of the evaluation on arrays
 Examples/*.nb             notebooks: start with Operadica-Tour.nb
 reference/*.py            Python references for the conventions
 docs/DESIGN.ja.md         design and roadmap

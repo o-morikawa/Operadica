@@ -669,3 +669,208 @@ VerificationTest[
   {{{0, 1, -2}, {-1, 0, 3}, {2, -3, 0}}, True, {{0, 0, 0}, {0, 0, 0}, {0, 0, 0}}, True},
   TestID -> "Lattice-tHooft-flux-inverse"
 ]
+
+(* ---------------------------------------------------------------------- *)
+(* evaluation on arrays                                                   *)
+(*   expected values: reference/array_reference.py                        *)
+(* ---------------------------------------------------------------------- *)
+
+(* CochainArray evaluates a cochain expression on all cells of a periodic
+   lattice at once; the values are those of CochainValue.  A lattice with
+   unequal sides, every kind of expression *)
+
+VerificationTest[
+  With[{dims = {2, 3, 4}},
+    With[{
+        field = Function[{p, f},
+          PeriodicCochain[p, dims,
+            Association[Map[Function[c, {c[[1]], c[[2]]} -> f[c[[1]], c[[2]]]], LCells[dims, p]]]
+          ]
+        ]
+      },
+      With[{
+          ee = field[0, Function[{y, s}, Mod[y[[1]] + 2 y[[2]] + 3 y[[3]] + y[[1]] y[[3]], 5] - 2]],
+          aa = field[1, Function[{y, s}, Mod[y[[1]] y[[2]] + 2 y[[3]] + s[[1]] (1 + y[[2]]) + y[[1]], 7] - 3]],
+          bb = field[1, Function[{y, s}, Mod[2 y[[1]] + y[[2]] y[[3]] + s[[1]]^2 + s[[1]] y[[3]], 5] - 2]],
+          cc = field[2,
+            Function[{y, s}, Mod[y[[1]] + y[[2]] + y[[3]] y[[1]] + s[[1]] + 2 s[[2]] + s[[2]] y[[2]], 6] - 2]
+          ],
+          agree = Function[u,
+            With[{arr = CochainArray[u, dims]},
+              Head[arr] === ArrayCochain &&
+                AllTrue[LCells[dims, CochainDegree[u]],
+                  Function[c, CochainValue[arr, c[[1]], c[[2]]] === CochainValue[u, c[[1]], c[[2]]]]
+                ]
+            ]
+          ]
+        },
+        With[{whole = CochainArray[cc, dims]},
+          {
+            {Head[whole], CochainQ[whole], CochainDegree[whole], Keys[whole[[3]]], Map[Dimensions, Values[whole[[3]]]]},
+            {
+              CochainValue[whole, {1, 2, 3}, {1, 3}],
+              CochainValue[whole, {3, 5, 7}, {1, 3}],
+              CochainValue[whole, {1, 2, 3}, {3, 1}],
+              CochainValue[CochainArray[Coboundary[cc], dims], {1, 2, 3}, {1, 2, 3}],
+              CochainValue[Coboundary[whole], {1, 2, 3}, {1, 2, 3}]
+            },
+            Map[agree,
+              {
+                ee, aa, cc,
+                Coboundary[ee], Coboundary[aa], Coboundary[cc],
+                Cup[ee, cc], Cup[aa, bb], Cup[aa, cc], Cup[cc, aa], Cup[aa, bb, aa]
+              }
+            ],
+            Map[agree,
+              {
+                HigherCup[1][aa, bb], HigherCup[1][aa, cc], HigherCup[1][cc, aa], HigherCup[1][cc, cc],
+                HigherCup[2][cc, cc], HigherCup[2][Coboundary[cc], cc], HigherCup[1][Coboundary[cc], aa],
+                HigherCup[3][Coboundary[cc], Coboundary[cc]], HigherCup[2][aa, cc]
+              }
+            ],
+            Map[agree,
+              {
+                3 aa - 2 Coboundary[ee] + HigherCup[1][bb, aa],
+                Cup[aa, Coboundary[bb]] - (1 / 2) HigherCup[1][Coboundary[aa], Coboundary[bb]],
+                PontryaginSquare[cc],
+                Cup[whole, aa] + 2 Cup[aa, whole]
+              }
+            ]
+          }
+        ]
+      ]
+    ]
+  ],
+  {
+    {ArrayCochain, True, 2, {{1, 2}, {1, 3}, {2, 3}}, {{2, 3, 4}, {2, 3, 4}, {2, 3, 4}}},
+    {-1, -1, 1, -5, -5},
+    {True, True, True, True, True, True, True, True, True, True, True},
+    {True, True, True, True, True, True, True, True, True},
+    {True, True, True, True}
+  },
+  TestID -> "Lattice-array-operations"
+]
+
+(* the sum over the top cells.  An expression that contains an ArrayCochain is
+   evaluated on arrays; the results are those of the sum cell by cell.  With
+   generic cochains the entries are symbolic: Stokes' theorem and the Leibniz
+   rule on a 2 x 3 torus.  Four dimensions: the Pontryagin square *)
+
+VerificationTest[
+  With[{dims = {2, 3, 4}, dims4 = {2, 3, 2, 3}},
+    With[{
+        field = Function[{p, f},
+          PeriodicCochain[p, dims,
+            Association[Map[Function[c, {c[[1]], c[[2]]} -> f[c[[1]], c[[2]]]], LCells[dims, p]]]
+          ]
+        ]
+      },
+      With[{
+          aa = field[1, Function[{y, s}, Mod[y[[1]] y[[2]] + 2 y[[3]] + s[[1]] (1 + y[[2]]) + y[[1]], 7] - 3]],
+          bb = field[1, Function[{y, s}, Mod[2 y[[1]] + y[[2]] y[[3]] + s[[1]]^2 + s[[1]] y[[3]], 5] - 2]],
+          cc = field[2,
+            Function[{y, s}, Mod[y[[1]] + y[[2]] + y[[3]] y[[1]] + s[[1]] + 2 s[[2]] + s[[2]] y[[2]], 6] - 2]
+          ],
+          (* in CochainArray a formula is tabulated on 0 <= x < dims *)
+          a4 = CochainArray[
+            Cochain[1,
+              Function[{y, s}, Mod[y[[1]] y[[2]] + 2 y[[3]] + s[[1]] (1 + y[[2]]) + y[[1]] + y[[4]] s[[1]], 7] - 3]
+            ],
+            dims4
+          ],
+          c4 = CochainArray[
+            Cochain[2,
+              Function[{y, s},
+                Mod[y[[1]] + y[[2]] + y[[3]] y[[1]] + s[[1]] + 2 s[[2]] + s[[2]] y[[2]] + y[[4]] y[[2]], 6] - 2
+              ]
+            ],
+            dims4
+          ],
+          g = Cochain[1, gg], h = Cochain[0, hh]
+        },
+        With[{ar = CochainArray[aa, dims], cw = CochainArray[cc, dims]},
+          {
+            {
+              CochainIntegrate[CochainArray[Cup[aa, cc], dims], dims],
+              CochainIntegrate[Cup[ar, Coboundary[bb]], dims],
+              CochainIntegrate[HigherCup[1][cc, cw], dims],
+              CochainIntegrate[HigherCup[2][Coboundary[cw], cc], dims],
+              CochainIntegrate[Cup[aa, bb, ar], dims],
+              CochainIntegrate[Cup[ar, Coboundary[bb]] - (1 / 2) HigherCup[1][Coboundary[aa], Coboundary[bb]], dims]
+            },
+            {
+              CochainIntegrate[Cup[aa, cc], dims],
+              CochainIntegrate[Cup[aa, Coboundary[bb]], dims],
+              CochainIntegrate[HigherCup[1][cc, cc], dims],
+              CochainIntegrate[HigherCup[2][Coboundary[cc], cc], dims],
+              CochainIntegrate[Cup[aa, bb, aa], dims],
+              CochainIntegrate[Cup[aa, Coboundary[bb]] - (1 / 2) HigherCup[1][Coboundary[aa], Coboundary[bb]], dims]
+            },
+            {
+              CochainIntegrate[cw, dims],
+              CochainIntegrate[Coboundary[cw], dims],
+              Quiet[CochainArray[ar, {2, 3, 5}]],
+              Quiet[CochainIntegrate[Cup[ar, cc], {2, 3, 5}]]
+            },
+            {
+              CochainValue[CochainArray[Coboundary[h], {2, 2}], {1, 1}, {2}],
+              CochainIntegrate[CochainArray[Coboundary[g], {2, 3}], {2, 3}],
+              Expand[
+                CochainIntegrate[CochainArray[Cup[Coboundary[h], g] + Cup[h, Coboundary[g]], {2, 3}], {2, 3}]
+              ]
+            },
+            {
+              CochainIntegrate[Cup[c4, c4], dims4],
+              CochainIntegrate[HigherCup[1][c4, Coboundary[c4]], dims4],
+              CochainIntegrate[HigherCup[2][Coboundary[c4], Cup[a4, c4]], dims4],
+              CochainIntegrate[Cup[a4, Coboundary[c4]], dims4],
+              CochainIntegrate[PontryaginSquare[c4], dims4]
+            }
+          }
+        ]
+      ]
+    ]
+  ],
+  {
+    {-9, 34, 18, 138, -12, 207 / 2},
+    {-9, 34, 18, 138, -12, 207 / 2},
+    {0, 0, $Failed, $Failed},
+    {hh[{1, 0}, {}] - hh[{1, 1}, {}], 0, 0},
+    {101, -303, -70, -199, 404}
+  },
+  TestID -> "Lattice-array-integrate"
+]
+
+(* local multilinear operations on arrays: the cup product of two 1-cochains
+   on a plaquette as a LocalOperation (see Lattice-local-operation); terms
+   whose rows do not have the degrees of the arguments do not contribute *)
+
+VerificationTest[
+  With[{
+      dims = {2, 3},
+      f = Function[n, If[n === 2, {{1, {{2, 0}, {1, 2}}}, {-1, {{0, 2}, {2, 1}}}}, {}]]
+    },
+    With[{
+        a = Cochain[1, Function[{y, s}, Mod[y[[1]] + 2 y[[2]] + s[[1]] y[[1]], 5] - 2]],
+        b = Cochain[1, Function[{y, s}, Mod[2 y[[1]] y[[2]] + s[[1]] + y[[2]], 4] - 1]],
+        e = Cochain[0, Function[{y, s}, Mod[y[[1]] + y[[2]]^2, 3]]],
+        c = Cochain[2, Function[{y, s}, y[[1]] - y[[2]]]]
+      },
+      {
+        CochainArray[LocalOperation[f, 0][a, b], dims] === CochainArray[Cup[a, b], dims],
+        CochainArray[LocalOperation[f, 0][Coboundary[e], b], dims] === CochainArray[Cup[Coboundary[e], b], dims],
+        CochainArray[LocalOperation[f, 0][a, b], dims][[3]],
+        CochainArray[LocalOperation[f, 0][c, e], dims][[3]],
+        CochainIntegrate[CochainArray[LocalOperation[f, 0][a, b], dims], dims]
+      }
+    ]
+  ],
+  {
+    True,
+    True,
+    <|{1, 2} -> {{0, 0, -2}, {1, 8, 1}}|>,
+    <|{1, 2} -> {{0, 0, 0}, {0, 0, 0}}|>,
+    8
+  },
+  TestID -> "Lattice-array-local-operation"
+]

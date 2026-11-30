@@ -2040,6 +2040,141 @@ VerificationTest[
   TestID -> "Villain-links-Chern-Simons-phase"
 ]
 
+(* the same on arrays (CochainArray): link angles given as an ArrayCochain give
+   the Villain field as ArrayCochain, with the values of the field tabulated
+   cell by cell; admissibility, monopoles and the phase of the Chern-Simons
+   weight are computed on arrays.  The configurations of the tests above
+   (expected values: reference/array_reference.py) *)
+
+VerificationTest[
+  With[{dims = {3, 3, 3}, zz = {{0, 1, -1}, {-1, 0, 0}, {1, 0, 0}}},
+    With[{
+        noise = Cochain[1,
+          Function[{y, s}, 2 Pi (Mod[y[[1]] + 2 y[[2]] + 3 y[[3]] + s[[1]] (1 + y[[1]] y[[2]]), 7] - 3) / 252]
+        ],
+        lam = Cochain[0, Function[{y, s}, 2 Pi Mod[2 y[[1]] + y[[2]] y[[3]] + 3 y[[2]], 11] / 3]],
+        rough = Cochain[1,
+          Function[{y, s}, 2 Pi Mod[y[[1]] + 3 y[[2]] y[[3]] + 2 s[[1]] y[[1]] + s[[1]]^2 y[[2]], 5] / 5]
+        ]
+      },
+      With[{
+          theta = CochainArray[UniformFluxLinks[zz, dims] + noise, dims],
+          coarse = CochainArray[rough, dims]
+        },
+        With[{
+            aa = VillainFromLinks[theta, dims],
+            (* the field tabulated cell by cell, from the same angles *)
+            ac = VillainFromLinks[Cochain[1, Function[{x, s}, CochainValue[theta, x, s]]], dims],
+            bb = VillainFromLinks[CochainArray[theta + Coboundary[lam], dims], dims],
+            rr = VillainFromLinks[coarse, dims],
+            rc = VillainFromLinks[Cochain[1, Function[{x, s}, CochainValue[coarse, x, s]]], dims]
+          },
+          {
+            {Head[theta], Head[VillainConnection[aa]], Head[VillainFlux[aa]], Head[VillainConnection[ac]]},
+            AllTrue[LCells[dims, 1],
+              Function[c,
+                CochainValue[VillainConnection[aa], c[[1]], c[[2]]] === CochainValue[VillainConnection[ac], c[[1]], c[[2]]]
+              ]
+            ],
+            AllTrue[LCells[dims, 2],
+              Function[c, CochainValue[VillainFlux[aa], c[[1]], c[[2]]] === CochainValue[VillainFlux[ac], c[[1]], c[[2]]]]
+            ],
+            {VillainAdmissibleQ[aa, dims], VillainMonopoles[aa, dims], THooftFlux[VillainFlux[aa], dims] === -zz},
+            Table[VillainChernSimonsPhase[k, dims, {1, 1, 1}][aa], {k, 1, 3}],
+            Table[VillainChernSimonsPhase[k, dims, {-1, 1, -1}][aa], {k, 1, 3}],
+            Table[VillainChernSimonsPhase[k, dims, {1, 1, 1}][bb], {k, 1, 3}],
+            {
+              VillainAdmissibleQ[rr, dims],
+              VillainMonopoles[rr, dims] === VillainMonopoles[rc, dims],
+              Length[VillainMonopoles[rr, dims]],
+              Take[VillainMonopoles[rr, dims], 3]
+            },
+            VillainChernSimonsPhase[2, dims][rr]
+          }
+        ]
+      ]
+    ]
+  ],
+  {
+    {ArrayCochain, ArrayCochain, ArrayCochain, Cochain},
+    True,
+    True,
+    {True, {}, True},
+    {2363 / 4704, 11 / 2352, 795 / 1568},
+    {11 / 4704, 11 / 2352, 11 / 1568},
+    {2363 / 4704, 11 / 2352, 795 / 1568},
+    {False, True, 12, {{{0, 0, 0}, {1, 2, 3}} -> -1, {{0, 0, 2}, {1, 2, 3}} -> -1, {{0, 1, 1}, {1, 2, 3}} -> 1}},
+    $Failed
+  },
+  TestID -> "Villain-links-arrays"
+]
+
+(* larger lattices, on arrays.  Four dimensions, 6^4 sites: the topological
+   charge of an admissible configuration is the Pfaffian of its Chern numbers;
+   the largest plaquette angle is 19 Pi / 126.  Three dimensions, 6^3 sites:
+   the phase of the Chern-Simons weight is invariant under a gauge
+   transformation of the links, which changes the sign of the spin structure *)
+
+VerificationTest[
+  {
+    With[{dims = {6, 6, 6, 6}, zz = {{0, 1, 1, 0}, {-1, 0, 0, 1}, {-1, 0, 0, -1}, {0, -1, 1, 0}}},
+      With[{
+          noise = Cochain[1,
+            Function[{y, s},
+              2 Pi (Mod[y[[1]] + 2 y[[2]] + 3 y[[3]] + s[[1]] (1 + y[[1]] y[[2]]) + y[[4]], 7] - 3) / 252
+            ]
+          ],
+          lam = Cochain[0, Function[{y, s}, 2 Pi Mod[2 y[[1]] + y[[2]] y[[3]] + 3 y[[2]] + y[[4]] y[[1]], 11] / 3]]
+        },
+        With[{aa = VillainFromLinks[CochainArray[UniformFluxLinks[zz, dims] + noise + Coboundary[lam], dims], dims]},
+          {
+            VillainAdmissibleQ[aa, dims],
+            VillainMonopoles[aa, dims],
+            Expand[CochainIntegrate[VillainThetaTerm[1][aa], dims]],
+            CochainIntegrate[Cup[VillainFlux[aa], VillainFlux[aa]], dims] / 2,
+            Max[Abs[Values[CochainArray[VillainCurvature[aa], dims][[3]]]]],
+            THooftFlux[VillainFlux[aa], dims] === -zz
+          }
+        ]
+      ]
+    ],
+    With[{dims = {6, 6, 6}, zz = {{0, 1, -1}, {-1, 0, 0}, {1, 0, 0}}},
+      With[{
+          noise = Cochain[1,
+            Function[{y, s}, 2 Pi (Mod[y[[1]] + 2 y[[2]] + 3 y[[3]] + s[[1]] (1 + y[[1]] y[[2]]), 7] - 3) / 252]
+          ],
+          lam = Cochain[0, Function[{y, s}, 2 Pi Mod[2 y[[1]] + y[[2]] y[[3]] + 3 y[[2]], 11] / 3]]
+        },
+        With[{theta = CochainArray[UniformFluxLinks[zz, dims] + noise, dims]},
+          With[{
+              aa = VillainFromLinks[theta, dims],
+              bb = VillainFromLinks[CochainArray[theta + Coboundary[lam], dims], dims]
+            },
+            {
+              {VillainAdmissibleQ[aa, dims], VillainMonopoles[aa, dims]},
+              Table[VillainChernSimonsPhase[k, dims, {1, 1, 1}][aa], {k, 1, 3}],
+              Table[VillainChernSimonsPhase[k, dims, {1, 1, 1}][bb], {k, 1, 3}],
+              {GuWenGrassmannSign[dims][VillainFlux[aa]], GuWenGrassmannSign[dims][VillainFlux[bb]]},
+              VillainChernSimonsPhase[4, dims][aa]
+            }
+          ]
+        ]
+      ]
+    ]
+  },
+  {
+    {True, {}, -2, -2, 19 Pi / 126, True},
+    {
+      {True, {}},
+      {21113 / 42336, 21113 / 21168, 7001 / 14112},
+      {21113 / 42336, 21113 / 21168, 7001 / 14112},
+      {-1, 1},
+      10529 / 10584
+    }
+  },
+  TestID -> "Villain-links-arrays-large"
+]
+
 (* ---------------------------------------------------------------------- *)
 (* background fields of the 1-form symmetry                               *)
 (* ---------------------------------------------------------------------- *)
