@@ -173,8 +173,8 @@
 (*  Checked in reference/villain_reference.py,                            *)
 (*  reference/oddlevel_reference.py, reference/cech_reference.py,         *)
 (*  reference/star_reference.py, reference/grassmann_reference.py,        *)
-(*  reference/wilson_reference.py, reference/kuhn_reference.py and        *)
-(*  reference/latticedb_reference.py.                                     *)
+(*  reference/wilson_reference.py, reference/kuhn_reference.py,           *)
+(*  reference/latticedb_reference.py and reference/links_reference.py.    *)
 (*                                                                        *)
 (*  Layer: lattice gauge theory.  Depends on: Lattice.                    *)
 (* ====================================================================== *)
@@ -270,6 +270,16 @@ LatticeDBCycle::usage = "LatticeDBCycle[{L1, L2, L3}] gives the lattice DB cycle
 LatticeDBStarIntegral::usage = "LatticeDBStarIntegral[{conn1, lam1, nn1}, {conn2, lam2, nn2}, {L1, L2, L3}] gives the four contributions to the integral of the star product computed as in arXiv:2601.15939, eqs. (6.2), (6.9), (6.15) and (7.9): over LatticeDBCycle, with the patches of every term sorted by a total order of the patches (here the lexicographic order of the lowest corners) and the sign of the sorting permutation in front. The total does not change under CechDeRhamGaugeTransform with mm = 0, changes by an integer with mm not 0, and differs from the total of CechDeRhamStarIntegral by an integer: the two constructions give the same integral modulo 1. The integer depends on the total order and can be odd. LatticeDBStarIntegral[A, B, dims] for flat Villain fields uses CechDeRhamTriple.";
 
 CechDeRhamHalfIntegral::usage = "CechDeRhamHalfIntegral[{conn1, lam1, nn1}, {conn2, lam2, nn2}, {L1, L2, L3}] gives half of (the totals of CechDeRhamStarIntegral in the two orders plus CechDeRhamCupOnePairing[nn1, nn2, dims]): the half-integer integral of arXiv:2601.15939, eq. (7.53). It is defined modulo 1: it changes by an integer under CechDeRhamGaugeTransform of either factor, while half of the two totals alone changes by half-integers. For a cocycle with itself it is the total of CechDeRhamStarIntegral modulo 1. CechDeRhamHalfIntegral[A, B, dims] for flat Villain fields is, modulo 1, the total of CechDeRhamStarIntegral[B, A, dims] minus the sum of HigherCup[1][VillainCurvature[A], VillainCurvature[B]] / (2 (2 Pi)^2). For B with the connection 0 and the flux -b it is the sum of VillainFramedWilsonLoop[b][A] / (2 Pi) modulo 1: the framed Wilson line of that paper is the framed Wilson loop of arXiv:2303.06160.";
+
+VillainFromLinks::usage = "VillainFromLinks[theta, {L1, ..., Ld}] gives the Villain field of the compact U(1) link variables Exp[I theta], for a 1-cochain theta of real angles on the periodic lattice: VillainField[a, n] with a the angles reduced to the interval from -Pi (included) to Pi, and n the integer 2-cochain for which Coboundary[a] - 2 Pi n is the plaquette angle reduced to the same interval. Both are tabulated as PeriodicCochain. A gauge transformation of the links, theta + Coboundary[lam], gives the Villain field transformed by VillainGaugeTransform with lam and by VillainLargeGaugeTransform with the integers of the reduction, with the same curvature.";
+
+VillainAdmissibleQ::usage = "VillainAdmissibleQ[A, dims] gives True if the curvature of the Villain field A is smaller than Pi / 3 in absolute value on every plaquette of the periodic lattice. Then the flux of A = VillainFromLinks[theta, dims] is closed (no monopoles): the sum of the six plaquette angles of a cube is a multiple of 2 Pi and smaller than 2 Pi in absolute value. VillainAdmissibleQ[A, dims, bound] uses another bound.";
+
+VillainMonopoles::usage = "VillainMonopoles[A, dims] lists the 3-cells of the periodic lattice on which the coboundary of the flux n of A = VillainField[a, n] does not vanish, as rules {x, {mu, nu, rho}} -> value. For A = VillainFromLinks[theta, dims] the value is minus the monopole number of DeGrand and Toussaint, the sum of the reduced plaquette angles over the faces of the cube divided by 2 Pi.";
+
+UniformFluxLinks::usage = "UniformFluxLinks[z, {L1, ..., Ld}] gives link angles (a 1-cochain) on the periodic lattice with the plaquette angle 2 Pi z[[mu, nu]] / (L_mu L_nu) modulo 2 Pi in every (mu, nu) plane, for an antisymmetric integer matrix z: a field of constant curvature with the first Chern numbers z. The flux n of VillainFromLinks[UniformFluxLinks[z, dims], dims] has THooftFlux[n, dims] equal to -z.";
+
+VillainChernSimonsPhase::usage = "VillainChernSimonsPhase[k, {L1, L2, L3}, {h1, h2, h3}][A] gives, modulo 1, the phase of the Chern-Simons weight at level k of the flat Villain field A = VillainField[a, n] on the periodic lattice: the sum of VillainChernSimons[k] / (2 Pi), plus 1/2 if k is odd and GuWenGrassmannSign[dims, {h1, h2, h3}][n] is -1 (h_rho is 1 for periodic and -1 for antiperiodic fermions in the direction rho). It does not change under VillainGaugeTransform and VillainLargeGaugeTransform, so for A = VillainFromLinks[theta, dims] with admissible theta it is a function of the link variables, and it does not change when (2 Pi / k) w is added to the angles, for a closed integer 1-cochain w. VillainChernSimonsPhase[k, dims][A] for even k needs no boundary conditions. The result is $Failed if the flux of A is not closed.";
 
 StaggeredMomentumCount::usage = "StaggeredMomentumCount[{L1, ..., Ld}] gives the number of momenta p on the periodic lattice with sides L1, ..., Ld whose components add up to Pi modulo 2 Pi: L1 ... Ld / lcm(L1, ..., Ld) if the lcm is even, and 0 if all sides are odd.";
 
@@ -1095,6 +1105,75 @@ CechDeRhamHalfIntegral[t1 : {_, _, nn1_}, t2 : {_, _, nn2_}, dims : {_Integer, _
 
 CechDeRhamHalfIntegral[aa_VillainField, bb_VillainField, dims : {_Integer, _Integer, _Integer}] :=
   CechDeRhamHalfIntegral[CechDeRhamTriple[aa, dims], CechDeRhamTriple[bb, dims], dims];
+
+(* ---------------------------------------------------------------------- *)
+(* compact U(1) link variables                                             *)
+(* ---------------------------------------------------------------------- *)
+
+(* the cochain with the values f[x, s] on the p-cells of the periodic lattice *)
+vlTable[p_Integer, dims_List, f_] :=
+  PeriodicCochain[p, dims,
+    Association[Map[Function[c, {c[[1]], c[[2]]} -> f[c[[1]], c[[2]]]], LCells[dims, p]]]
+  ];
+
+(* the integer nearest to an angle over 2 Pi (half-integers are rounded up) *)
+vlTurns[angle_] := Floor[angle / (2 Pi) + 1 / 2];
+
+VillainFromLinks[theta_, dims : {__Integer}] :=
+  With[{
+      a = vlTable[1, dims,
+        Function[{x, s},
+          With[{angle = CochainValue[theta, x, s]}, angle - 2 Pi vlTurns[angle]]
+        ]
+      ]
+    },
+    VillainField[a, vlTable[2, dims, Function[{x, s}, vlTurns[CochainValue[Coboundary[a], x, s]]]]]
+  ];
+
+VillainAdmissibleQ[aa_VillainField, dims : {__Integer}] := VillainAdmissibleQ[aa, dims, Pi / 3];
+
+VillainAdmissibleQ[aa_VillainField, dims : {__Integer}, bound_] :=
+  With[{curv = VillainCurvature[aa]},
+    AllTrue[LCells[dims, 2], Function[c, Abs[CochainValue[curv, c[[1]], c[[2]]]] < bound]]
+  ];
+
+VillainMonopoles[VillainField[a_, n_], dims : {__Integer}] :=
+  Select[
+    Map[
+      Function[c, {c[[1]], c[[2]]} -> CochainValue[Coboundary[n], c[[1]], c[[2]]]],
+      LCells[dims, 3]
+    ],
+    Function[rule, Last[rule] =!= 0]
+  ];
+
+UniformFluxLinks[z_?MatrixQ, dims : {__Integer}] :=
+  Cochain[1,
+    Function[{x, s},
+      With[{nu = First[s], y = Mod[x, dims]},
+        2 Pi (
+          Total[Table[z[[mu, nu]] y[[mu]] / (dims[[mu]] dims[[nu]]), {mu, 1, nu - 1}]] -
+            If[y[[nu]] === dims[[nu]] - 1,
+              Total[Table[z[[nu, rho]] y[[rho]] / dims[[rho]], {rho, nu + 1, Length[dims]}]],
+              0
+            ]
+        )
+      ]
+    ]
+  ];
+
+VillainChernSimonsPhase[k_Integer, dims : {_Integer, _Integer, _Integer}, hol : {(1 | -1), (1 | -1), (1 | -1)}][
+    aa : VillainField[a_, n_]] :=
+  If[VillainMonopoles[aa, dims] =!= {},
+    $Failed,
+    Mod[
+      Expand[CochainIntegrate[VillainChernSimons[k][aa, PeriodicCochain[0, dims, <||>]], dims] / (2 Pi)] +
+        If[OddQ[k] && GuWenGrassmannSign[dims, hol][n] === -1, 1 / 2, 0],
+      1
+    ]
+  ];
+
+VillainChernSimonsPhase[k_Integer?EvenQ, dims : {_Integer, _Integer, _Integer}][aa_VillainField] :=
+  VillainChernSimonsPhase[k, dims, {1, 1, 1}][aa];
 
 End[];
 

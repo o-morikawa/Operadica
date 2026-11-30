@@ -378,6 +378,29 @@ Among the 720 orders of the six faces of a cube, only this cyclic order gives
 a quadratic refinement of the cup-1 pairing. The formula has not been compared
 term by term with the Grassmann and Majorana weights of the literature.
 
+Compact U(1) link variables give Villain fields: `VillainFromLinks[theta, dims]`
+reduces the link angles and the plaquette angles to the interval from `-Pi` to
+`Pi` and reads off the integers `n`. If every plaquette angle is smaller than
+`Pi / 3` (an admissible field), `n` is closed and everything above applies; a
+gauge transformation of the links becomes a gauge transformation and a large
+gauge transformation of the Villain field.
+
+```wolfram
+dims = {3, 3, 3, 3};
+z = {{0, 1, 1, 0}, {-1, 0, 0, 1}, {-1, 0, 0, -1}, {0, -1, 1, 0}};
+A = VillainFromLinks[UniformFluxLinks[z, dims], dims];    (* constant curvature, Chern numbers z *)
+VillainAdmissibleQ[A, dims]                               (* True *)
+VillainMonopoles[A, dims]                                 (* {} *)
+CochainIntegrate[VillainThetaTerm[1][A], dims]            (* -2: the topological charge, the Pfaffian of z *)
+```
+
+In three dimensions `VillainChernSimonsPhase[k, dims, {h1, h2, h3}][A]` is the
+phase of the Chern-Simons weight at level `k`, with the sign of the spin
+structure at odd level; it is invariant under gauge transformations of the
+links and under the Z_k 1-form symmetry. This reads invariants off a given
+configuration; generating configurations (Monte Carlo) is not part of the
+package.
+
 Framed Wilson loops follow arXiv:2303.06160: for the Poincare dual `b` of a
 curve of the dual lattice, `VillainFramedWilsonLoop[b][A]` is the cochain
 `(a cup b + b cup a) / 2 - Pi b cup_1 n`, two lines of charge 1/2 and the sheet
@@ -1013,6 +1036,7 @@ python3 reference/grassmann_reference.py    # the sign at odd level as a Grassma
 python3 reference/wilson_reference.py       # framed Wilson loops: spin and linking
 python3 reference/kuhn_reference.py         # the triangulation of the dual lattice and the sign on its cocycles
 python3 reference/latticedb_reference.py    # the formulas of arXiv:2601.15939 as they stand, against the construction here
+python3 reference/links_reference.py        # from compact U(1) link variables to Villain fields
 ```
 
 ## Layout

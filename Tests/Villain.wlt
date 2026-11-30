@@ -1858,6 +1858,189 @@ VerificationTest[
 ]
 
 (* ---------------------------------------------------------------------- *)
+(* compact U(1) link variables                                             *)
+(* ---------------------------------------------------------------------- *)
+
+(* the Villain field of a link configuration: a uniform flux with small
+   fluctuations is admissible, so its flux is closed; the fluxes are minus
+   the Chern numbers, also after the descent to a Cech cocycle.  A gauge
+   transformation of the links is a gauge transformation and a large gauge
+   transformation of the Villain field.  A rough configuration has
+   monopoles, of total charge 0 *)
+
+VerificationTest[
+  With[{dims = {3, 3, 3}, zz = {{0, 1, -1}, {-1, 0, 0}, {1, 0, 0}}},
+    With[{
+        field = Function[{p, f},
+          PeriodicCochain[p, dims,
+            Association[Map[Function[c, {c[[1]], c[[2]]} -> f[c[[1]], c[[2]]]], LCells[dims, p]]]
+          ]
+        ]
+      },
+      With[{
+          noise = field[1,
+            Function[{y, s}, 2 Pi (Mod[y[[1]] + 2 y[[2]] + 3 y[[3]] + s[[1]] (1 + y[[1]] y[[2]]), 7] - 3) / 252]
+          ],
+          lam = field[0, Function[{y, s}, 2 Pi Mod[2 y[[1]] + y[[2]] y[[3]] + 3 y[[2]], 11] / 3]],
+          rough = field[1,
+            Function[{y, s}, 2 Pi Mod[y[[1]] + 3 y[[2]] y[[3]] + 2 s[[1]] y[[1]] + s[[1]]^2 y[[2]], 5] / 5]
+          ]
+        },
+        With[{theta = UniformFluxLinks[zz, dims] + noise},
+          With[{
+              aa = VillainFromLinks[theta, dims],
+              bb = VillainFromLinks[theta + Coboundary[lam], dims],
+              rr = VillainFromLinks[rough, dims]
+            },
+            With[{
+                m = field[1,
+                  Function[{y, s},
+                    Expand[
+                      CochainValue[VillainConnection[bb] - VillainConnection[aa] - Coboundary[lam], y, s] / (2 Pi)
+                    ]
+                  ]
+                ],
+                mono = VillainMonopoles[rr, dims]
+              },
+              {
+                VillainAdmissibleQ[aa, dims],
+                VillainMonopoles[aa, dims],
+                THooftFlux[VillainFlux[aa], dims] === -zz,
+                CechDeRhamChernNumbers[aa, dims] === -zz,
+                AllTrue[LCells[dims, 2],
+                  Function[c,
+                    Expand[CochainValue[VillainCurvature[bb] - VillainCurvature[aa], c[[1]], c[[2]]]] === 0
+                  ]
+                ],
+                AllTrue[LCells[dims, 1], Function[c, IntegerQ[CochainValue[m, c[[1]], c[[2]]]]]],
+                Length[Select[LCells[dims, 1], Function[c, CochainValue[m, c[[1]], c[[2]]] =!= 0]]],
+                AllTrue[LCells[dims, 2],
+                  Function[c,
+                    CochainValue[VillainFlux[bb] - VillainFlux[aa] - Coboundary[m], c[[1]], c[[2]]] === 0
+                  ]
+                ],
+                {VillainAdmissibleQ[rr, dims], Length[mono], Total[Map[Last, mono]], Take[mono, 3]}
+              }
+            ]
+          ]
+        ]
+      ]
+    ]
+  ],
+  {
+    True,
+    {},
+    True,
+    True,
+    True,
+    True,
+    64,
+    True,
+    {False, 12, 0, {{{0, 0, 0}, {1, 2, 3}} -> -1, {{0, 0, 2}, {1, 2, 3}} -> -1, {{0, 1, 1}, {1, 2, 3}} -> 1}}
+  },
+  TestID -> "Villain-from-links"
+]
+
+(* four dimensions: for an admissible link configuration the topological
+   charge, the sum of F cup F / (8 Pi^2), is an integer, half of the sum of
+   n cup n, and the Pfaffian of the Chern numbers *)
+
+VerificationTest[
+  With[{dims = {3, 3, 3, 3}, zz = {{0, 1, 1, 0}, {-1, 0, 0, 1}, {-1, 0, 0, -1}, {0, -1, 1, 0}}},
+    With[{
+        field = Function[{p, f},
+          PeriodicCochain[p, dims,
+            Association[Map[Function[c, {c[[1]], c[[2]]} -> f[c[[1]], c[[2]]]], LCells[dims, p]]]
+          ]
+        ]
+      },
+      With[{
+          noise = field[1,
+            Function[{y, s},
+              2 Pi (Mod[y[[1]] + 2 y[[2]] + 3 y[[3]] + s[[1]] (1 + y[[1]] y[[2]]) + y[[4]], 7] - 3) / 252
+            ]
+          ],
+          lam = field[0, Function[{y, s}, 2 Pi Mod[2 y[[1]] + y[[2]] y[[3]] + 3 y[[2]] + y[[4]] y[[1]], 11] / 3]]
+        },
+        With[{aa = VillainFromLinks[UniformFluxLinks[zz, dims] + noise + Coboundary[lam], dims]},
+          {
+            VillainAdmissibleQ[aa, dims],
+            VillainMonopoles[aa, dims],
+            Expand[CochainIntegrate[VillainThetaTerm[1][aa], dims]],
+            CochainIntegrate[Cup[VillainFlux[aa], VillainFlux[aa]], dims] / 2,
+            zz[[1, 2]] zz[[3, 4]] - zz[[1, 3]] zz[[2, 4]] + zz[[1, 4]] zz[[2, 3]],
+            THooftFlux[VillainFlux[aa], dims] === -zz
+          }
+        ]
+      ]
+    ]
+  ],
+  {True, {}, -2, -2, -2, True},
+  TestID -> "Villain-links-topological-charge"
+]
+
+(* three dimensions: the phase of the Chern-Simons weight of an admissible
+   link configuration, with the sign of the spin structure at odd level, is
+   invariant under gauge transformations of the links (here the sign changes
+   from -1 to 1, and the phases at levels 1 and 3 would change by 1/2 without
+   it) and under the Z_k 1-form symmetry.  With monopoles there is no value *)
+
+VerificationTest[
+  With[{dims = {3, 3, 3}, zz = {{0, 1, -1}, {-1, 0, 0}, {1, 0, 0}}},
+    With[{
+        field = Function[{p, f},
+          PeriodicCochain[p, dims,
+            Association[Map[Function[c, {c[[1]], c[[2]]} -> f[c[[1]], c[[2]]]], LCells[dims, p]]]
+          ]
+        ]
+      },
+      With[{
+          noise = field[1,
+            Function[{y, s}, 2 Pi (Mod[y[[1]] + 2 y[[2]] + 3 y[[3]] + s[[1]] (1 + y[[1]] y[[2]]), 7] - 3) / 252]
+          ],
+          lam = field[0, Function[{y, s}, 2 Pi Mod[2 y[[1]] + y[[2]] y[[3]] + 3 y[[2]], 11] / 3]],
+          rough = field[1,
+            Function[{y, s}, 2 Pi Mod[y[[1]] + 3 y[[2]] y[[3]] + 2 s[[1]] y[[1]] + s[[1]]^2 y[[2]], 5] / 5]
+          ],
+          wall = field[1, Function[{y, s}, Boole[s === {2} && y[[2]] === 0]]]
+        },
+        With[{theta = UniformFluxLinks[zz, dims] + noise},
+          With[{
+              aa = VillainFromLinks[theta, dims],
+              bb = VillainFromLinks[theta + Coboundary[lam], dims]
+            },
+            {
+              Table[VillainChernSimonsPhase[k, dims, {1, 1, 1}][aa], {k, 1, 3}],
+              Table[VillainChernSimonsPhase[k, dims, {1, 1, 1}][bb], {k, 1, 3}],
+              Table[VillainChernSimonsPhase[k, dims, {-1, 1, -1}][aa], {k, 1, 3}],
+              Table[VillainChernSimonsPhase[k, dims, {-1, 1, -1}][bb], {k, 1, 3}],
+              {GuWenGrassmannSign[dims][VillainFlux[aa]], GuWenGrassmannSign[dims][VillainFlux[bb]]},
+              VillainChernSimonsPhase[2, dims][bb],
+              Table[
+                VillainChernSimonsPhase[k, dims, {1, 1, 1}][VillainFromLinks[theta + (2 Pi / k) wall, dims]],
+                {k, 2, 3}
+              ],
+              VillainChernSimonsPhase[2, dims][VillainFromLinks[rough, dims]]
+            }
+          ]
+        ]
+      ]
+    ]
+  ],
+  {
+    {2363 / 4704, 11 / 2352, 795 / 1568},
+    {2363 / 4704, 11 / 2352, 795 / 1568},
+    {11 / 4704, 11 / 2352, 11 / 1568},
+    {11 / 4704, 11 / 2352, 11 / 1568},
+    {-1, 1},
+    11 / 2352,
+    {11 / 2352, 795 / 1568},
+    $Failed
+  },
+  TestID -> "Villain-links-Chern-Simons-phase"
+]
+
+(* ---------------------------------------------------------------------- *)
 (* background fields of the 1-form symmetry                               *)
 (* ---------------------------------------------------------------------- *)
 

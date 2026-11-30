@@ -1,6 +1,6 @@
 # Operadica 設計文書
 
-最終更新: 2026-11-30(v0.27.0)
+最終更新: 2026-11-30(v0.28.0)
 
 ## 1. 目的
 
@@ -610,6 +610,33 @@ Hopkins–Singer の differential cocycle の、微分形式を実 cochain に�
 位相の符号(±)は向きの規約に依る(同論文は重みを `e^(−S)` と書く。ここでは `exp(iS)`)。同論文の背景場のゲージ変換の式 (35)〜(37) のうち、
 L を含む Z₂ の項と `δb ≠ 0`(monopole 演算子、開いた線)は扱っていない。正準量子化(arXiv:2401.09597)の側の線の演算子との照合もまだである。
 
+**コンパクトな U(1) の link 変数から**(`VillainFromLinks`、`VillainAdmissibleQ`、`VillainMonopoles`、`UniformFluxLinks`、`VillainChernSimonsPhase`。
+`reference/links_reference.py` で確認)
+
+Wilson 流の格子ゲージ理論の配位(link の角度 θ、link 変数は `exp(iθ)`)から Villain 場を作る。次元は任意である。
+
+- `VillainFromLinks[θ, dims]`:a は θ を `[−π, π)` に取り直したもの、F は plaquette の角度 `δa` を `[−π, π)` に取り直したもの、`n = (δa − F)/2π`(整数)。
+- **monopole**:`δn = −δF/2π`。立方体の 6 面の F の和は 2π の整数倍で、DeGrand–Toussaint の monopole 数である(`δn` はその符号を変えたもの)。
+  `VillainMonopoles` が `δn ≠ 0` の 3-cell を返す。粗い配位には monopole があり、3 次元では電荷の和は 0。
+- **admissibility**:すべての plaquette で `|F| < π/3` なら(`VillainAdmissibleQ`)、6 面の和は絶対値が 2π 未満の 2π の整数倍なので 0、つまり `δn = 0` である。
+  admissible な配位は平坦な Villain 場で、この節のこれまでの構成(降下、Chern–Simons、Wilson loop)がそのまま使える。Lagrange 乗数 φ は要らない。
+- **ゲージ変換**:link のゲージ変換 `θ → θ + δλ` は、Villain 場のゲージ変換 λ と、取り直しで出る整数 m による大きいゲージ変換になる:
+  `a′ = a + δλ + 2πm`、`n′ = n + δm`、`F′ = F`。大きいゲージ変換は、コンパクトな変数を実数に持ち上げるときの任意性そのものである。
+  したがって、両方の変換で不変な量が link 配位の関数になる。
+- **一様な flux**(`UniformFluxLinks[z, dims]`):すべての (μ, ν) 面で plaquette の角度が `2π z_μν/(L_μ L_ν)` の配位。第 1 Chern 数は z で、
+  `F = δa − 2πn` の符号から `THooftFlux[n] = −z` になる。降下した Čech cocycle の Chern 数も同じである。
+- **4 次元の位相電荷**:admissible な配位では `Q = (1/8π²) Σ F∪F` は整数で、`(1/2) Σ n∪n` に等しく、トーラスの上では Chern 数の Pfaffian
+  `z₁₂z₃₄ − z₁₃z₂₄ + z₁₄z₂₃` になる。admissible な範囲の揺らぎとゲージ変換で変わらない。密度 `F∪F` は 2 つの F を x と x + μ̂ + ν̂ に置く形で、
+  Lüscher の U(1) の位相電荷密度(hep-lat/9811032)と同じ形である(全体の符号と規格化の規約は照合していない)。
+- **3 次元の Chern–Simons の位相**(`VillainChernSimonsPhase[k, dims, h][A]`):平坦な場について、重み `exp(iS_k)·z(n)^k` の位相を 1 を法として返す。
+  z は境界条件 h の Grassmann 積分の符号(`GuWenGrassmannSign[dims, h]`)で、奇数 level でだけ効く。link のゲージ変換で不変である
+  (符号がないと、奇数 level で 1/2 だけ変わる。テストの例では符号が −1 から 1 に変わる)。`θ → θ + (2π/k) w`(w は閉じた整数 1-cochain)でも
+  不変である(Z_k の 1-form 対称性)。monopole があると値はない。
+
+角度が π の有理数倍なら計算は厳密で、浮動小数でも計算できる(取り直しの境界 ±π と admissibility の境界 π/3 の近くでは丸めに注意)。
+確かめたのは 3 次元と 4 次元のトーラスである(参照実装で 3×3×3、3×4×5、3⁴、3×4×3×4)。ここで作ったのは配位から不変量を読む側だけで、
+配位を生成する側(Wilson や Villain の作用での Monte Carlo)と、大きな格子での速度(値を 1 つずつ評価している)はまだである。
+
 **背景場と 1-form 対称性のアノマリー**(橋の `ChernSimonsOneFormAnomalyQ` は 6 節。`reference/cech_reference.py` で確認)
 
 - `L_k(a, n, φ) = L_(kN²)(a/N, n/N, Nφ)`:level k の理論は、level kN² の理論で flux を Z/N まで許したものである(N = 2 が上の level 4k)。
@@ -1143,7 +1170,7 @@ c(a, b) とする。これは平面の向きの選び方で、逆に取ると `c
 | 3 | little 2-cubes、Gerstenhaber operad、Pₙ | C_n(2) ≃ S^(n−1)。k 点成分の Poincaré 多項式が ∏(1+jt) | 実装済み(Pₙ の次元は arity 4 まで、参照実装で arity 5 まで。Betti 数との照合は、脈体で k = 2 と (n, k) = (2, 3)、Barratt–Eccles の段で (3, 3) まで、参照実装で (2, 4) と (4, 3) まで) |
 | C | 点付き Eₙ モノイダル圏、coherence、braid 群の作用 | 五角形・六角形・分類の個数。coherence が長さ 6 まで | 実装済み(little squares の道の braid とその位相、六角形 = operad の合成との両立まで。parenthesized braids を operad として扱う一般の coherence は未着手) |
 | G | 多重線形展開、ゲージ変分、作用、補正項の探索 | 5 節の恒等式が通る。Chern–Simons の ∪₁ の補正項が線形方程式の一意な解として出る | 実装済み(補正項の探索は、与えた候補の線形結合の中から。候補の自動生成は未着手) |
-| V | Villain 形式の U(1) 場、Deligne–Beilinson 積、構成的な格子作用 | 積がゲージ同値類の上で定まる。BF と Chern–Simons が積から出る。平坦な Z_N 場の上で Dijkgraaf–Witten になる | 実装済み(対象、ゲージ変換、積、BF、Chern–Simons、Z_N への制限、積の可換性のホモトピー、θ 項と Witten 効果、differential cochain としての定式化、Chern–Simons の零モードの数、奇数 level の障害と三次元トーラスの上でそれを消す符号、その符号と境界条件の対応、Čech–de Rham の形の cocycle、背景場と 1-form 対称性のアノマリー、星積とその積分が level 2 の作用に等しいこと、符号の局所的な式(Grassmann 積分)、framing のある Wilson loop とその spin・絡み、双対格子の三角形分割の cocycle の上の符号と、その Grassmann 積分・w₂ の代表、arXiv:2601.15939 の式との照合)。一般の三角形分割は未着手 |
+| V | Villain 形式の U(1) 場、Deligne–Beilinson 積、構成的な格子作用 | 積がゲージ同値類の上で定まる。BF と Chern–Simons が積から出る。平坦な Z_N 場の上で Dijkgraaf–Witten になる | 実装済み(対象、ゲージ変換、積、BF、Chern–Simons、Z_N への制限、積の可換性のホモトピー、θ 項と Witten 効果、differential cochain としての定式化、Chern–Simons の零モードの数、奇数 level の障害と三次元トーラスの上でそれを消す符号、その符号と境界条件の対応、Čech–de Rham の形の cocycle、背景場と 1-form 対称性のアノマリー、星積とその積分が level 2 の作用に等しいこと、符号の局所的な式(Grassmann 積分)、framing のある Wilson loop とその spin・絡み、双対格子の三角形分割の cocycle の上の符号と、その Grassmann 積分・w₂ の代表、arXiv:2601.15939 の式との照合、コンパクトな link 変数からの Villain 場と、その位相電荷・Chern–Simons の位相)。一般の三角形分割、力学(Monte Carlo)は未着手 |
 | 4 | E∞ operad(Barratt–Eccles、table reduction で surjection へ)、Eₙ フィルトレーション、cochain への作用 | eᵢ ↦ (1,2,1,2,…) の作用が ∪ᵢ を再現。三つの法則 (L)・(C)・(E)。Hirsch 公式のホモトピー | 実装済み(surjection operad の合成は未実装) |
 | 5 | 単体的対象、bar 構成 B(Σⁿ, Cₙ, X) | 反復 bar 構成で作った BⁿA のホモトピー群が次数 n の A だけ。近似定理を有理 Poincaré 級数の一致で確認 | 離散群の場合を実装済み(BⁿA のホモロジーとホモトピー群、Eₙ 構造 = BⁿA の cocycle、格子の作用 = K(A, n) の cocycle)。ΩⁿY への little cubes の作用と近似写像 α は実装済み。近似定理は、球面の楔について有理 Poincaré 級数の一致を arity 4 まで確認済み。n = 2 の Z₂ 係数では球面 1 個について重み 8 まで(braid 群のホモロジーと Kudo–Araki の多項式代数)。両側 bar 構成 B(Σⁿ, Cₙ, X) そのものは未着手 |
 
@@ -1159,8 +1186,9 @@ c(a, b) とする。これは平面の向きの選び方で、逆に取ると `c
 - Ikeda の格子 Deligne–Beilinson コホモロジー(arXiv:2601.15939)との比較の続き:Villain 場から Čech–de Rham の cocycle への写像、
   星積の積分が level 2 の Chern–Simons の作用に等しいこと、同論文の cycle・積・半整数の積分・(13.1) との照合は 3.9 節にある。
   次は、逆向きの写像(一般の 3 つ組から Villain 場へ)、同論文の cycle と全順序の積に合わせた符号 z、Hodge 分解と経路積分(同論文の 8〜11 節)
-- 格子ゲージ理論への橋:U(1) の link 変数から (a, n) を作ること(plaquette 角の主値で n を決めると、admissibility の下で `δn = 0` になり、
-  そのまま 3.9 節の降下の定義域に入る)。Lüscher 型の位相電荷との比較。monopole を許す元の Villain 形式と Poisson 和による双対性
+- 格子ゲージ理論への橋:U(1) の link 変数から Villain 場を作ること、admissibility、4 次元の位相電荷、3 次元の Chern–Simons の位相は 3.9 節にある。
+  次は、大きな格子で使える速度(cochain の演算を配列の上で評価する backend)、Wilson loop などの観測量を link 配位から直接読む関数、
+  monopole を許す元の Villain 形式と Poisson 和による双対性、Lüscher の位相電荷との符号・規格化の照合、SU(N) の位相電荷の構成との比較
 - Z_N の背景場の続き:アノマリーの類と level kN² との関係は 3.9 節と 6 節にある。次は、背景場を入れた作用のゲージ変分(背景場のゲージ変換を含む)、
   ゲージ化した理論の線、`F_A∪₁F_B` のような格子に固有の項の系統的な扱い
 - 混合アノマリー(K(A, n) の積の上の cocycle)と 2-group(`δB = β(A)`)
@@ -1248,6 +1276,8 @@ operad の側の候補:
   単独の層のロードと、17 層すべてのロードも確認済み。`CechDeRhamGrassmannSign` を含む。
 - v0.27.0:`wolframscript -file Scripts/RunTests.wls` で 361/361 が通過(2026-11-30、Wolfram Language 15.0.1、利用者の環境)。
   単独の層のロードと、17 層すべてのロードも確認済み。`LatticeDBCycle`、`LatticeDBStarIntegral`、`CechDeRhamHalfIntegral` を含む。
+- v0.28.0:`wolframscript -file Scripts/RunTests.wls` で 364/364 が通過(2026-11-30、Wolfram Language 15.0.1、利用者の環境)。
+  単独の層のロードと、17 層すべてのロードも確認済み。`VillainFromLinks`、`VillainAdmissibleQ`、`VillainMonopoles`、`UniformFluxLinks`、`VillainChernSimonsPhase` を含む。
 
 ### Python 参照実装(整数・有理数の厳密計算)
 
@@ -1326,3 +1356,6 @@ operad の側の候補:
   符号を逆にすると成り立つこと。3×3×3 と 3×4×5)、その site の部分の三角形分割、同論文の積と cycle による積分が ξ で不変・m で整数だけ変わり
   `star_reference.py` の積分と整数だけ違うこと(3 通りの順序)、(13.1)、半整数の積分 (7.53) のゲージ不変性、
   その Villain 形式での式と framing のある Wilson loop との一致(3×3×3 と 3×3×4)
+- `links_reference.py`:link の角度から作った Villain 場(`δn = −δf`、ゲージ変換が λ と m になること、粗い配位の monopole。3×3×3、3×4×5、3⁴)、
+  一様な flux の配位の Chern 数と降下、4 次元の位相電荷が Pfaffian であること(3⁴ と 3×4×3×4)、3 次元の Chern–Simons の位相が
+  ゲージ変換と Z_k の 1-form 対称性で不変であること(level 1〜4、2 通りの境界条件。3×3×3 と 3×4×5)
