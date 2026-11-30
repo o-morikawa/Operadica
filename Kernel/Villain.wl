@@ -335,6 +335,8 @@ VillainMonopolePairs::usage = "VillainMonopolePairs[p, dims] gives the list of t
 
 VillainMonopoleField::usage = "VillainMonopoleField[<|x1 -> q1, x2 -> q2, ...|>, dims] gives an integer (d-1)-cochain n on the periodic lattice with side lengths dims (d directions) whose coboundary is the given monopole charge: dn is qi on the d-cell at the site xi and 0 elsewhere. The charges must add up to 0 (otherwise the result is $Failed). n is the sum of strings from the origin to the xi; every other integer field with the same dn differs from it by a closed integer cochain and gives the same sector in VillainSectorWeight, VillainSectorExpectation and VillainMonopoleGasExpectation.";
 
+VillainMonopoleShapes::usage = "VillainMonopoleShapes[p, dims] gives the basis (p+1)-cochains of the (p+1)-cells at the origin of the periodic lattice with side lengths dims, one for every set of p+1 directions. With VillainMonopoleGasExpectation[beta, s, VillainMonopoleShapes[p, dims], dims, Method -> \"Translations\"] the sum runs over all smallest monopole sectors (those of VillainMonopolePairs[p, dims]). In general, VillainMonopoleGasExpectation[beta, s, {n1, n2, ...}, dims, Method -> \"Translations\"] sums over the sector without monopoles and over all translates of the sectors of n1, n2, ... and of their negatives, every different sector once, with machine numbers by Fourier transformation: translates that give the same sector are counted once, and an ni whose monopole charge is a translate of the charge of an earlier one, up to the sign, is dropped.";
+
 VillainLogPartitionFunction::usage = "VillainLogPartitionFunction[beta, p, dims] gives the logarithm of VillainPartitionFunction[beta, p, dims] as a machine number. The number of spanning trees is taken from the eigenvalues of the Laplacian (the sum of their logarithms), so that it also works on lattices where the exact determinant is out of reach.";
 
 VillainChernSimonsPhase::usage = "VillainChernSimonsPhase[k, {L1, L2, L3}, {h1, h2, h3}][A] gives, modulo 1, the phase of the Chern-Simons weight at level k of the flat Villain field A = VillainField[a, n] on the periodic lattice: the sum of VillainChernSimons[k] / (2 Pi), plus 1/2 if k is odd and GuWenGrassmannSign[dims, {h1, h2, h3}][n] is -1 (h_rho is 1 for periodic and -1 for antiperiodic fermions in the direction rho). It does not change under VillainGaugeTransform and VillainLargeGaugeTransform, so for A = VillainFromLinks[theta, dims] with admissible theta it is a function of the link variables, and it does not change when (2 Pi / k) w is added to the angles, for a closed integer 1-cochain w. VillainChernSimonsPhase[k, dims][A] for even k needs no boundary conditions. The result is $Failed if the flux of A is not closed.";
@@ -2095,6 +2097,94 @@ VillainMonopoleGasExpectation[beta_, s_, sectors_List, dims : {__Integer?Positiv
             gauss * (Re[vfFactor[coupling, ssums, 0 * ssums, dims, k]] +
                 2 Total[Map[Function[pair, pair[[1]] * Re[pair[[2]]]], terms]]) /
               (1 + 2 Total[Map[First, terms]])
+          ]
+        ]
+      ]
+    ]
+  ];
+
+(* ---------------------------------------------------------------------- *)
+(* Method -> "Translations": the sum over all translates of a few sectors *)
+(* (checked in reference/translations_reference.py)                       *)
+(*                                                                        *)
+(* For the translates n_a of n, with M = dn: the weight and the ratios of *)
+(* the flux sectors do not depend on a, and the flux is the correlation   *)
+(* C(a) = sum_y U(y + a) M(y), U = Laplacian^+ ds.  With the correlation  *)
+(* A(a) = sum_y M(y + a) M(y): M_a = M for the a with A(a) = A(0), and -M *)
+(* is a translate of M if some A(a) = -A(0).                              *)
+(* ---------------------------------------------------------------------- *)
+
+VillainMonopoleShapes[p_Integer, dims : {__Integer?Positive}] /; -1 <= p <= Length[dims] - 1 :=
+  Map[
+    Function[dirs, PeriodicCochain[p + 1, dims, Association[{ConstantArray[0, Length[dims]], dirs} -> 1]]],
+    Subsets[Range[Length[dims]], {p + 1}]
+  ];
+
+(* the sum over the components and y of u(y + a) v(y), for all a (an array),
+   from the Fourier transforms of u and v *)
+vtCorrelation[fu_Association, fv_Association, dims_List] :=
+  Sqrt[N[Apply[Times, dims]]] *
+    Total[
+      Map[
+        Function[key, Re[InverseFourier[Lookup[fu, Key[key]] * Conjugate[Lookup[fv, Key[key]]]]]],
+        Keys[fu]
+      ]
+    ];
+
+(* one more shape: {numerator, denominator, the transforms and norms of the
+   charges so far} *)
+vtAdd[{num_, den_, accepted_List}, beta_, ssums_List, potential_Association, ndata_Association,
+    dims_List, k_Integer] :=
+  With[{vol = Apply[Times, dims], fm = Map[Fourier, vfCoboundary[ndata, dims, k]]},
+    If[Length[fm] === 0,
+      {num, den, accepted},
+      With[{auto = Round[Flatten[vtCorrelation[fm, fm, dims]]]},
+        With[{norm = First[auto]},
+          If[norm === 0 ||
+              AnyTrue[accepted,
+                Function[old,
+                  old[[2]] === norm &&
+                    Max[Abs[Round[Flatten[vtCorrelation[fm, old[[1]], dims]]]]] === norm
+                ]
+              ],
+            {num, den, accepted},
+            With[{
+                stab = Count[auto, norm],
+                mult = If[MemberQ[auto, -norm], 1, 2],
+                weight = vfSectorWeight[beta, ndata, dims, k],
+                ratio = vfFactor[beta, ssums, vfSums[ndata, dims, k], dims, k],
+                phases = Total[Exp[-2 Pi * I * Flatten[vtCorrelation[potential, fm, dims]]]]
+              },
+              {
+                num + mult * weight * Re[ratio * phases] / stab,
+                den + mult * weight * vol / stab,
+                Append[accepted, {fm, norm}]
+              }
+            ]
+          ]
+        ]
+      ]
+    ]
+  ];
+
+VillainMonopoleGasExpectation[beta_, s_, shapes_List, dims : {__Integer?Positive}, Method -> "Translations"] :=
+  With[{k = vfDegree[s, dims, 1], coupling = N[beta]},
+    If[k === $Failed || ! AllTrue[shapes, Function[n, CochainDegree[n] === k]],
+      $Failed,
+      With[{sdata = vfArrays[s, dims], inv = vfInverse[dims]},
+        With[{
+            ssums = vfSums[sdata, dims, k],
+            gauss = Exp[-vfExactPart[sdata, dims, k] / (2 coupling)],
+            potential = Map[Function[arr, Fourier[arr] * inv], vfCoboundary[sdata, dims, k]]
+          },
+          With[{
+              totals = Fold[
+                Function[{acc, n}, vtAdd[acc, coupling, ssums, potential, vfArrays[n, dims], dims, k]],
+                {Re[vfFactor[coupling, ssums, 0 * ssums, dims, k]], 1, {}},
+                shapes
+              ]
+            },
+            gauss * totals[[1]] / totals[[2]]
           ]
         ]
       ]

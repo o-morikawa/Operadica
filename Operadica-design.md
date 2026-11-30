@@ -1,6 +1,6 @@
 # Operadica 設計文書
 
-最終更新: 2026-11-30(v0.35.0)
+最終更新: 2026-12-01(v0.36.0)
 
 ## 1. 目的
 
@@ -884,9 +884,35 @@ Wolfram Language のテストでは、参照実装の値との一致と、3×1 �
 16³、8⁴、32×32 で参照実装の値との一致を確かめる。
 
 成り立つ範囲と、まだないもの:既定は厳密な方法のままなので、大きい格子では `Method -> "Fourier"` を自分で付ける必要がある。
-sector を 1 つ評価するごとに cochain を配列に直すので、sector の数が数千になると遅い(並進で移り合う sector をまとめて足す仕組みはまだない)。
-実行時間は、この文書を書いた時点では測っていない。`G(s)` は差で出すので、面積の大きい s では桁が少し落ちる(面積 A に対して 10⁻¹⁶ × A 程度)。
+sector を 1 つ評価するごとに cochain を配列に直すので、sector の数が数千になると遅い(並進で移り合う sector は、次の項の方法でまとめて足す)。
+実行時間(2026-12-01、Wolfram Language 15.0.1、ARM の Mac):テストの 16³ の部分(Wilson loop 5 つ、エネルギー、flux、sector、分配関数の対数など約 20 個の評価)が 0.44 秒、
+8⁴ の部分(6 個の評価)が 0.26 秒。`G(s)` は差で出すので、面積の大きい s では桁が少し落ちる(面積 A に対して 10⁻¹⁶ × A 程度)。
 結果は機械精度の数で、厳密な有理数は出ない。
+
+**並進で移り合う sector の和:`Method -> "Translations"`**(`VillainMonopoleShapes`。`reference/translations_reference.py` で確認)
+
+`VillainMonopoleGasExpectation[β, s, {n₁, …}, dims, Method -> "Translations"]` は、monopole のない sector と、与えた sector のすべての並進、
+その符号を変えたものについて和を取る。異なる sector は、それぞれ 1 回だけ数える。機械精度の数で、Fourier 変換を使う。
+
+- 重み W と flux の sector の比は、並進で変わらない。flux は相関 `Φ(s, n_a) = Σ_y U(y + a) M(y)`(`U = Δ⁺ δs`、`M = δn`)で、
+  すべての並進 a について、1 回の Fourier 変換で出る。
+- **並進が同じ sector を与えることがある**:`A(a) = Σ_y M(y + a) M(y)` として、`A(a) = A(0)` となる a は M を変えない並進で、その数で割る。
+  `A(a) = −A(0)` となる a があれば、−M は M の並進なので、符号を変えたものを重ねて数えない(辺の長さ 2 の方向をはさむ最近接の対がこの場合である)。
+- 与えた sector どうしが並進と符号で移り合うときは、後のものを落とす。`δn = 0` のものも落とす。
+- `VillainMonopoleShapes[p, dims]` は、原点の (p+1)-cell の上で 1 の cochain を、方向の組ごとに 1 つ並べる。これを渡すと、
+  すべての最近接の対(`VillainMonopolePairs`)についての和になる。
+- 値:16³ の 4×4 の loop で、β = 0.7 のとき、monopole なしが 0.015552、最近接の対すべて(24576 個の sector)を入れて 0.015438。β = 1 では 0.054251 と 0.053860。
+  8⁴ の plaquette、β = 0.9 で、0.757516 と 0.757334(plaquette を囲む monopole の loop、49152 個)。
+  32×32 の XY 模型、β = 0.9 の、8 link 離れた 2 点関数で、0.529659 と 0.527749(渦の対、4096 個)。
+
+確かめたこと:参照実装で、異なる sector をすべて並べた和との一致(差は 10⁻¹⁵ 程度。XY 模型の link、辺の長さ 2 を含む 3 次元の plaquette、
+plaquette の列(sector を変えない並進がある)、重ねて与えた sector、2 種類の sector、monopole の loop)と、
+`VillainMonopoleShapes` での和が `VillainMonopolePairs` での和に等しいこと。Wolfram Language のテストでは、小さい格子で厳密な方法の和との一致を、
+16³、8⁴、32×32 で参照実装の値との一致を確かめる。
+
+成り立つ範囲と、まだないもの:これは、選んだ種類の sector についての和を速く取る仕組みで、打ち切りの誤差は見積もっていない。
+最近接の対だけの和が元の Villain 模型にどこまで近いかは、小さい格子でしか分かっていない(補正の 3 分の 2 ほど。上の項)。
+離れた対や複数の対を系統的に足す仕組みはまだない。
 
 **背景場と 1-form 対称性のアノマリー**(橋の `ChernSimonsOneFormAnomalyQ` は 6 節。`reference/cech_reference.py` で確認)
 
@@ -1445,8 +1471,8 @@ c(a, b) とする。これは平面の向きの選び方で、逆に取ると `c
   自由場としての modified Villain(Wilson loop の期待値の厳密な式:格子 Coulomb エネルギーと flux の sector の θ 関数)、その分配関数と
   厳密な双対性(β と 1/(4π²β))、元の Villain 模型の monopole の sector の重み、sector についての和としての期待値
   (Wilson loop、XY 模型の 2 点関数。小さい格子で整数の双対模型と一致)も 3.9 節にある。
-  大きい格子のための数値版(`Method -> "Fourier"`。16³ や 8⁴)も 3.9 節にある。
-  次は、並進で移り合う sector をまとめて足すこと、重みの大きい sector を尽くす列挙、
+  大きい格子のための数値版(`Method -> "Fourier"`。16³ や 8⁴)と、並進で移り合う sector の和(`Method -> "Translations"`)も 3.9 節にある。
+  次は、離れた対・複数の対を系統的に足すこと(打ち切りの誤差の見積もり)、
   't Hooft loop と観測量を含む双対性、Monte Carlo で作った配位との比較
 - Z_N の背景場の続き:アノマリーの類と level kN² との関係は 3.9 節と 6 節にある。次は、背景場を入れた作用のゲージ変分(背景場のゲージ変換を含む)、
   ゲージ化した理論の線、`F_A∪₁F_B` のような格子に固有の項の系統的な扱い
@@ -1551,6 +1577,8 @@ operad の側の候補:
   単独の層のロードと、17 層すべてのロードも確認済み。`VillainMonopoleFlux`、`VillainSectorExpectation`、`VillainMonopoleGasExpectation`、`VillainMonopolePairs`、`VillainMonopoleField` を含む。
 - v0.35.0:`wolframscript -file Scripts/RunTests.wls` で 386/386 が通過(2026-12-01、Wolfram Language 15.0.1、利用者の環境)。
   単独の層のロードと、17 層すべてのロードも確認済み。`Method -> "Fourier"`(8 つの関数)と `VillainLogPartitionFunction` を含む。
+- v0.36.0:`wolframscript -file Scripts/RunTests.wls` で 387/387 が通過(2026-12-01、Wolfram Language 15.0.1、利用者の環境)。
+  単独の層のロードと、17 層すべてのロードも確認済み。`Method -> "Translations"` と `VillainMonopoleShapes` を含む。
 
 ### Python 参照実装(整数・有理数の厳密計算)
 
@@ -1653,3 +1681,5 @@ operad の側の候補:
   3×1 の格子の閉じた式、最近接の対だけで打ち切ったときの誤差、`VillainMonopoleField` の紐。実行に 1 分半ほどかかる
 - `fourier_reference.py`:Fourier 変換による E、Φ、G、sector の重み、期待値、分配関数の対数が、小さい格子の厳密な値と一致すること、
   16³ と 8⁴ の plaquette の `2(V − 1)/(dV)`、16³・8⁴・32×32 の値。実行に 10 秒ほどかかる
+- `translations_reference.py`:並進についての和(相関を Fourier 変換で計算する)が、異なる sector をすべて並べた和と一致すること
+  (sector を変えない並進、−M が M の並進になる場合、重ねて与えた sector を含む)、`VillainMonopolePairs` での和との一致、16³・8⁴・32×32 の値。実行に 10 秒ほどかかる

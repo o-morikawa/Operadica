@@ -3212,6 +3212,134 @@ VerificationTest[
   TestID -> "Villain-fourier-large"
 ]
 
+(* Method -> "Translations": the sum over all translates of a few sectors
+   (reference/translations_reference.py).  With VillainMonopoleShapes it is
+   the sum over VillainMonopolePairs (compared with the exact method): a side
+   of length 2, where the negative of a pair is a translate of it; the XY
+   model; 2 x 2 x 2.  A row of plaquettes (translations that do not change the
+   sector), shapes listed twice or translated, two kinds of shapes, no
+   monopoles in two dimensions; then 16^3 (24576 sectors), 8^4 and 32 x 32 *)
+
+VerificationTest[
+  {
+    With[{dims = {2, 3, 4}},
+      With[{
+          rect = RectangleSurface[{2, 2}, {3, 2}, dims],
+          p23 = PeriodicCochain[2, dims, <|{{0, 0, 0}, {2, 3}} -> 1|>],
+          shapes = VillainMonopoleShapes[1, dims],
+          row = PeriodicCochain[2, dims, Association[Table[{{0, i, 0}, {1, 2}} -> 1, {i, 0, 2}]]]
+        },
+        {
+          Length[shapes],
+          Abs[VillainMonopoleGasExpectation[0.5, p23, shapes, dims, Method -> "Translations"] - 0.4559564925571839] < 10^-11,
+          Abs[
+            VillainMonopoleGasExpectation[0.8, rect, shapes, dims, Method -> "Translations"] -
+              VillainMonopoleGasExpectation[0.8, rect, VillainMonopolePairs[1, dims], dims]
+          ] < 10^-11,
+          Abs[VillainMonopoleGasExpectation[1 / 2, rect, shapes, dims, Method -> "Translations"] - 0.06304505105026902] < 10^-11,
+          Abs[VillainMonopoleGasExpectation[0.5, rect, {row}, dims, Method -> "Translations"] - 0.08819161743451684] < 10^-11,
+          Abs[
+            VillainMonopoleGasExpectation[
+              0.5,
+              rect,
+              Join[
+                shapes,
+                {
+                  PeriodicCochain[2, dims, <|{{1, 2, 3}, {1, 2}} -> 1|>],
+                  -PeriodicCochain[2, dims, <|{{0, 0, 0}, {1, 3}} -> 1|>]
+                }
+              ],
+              dims,
+              Method -> "Translations"
+            ] - 0.06304505105026902
+          ] < 10^-11,
+          Abs[
+            VillainMonopoleGasExpectation[0.5, rect, {}, dims, Method -> "Translations"] -
+              VillainExpectation[0.5, rect, dims]
+          ] < 10^-11
+        }
+      ]
+    ],
+    With[{dims = {3, 4}},
+      With[{
+          link = PeriodicCochain[1, dims, <|{{0, 0}, {1}} -> 1|>],
+          path = PeriodicCochain[1, dims, <|{{0, 0}, {1}} -> 1, {{1, 0}, {2}} -> 1|>],
+          top = PeriodicCochain[2, dims, <|{{0, 0}, {1, 2}} -> 1|>],
+          shapes = VillainMonopoleShapes[0, dims]
+        },
+        {
+          Length[shapes],
+          Abs[VillainMonopoleGasExpectation[0.6, link, shapes, dims, Method -> "Translations"] - 0.6812787590019792] < 10^-11,
+          Abs[VillainMonopoleGasExpectation[0.6, path, shapes, dims, Method -> "Translations"] - 0.6004187833520744] < 10^-11,
+          Abs[
+            VillainMonopoleGasExpectation[0.5, top, VillainMonopoleShapes[1, dims], dims, Method -> "Translations"] -
+              VillainExpectation[0.5, top, dims]
+          ] < 10^-11,
+          VillainMonopoleGasExpectation[0.5, top, shapes, dims, Method -> "Translations"]
+        }
+      ]
+    ],
+    {
+      Abs[
+        VillainMonopoleGasExpectation[
+          0.9, PeriodicCochain[2, {2, 2, 2}, <|{{0, 0, 0}, {1, 2}} -> 1|>], VillainMonopoleShapes[1, {2, 2, 2}],
+          {2, 2, 2}, Method -> "Translations"
+        ] - 0.717624080808296
+      ] < 10^-11,
+      Abs[
+        VillainMonopoleGasExpectation[
+          0.7,
+          RectangleSurface[{1, 2}, {2, 1}, {3, 3, 3}],
+          Append[
+            VillainMonopoleShapes[1, {3, 3, 3}],
+            PeriodicCochain[2, {3, 3, 3}, <|{{0, 0, 0}, {1, 2}} -> 1, {{1, 1, 0}, {1, 2}} -> -1|>]
+          ],
+          {3, 3, 3},
+          Method -> "Translations"
+        ] - 0.40559215981914704
+      ] < 10^-11
+    },
+    With[{dims = {16, 16, 16}},
+      With[{shapes = VillainMonopoleShapes[1, dims], loop = RectangleSurface[{1, 4}, {2, 4}, dims]},
+        {
+          Abs[VillainMonopoleGasExpectation[0.7, loop, shapes, dims, Method -> "Translations"] - 0.0154375751561262] < 10^-10,
+          Abs[VillainMonopoleGasExpectation[1., loop, shapes, dims, Method -> "Translations"] - 0.05385993975071449] < 10^-10,
+          Abs[
+            VillainMonopoleGasExpectation[
+              0.7, RectangleSurface[{1, 1}, {2, 1}, dims], shapes, dims, Method -> "Translations"
+            ] - 0.6208232173217426
+          ] < 10^-10
+        }
+      ]
+    ],
+    {
+      Abs[
+        VillainMonopoleGasExpectation[
+          0.9, RectangleSurface[{1, 1}, {2, 1}, {8, 8, 8, 8}], VillainMonopoleShapes[1, {8, 8, 8, 8}], {8, 8, 8, 8},
+          Method -> "Translations"
+        ] - 0.7573341571814493
+      ] < 10^-10,
+      Abs[
+        VillainMonopoleGasExpectation[
+          0.9,
+          PeriodicCochain[1, {32, 32}, Association[Table[{{i, 0}, {1}} -> 1, {i, 0, 7}]]],
+          VillainMonopoleShapes[0, {32, 32}],
+          {32, 32},
+          Method -> "Translations"
+        ] - 0.5277488667753449
+      ] < 10^-10
+    }
+  },
+  {
+    {3, True, True, True, True, True, True},
+    {2, True, True, True, $Failed},
+    {True, True},
+    {True, True, True},
+    {True, True}
+  },
+  TestID -> "Villain-monopole-translations"
+]
+
 (* ---------------------------------------------------------------------- *)
 (* background fields of the 1-form symmetry                               *)
 (* ---------------------------------------------------------------------- *)

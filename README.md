@@ -574,6 +574,22 @@ VillainLogPartitionFunction[1., 1, {16, 16, 16}]                                
 On small lattices the two methods agree to rounding errors. The exact method
 is still the default.
 
+With `Method -> "Translations"`, `VillainMonopoleGasExpectation` sums over all
+translates of the listed sectors and of their negatives, every different
+sector once, by Fourier transformation.
+`VillainMonopoleShapes[p, dims]` lists one smallest sector for every set of
+directions, so that the sum runs over all nearest pairs:
+
+```wolfram
+dims = {16, 16, 16}; loop = RectangleSurface[{1, 4}, {2, 4}, dims];
+VillainExpectation[0.7, loop, dims, Method -> "Fourier"]                                                   (* 0.0155524: no monopoles *)
+VillainMonopoleGasExpectation[0.7, loop, VillainMonopoleShapes[1, dims], dims, Method -> "Translations"]   (* 0.0154376: 24576 sectors *)
+```
+
+This is a fast sum over the chosen kinds of sectors. How close the nearest
+pairs alone come to the Villain model is known only on small lattices, where
+they give about two thirds of the correction.
+
 Framed Wilson loops follow arXiv:2303.06160: for the Poincare dual `b` of a
 curve of the dual lattice, `VillainFramedWilsonLoop[b][A]` is the cochain
 `(a cup b + b cup a) / 2 - Pi b cup_1 n`, two lines of charge 1/2 and the sheet
@@ -1217,6 +1233,7 @@ python3 reference/expectation_reference.py  # exact expectation values of the mo
 python3 reference/monopole_reference.py     # the partition function, its duality, the monopole sectors (about one minute)
 python3 reference/gas_reference.py          # expectation values as sums over monopole sectors (about 90 seconds)
 python3 reference/fourier_reference.py      # the same quantities by Fourier transformation, on large lattices
+python3 reference/translations_reference.py # the sum over all translates of monopole sectors
 ```
 
 ## Layout
