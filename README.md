@@ -598,6 +598,31 @@ the Villain model. Where the pair weight is small, the estimates agree with
 the sum over all monopole configurations on small lattices: on 3 x 3 x 3 at
 `beta = 1.8` the error goes from 3e-5 without monopoles to 2e-7.
 
+**'t Hooft operators and the duality.** In the modified Villain theory the
+'t Hooft operator of an integer cochain `n` replaces the condition `dn = 0` by
+the monopoles `dn` of this `n` (its Dirac sheet), and its expectation value is
+the weight of the sector. `VillainTHooftExpectation[beta, s, n, dims]` gives it
+together with the Wilson operator of `s`. `VillainDualCochain[c, dims]` is the
+Hodge dual of a cochain on the periodic lattice, fixed so that the integral of
+the cup product of `a` with the dual of `c` is the sum of `a c`. The exact
+duality then holds with the operators:
+
+```wolfram
+dims = {2, 2, 3}; s = RectangleSurface[{1, 1}, {2, 2}, dims];
+n = PeriodicCochain[2, dims, <|{{0, 0, 1}, {1, 2}} -> 1, {{1, 0, 0}, {1, 3}} -> -1|>];
+N[VillainTHooftExpectation[1/2, s, n, dims], 12]     (* 0.000455872617311 + 0.000219536681906 I *)
+N[VillainTHooftExpectation[VillainDualCoupling[1/2],
+    VillainDualCochain[n, dims], -VillainDualCochain[s, dims], dims], 12]     (* the same *)
+```
+
+The Wilson operator of `s` at `beta` is the 't Hooft operator of the dual of
+`s` in the dual theory at `1 / (4 Pi^2 beta)`, and conversely. This holds for
+integer `s` and `n`. A Wilson operator of a charge that is not an integer
+depends on its surface, and then the two sides differ by the phase
+`Exp[-2 Pi I <s, n>]`. In four dimensions at the self-dual coupling
+`1 / (2 Pi)` the 't Hooft loop equals the Wilson loop of the same shape
+(0.013555 for the 2 x 2 loop on 8^4, with `Method -> "Fourier"`).
+
 Framed Wilson loops follow arXiv:2303.06160: for the Poincare dual `b` of a
 curve of the dual lattice, `VillainFramedWilsonLoop[b][A]` is the cochain
 `(a cup b + b cup a) / 2 - Pi b cup_1 n`, two lines of charge 1/2 and the sheet
@@ -1243,6 +1268,7 @@ python3 reference/gas_reference.py          # expectation values as sums over mo
 python3 reference/fourier_reference.py      # the same quantities by Fourier transformation, on large lattices
 python3 reference/translations_reference.py # the sum over all translates of monopole sectors
 python3 reference/pairs_reference.py        # all pairs of a monopole and an antimonopole, and how dilute they are
+python3 reference/thooft_reference.py       # 't Hooft operators and the duality that exchanges them with Wilson operators
 ```
 
 ## Layout

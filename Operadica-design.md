@@ -1,6 +1,6 @@
 # Operadica 設計文書
 
-最終更新: 2026-12-01(v0.37.0)
+最終更新: 2026-12-01(v0.38.0)
 
 ## 1. 目的
 
@@ -949,6 +949,53 @@ Wolfram Language のテストでは、2×3×4 で 276 個の対を並べた和�
 P が小さくないところ(3 次元の閉じ込めが起きる結合を含む)では、monopole の気体そのもの(整数の双対模型)を扱う必要があり、
 それには配位の生成(Monte Carlo)か、双対模型の別の解き方が要る。どちらもまだない。
 
+**'t Hooft 演算子と、演算子を含む双対性**(`VillainDualCochain`、`VillainTHooftExpectation`。`reference/thooft_reference.py` で確認)
+
+modified Villain 理論(整数の場 n は閉じている)の 't Hooft 演算子は、条件 `δn = 0` を、与えた整数の (p+1)-cochain n₀ の `δn = δn₀` に置き換える操作である。
+n₀ が Dirac の面で、`δn₀` が monopole(2 次元の XY 型の模型では渦の対、3 次元のゲージ理論では monopole の対、4 次元では monopole の loop)。
+その期待値は、上の sector の重みそのものである。
+
+- `VillainTHooftExpectation[β, n, dims]` は `VillainSectorWeight[β, n, dims]`。Wilson 演算子と一緒にしたものが
+  `VillainTHooftExpectation[β, s, n, dims]` で、
+
+  `Q_β(s, n) = W(n) ⟨e^{i⟨s, F⟩}⟩_n = exp(−G(s)/2β − 2π²β E(n) − 2πi Φ(s, n)) Π_S ϑ_S(σ_S(n), −x_S(s)) / ϑ_S(0, 0)`
+
+  である。位相 `e^{−2πiΦ}` は、monopole の Coulomb 場が Wilson 演算子の面を貫く flux。n と −n で複素共役になる。
+- **双対 cochain** `VillainDualCochain[c, dims]`:k-cochain c から (d−k)-cochain ⋆c を作る。
+  `(⋆c)(x + e_S, S の補集合) = sign(S, 補集合) c(x, S)`(e_S は S の方向の単位ベクトルの和)。
+  cup 積の前面と後面の取り方に合わせてあり、`∫ a ∪ ⋆c = Σ a c` になる。⋆ は 2 乗和を保ち、`δ⋆c = (−1)^k ⋆δ†c` なので、
+  exact な部分と coexact な部分を入れ替える:`G(⋆n) = E(n)`、`E(⋆s) = G(s)`。2 回かけると `(−1)^(k(d−k))` 倍と、すべての方向への 1 歩の並進。
+- **演算子を含む双対性**:`β̃ = 1/(4π²β)` として、次数 k = p + 1(1 ≤ k ≤ d − 1)の実数値の s、n について
+
+  `Q_β(s, n) = e^{−2πi⟨s, n⟩} Q̃_β̃(⋆n, −⋆s)`
+
+  (右辺は (d−p−2)-cochain の理論)。**s と n が整数なら位相は 1** で、Wilson 演算子と 't Hooft 演算子が入れ替わる。
+  とくに `⟨T(n)⟩_β = ⟨W(⋆n)⟩_β̃`:'t Hooft 演算子の期待値は、双対な結合での、双対 cochain の Wilson 演算子の期待値である。
+- 導出に使うのは 3 つだけである:⋆ が exact と coexact を入れ替えること、flux の sector の θ 関数の Poisson の和公式
+  (方向の組 S とその補集合で `t̃ = 1/t`)、`⟨s, P_coexact n⟩ + ⟨s, P_harmonic n⟩ = ⟨s, n⟩ − ⟨s, P_exact n⟩`。
+- **成り立つ条件**:整数でない電荷の Wilson 演算子(s が整数でない)は、面に依存する演算子である。このとき両辺は位相 `e^{−2πi⟨s, n⟩}`
+  (Wilson 演算子の面と Dirac の面の交わり)だけずれる。2×2×3 で、電荷 1/2 の面が Dirac の面と 1 回交わる例では、両辺の符号が逆になる。
+- 値(`Method -> "Fourier"`):
+  - 2 次元(p = 0)、32×32:渦と反渦の相関は、β = 0.8、距離 8 で 5.32×10⁻⁹。これは β̃ = 0.0317 での、path の両端の 2 点関数に等しい。
+    β = 2/π では、距離 1、2、4、8、16 で 1.86×10⁻³、1.05×10⁻⁴、5.64×10⁻⁶、2.61×10⁻⁷、1.21×10⁻⁸。
+    式は `exp(−4π²β (g(0) − g(r)))` × flux の sector の比で、無限の格子では遠くで `r^(−2πβ)` になる(渦の次元 πβ。β = 2/π で 2。
+    双対な側の 2 点関数の次元は 1/(4πβ)。この漸近形はよく知られたもので、ここでは確かめていない)。
+  - 3 次元(p = 1)、16³、β = 1:monopole と反 monopole の相関は、距離 1、2、4、8 で 1.39×10⁻³、2.54×10⁻⁴、1.06×10⁻⁴、7.96×10⁻⁵。
+    距離を離しても 0 に近づかない(monopole のエネルギーが有限なため)。双対な側では、スカラー場の 2 点関数が遠くで定数に近づくことにあたる。
+  - 4 次元(p = 1):自己双対な結合 β = 1/(2π) では、't Hooft loop は同じ形の Wilson loop に等しい。8⁴ の 2×2 の loop で、どちらも 0.013555。
+  - Wilson loop と monopole の対を一緒に入れた例:16³、β = 1、(2,3) 平面の 4×4 の loop と、cube (0,1,1) と (4,1,1) に置いた対で
+    `Q = (−2.51 − 5.19 i)×10⁻⁶`。双対な側(スカラー場の 2 点関数と、もとの Wilson loop に沿う渦の loop)と一致する。
+
+確かめたこと:参照実装で、(a) ⋆ の性質(8 つの格子、93 個の cochain。整数の厳密な計算)、(b) Q の式が、このパッケージの Hodge 分解を使わない計算
+(coboundary の正規方程式を解いて exact な部分を除き、閉じた整数の場を「類 × 整数の cocycle」として足す)と一致すること(21 例、差は 2×10⁻¹¹ 以下)、
+(c) 双対性が、その直接の計算どうしで成り立つこと(差は 7×10⁻¹¹ 以下。式を経由しない)、式どうしで成り立つこと(90 例、8×10⁻¹² 以下)、
+(d) 有理数の s、n での、位相つきの双対性、(e) 32×32、16³、8⁴ での一致。
+Wolfram Language のテストでは、厳密な結合での 25 桁の一致(2×2×3、3×3、2×2×2×2)、機械精度の数での一致、電荷 1/2 の例、大きい格子での一致と参照実装の値を確かめる。
+
+成り立つ範囲と、まだないもの:これは modified Villain 理論(monopole を禁じた自由場)での、厳密な双対性である。
+元の Villain 模型(monopole を足し上げる)の 't Hooft 演算子は、monopole の気体の中に置くことになり、P が小さくないところでは、上と同じく配位の生成が要る。
+θ 項や Chern–Simons 項を入れた理論での双対性(Witten 効果で Wilson 演算子と 't Hooft 演算子が混ざる)は、まだない。
+
 **背景場と 1-form 対称性のアノマリー**(橋の `ChernSimonsOneFormAnomalyQ` は 6 節。`reference/cech_reference.py` で確認)
 
 - `L_k(a, n, φ) = L_(kN²)(a/N, n/N, Nφ)`:level k の理論は、level kN² の理論で flux を Z/N まで許したものである(N = 2 が上の level 4k)。
@@ -1509,10 +1556,19 @@ c(a, b) とする。これは平面の向きの選び方で、逆に取ると `c
   大きい格子のための数値版(`Method -> "Fourier"`。16³ や 8⁴)、並進で移り合う sector の和(`Method -> "Translations"`)、
   すべての対の和と希薄さの目安(`VillainMonopolePairExpectation`)も 3.9 節にある。対 1 つまでの和が使えるのは monopole が希薄なときだけで、
   3 次元の大きい格子では β がかなり大きくないと希薄にならない。
-  次は、希薄でない領域のための配位の生成(整数の双対模型か Villain 模型の Monte Carlo)、't Hooft loop と観測量を含む双対性
+  't Hooft 演算子と、Wilson 演算子と入れ替わる厳密な双対性(`VillainTHooftExpectation`、`VillainDualCochain`)も 3.9 節にある。
+  次は、θ 項を入れた理論での双対性と Witten 効果(2 次元の例は arXiv:2505.19412)、希薄でない領域のための配位の生成
+  (整数の双対模型か Villain 模型の Monte Carlo)
 - Z_N の背景場の続き:アノマリーの類と level kN² との関係は 3.9 節と 6 節にある。次は、背景場を入れた作用のゲージ変分(背景場のゲージ変換を含む)、
   ゲージ化した理論の線、`F_A∪₁F_B` のような格子に固有の項の系統的な扱い
 - 混合アノマリー(K(A, n) の積の上の cocycle)と 2-group(`δB = β(A)`)
+- **非可換ゲージ群の Villain 化(大きな目標。まだ何も実装していない)**:Villain 化を高次の圏の言葉で一般化して、SU(N) の格子 Yang–Mills 理論に
+  Chern–Simons 項、instanton 密度、Yang monopole を定める J.-Y. Chen の構成(arXiv:2406.06673。multiplicative bundle gerbe を使う)と、
+  その SU(2) での具体的な構成(Zhang–Chen, arXiv:2411.07195。Lüscher の幾何的な構成が、その鞍点近似にあたる)を、この上で計算できるようにすること。
+  段階は 3 つに分けられる:(1) ℝ → U(1)(3.9 節。実装済み)、(2) 有限の中心による拡大(Shiozaki–Chen, arXiv:2412.18796 の、離散的な w₂ の式。
+  Pin⁺(r) → O(r)、SU(2) → SO(3)、SU(N) → PSU(N)。行列の計算だけで済み、出てくるのは Z_N の 2-cochain なので、6 節と 3.9 節の層につながる)、
+  (3) SU(N) の π₃(立方体ごとの U(1) と超立方体ごとの整数。鞍点に WZW 型の数値積分が要る)。
+  先に、U(1) の側で Xu–Chen の格子 Chern–Simons–Maxwell 理論(arXiv:2410.11034、arXiv:2601.04318)の式との照合を、テストとして実行する
 - 非可逆な対称性:fusion 圏の F・R 記号を厳密に扱う層
 
 operad の側の候補:
@@ -1617,6 +1673,8 @@ operad の側の候補:
   単独の層のロードと、17 層すべてのロードも確認済み。`Method -> "Translations"` と `VillainMonopoleShapes` を含む。
 - v0.37.0:`wolframscript -file Scripts/RunTests.wls` で 388/388 が通過(2026-12-01、Wolfram Language 15.0.1、利用者の環境)。
   単独の層のロードと、17 層すべてのロードも確認済み。`VillainMonopolePairExpectation` を含む。
+- v0.38.0:`wolframscript -file Scripts/RunTests.wls` で 391/391 が通過(2026-12-01、Wolfram Language 15.0.1、利用者の環境)。
+  単独の層のロードと、17 層すべてのロードも確認済み。`VillainDualCochain`、`VillainTHooftExpectation` を含む。
 
 ### Python 参照実装(整数・有理数の厳密計算)
 
@@ -1723,3 +1781,5 @@ operad の側の候補:
   (sector を変えない並進、−M が M の並進になる場合、重ねて与えた sector を含む)、`VillainMonopolePairs` での和との一致、16³・8⁴・32×32 の値。実行に 10 秒ほどかかる
 - `pairs_reference.py`:すべての対の和(自己相関を Fourier 変換で計算する)が、対をすべて並べた和と一致すること、
   すべての monopole の配位の和と比べたときの 3 つの見積もりの誤差(3×3 と 4×4 の XY 模型、2×2×3、3×3×3)、16³ と 32×32 の値。実行に 20 秒ほどかかる
+- `thooft_reference.py`:双対 cochain の性質、Wilson 演算子と 't Hooft 演算子の期待値の式が、Hodge 分解を使わない直接の計算と一致すること、
+  演算子を含む双対性(整数の cochain では位相なし、有理数の cochain では位相つき。2 次元から 4 次元の小さい格子)、32×32・16³・8⁴ の値。実行に 30 秒ほどかかる

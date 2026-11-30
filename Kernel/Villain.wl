@@ -341,6 +341,10 @@ VillainMonopolePairExpectation::usage = "VillainMonopolePairExpectation[beta, s,
 
 VillainLogPartitionFunction::usage = "VillainLogPartitionFunction[beta, p, dims] gives the logarithm of VillainPartitionFunction[beta, p, dims] as a machine number. The number of spanning trees is taken from the eigenvalues of the Laplacian (the sum of their logarithms), so that it also works on lattices where the exact determinant is out of reach.";
 
+VillainDualCochain::usage = "VillainDualCochain[c, dims] gives the dual of the k-cochain c on the periodic lattice with side lengths dims (d directions): the (d-k)-cochain whose value on the cell (x + e_S, complement of S) is the sign of the permutation (S, complement of S) times the value of c on the cell (x, S), where e_S is the sum of the unit vectors of the directions S. It is the Hodge dual, with the dual lattice identified with the lattice: CochainIntegrate[Cup[a, VillainDualCochain[c, dims]], dims] is the sum of a c over the k-cells. It keeps the sum of the squares and exchanges the exact and the coexact cochains, so that VillainSelfEnergy of the dual is VillainMonopoleEnergy of c and conversely. Applied twice it gives (-1)^(k (d - k)) times c moved by one step in every direction.";
+
+VillainTHooftExpectation::usage = "VillainTHooftExpectation[beta, n, dims] gives the expectation value of the 't Hooft operator of the integer (p+1)-cochain n in the modified Villain theory of a p-cochain at the coupling beta on the periodic lattice with side lengths dims. The operator replaces the condition dn = 0 on the integer field by the monopoles dn of the given n (n is the Dirac sheet), and the expectation value is VillainSectorWeight[beta, n, dims]: the correlation function of vortices for p = 0 in two dimensions and of monopoles for p = 1 in three dimensions; for p = 1 in four dimensions n = VillainDualCochain[RectangleSurface[...], dims] gives the 't Hooft loop around a rectangle of the dual lattice. VillainTHooftExpectation[beta, s, n, dims] gives the expectation value of the 't Hooft operator together with the Wilson operator Exp[I <s, F>]: VillainSectorWeight[beta, n, dims] VillainSectorExpectation[beta, s, n, dims]. The duality exchanges the two operators: for integer s and n of degree k with 1 <= k <= d - 1 the value equals VillainTHooftExpectation[VillainDualCoupling[beta], VillainDualCochain[n, dims], -VillainDualCochain[s, dims], dims]; in particular the 't Hooft operator of n at beta is the Wilson operator of VillainDualCochain[n, dims] at the dual coupling. For s and n that are not integers the first value is Exp[-2 Pi I <s, n>] times the second. With Method -> \"Fourier\" as the last argument it is computed with machine numbers by Fourier transformation.";
+
 VillainChernSimonsPhase::usage = "VillainChernSimonsPhase[k, {L1, L2, L3}, {h1, h2, h3}][A] gives, modulo 1, the phase of the Chern-Simons weight at level k of the flat Villain field A = VillainField[a, n] on the periodic lattice: the sum of VillainChernSimons[k] / (2 Pi), plus 1/2 if k is odd and GuWenGrassmannSign[dims, {h1, h2, h3}][n] is -1 (h_rho is 1 for periodic and -1 for antiperiodic fermions in the direction rho). It does not change under VillainGaugeTransform and VillainLargeGaugeTransform, so for A = VillainFromLinks[theta, dims] with admissible theta it is a function of the link variables, and it does not change when (2 Pi / k) w is added to the angles, for a closed integer 1-cochain w. VillainChernSimonsPhase[k, dims][A] for even k needs no boundary conditions. The result is $Failed if the flux of A is not closed.";
 
 StaggeredMomentumCount::usage = "StaggeredMomentumCount[{L1, ..., Ld}] gives the number of momenta p on the periodic lattice with sides L1, ..., Ld whose components add up to Pi modulo 2 Pi: L1 ... Ld / lcm(L1, ..., Ld) if the lcm is even, and 0 if all sides are odd.";
@@ -2286,6 +2290,72 @@ VillainLogPartitionFunction[beta_, p_Integer, dims : {__Integer?Positive}] /; -1
         Total[Map[Function[area, Log[vpThetaZero[2 Pi coupling vol / area^2]]], vfAreas[dims, p + 1]]]
     ]
   ];
+
+(* ---------------------------------------------------------------------- *)
+(* 't Hooft operators and the duality with operators                      *)
+(* (checked in reference/thooft_reference.py)                             *)
+(*                                                                        *)
+(* the dual cochain D c:                                                  *)
+(*   D c at (x + e_S, complement of S) = sign(S, complement of S) c(x, S) *)
+(* so that the integral of a cup D c is the sum of a c.  It exchanges the *)
+(* exact and the coexact parts, and the sets S of directions with their   *)
+(* complements (areas L_S and V / L_S).  With the Poisson formula for the *)
+(* flux sectors:                                                          *)
+(*   Q_beta(s, n) = Exp[-2 Pi I <s, n>] Q_(1 / (4 Pi^2 beta))[D n, -D s]  *)
+(* ---------------------------------------------------------------------- *)
+
+VillainDualCochain[c_, dims : {__Integer?Positive}] :=
+  With[{k = CochainDegree[c], len = Length[dims]},
+    If[! IntegerQ[k] || k < 0 || k > len,
+      $Failed,
+      PeriodicCochain[len - k, dims,
+        Association[
+          Map[
+            Function[cell,
+              With[{rest = Complement[Range[len], cell[[2]]]},
+                {
+                  Mod[
+                    cell[[1]] + ReplacePart[ConstantArray[0, len], Map[Function[mu, mu -> 1], cell[[2]]]],
+                    dims
+                  ],
+                  rest
+                } -> Signature[Join[cell[[2]], rest]] * CochainValue[c, cell[[1]], cell[[2]]]
+              ]
+            ],
+            znCells[dims, k]
+          ]
+        ]
+      ]
+    ]
+  ];
+
+(* the 't Hooft operator of n in the modified Villain theory is the sum over
+   the integer fields with the monopoles dn, divided by the partition
+   function: the weight of the sector *)
+VillainTHooftExpectation[beta_, n_, dims : {__Integer?Positive}] := VillainSectorWeight[beta, n, dims];
+
+VillainTHooftExpectation[beta_, s_, n_, dims : {__Integer?Positive}] :=
+  With[{weight = VillainSectorWeight[beta, n, dims], value = VillainSectorExpectation[beta, s, n, dims]},
+    If[weight === $Failed || value === $Failed, $Failed, weight * value]
+  ];
+
+VillainTHooftExpectation[beta_, n_, dims : {__Integer?Positive}, Method -> "Exact"] :=
+  VillainTHooftExpectation[beta, n, dims];
+
+VillainTHooftExpectation[beta_, n_, dims : {__Integer?Positive}, Method -> "Fourier"] :=
+  VillainSectorWeight[beta, n, dims, Method -> "Fourier"];
+
+VillainTHooftExpectation[beta_, s_, n_, dims : {__Integer?Positive}, Method -> "Exact"] :=
+  VillainTHooftExpectation[beta, s, n, dims];
+
+VillainTHooftExpectation[beta_, s_, n_, dims : {__Integer?Positive}, Method -> "Fourier"] :=
+  With[{
+      weight = VillainSectorWeight[beta, n, dims, Method -> "Fourier"],
+      value = VillainSectorExpectation[beta, s, n, dims, Method -> "Fourier"]
+    },
+    If[weight === $Failed || value === $Failed, $Failed, weight * value]
+  ];
+
 
 End[];
 

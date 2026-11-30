@@ -3429,6 +3429,262 @@ VerificationTest[
   TestID -> "Villain-monopole-pair-expectation"
 ]
 
+(* the dual cochain (reference/thooft_reference.py): its cells and signs on
+   2 x 3 x 4; the integral of the cup product with the dual is the sum of the
+   products; the sum of the squares; applied twice (the sign is -1 for a
+   1-cochain in two dimensions); the exact and the coexact parts are
+   exchanged *)
+
+VerificationTest[
+  With[{dims = {2, 3, 4}},
+    With[{
+        c = PeriodicCochain[2, dims,
+          <|{{0, 0, 0}, {1, 2}} -> 1, {{1, 2, 3}, {1, 3}} -> -2, {{0, 1, 2}, {2, 3}} -> 3|>],
+        b = PeriodicCochain[2, dims,
+          <|{{0, 0, 0}, {1, 2}} -> 4, {{1, 2, 3}, {1, 3}} -> 1, {{1, 1, 1}, {2, 3}} -> 6|>],
+        e = PeriodicCochain[1, {3, 4}, <|{{0, 0}, {1}} -> 1, {{2, 3}, {2}} -> 5|>]
+      },
+      With[{star = VillainDualCochain[c, dims]},
+        With[{
+            twice = VillainDualCochain[star, dims],
+            back = VillainDualCochain[VillainDualCochain[e, {3, 4}], {3, 4}]
+          },
+          {
+            CochainDegree[star],
+            Map[
+              Function[cell, CochainValue[star, cell[[1]], cell[[2]]]],
+              {{{1, 1, 0}, {3}}, {{0, 2, 0}, {2}}, {{0, 2, 3}, {1}}, {{0, 0, 0}, {3}}}
+            ],
+            CochainIntegrate[Cup[b, star], dims],
+            Total[Map[Function[cell, CochainValue[star, cell[[1]], cell[[2]]]^2], LCells[dims, 1]]],
+            AllTrue[
+              LCells[dims, 2],
+              Function[cell, CochainValue[twice, cell[[1]] + 1, cell[[2]]] === CochainValue[c, cell[[1]], cell[[2]]]]
+            ],
+            {CochainValue[back, {1, 1}, {1}], CochainValue[back, {0, 0}, {2}], CochainValue[back, {0, 0}, {1}]},
+            {
+              VillainMonopoleEnergy[c, dims], VillainSelfEnergy[star, dims],
+              VillainSelfEnergy[c, dims], VillainMonopoleEnergy[star, dims]
+            },
+            CochainValue[
+              VillainDualCochain[RectangleSurface[{1, 1}, {2, 1}, {2, 2, 2, 2}], {2, 2, 2, 2}],
+              {1, 1, 0, 0},
+              {3, 4}
+            ],
+            VillainDualCochain[Cochain[3, Function[{y, s}, 1]], {2, 3}]
+          }
+        ]
+      ]
+    ]
+  ],
+  {
+    1,
+    {1, 2, 3, 0},
+    2,
+    14,
+    True,
+    {-1, -5, 0},
+    {176809 / 41580, 176809 / 41580, 95264 / 10395, 95264 / 10395},
+    1,
+    $Failed
+  },
+  TestID -> "Villain-dual-cochain"
+]
+
+(* the 't Hooft operator together with the Wilson operator, and the duality
+   that exchanges them (reference/thooft_reference.py).  On 2 x 2 x 3 the
+   gauge theory against the scalar at the dual coupling: with exact couplings
+   to 25 digits, and with machine numbers; the 't Hooft operator alone against
+   the Wilson operator of the dual cochain; a Wilson operator of the charge
+   1/2 whose surface crosses the Dirac sheet once, where the two sides differ
+   by the sign Exp[-2 Pi I / 2].  The XY-type model on 3 x 3.  Four dimensions
+   at the self-dual coupling 1 / (2 Pi), where the 't Hooft operator of the
+   dual of a plaquette equals the Wilson loop of the plaquette *)
+
+VerificationTest[
+  {
+    With[{dims = {2, 2, 3}},
+      With[{
+          s = RectangleSurface[{1, 1}, {2, 2}, dims],
+          n = PeriodicCochain[2, dims, <|{{0, 0, 1}, {1, 2}} -> 1, {{1, 0, 0}, {1, 3}} -> -1|>],
+          m = PeriodicCochain[2, dims, <|{{0, 0, 0}, {1, 2}} -> 1, {{1, 0, 0}, {1, 3}} -> -1|>],
+          dual = Function[{beta, u, v},
+            VillainTHooftExpectation[
+              VillainDualCoupling[beta], VillainDualCochain[v, dims], -VillainDualCochain[u, dims], dims
+            ]
+          ]
+        },
+        {
+          Abs[N[VillainTHooftExpectation[1 / 2, s, n, dims], 30] - N[dual[1 / 2, s, n], 30]] < 10^-25,
+          Abs[
+            N[VillainTHooftExpectation[1 / 2, s, n, dims], 30] -
+              (0.0004558726173105576 + 0.00021953668190612214 I)
+          ] < 10^-14,
+          Abs[
+            N[VillainTHooftExpectation[1 / 2, n, dims], 30] -
+              N[VillainExpectation[VillainDualCoupling[1 / 2], VillainDualCochain[n, dims], dims], 30]
+          ] < 10^-25,
+          Abs[N[VillainTHooftExpectation[1 / 2, n, dims], 30] - 0.001225140562106116] < 10^-14,
+          Abs[VillainTHooftExpectation[0.37, s, n, dims] / dual[0.37, s, n] - 1] < 10^-10,
+          Abs[
+            VillainTHooftExpectation[0.37, s, n, dims] - (0.002037532201585291 + 0.0009812237932865014 I)
+          ] < 10^-13,
+          Abs[VillainTHooftExpectation[0.37, n, dims] - 0.00821926215351906] < 10^-13,
+          Abs[N[VillainTHooftExpectation[1 / 2, s / 2, m, dims], 30] + N[dual[1 / 2, s / 2, m], 30]] < 10^-25,
+          Abs[
+            N[VillainTHooftExpectation[1 / 2, s / 2, m, dims], 30] -
+              (-0.00012111600371818132 - 0.0003177176572707163 I)
+          ] < 10^-14,
+          VillainTHooftExpectation[1 / 2, PeriodicCochain[1, dims, <|{{0, 0, 0}, {1}} -> 1|>], n, dims]
+        }
+      ]
+    ],
+    With[{dims = {3, 3}},
+      With[{
+          s = PeriodicCochain[1, dims, <|{{0, 0}, {1}} -> 1, {{1, 0}, {2}} -> 1|>],
+          n = PeriodicCochain[1, dims, <|{{2, 1}, {2}} -> 1|>]
+        },
+        With[{value = N[VillainTHooftExpectation[1 / 4, s, n, dims], 30]},
+          {
+            Abs[
+              value -
+                N[
+                  VillainTHooftExpectation[
+                    VillainDualCoupling[1 / 4], VillainDualCochain[n, dims], -VillainDualCochain[s, dims], dims
+                  ],
+                  30
+                ]
+            ] < 10^-25,
+            Abs[value - (0.01855157945071093 - 0.0031145828663275105 I)] < 10^-14
+          }
+        ]
+      ]
+    ],
+    With[{dims = {2, 2, 2, 2}, beta = 1 / (2 Pi)},
+      With[{
+          s = RectangleSurface[{1, 1}, {2, 1}, dims],
+          n = PeriodicCochain[2, dims, <|{{0, 0, 0, 0}, {3, 4}} -> 1, {{1, 0, 1, 0}, {1, 3}} -> 1|>]
+        },
+        With[{value = N[VillainTHooftExpectation[beta, s, n, dims], 30]},
+          {
+            VillainDualCoupling[beta] == beta,
+            Abs[
+              value -
+                N[
+                  VillainTHooftExpectation[beta, VillainDualCochain[n, dims], -VillainDualCochain[s, dims], dims],
+                  30
+                ]
+            ] < 10^-25,
+            Abs[value - (0.010324430624168383 - 0.0010168676610380273 I)] < 10^-14,
+            Abs[
+              N[VillainTHooftExpectation[beta, VillainDualCochain[s, dims], dims], 30] -
+                N[VillainExpectation[beta, s, dims], 30]
+            ] < 10^-25,
+            Abs[N[VillainExpectation[beta, s, dims], 30] - 0.2110774711362464] < 10^-14
+          }
+        ]
+      ]
+    ]
+  },
+  {
+    {True, True, True, True, True, True, True, True, True, $Failed},
+    {True, True},
+    {True, True, True, True, True}
+  },
+  TestID -> "Villain-thooft-duality"
+]
+
+(* the same on large lattices, by Fourier transformation
+   (reference/thooft_reference.py): the correlation function of a vortex and
+   an antivortex on 32 x 32 against the correlation function of the two ends
+   of the path at the dual coupling, and its values at beta = 2 / Pi; a
+   monopole and an antimonopole on 16^3 against the dual scalar, and a Wilson
+   loop together with such a pair against its dual; on 8^4 at the self-dual
+   coupling the 't Hooft loop equals the Wilson loop *)
+
+VerificationTest[
+  {
+    With[{dims = {32, 32}},
+      With[{
+          string = Function[r,
+            VillainDualCochain[
+              PeriodicCochain[1, dims, Association[Table[{{i, 0}, {1}} -> 1, {i, 0, r - 1}]]], dims
+            ]
+          ],
+          line = PeriodicCochain[1, dims, Association[Table[{{i, 0}, {1}} -> 1, {i, 0, 7}]]]
+        },
+        {
+          Abs[
+            VillainTHooftExpectation[0.8, string[8], dims, Method -> "Fourier"] /
+              VillainExpectation[VillainDualCoupling[0.8], line, dims, Method -> "Fourier"] - 1
+          ] < 10^-9,
+          Abs[
+            VillainTHooftExpectation[0.8, string[8], dims, Method -> "Fourier"] / (5.324352712751716*^-9) - 1
+          ] < 10^-8,
+          MapThread[
+            Function[{r, value},
+              Abs[VillainTHooftExpectation[2 / Pi, string[r], dims, Method -> "Fourier"] / value - 1] < 10^-8
+            ],
+            {
+              {1, 2, 4, 8, 16},
+              {
+                0.0018560235311012455, 0.00010545375120502086, 5.640530565955208*^-6,
+                2.610063088370661*^-7, 1.2118821177680378*^-8
+              }
+            }
+          ]
+        }
+      ]
+    ],
+    With[{dims = {16, 16, 16}},
+      With[{
+          sheet = VillainMonopoleField[<|{0, 0, 0} -> -1, {4, 0, 0} -> 1|>, dims],
+          inside = VillainMonopoleField[<|{0, 1, 1} -> -1, {4, 1, 1} -> 1|>, dims],
+          loop = RectangleSurface[{2, 4}, {3, 4}, dims]
+        },
+        With[{
+            pair = VillainTHooftExpectation[1., sheet, dims, Method -> "Fourier"],
+            both = VillainTHooftExpectation[1., loop, inside, dims, Method -> "Fourier"]
+          },
+          {
+            Abs[pair / 0.00010631987842940851 - 1] < 10^-8,
+            Abs[
+              pair / VillainExpectation[
+                VillainDualCoupling[1.], VillainDualCochain[sheet, dims], dims, Method -> "Fourier"
+              ] - 1
+            ] < 10^-9,
+            Abs[both / (-2.511815132123262*^-6 - 5.190006158908168*^-6 I) - 1] < 10^-7,
+            Abs[
+              both / VillainTHooftExpectation[
+                VillainDualCoupling[1.], VillainDualCochain[inside, dims], -VillainDualCochain[loop, dims], dims,
+                Method -> "Fourier"
+              ] - 1
+            ] < 10^-8
+          }
+        ]
+      ]
+    ],
+    With[{dims = {8, 8, 8, 8}},
+      With[{rect = RectangleSurface[{1, 2}, {2, 2}, dims]},
+        With[{
+            thooft = VillainTHooftExpectation[
+              1 / (2 Pi), VillainDualCochain[rect, dims], dims, Method -> "Fourier"
+            ],
+            wilson = VillainExpectation[1 / (2 Pi), rect, dims, Method -> "Fourier"]
+          },
+          {Abs[thooft / wilson - 1] < 10^-9, Abs[wilson / 0.013555141260585397 - 1] < 10^-8}
+        ]
+      ]
+    ]
+  },
+  {
+    {True, True, {True, True, True, True, True}},
+    {True, True, True, True},
+    {True, True}
+  },
+  TestID -> "Villain-thooft-large"
+]
+
 (* ---------------------------------------------------------------------- *)
 (* background fields of the 1-form symmetry                               *)
 (* ---------------------------------------------------------------------- *)
