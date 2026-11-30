@@ -325,6 +325,16 @@ VillainMonopoleEnergy::usage = "VillainMonopoleEnergy[n, dims] gives the squared
 
 VillainSectorWeight::usage = "VillainSectorWeight[beta, n, dims] gives the weight of the monopole sector of the integer (p+1)-cochain n in the original Villain model of a p-cochain (n summed freely), relative to the sector without monopoles: the sum over the integer fields with the same dn as n, integrated over a, divided by VillainPartitionFunction[beta, p, dims]. It is Exp[-2 Pi^2 beta VillainMonopoleEnergy[n, dims]] times the product, over the sets S of p+1 directions, of vartheta_S(sigma_S) / vartheta_S(0), with vartheta_S(sigma) the sum over the integers z of Exp[-2 Pi^2 beta V (z + sigma)^2 / L_S^2] and sigma_S = (the sum of n over the cells with the directions S) L_S / V. It depends only on dn. The partition function of the original Villain model is VillainPartitionFunction[beta, p, dims] times the sum of VillainSectorWeight over the monopole configurations. For exact beta the result is written with EllipticTheta; for inexact beta the sums are done directly.";
 
+VillainMonopoleFlux::usage = "VillainMonopoleFlux[s, n, dims] gives the pairing of the k-cochain s with the coexact part of the k-cochain n on the periodic lattice with side lengths dims: the pairing of ds with the inverse of the Laplacian applied to dn, an exact rational number for integer cochains. For an integer (p+1)-cochain n of a Villain field, the curvature in the sector of dn contains -2 Pi times the coexact part of n, the Coulomb field of the monopoles dn; VillainMonopoleFlux[s, n, dims] is the flux of this field through s in units of -2 Pi. It is symmetric, and VillainMonopoleFlux[n, n, dims] is VillainMonopoleEnergy[n, dims].";
+
+VillainSectorExpectation::usage = "VillainSectorExpectation[beta, s, n, dims] gives the expectation value of Exp[I <s, F>] in the monopole sector of the integer (p+1)-cochain n of the Villain model at the coupling beta on the periodic lattice with side lengths dims (all integer fields with the same dn as n, F = da - 2 Pi n). It is Exp[-VillainSelfEnergy[s, dims] / (2 beta)] Exp[-2 Pi I VillainMonopoleFlux[s, n, dims]] times the product, over the sets S of p+1 directions, of vartheta_S(sigma_S, -x_S) / vartheta_S(sigma_S, 0), where vartheta_S(sigma, x) is the sum over the integers z of Exp[-2 Pi^2 beta V (z + sigma)^2 / L_S^2 + 2 Pi I (z + sigma) x], sigma_S = (the sum of n over the cells with the directions S) L_S / V and x_S = (the sum of s over these cells) / L_S. It is a complex number; the sectors of n and of -n give complex conjugates. In the sector without monopoles it is VillainExpectation[beta, s, dims].";
+
+VillainMonopoleGasExpectation::usage = "VillainMonopoleGasExpectation[beta, s, {n1, n2, ...}, dims] gives the expectation value of Exp[I <s, F>] in the original Villain model (the integer field summed freely) with the sum over the monopole sectors restricted to the sector without monopoles, the sectors of the integer (p+1)-cochains n1, n2, ... and the sectors of their negatives: the average of VillainSectorExpectation with the weights VillainSectorWeight. The ni must have different dni, also up to the sign, and none of them may be closed. With all sectors the result would be exact; with a finite list it is an approximation whose error is not estimated. With the empty list it is VillainExpectation[beta, s, dims]. For p = 1 and s = q RectangleSurface[...] it is the Wilson loop of charge q; for p = 0 and s a path of links, the correlation function of the two ends in the XY model.";
+
+VillainMonopolePairs::usage = "VillainMonopolePairs[p, dims] gives the list of the smallest monopole sectors of the Villain model of a p-cochain on the periodic lattice with side lengths dims, as integer (p+1)-cochains: the basis cochains of single (p+1)-cells, one for each monopole configuration d(basis cochain) up to the sign, without the closed ones. In three dimensions with p = 1 these are the pairs of a monopole and an antimonopole in cubes that share a plaquette, in two dimensions with p = 0 the pairs of a vortex and an antivortex across a link, in four dimensions with p = 1 the monopole loops around a plaquette.";
+
+VillainMonopoleField::usage = "VillainMonopoleField[<|x1 -> q1, x2 -> q2, ...|>, dims] gives an integer (d-1)-cochain n on the periodic lattice with side lengths dims (d directions) whose coboundary is the given monopole charge: dn is qi on the d-cell at the site xi and 0 elsewhere. The charges must add up to 0 (otherwise the result is $Failed). n is the sum of strings from the origin to the xi; every other integer field with the same dn differs from it by a closed integer cochain and gives the same sector in VillainSectorWeight, VillainSectorExpectation and VillainMonopoleGasExpectation.";
+
 VillainChernSimonsPhase::usage = "VillainChernSimonsPhase[k, {L1, L2, L3}, {h1, h2, h3}][A] gives, modulo 1, the phase of the Chern-Simons weight at level k of the flat Villain field A = VillainField[a, n] on the periodic lattice: the sum of VillainChernSimons[k] / (2 Pi), plus 1/2 if k is odd and GuWenGrassmannSign[dims, {h1, h2, h3}][n] is -1 (h_rho is 1 for periodic and -1 for antiperiodic fermions in the direction rho). It does not change under VillainGaugeTransform and VillainLargeGaugeTransform, so for A = VillainFromLinks[theta, dims] with admissible theta it is a function of the link variables, and it does not change when (2 Pi / k) w is added to the angles, for a closed integer 1-cochain w. VillainChernSimonsPhase[k, dims][A] for even k needs no boundary conditions. The result is $Failed if the flux of A is not closed.";
 
 StaggeredMomentumCount::usage = "StaggeredMomentumCount[{L1, ..., Ld}] gives the number of momenta p on the periodic lattice with sides L1, ..., Ld whose components add up to Pi modulo 2 Pi: L1 ... Ld / lcm(L1, ..., Ld) if the lcm is even, and 0 if all sides are odd.";
@@ -1674,6 +1684,207 @@ VillainSectorWeight[beta_, n_, dims : {__Integer?Positive}] :=
                 {sums, areas}
               ]
             ]
+        ]
+      ]
+    ]
+  ];
+
+
+(* ---------------------------------------------------------------------- *)
+(* expectation values in the original Villain model: the monopole sectors *)
+(* (checked in reference/gas_reference.py)                                *)
+(*                                                                        *)
+(* in the sector of n:  F = da' - 2 Pi (coexact part of n)                *)
+(*                          - 2 Pi (harmonic part: (z_S + sigma_S) / L_S) *)
+(* ---------------------------------------------------------------------- *)
+
+(* remembered for each lattice: the coboundary columns, and the inverse of
+   the Laplacian with the first site removed *)
+vgColumns[dims_List, k_Integer] := vgColumns[dims, k] = znCoboundaryColumns[dims, k];
+
+vgGreen[dims_List] := vgGreen[dims] =
+  With[{grad = vgColumns[dims, 0]}, Inverse[(grad . Transpose[grad])[[2 ;; , 2 ;; ]]]];
+
+(* d of the k-cochain with the values vec, as a matrix sites x components,
+   without the first site *)
+vgCharge[vec_List, dims_List, k_Integer] :=
+  Rest[Partition[vec . vgColumns[dims, k], Binomial[Length[dims], k + 1]]];
+
+(* <u, Laplacian^+ v> for two such matrices *)
+vgPairing[u_List, v_List, dims_List] := Total[u * (vgGreen[dims] . v), 2];
+
+VillainMonopoleFlux[s_, n_, dims : {__Integer?Positive}] :=
+  With[{k = CochainDegree[s], other = CochainDegree[n], len = Length[dims], vol = Apply[Times, dims]},
+    If[! IntegerQ[k] || k =!= other || k < 0 || k > len,
+      $Failed,
+      If[k === len || vol === 1,
+        0,
+        vgPairing[vgCharge[vxVector[s, dims, k], dims, k], vgCharge[vxVector[n, dims, k], dims, k], dims]
+      ]
+    ]
+  ];
+
+(* Exp[re + I im], with 0 below Exp[-600].  The real or the imaginary part of
+   a complex exponential can be 10^-19 times its modulus (the sine near a
+   multiple of Pi), so the cut is far above the smallest machine number *)
+vgTerm[re_, im_] := If[re < -600, 0, Exp[re + I * im]];
+
+(* (the sum over the integers z of Exp[-Pi t (z + sigma)^2 + 2 Pi I (z + sigma) x])
+   / (the same at x = 0), for inexact t and sigma between -1/2 and 1/2.  For
+   t >= 1 the factor Exp[-Pi t sigma^2] is taken out of both sums (the term
+   z = 0 is then of modulus 1); for t < 1 both sums are Poisson resummed *)
+vgPhaseSum[t_, sigma_, x_] :=
+  If[t >= 1,
+    With[{bound = Ceiling[Sqrt[700 / (Pi * t)]] + 1},
+      Total[Table[vgTerm[-Pi * t * z * (z + 2 sigma), 2 Pi * (z + sigma) * x], {z, -bound, bound}]] /
+        Total[Table[vgTerm[-Pi * t * z * (z + 2 sigma), 0], {z, -bound, bound}]]
+    ],
+    With[{bound = Ceiling[Sqrt[700 * t / Pi]] + 1},
+      Total[Table[vgTerm[-Pi * (w - x)^2 / t, 2 Pi * w * sigma], {w, Floor[x] - bound, Ceiling[x] + bound}]] /
+        Total[Table[vgTerm[-Pi * w^2 / t, 0] * Cos[2 Pi * w * sigma], {w, -bound, bound}]]
+    ]
+  ];
+
+vgPhaseRatio[t_, sigma_, x_] :=
+  If[NumericQ[t] && InexactNumberQ[t],
+    vgPhaseSum[t, sigma, x],
+    With[{nome = Exp[-Pi * t]},
+      Exp[2 Pi * I * sigma * x] * EllipticTheta[3, Pi * x + I * Pi * sigma * t, nome] /
+        EllipticTheta[3, I * Pi * sigma * t, nome]
+    ]
+  ];
+
+(* the expectation value in the sector of n divided by Exp[-G(s) / (2 beta)]:
+   the phase of the monopole flux and the flux sectors.  svec and nvec are the
+   vectors of the values of s and n on the k-cells *)
+vgSectorFactor[beta_, svec_List, nvec_List, dims_List, k_Integer] :=
+  With[{len = Length[dims], vol = Apply[Times, dims]},
+    With[{
+        flux = If[k === len || vol === 1,
+          0,
+          vgPairing[vgCharge[svec, dims, k], vgCharge[nvec, dims, k], dims]
+        ],
+        ssums = Total[Partition[svec, Binomial[len, k]]],
+        nsums = Total[Partition[nvec, Binomial[len, k]]],
+        areas = Map[Function[dirs, Apply[Times, Part[dims, dirs]]], Subsets[Range[len], {k}]]
+      },
+      Exp[-2 Pi * I * flux] *
+        Apply[Times,
+          MapThread[
+            Function[{stotal, ntotal, area},
+              With[{sigma = ntotal * area / vol},
+                vgPhaseRatio[2 Pi beta vol / area^2, sigma - Round[sigma], -stotal / area]
+              ]
+            ],
+            {ssums, nsums, areas}
+          ]
+        ]
+    ]
+  ];
+
+(* VillainSectorWeight, from the vector of the values *)
+vgSectorWeight[beta_, nvec_List, dims_List, k_Integer] :=
+  With[{len = Length[dims], vol = Apply[Times, dims]},
+    With[{
+        energy = If[k === len || vol === 1,
+          0,
+          With[{charge = vgCharge[nvec, dims, k]}, vgPairing[charge, charge, dims]]
+        ],
+        nsums = Total[Partition[nvec, Binomial[len, k]]],
+        areas = Map[Function[dirs, Apply[Times, Part[dims, dirs]]], Subsets[Range[len], {k}]]
+      },
+      vpExp[-2 Pi^2 beta energy] *
+        Apply[Times,
+          MapThread[
+            Function[{ntotal, area},
+              With[{sigma = ntotal * area / vol},
+                vpThetaRatio[2 Pi beta vol / area^2, sigma - Round[sigma]]
+              ]
+            ],
+            {nsums, areas}
+          ]
+        ]
+    ]
+  ];
+
+VillainSectorExpectation[beta_, s_, n_, dims : {__Integer?Positive}] :=
+  With[{energy = VillainSelfEnergy[s, dims], k = CochainDegree[s], other = CochainDegree[n]},
+    If[energy === $Failed || k =!= other,
+      $Failed,
+      Exp[-energy / (2 beta)] * vgSectorFactor[beta, vxVector[s, dims, k], vxVector[n, dims, k], dims, k]
+    ]
+  ];
+
+VillainMonopoleGasExpectation[beta_, s_, sectors_List, dims : {__Integer?Positive}] :=
+  With[{free = VillainExpectation[beta, s, dims], k = CochainDegree[s]},
+    If[free === $Failed || ! AllTrue[sectors, Function[n, CochainDegree[n] === k]],
+      $Failed,
+      With[{svec = vxVector[s, dims, k], gauss = Exp[-VillainSelfEnergy[s, dims] / (2 beta)]},
+        With[{
+            terms = Map[
+              Function[n,
+                With[{nvec = vxVector[n, dims, k]},
+                  {vgSectorWeight[beta, nvec, dims, k], vgSectorFactor[beta, svec, nvec, dims, k]}
+                ]
+              ],
+              sectors
+            ]
+          },
+          (free + 2 gauss * Total[Map[Function[pair, pair[[1]] * Re[pair[[2]]]], terms]]) /
+            (1 + 2 Total[Map[First, terms]])
+        ]
+      ]
+    ]
+  ];
+
+(* the cells whose basis cochain has a coboundary that is not 0 and has not
+   occurred before, up to the sign *)
+VillainMonopolePairs[p_Integer, dims : {__Integer?Positive}] /; -1 <= p <= Length[dims] - 1 :=
+  With[{cells = znCells[dims, p + 1], charges = vgColumns[dims, p + 1]},
+    With[{
+        keys = Map[
+          Function[v, With[{lead = FirstCase[v, Except[0], 0]}, If[lead < 0, -v, v]]],
+          charges
+        ]
+      },
+      Map[
+        Function[i, PeriodicCochain[p + 1, dims, Association[cells[[i]] -> 1]]],
+        Select[
+          Map[First, Values[PositionIndex[keys]]],
+          Function[i, ! AllTrue[keys[[i]], Function[v, v === 0]]]
+        ]
+      ]
+    ]
+  ];
+
+(* for every charge a string from the origin: first in the direction 1, then
+   2, ...; a step in the direction mu to the d-cell at z puts -(-1)^(mu - 1)
+   times the charge on the cell (z, all directions but mu) *)
+VillainMonopoleField[charges_Association, dims : {__Integer?Positive}] :=
+  With[{len = Length[dims]},
+    If[Total[Values[charges]] =!= 0 ||
+        ! AllTrue[Keys[charges], Function[y, VectorQ[y, IntegerQ] && Length[y] === len]],
+      $Failed,
+      PeriodicCochain[len - 1, dims,
+        Merge[
+          Map[
+            Association,
+            Flatten[
+              KeyValueMap[
+                Function[{y, q},
+                  With[{target = Mod[y, dims]},
+                    Table[
+                      {Join[Take[target, mu - 1], {step}, ConstantArray[0, len - mu]], Delete[Range[len], mu]} ->
+                        -(-1)^(mu - 1) * q,
+                      {mu, 1, len}, {step, 1, target[[mu]]}
+                    ]
+                  ]
+                ],
+                charges
+              ]
+            ]
+          ],
+          Total
         ]
       ]
     ]

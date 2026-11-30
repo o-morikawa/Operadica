@@ -2853,6 +2853,170 @@ VerificationTest[
   TestID -> "Villain-monopole-sectors"
 ]
 
+(* the flux of the Coulomb field of monopoles through a cochain, and the
+   constructors of monopole sectors (expected values:
+   reference/gas_reference.py).  VillainMonopoleFlux is the pairing with the
+   coexact part: plaquettes and a 2 x 2 rectangle against plaquettes; it is
+   symmetric and bilinear, and on the diagonal it is VillainMonopoleEnergy.
+   VillainMonopoleField: the coboundary is the given charge (three and two
+   dimensions), the number of cells of the strings, the energy and the fluxes.
+   VillainMonopolePairs: the number of sectors (cubes that share two
+   plaquettes on a side of length 2 are counted once) and their energies *)
+
+VerificationTest[
+  With[{dims = {2, 3, 4}, charge = <|{1, 2, 3} -> 1, {0, 1, 0} -> -2, {1, 0, 2} -> 1|>},
+    With[{
+        p12 = PeriodicCochain[2, dims, <|{{0, 0, 0}, {1, 2}} -> 1|>],
+        p13 = PeriodicCochain[2, dims, <|{{0, 0, 0}, {1, 3}} -> 1|>],
+        p23 = PeriodicCochain[2, dims, <|{{0, 0, 0}, {2, 3}} -> 1|>],
+        other = PeriodicCochain[2, dims, <|{{1, 1, 2}, {1, 2}} -> 1|>],
+        rect = RectangleSurface[{2, 2}, {3, 2}, dims],
+        field = VillainMonopoleField[charge, dims],
+        vortex = VillainMonopoleField[<|{1, 2} -> 1, {2, 0} -> -1|>, {3, 4}]
+      },
+      {
+        {
+          VillainMonopoleFlux[p12, other, dims], VillainMonopoleFlux[p12, p13, dims],
+          VillainMonopoleFlux[p12, p23, dims], VillainMonopoleFlux[rect, p23, dims],
+          VillainMonopoleFlux[rect, p12, dims]
+        },
+        {
+          VillainMonopoleFlux[p13, p12, dims] === VillainMonopoleFlux[p12, p13, dims],
+          VillainMonopoleFlux[rect, rect, dims] === VillainMonopoleEnergy[rect, dims],
+          VillainMonopoleEnergy[2 rect - 3 other, dims] ===
+            4 VillainMonopoleEnergy[rect, dims] + 9 VillainMonopoleEnergy[other, dims] -
+              12 VillainMonopoleFlux[rect, other, dims],
+          VillainMonopoleFlux[rect, Coboundary[PeriodicCochain[1, dims, <|{{1, 1, 2}, {2}} -> 3|>]], dims]
+        },
+        {
+          Map[Function[c, CochainValue[Coboundary[field], c[[1]], c[[2]]]], LCells[dims, 3]] ===
+            Map[Function[c, Lookup[charge, Key[c[[1]]], 0]], LCells[dims, 3]],
+          Count[Map[Function[c, CochainValue[field, c[[1]], c[[2]]]], LCells[dims, 2]], Except[0]],
+          VillainMonopoleEnergy[field, dims],
+          VillainMonopoleFlux[p23, field, dims],
+          VillainMonopoleFlux[rect, field, dims]
+        },
+        {
+          Map[Function[c, CochainValue[Coboundary[vortex], c[[1]], c[[2]]]], LCells[{3, 4}, 2]] ===
+            Map[Function[c, Lookup[<|{1, 2} -> 1, {2, 0} -> -1|>, Key[c[[1]]], 0]], LCells[{3, 4}, 2]],
+          VillainMonopoleEnergy[vortex, {3, 4}],
+          VillainMonopoleField[<|{0, 0, 0} -> 1|>, dims],
+          VillainMonopoleFlux[p12, vortex, dims]
+        },
+        {
+          Map[
+            Function[c, Length[VillainMonopolePairs[c[[1]], c[[2]]]]],
+            {{0, {3, 4}}, {1, {2, 2, 2}}, {1, {2, 3, 4}}, {0, {2, 3, 4}}, {0, {2, 1}}, {1, {3, 4}}}
+          ],
+          Union[Map[Function[sector, VillainMonopoleEnergy[sector, {2, 2, 2}]], VillainMonopolePairs[1, {2, 2, 2}]]],
+          Union[Map[Function[sector, VillainMonopoleEnergy[sector, dims]], VillainMonopolePairs[1, dims]]],
+          Union[Map[Function[sector, VillainMonopoleEnergy[sector, {3, 4}]], VillainMonopolePairs[0, {3, 4}]]]
+        }
+      }
+    ]
+  ],
+  {
+    {-4751 / 166320, -472 / 3465, 551 / 4752, 137 / 378, 4 / 27},
+    {True, True, True, 0},
+    {True, 9, 225091 / 166320, 1781 / 33264, 26 / 63},
+    {True, 67 / 105, $Failed, $Failed},
+    {{24, 12, 60, 72, 1, 0}, {7 / 24}, {8983 / 33264, 1154 / 3465, 59083 / 166320}, {46 / 105, 67 / 140}}
+  },
+  TestID -> "Villain-monopole-flux"
+]
+
+(* expectation values in the original Villain model as a sum over monopole
+   sectors (reference/gas_reference.py, where the sum over all sectors is
+   compared with the integer dual model).  VillainSectorExpectation: complex
+   values for machine couplings, and the exact form against them.
+   VillainMonopoleGasExpectation with the smallest sectors: a plaquette and a
+   rectangle in three dimensions, a link and a path of two links in the XY
+   model, with one more sector, and with no sector.  On the lattice 3 x 1,
+   for s = 1/2 on a loop link, the sum over all sectors is
+   theta_2(0, Exp[-1 / (2 beta)]) / theta_3(0, Exp[-1 / (2 beta)]) *)
+
+VerificationTest[
+  {
+    With[{dims = {2, 3, 4}},
+      With[{
+          p13 = PeriodicCochain[2, dims, <|{{0, 0, 0}, {1, 3}} -> 1|>],
+          p23 = PeriodicCochain[2, dims, <|{{0, 0, 0}, {2, 3}} -> 1|>],
+          shifted = PeriodicCochain[2, dims, <|{{1, 0, 0}, {2, 3}} -> 1|>],
+          rect = RectangleSurface[{2, 2}, {3, 2}, dims],
+          field = VillainMonopoleField[<|{1, 2, 3} -> 1, {0, 1, 0} -> -2, {1, 0, 2} -> 1|>, dims],
+          pairs = VillainMonopolePairs[1, dims]
+        },
+        {
+          Abs[VillainSectorExpectation[0.5, p23, shifted, dims] - (-0.06039381876490897 + 0.4768204155608673 I)] < 10^-10,
+          Abs[VillainSectorExpectation[0.5, p23, p13, dims] - (0.3644789000475359 + 0.31727206299589683 I)] < 10^-10,
+          Abs[VillainSectorExpectation[0.5, rect, shifted, dims] - (-0.044030190103492184 + 0.05159613012370649 I)] < 10^-10,
+          Abs[VillainSectorExpectation[0.5, p23, field, dims] - (0.4561381897934988 - 0.1595129535474913 I)] < 10^-10,
+          Abs[N[VillainSectorExpectation[1 / 2, p23, shifted, dims]] - (-0.06039381876490897 + 0.4768204155608673 I)] < 10^-10,
+          Abs[N[VillainSectorExpectation[1 / 2, rect, shifted, dims]] - (-0.044030190103492184 + 0.05159613012370649 I)] < 10^-10,
+          Abs[VillainSectorExpectation[0.5, p23, -shifted, dims] - (-0.06039381876490897 - 0.4768204155608673 I)] < 10^-10,
+          Abs[VillainSectorWeight[0.5, field, dims] / (1.0843689017501242 / 10^6) - 1] < 10^-9,
+          Abs[VillainMonopoleGasExpectation[0.5, p23, pairs, dims] - 0.4559564925571839] < 10^-10,
+          Abs[VillainMonopoleGasExpectation[0.8, p23, pairs, dims] - 0.6196196011456343] < 10^-10,
+          Abs[VillainMonopoleGasExpectation[0.8, rect, pairs, dims] - 0.20728868685042742] < 10^-10,
+          Abs[VillainMonopoleGasExpectation[0.5, p23, Append[pairs, field], dims] - 0.45595649263435195] < 10^-10,
+          Abs[VillainMonopoleGasExpectation[0.5, p23, {}, dims] - 0.483225030950937] < 10^-10,
+          VillainMonopoleGasExpectation[1 / 2, p23, {}, dims] === VillainExpectation[1 / 2, p23, dims]
+        }
+      ]
+    ],
+    With[{dims = {3, 4}},
+      With[{
+          link = PeriodicCochain[1, dims, <|{{0, 0}, {1}} -> 1|>],
+          path = PeriodicCochain[1, dims, <|{{0, 0}, {1}} -> 1, {{1, 0}, {2}} -> 1|>],
+          pairs = VillainMonopolePairs[0, dims]
+        },
+        {
+          Abs[VillainExpectation[0.6, link, dims] - 0.6941412693794206] < 10^-10,
+          Abs[VillainMonopoleGasExpectation[0.6, link, pairs, dims] - 0.6812787590019792] < 10^-10,
+          Abs[VillainExpectation[0.6, path, dims] - 0.6197416792651474] < 10^-10,
+          Abs[VillainMonopoleGasExpectation[0.6, path, pairs, dims] - 0.6004187833520744] < 10^-10
+        }
+      ]
+    ],
+    Abs[
+      VillainMonopoleGasExpectation[
+        0.9, PeriodicCochain[2, {2, 2, 2}, <|{{0, 0, 0}, {1, 2}} -> 1|>], VillainMonopolePairs[1, {2, 2, 2}], {2, 2, 2}
+      ] - 0.717624080808296
+    ] < 10^-10,
+    With[{dims = {3, 1}, beta = 3 / 10},
+      With[{
+          first = PeriodicCochain[1, dims, <|{{0, 0}, {2}} -> 1|>],
+          second = PeriodicCochain[1, dims, <|{{1, 0}, {2}} -> 1|>]
+        },
+        Abs[
+          N[
+            VillainMonopoleGasExpectation[
+              beta,
+              first / 2,
+              Flatten[Table[If[i > 0 || j > 0, i * first + j * second, Nothing], {i, 0, 4}, {j, -4, 4}]],
+              dims
+            ] / (EllipticTheta[2, 0, Exp[-1 / (2 beta)]] / EllipticTheta[3, 0, Exp[-1 / (2 beta)]]),
+            30
+          ] - 1
+        ] < 10^-20
+      ]
+    ],
+    {
+      VillainSectorExpectation[1., Cochain[2, Function[{y, s}, 1]], Cochain[1, Function[{y, s}, 1]], {3, 4}],
+      VillainMonopoleGasExpectation[1., Cochain[2, Function[{y, s}, 1]], {Cochain[1, Function[{y, s}, 1]]}, {3, 4}],
+      VillainSectorWeight[2, VillainMonopoleField[<||>, {2, 3, 4}], {2, 3, 4}]
+    }
+  },
+  {
+    {True, True, True, True, True, True, True, True, True, True, True, True, True, True},
+    {True, True, True, True},
+    True,
+    True,
+    {$Failed, $Failed, 1}
+  },
+  TestID -> "Villain-monopole-gas"
+]
+
 (* ---------------------------------------------------------------------- *)
 (* background fields of the 1-form symmetry                               *)
 (* ---------------------------------------------------------------------- *)

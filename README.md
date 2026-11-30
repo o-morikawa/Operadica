@@ -495,9 +495,10 @@ VillainSelfEnergy[RectangleSurface[{1, 1}, {2, 1}, {4, 4, 4}], {4, 4, 4}]   (* 2
 VillainWilsonLoopExpectation[1., 1, {1, 2}, {2, 2}, {4, 4, 4}]              (* 0.386053 *)
 ```
 
-In two dimensions this agrees with the character expansion. In three and more
-dimensions the value has not been compared with an independent computation,
-and the original Villain model, which has monopoles, is not solved by it.
+In two dimensions this agrees with the character expansion. In three
+dimensions it is checked as the term without monopoles of the sum over
+monopole sectors below (on 2 x 2 x 2 and 2 x 2 x 3 lattices). In four and more
+dimensions the value has not been compared with an independent computation.
 
 **The partition function, duality and monopoles.**
 `VillainPartitionFunction[beta, p, dims]` is the partition function of the
@@ -531,8 +532,30 @@ VillainSectorWeight[0.5, plaquette, {2, 3, 4}]   (* 0.0688918 *)
 The decomposition is checked against the character expansion (a sum over
 integer cycles) by enumeration on small lattices: the XY model in two
 dimensions and the gauge theory in three dimensions. The sum over the monopole
-configurations is left to the user, and the effect of the monopoles on Wilson
-loops is not there yet.
+configurations is left to the user.
+
+**Wilson loops with monopoles.** In the sector of a monopole configuration the
+Wilson loop gets the phase of the Coulomb flux of the monopoles through the loop
+(`VillainMonopoleFlux`, an exact rational number in units of `2 Pi`), and the
+flux sectors of the torus are shifted (`VillainSectorExpectation`).
+`VillainMonopoleGasExpectation[beta, s, sectors, dims]` is the average over the
+sector without monopoles, the listed sectors and their negatives, with the
+weights `VillainSectorWeight`. Sectors are made with `VillainMonopolePairs` (a
+monopole and an antimonopole in adjacent cubes) and with `VillainMonopoleField`
+(any charges on the cubes).
+
+```wolfram
+dims = {2, 2, 2}; plaquette = PeriodicCochain[2, dims, <|{{0, 0, 0}, {1, 2}} -> 1|>];
+VillainExpectation[0.9, plaquette, dims]                                             (* 0.722996: no monopoles *)
+VillainMonopoleGasExpectation[0.9, plaquette, VillainMonopolePairs[1, dims], dims]   (* 0.717624: with the 12 nearest pairs *)
+```
+
+The exact value in this example is 0.714931 (the character expansion, summed
+in `reference/gas_reference.py`). With all sectors the sum agrees with the
+character expansion: this is checked by enumeration on 2 x 2 x 2 and 2 x 2 x 3
+lattices, and for the XY model in two dimensions, where `s` is a path of links
+and the result is the two-point function. With a finite list of sectors the
+result is an approximation, and its error is not estimated.
 
 Framed Wilson loops follow arXiv:2303.06160: for the Poincare dual `b` of a
 curve of the dual lattice, `VillainFramedWilsonLoop[b][A]` is the cochain
@@ -1175,6 +1198,7 @@ python3 reference/observables_reference.py  # Wilson loops, Polyakov loops and p
 python3 reference/duality_reference.py      # the Villain weight and the exact duality of Z_N cochain models
 python3 reference/expectation_reference.py  # exact expectation values of the modified Villain theory
 python3 reference/monopole_reference.py     # the partition function, its duality, the monopole sectors (about one minute)
+python3 reference/gas_reference.py          # expectation values as sums over monopole sectors (about 90 seconds)
 ```
 
 ## Layout
