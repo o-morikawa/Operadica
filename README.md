@@ -459,6 +459,27 @@ LinkPathAngle[Cochain[1, A], {x1, x2}, {1, 2, -1, -2}]           (* around a pla
 These are values on one configuration; averages over an ensemble are left to
 the user.
 
+**The Villain weight and an exact duality.** `VillainWeight[beta][x]` is the
+weight of one cell of the Villain model when the integers are summed freely,
+the sum over `n` of `Exp[-(beta/2) (x - 2 Pi n)^2]`, and
+`VillainCharacter[beta][m]` is its Fourier coefficient. For the subgroups Z_n
+of U(1) the sums over configurations are finite.
+`ZNPartitionFunction[w, p, dims]` is the partition function of a Z_n valued
+p-cochain with the weight `w` on the (p+1)-cells, a polynomial in the weights,
+and `ZNDualityQ[n, p, dims]` checks, for generic even weights, the duality
+with the model of (d-p-2)-cochains summed over twisted boundary conditions
+(Kramers-Wannier on a torus, Wegner in three dimensions). The duality is
+Poisson summation on the cochain complex.
+
+```wolfram
+Expand[ZNPartitionFunction[{w0, w1}, 0, {2, 2}]]   (* 2 w0^8 + 12 w0^4 w1^4 + 2 w1^8: the Ising model on a 2 x 2 torus *)
+ZNDualWeights[{w0, w1, w1}]                        (* {w0 + 2 w1, w0 - w1, w0 - w1} *)
+ZNDualityQ[2, 1, {2, 2, 2}]                        (* True: the Z_2 gauge theory and the Ising model with twists *)
+```
+
+The subgroups are enumerated, so this is for small lattices. The duality of
+U(1) itself (integer dual variables, the monopole gas) is not there yet.
+
 Framed Wilson loops follow arXiv:2303.06160: for the Poincare dual `b` of a
 curve of the dual lattice, `VillainFramedWilsonLoop[b][A]` is the cochain
 `(a cup b + b cup a) / 2 - Pi b cup_1 n`, two lines of charge 1/2 and the sheet
@@ -1097,6 +1118,7 @@ python3 reference/latticedb_reference.py    # the formulas of arXiv:2601.15939 a
 python3 reference/links_reference.py        # from compact U(1) link variables to Villain fields
 python3 reference/array_reference.py        # cochain operations on arrays against the cell-by-cell formulas
 python3 reference/observables_reference.py  # Wilson loops, Polyakov loops and paths of link variables
+python3 reference/duality_reference.py      # the Villain weight and the exact duality of Z_N cochain models
 ```
 
 ## Layout

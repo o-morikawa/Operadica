@@ -1,6 +1,6 @@
 # Operadica 設計文書
 
-最終更新: 2026-11-30(v0.30.0)
+最終更新: 2026-11-30(v0.31.0)
 
 ## 1. 目的
 
@@ -51,7 +51,7 @@ operad の標準的な理論を、Mathematica 上で実際に計算しながら�
 | 格子ゲージ理論 | ``Operadica`Lattice` `` | なし | cochain、δ、∪、∪ᵢ、局所的な多重線形演算、周期的な格子の上の配列での評価 |
 | 格子ゲージ理論 | ``Operadica`Gauge` `` | Lattice | 多重線形展開、ゲージ変分、作用 |
 | 格子ゲージ理論 | ``Operadica`Simplicial` `` | Lattice | 同じ cochain の式を単体の上で評価する:Steenrod の ∪ᵢ |
-| 格子ゲージ理論 | ``Operadica`Villain` `` | Lattice | modified Villain 形式の U(1) ゲージ場、differential cochain、Deligne–Beilinson 積、BF・Chern–Simons の作用、θ 項、奇数 level の障害とそれを消す符号(Grassmann 積分)、framing のある Wilson loop、Čech–de Rham の形と星積(arXiv:2601.15939 との照合)、コンパクトな link 変数からの Villain 場とその観測量(位相電荷、Chern–Simons の位相、Wilson loop、Polyakov loop) |
+| 格子ゲージ理論 | ``Operadica`Villain` `` | Lattice | modified Villain 形式の U(1) ゲージ場、differential cochain、Deligne–Beilinson 積、BF・Chern–Simons の作用、θ 項、奇数 level の障害とそれを消す符号(Grassmann 積分)、framing のある Wilson loop、Čech–de Rham の形と星積(arXiv:2601.15939 との照合)、コンパクトな link 変数からの Villain 場とその観測量(位相電荷、Chern–Simons の位相、Wilson loop、Polyakov loop)、Villain の重みと Z_N の模型の双対性 |
 | 橋 | ``Operadica`EInfinity` `` | Graded, BarrattEccles, Lattice | 格子 cochain への E∞ operad の作用:∪ᵢ とその間のホモトピー |
 | 橋 | ``Operadica`Bridge` `` | Trees, Operads, LittleCubes, Loops, Graded, Presented, BarrattEccles, BarConstruction, Lattice, Simplicial, Villain, EnCategories | 層をつなぐ主張 |
 
@@ -684,6 +684,46 @@ Wilson 流の格子ゲージ理論の配位(link の角度 θ、link 変数は `
 一様な flux(4³、3×4×5、3⁴)である。ここにあるのは 1 つの配位の上の値で、配位の集まりの上の平均(期待値、Creutz 比、誤差)は利用者の側で取る。
 相関関数(Polyakov loop の 2 点関数など)と、双対格子の上の 't Hooft loop はまだない。
 
+**Villain の重みと、Z_N の模型の厳密な双対性**(`VillainWeight`、`VillainCharacter`、`ZNVillainWeights`、`ZNDualWeights`、`ZNPartitionFunction`、
+`ZNClosedCochainSum`、`ZNDualityQ`。`reference/duality_reference.py` で確認)
+
+ここまでの Villain 場は、与えられた配位か、平坦な場(`δn = 0`)だった。力学(重みを掛けて配位について和を取ること)への最初の一歩として、
+和が有限で、厳密に計算できる場合を作る。
+
+- **Villain の重み**:整数の場 n を cell ごとに自由に足し上げた(monopole を許した)とき、1 つの cell の重みは角度 x の周期関数
+
+  `w_β(x) = Σ_n exp(−(β/2)(x − 2πn)²) = Σ_m c_m e^(imx)`、`c_m = exp(−m²/2β)/√(2πβ)`
+
+  である(`VillainWeight[β][x]`、`VillainCharacter[β][m]`。2 つ目の等号は Poisson の和公式)。元の Villain 模型は、link 変数だけの理論で、
+  plaquette の作用が `−log w_β(F)` のものである。
+- **Z_N の模型**(`ZNPartitionFunction[w, p, dims]`):Z_N に値を持つ p-cochain a について、(p+1)-cell ごとの重み `w((δa)(c))` の積を足し上げる
+  (p = 0 が clock 模型、p = 1 がゲージ理論)。重みは記号でよく、結果は重みの多項式になる。`δa` の値の全体(coboundary のなす部分群)を並べて計算する。
+  4 つ目の引数で背景場 B(ひねった境界条件)を `δa + B` として入れられる。
+- **双対性は、cochain 複体の上の Poisson の和公式である**(`ZNDualityQ[N, p, dims]`):偶の重み(`w(x) = w(−x)`)について、重みの多項式として
+
+  `Z_p[w] = N^(N_p − N_(p+1)) Σ_{閉じた (d−p−1)-cochain f} Π_c ŵ(f(c))`、`ŵ(m) = Σ_x w(x) e^(−2πi m x/N)`
+
+  が成り立つ(N_k は k-cell の数、ŵ は `ZNDualWeights`、右辺の和は `ZNClosedCochainSum`)。重みを Fourier 展開して a について足すと、
+  展開の添字 m(Z_N 係数の (p+1)-chain)に `∂m = 0` が課される。周期的な立方格子では、閉じた chain は閉じた (d−p−1)-cochain と同じものである
+  (Poincaré 双対。偶の重みでは向きの符号は効かない)。
+- **右辺は、ひねった境界条件について足した双対の模型である**:閉じた q-cochain は「coboundary + トーラスの類の代表」なので、
+
+  `Σ_{閉じた f} Π ŵ(f(c)) = (1/|Z^(q−1)|) Σ_h Z_(q−1)[ŵ; h]`
+
+  (h は `N^binom(d, q)` 個の類の代表で、壁 `x_μ = 0` の積。`|Z^(q−1)|` は閉じた (q−1)-cochain の数)。1 つの sector だけでは等しくならない。
+- 例:1 次元は転送行列(`Z = Σ_m ŵ(m)^L`)。2 次元のゲージ理論は `N^(N₁−N₂) Σ_m ŵ(m)^V`。d = 2、p = 0 はトーラスの上の Kramers–Wannier の双対性
+  (Ising 模型では 4 つの sector)。d = 3 では Z₂ ゲージ理論と Ising 模型(Wegner)。2×2 のトーラスの Ising 模型は `2w₀⁸ + 12w₀⁴w₁⁴ + 2w₁⁸`。
+- **Z_N の Villain 模型は、自分と同じ形に移る**:`w_β` を U(1) の部分群 Z_N に制限すると(`ZNVillainWeights[β, N]`)、その Fourier 変換は、
+  `β′ = N²/(4π²β)` での Villain の重みの `N/√(2πβ)` 倍である。N → ∞ では、双対の変数は整数になる(係数 `c_m`、m ∈ Z)。
+
+確かめたこと:参照実装で、配位の全数え上げとの一致(小さい格子)、乱数で選んだ偶の重みでの双対性(1〜3 次元の 18 通り。Z₂、Z₃、Z₄、Z₆)、
+sector への分解、Villain の重みの変換(数値。誤差は 10⁻¹⁵ 程度)。Wolfram Language のテストでは、一般の偶の重み(記号)についての多項式の等式として確かめる
+(その格子と N については、すべての偶の重みに対する証明になる)。
+
+成り立つ範囲と、まだないもの:周期的な立方格子と偶の重みに限る。部分群を並べるので小さい格子に限られる(2×2×2 の Z₂ で、閉じた 2-cochain が 131072 個)。
+4 次元のゲージ理論の自己双対性は数え上げていない。U(1) そのものの双対性(整数の双対変数、monopole の気体、modified Villain の Lagrange 乗数を含む形)と、
+観測量を含む双対性(Wilson loop と 't Hooft loop)はまだない。
+
 **背景場と 1-form 対称性のアノマリー**(橋の `ChernSimonsOneFormAnomalyQ` は 6 節。`reference/cech_reference.py` で確認)
 
 - `L_k(a, n, φ) = L_(kN²)(a/N, n/N, Nφ)`:level k の理論は、level kN² の理論で flux を Z/N まで許したものである(N = 2 が上の level 4k)。
@@ -1236,7 +1276,10 @@ c(a, b) とする。これは平面の向きの選び方で、逆に取ると `c
 - 格子ゲージ理論への橋:U(1) の link 変数から Villain 場を作ること、admissibility、4 次元の位相電荷、3 次元の Chern–Simons の位相は 3.9 節にある。
   cochain の式を配列の上で評価すること(`CochainArray`)は 3.8 節にある。Wilson loop と Polyakov loop を link 配位から読むこと、
   実行時間(4 次元の 16⁴ で約 1 秒)も 3.9 節にある。次は、相関関数と 't Hooft loop、配位の集まりの上の平均を取る枠組み、
-  monopole を許す元の Villain 形式と Poisson 和による双対性、Lüscher の位相電荷との符号・規格化の照合、SU(N) の位相電荷の構成との比較
+  Lüscher の位相電荷との符号・規格化の照合、SU(N) の位相電荷の構成との比較
+- 力学への橋:Villain の重みと、Z_N の模型の厳密な双対性(cochain 複体の上の Poisson の和公式)は 3.9 節にある。
+  次は、U(1) の双対性(整数の双対変数と monopole の気体、modified Villain の Lagrange 乗数を含む形)、自由場としての modified Villain
+  (伝播関数、flux の sector の θ 関数、Wilson loop の期待値の厳密な式)、観測量を含む双対性(Wilson loop と 't Hooft loop)、4 次元の自己双対性
 - Z_N の背景場の続き:アノマリーの類と level kN² との関係は 3.9 節と 6 節にある。次は、背景場を入れた作用のゲージ変分(背景場のゲージ変換を含む)、
   ゲージ化した理論の線、`F_A∪₁F_B` のような格子に固有の項の系統的な扱い
 - 混合アノマリー(K(A, n) の積の上の cocycle)と 2-group(`δB = β(A)`)
@@ -1330,6 +1373,8 @@ operad の側の候補:
   単独の層のロードと、17 層すべてのロードも確認済み。`CochainArray`、`ArrayCochain` と、`VillainFromLinks`・`VillainAdmissibleQ`・`VillainMonopoles` の配列の形を含む。
 - v0.30.0:`wolframscript -file Scripts/RunTests.wls` で 374/374 が通過(2026-11-30、Wolfram Language 15.0.1、利用者の環境)。
   単独の層のロードと、17 層すべてのロードも確認済み。`LinkPathAngle`、`WilsonLoopAngles`、`WilsonLoopAverage`、`PolyakovLoopAngles`、`ArrayCochainQ` を含む。
+- v0.31.0:`wolframscript -file Scripts/RunTests.wls` で 377/377 が通過(2026-11-30、Wolfram Language 15.0.1、利用者の環境)。
+  単独の層のロードと、17 層すべてのロードも確認済み。`VillainWeight`、`VillainCharacter`、`ZNVillainWeights`、`ZNDualWeights`、`ZNPartitionFunction`、`ZNClosedCochainSum`、`ZNDualityQ` を含む。
 
 ### Python 参照実装(整数・有理数の厳密計算)
 
@@ -1417,3 +1462,6 @@ operad の側の候補:
 - `observables_reference.py`:長方形の loop の角度(配列)が道に沿った和と一致すること(辺が格子の長さ以上の場合を含む)、閉じた道のゲージ不変性、
   loop の角度と曲率の和の差が整数であること(Stokes)、Polyakov loop とその差、Z_k の 1-form 対称性(3×4、3×4×5、2×3×2×3)、
   一様な flux の loop が `exp(2πi r t z/(L L))` であること(4³、3×4×5、3⁴)
+- `duality_reference.py`:Z_N の模型の分配関数(coboundary の部分群を並べたものが、配位の全数え上げと一致すること)、閉じた cochain の数え上げ、
+  偶の重みでの双対性(1〜3 次元の 18 通り。Z₂、Z₃、Z₄、Z₆)、閉じた cochain の和がひねった sector の和であること、転送行列と 2 次元のゲージ理論、
+  Villain の重みの Fourier 係数と Z_N の上の変換(数値)。実行に 15 秒ほどかかる

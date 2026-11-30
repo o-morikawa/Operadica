@@ -287,6 +287,20 @@ WilsonLoopAverage::usage = "WilsonLoopAverage[theta, r, t, dims] gives the mean 
 
 PolyakovLoopAngles::usage = "PolyakovLoopAngles[theta, mu, dims] gives the array of the angles of the Polyakov loops in the direction mu of the link angles theta on the periodic lattice with side lengths dims: the sums of the angles of the L_mu links of the straight closed lines in the direction mu. The array has the dimensions dims without the entry mu; its position is the base point without the coordinate mu, plus 1. The angles do not change under gauge transformations of the links, and adding (2 Pi / k) w to theta, for a closed integer 1-cochain w that winds once around the direction mu, adds 2 Pi / k to them (the Z_k 1-form symmetry).";
 
+VillainWeight::usage = "VillainWeight[beta][x] gives the Villain weight of the angle x at the coupling beta: the sum over all integers n of Exp[-(beta / 2) (x - 2 Pi n)^2], written with EllipticTheta. It is the weight of one cell of the Villain model when the integer field n is summed freely (monopoles are allowed), a function of x with period 2 Pi. Its Fourier coefficients are VillainCharacter[beta][m].";
+
+VillainCharacter::usage = "VillainCharacter[beta][m] gives the Fourier coefficient Exp[-m^2 / (2 beta)] / Sqrt[2 Pi beta] of the Villain weight: VillainWeight[beta][x] is the sum over all integers m of VillainCharacter[beta][m] Exp[I m x] (Poisson summation).";
+
+ZNVillainWeights::usage = "ZNVillainWeights[beta, n] gives the list of the Villain weights VillainWeight[beta][2 Pi x / n] for x = 0, ..., n - 1: the Villain model restricted to the subgroup Z_n of U(1). ZNDualWeights of it is n / Sqrt[2 Pi beta] times ZNVillainWeights[n^2 / (4 Pi^2 beta), n].";
+
+ZNDualWeights::usage = "ZNDualWeights[{w0, ..., w(n-1)}] gives the Fourier transform of a weight on Z_n: the list of the sums over x of w(x) Exp[-2 Pi I m x / n], for m = 0, ..., n - 1. For even weights (w(x) = w(n - x)) it is real.";
+
+ZNPartitionFunction::usage = "ZNPartitionFunction[{w0, ..., w(n-1)}, p, dims] gives the partition function of the model of a Z_n valued p-cochain a on the periodic lattice with side lengths dims, with the weight w((da)(c)) on every (p+1)-cell c: the sum over all a of the product of the weights (p = 0 is a clock model, p = 1 a gauge theory). The weights may be symbols; the result is then a polynomial in them. It is computed as the number of closed p-cochains times the sum over the coboundaries. ZNPartitionFunction[w, p, dims, B] adds the (p+1)-cochain B to da (a background field, twisted boundary conditions).";
+
+ZNClosedCochainSum::usage = "ZNClosedCochainSum[{u0, ..., u(n-1)}, q, dims] gives the sum, over all closed Z_n valued q-cochains f on the periodic lattice with side lengths dims, of the product of u(f(c)) over the q-cells c. The closed cochains are the coboundaries plus the classes of the torus, so for q >= 1 this is the sum of ZNPartitionFunction[u, q - 1, dims, h] over representatives h of the classes, divided by the number of closed (q-1)-cochains.";
+
+ZNDualityQ::usage = "ZNDualityQ[n, p, dims] gives True if, for generic even weights w on Z_n, ZNPartitionFunction[w, p, dims] equals n^(N_p - N_(p+1)) ZNClosedCochainSum[ZNDualWeights[w], d - p - 1, dims] as polynomials in the weights (N_k is the number of k-cells, d the dimension): the duality of the Z_n model of p-cochains with the model of (d-p-2)-cochains summed over twisted boundary conditions (Kramers-Wannier for d = 2, p = 0; Wegner for d = 3). It is Poisson summation on the cochain complex.";
+
 VillainChernSimonsPhase::usage = "VillainChernSimonsPhase[k, {L1, L2, L3}, {h1, h2, h3}][A] gives, modulo 1, the phase of the Chern-Simons weight at level k of the flat Villain field A = VillainField[a, n] on the periodic lattice: the sum of VillainChernSimons[k] / (2 Pi), plus 1/2 if k is odd and GuWenGrassmannSign[dims, {h1, h2, h3}][n] is -1 (h_rho is 1 for periodic and -1 for antiperiodic fermions in the direction rho). It does not change under VillainGaugeTransform and VillainLargeGaugeTransform, so for A = VillainFromLinks[theta, dims] with admissible theta it is a function of the link variables, and it does not change when (2 Pi / k) w is added to the angles, for a closed integer 1-cochain w. VillainChernSimonsPhase[k, dims][A] for even k needs no boundary conditions. The result is $Failed if the flux of A is not closed.";
 
 StaggeredMomentumCount::usage = "StaggeredMomentumCount[{L1, ..., Ld}] gives the number of momenta p on the periodic lattice with sides L1, ..., Ld whose components add up to Pi modulo 2 Pi: L1 ... Ld / lcm(L1, ..., Ld) if the lcm is even, and 0 if all sides are odd.";
@@ -1292,6 +1306,136 @@ WilsonLoopAverage[theta_, r_Integer?Positive, t_Integer?Positive, dims : {__Inte
 PolyakovLoopAngles[theta_, mu_Integer, dims : {__Integer}] /; 1 <= mu <= Length[dims] :=
   With[{data = vlLinkArrays[theta, dims]},
     If[data === $Failed, $Failed, Total[Lookup[data, Key[{mu}]], {mu}]]
+  ];
+
+
+(* ---------------------------------------------------------------------- *)
+(* the Villain weight; the exact duality of Z_n cochain models            *)
+(* (checked in reference/duality_reference.py)                            *)
+(* ---------------------------------------------------------------------- *)
+
+(* sum over n of Exp[-(beta/2) (x - 2 Pi n)^2]
+     = sum over m of Exp[-m^2 / (2 beta)] Exp[I m x] / Sqrt[2 Pi beta] *)
+VillainWeight[beta_][x_] := EllipticTheta[3, x / 2, Exp[-1 / (2 beta)]] / Sqrt[2 Pi beta];
+
+VillainCharacter[beta_][m_] := Exp[-m^2 / (2 beta)] / Sqrt[2 Pi beta];
+
+ZNVillainWeights[beta_, n_Integer?Positive] := Table[VillainWeight[beta][2 Pi x / n], {x, 0, n - 1}];
+
+ZNDualWeights[w_List] :=
+  With[{n = Length[w]},
+    Table[
+      Expand[Total[Table[w[[x + 1]] * (Cos[2 Pi m x / n] - I Sin[2 Pi m x / n]), {x, 0, n - 1}]]],
+      {m, 0, n - 1}
+    ]
+  ];
+
+(* the p-cells as {x, s}, in the order of LCells *)
+znCells[dims_List, p_Integer] :=
+  If[0 <= p <= Length[dims], Map[Function[c, {c[[1]], c[[2]]}], LCells[dims, p]], {}];
+
+(* for every p-cell, the vector of the values of the coboundary of its basis
+   cochain on the (p+1)-cells *)
+znCoboundaryColumns[dims_List, p_Integer] :=
+  With[{cols = znCells[dims, p], rows = znCells[dims, p + 1]},
+    With[{index = AssociationThread[cols, Range[Length[cols]]], len = Length[cols]},
+      If[rows === {},
+        ConstantArray[{}, len],
+        Transpose[
+          Map[
+            Function[cell,
+              Total[
+                Table[
+                  (-1)^(k - 1) * (
+                    UnitVector[len,
+                      Lookup[index,
+                        Key[{
+                          Mod[cell[[1]] + UnitVector[Length[dims], cell[[2, k]]], dims],
+                          Delete[cell[[2]], k]
+                        }]
+                      ]
+                    ] -
+                      UnitVector[len, Lookup[index, Key[{cell[[1]], Delete[cell[[2]], k]}]]]
+                  ),
+                  {k, 1, Length[cell[[2]]]}
+                ]
+              ]
+            ],
+            rows
+          ]
+        ]
+      ]
+    ]
+  ];
+
+(* the subgroup of (Z_n)^len generated by the vectors gens *)
+znSubgroup[gens_List, len_Integer, n_Integer] :=
+  Fold[
+    Function[{group, g},
+      If[MemberQ[group, g],
+        group,
+        Union[Flatten[Table[Map[Function[v, Mod[v + k * g, n]], group], {k, 0, n - 1}], 1]]
+      ]
+    ],
+    {ConstantArray[0, len]},
+    Map[Function[g, Mod[g, n]], gens]
+  ];
+
+(* representatives of the classes of H^q(torus; Z): the products of the walls
+   x_mu = 0, as vectors on the q-cells *)
+znClasses[dims_List, q_Integer] :=
+  With[{cells = znCells[dims, q]},
+    Map[
+      Function[dirs,
+        Map[
+          Function[c, Boole[c[[2]] === dirs && AllTrue[dirs, Function[mu, c[[1, mu]] === 0]]]],
+          cells
+        ]
+      ],
+      Subsets[Range[Length[dims]], {q}]
+    ]
+  ];
+
+ZNPartitionFunction[w_List, p_Integer?NonNegative, dims : {__Integer}] :=
+  ZNPartitionFunction[w, p, dims, 0];
+
+ZNPartitionFunction[w_List, p_Integer?NonNegative, dims : {__Integer}, twist_] /;
+    p <= Length[dims] && Length[w] >= 1 :=
+  With[{n = Length[w], rows = znCells[dims, p + 1]},
+    With[{
+        image = znSubgroup[znCoboundaryColumns[dims, p], Length[rows], n],
+        shift = If[twist === 0,
+          ConstantArray[0, Length[rows]],
+          Map[Function[c, CochainValue[twist, c[[1]], c[[2]]]], rows]
+        ]
+      },
+      (n^Length[znCells[dims, p]] / Length[image]) *
+        Total[Map[Function[v, Apply[Times, Part[w, Mod[v + shift, n] + 1]]], image]]
+    ]
+  ];
+
+ZNClosedCochainSum[u_List, q_Integer?NonNegative, dims : {__Integer}] /;
+    q <= Length[dims] && Length[u] >= 1 :=
+  With[{n = Length[u], len = Length[znCells[dims, q]]},
+    With[{
+        closed = znSubgroup[
+          Join[If[q === 0, {}, znCoboundaryColumns[dims, q - 1]], znClasses[dims, q]],
+          len,
+          n
+        ]
+      },
+      Total[Map[Function[v, Apply[Times, Part[u, v + 1]]], closed]]
+    ]
+  ];
+
+(* generic even weights: w(x) = w(n - x) *)
+ZNDualityQ[n_Integer?Positive, p_Integer?NonNegative, dims : {__Integer}] /; p < Length[dims] :=
+  With[{w = Table[znWeight[Min[x, n - x]], {x, 0, n - 1}]},
+    Expand[
+      ZNPartitionFunction[w, p, dims] -
+        n^(Length[znCells[dims, p]] - Length[znCells[dims, p + 1]]) *
+          ZNClosedCochainSum[ZNDualWeights[w], Length[dims] - p - 1, dims]
+    ] === 0
   ];
 
 End[];

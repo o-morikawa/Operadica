@@ -2352,6 +2352,120 @@ VerificationTest[
   TestID -> "Villain-Polyakov-loops"
 ]
 
+(* the Villain weight (expected values: reference/duality_reference.py): the
+   sum over n of Exp[-(beta/2) (x - 2 Pi n)^2], its Fourier coefficients
+   (Poisson summation), and its restriction to Z_n in U(1): the Fourier
+   transform is the Villain weight at n^2 / (4 Pi^2 beta).  Machine numbers;
+   the two sums run over ranges in which no term underflows (the terms left
+   out are below Exp[-280]) *)
+
+VerificationTest[
+  With[{beta = 0.7, xs = {0., 0.3, 2.5, -1.2, 7.}},
+    {
+      Max[
+        Abs[
+          Map[
+            Function[x, VillainWeight[beta][x] - Total[Table[Exp[-(beta / 2) (x - 2 Pi k)^2], {k, -5, 5}]]],
+            xs
+          ]
+        ]
+      ] < 10^-12,
+      Max[
+        Abs[
+          Map[
+            Function[x, VillainWeight[beta][x] - Total[Table[VillainCharacter[beta][m] Exp[I m x], {m, -20, 20}]]],
+            xs
+          ]
+        ]
+      ] < 10^-12,
+      Abs[VillainWeight[beta][0.3 + 2 Pi] - VillainWeight[beta][0.3]] < 10^-12,
+      Map[
+        Function[c,
+          Max[
+            Abs[
+              ZNDualWeights[ZNVillainWeights[c[[1]], c[[2]]]] -
+                (c[[2]] / Sqrt[2 Pi c[[1]]]) ZNVillainWeights[c[[2]]^2 / (4 Pi^2 c[[1]]), c[[2]]]
+            ]
+          ] < 10^-10
+        ],
+        {{0.7, 3}, {1.3, 4}, {0.4, 5}, {3., 2}}
+      ],
+      VillainCharacter[2][1]
+    }
+  ],
+  {True, True, True, {True, True, True, True}, Exp[-1 / 4] / (2 Sqrt[Pi])},
+  TestID -> "Villain-weight"
+]
+
+(* Z_n models of cochains with generic weights: the partition functions are
+   polynomials in the weights.  The Ising model and the Z_3 clock model on
+   small tori, the Z_2 gauge theory in two dimensions; the transfer matrix in
+   one dimension; the gauge theory in two dimensions is the sum of the powers
+   of the dual weights; the closed 1-cochains are the four twisted sectors of
+   the spin model, and one sector alone does not give their sum *)
+
+VerificationTest[
+  {
+    ZNDualWeights[{w0, w1}],
+    ZNDualWeights[{w0, w1, w1}],
+    ZNDualWeights[{w0, w1, w2, w1}],
+    Expand[ZNPartitionFunction[{w0, w1}, 0, {2, 2}]],
+    Expand[ZNPartitionFunction[{w0, w1}, 0, {2, 3}]],
+    Expand[ZNPartitionFunction[{w0, w1, w1}, 0, {2, 2}]],
+    Expand[ZNPartitionFunction[{w0, w1}, 1, {2, 2}]],
+    Expand[ZNPartitionFunction[{w0, w1, w1}, 0, {5}] - Total[ZNDualWeights[{w0, w1, w1}]^5]],
+    Expand[ZNPartitionFunction[{w0, w1, w1}, 1, {2, 3}] - 3^6 Total[ZNDualWeights[{w0, w1, w1}]^6]],
+    With[{
+        dims = {2, 3},
+        u = {u0, u1},
+        wall = Function[mu, Cochain[1, Function[{y, s}, Boole[s === {mu} && y[[mu]] === 0]]]]
+      },
+      {
+        Expand[
+          ZNClosedCochainSum[u, 1, dims] -
+            (1 / 2) Total[
+              Flatten[Table[ZNPartitionFunction[u, 0, dims, k1 wall[1] + k2 wall[2]], {k1, 0, 1}, {k2, 0, 1}]]
+            ]
+        ],
+        Expand[ZNClosedCochainSum[u, 1, dims] - 2 ZNPartitionFunction[u, 0, dims]] === 0
+      }
+    ]
+  },
+  {
+    {w0 + w1, w0 - w1},
+    {w0 + 2 w1, w0 - w1, w0 - w1},
+    {w0 + 2 w1 + w2, w0 - w2, w0 - 2 w1 + w2, w0 - w2},
+    2 w0^8 + 12 w0^4 w1^4 + 2 w1^8,
+    2 w0^12 + 18 w0^8 w1^4 + 26 w0^6 w1^6 + 12 w0^4 w1^8 + 6 w0^2 w1^10,
+    3 w0^8 + 36 w0^4 w1^4 + 24 w0^2 w1^6 + 18 w1^8,
+    32 w0^4 + 192 w0^2 w1^2 + 32 w1^4,
+    0,
+    0,
+    {0, False}
+  },
+  TestID -> "Villain-ZN-partition-function"
+]
+
+(* duality as Poisson summation on the cochain complex, for generic even
+   weights: the model of p-cochains is the model of (d-p-2)-cochains with the
+   Fourier-transformed weights, summed over twisted boundary conditions.  One
+   dimension (the transfer matrix), two (Kramers-Wannier on a torus, for
+   Z_2, Z_3, Z_4; the gauge theory), three (the Z_2 gauge theory and the Ising
+   model, in both directions; the model of 2-cochains) *)
+
+VerificationTest[
+  {
+    {ZNDualityQ[2, 0, {4}], ZNDualityQ[3, 0, {5}], ZNDualityQ[4, 0, {4}]},
+    {
+      ZNDualityQ[2, 0, {2, 3}], ZNDualityQ[3, 0, {2, 3}], ZNDualityQ[4, 0, {2, 3}],
+      ZNDualityQ[2, 0, {3, 3}], ZNDualityQ[3, 1, {2, 3}]
+    },
+    {ZNDualityQ[2, 1, {2, 2, 2}], ZNDualityQ[2, 0, {2, 2, 2}], ZNDualityQ[2, 2, {2, 2, 2}]}
+  },
+  {{True, True, True}, {True, True, True, True, True}, {True, True, True}},
+  TestID -> "Villain-ZN-duality"
+]
+
 (* ---------------------------------------------------------------------- *)
 (* background fields of the 1-form symmetry                               *)
 (* ---------------------------------------------------------------------- *)
