@@ -480,6 +480,25 @@ ZNDualityQ[2, 1, {2, 2, 2}]                        (* True: the Z_2 gauge theory
 The subgroups are enumerated, so this is for small lattices. The duality of
 U(1) itself (integer dual variables, the monopole gas) is not there yet.
 
+**Exact expectation values.** Without monopoles the Villain theory is a free
+field, and on a torus it is solved exactly.
+`VillainWilsonLoopExpectation[beta, q, {mu, r}, {nu, t}, dims]` is the
+expectation value of a rectangular Wilson loop of charge `q` in the modified
+Villain U(1) gauge theory: `Exp[-G / (2 beta)]`, with `G` the lattice Coulomb
+energy of the loop (`VillainSelfEnergy`, an exact rational number), times a
+ratio of theta functions from the flux sectors of the torus
+(`VillainFluxFactor`). `VillainExpectation[beta, s, dims]` is the same for
+`Exp[I <s, F>]` with any cochain `s`.
+
+```wolfram
+VillainSelfEnergy[RectangleSurface[{1, 1}, {2, 1}, {4, 4, 4}], {4, 4, 4}]   (* 21/32, which is 2 (V - 1) / (d V) *)
+VillainWilsonLoopExpectation[1., 1, {1, 2}, {2, 2}, {4, 4, 4}]              (* 0.386053 *)
+```
+
+In two dimensions this agrees with the character expansion. In three and more
+dimensions the value has not been compared with an independent computation,
+and the original Villain model, which has monopoles, is not solved by it.
+
 Framed Wilson loops follow arXiv:2303.06160: for the Poincare dual `b` of a
 curve of the dual lattice, `VillainFramedWilsonLoop[b][A]` is the cochain
 `(a cup b + b cup a) / 2 - Pi b cup_1 n`, two lines of charge 1/2 and the sheet
@@ -1119,6 +1138,7 @@ python3 reference/links_reference.py        # from compact U(1) link variables t
 python3 reference/array_reference.py        # cochain operations on arrays against the cell-by-cell formulas
 python3 reference/observables_reference.py  # Wilson loops, Polyakov loops and paths of link variables
 python3 reference/duality_reference.py      # the Villain weight and the exact duality of Z_N cochain models
+python3 reference/expectation_reference.py  # exact expectation values of the modified Villain theory
 ```
 
 ## Layout

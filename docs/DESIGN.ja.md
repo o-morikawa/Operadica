@@ -1,6 +1,6 @@
 # Operadica 設計文書
 
-最終更新: 2026-11-30(v0.31.0)
+最終更新: 2026-11-30(v0.32.0)
 
 ## 1. 目的
 
@@ -51,7 +51,7 @@ operad の標準的な理論を、Mathematica 上で実際に計算しながら�
 | 格子ゲージ理論 | ``Operadica`Lattice` `` | なし | cochain、δ、∪、∪ᵢ、局所的な多重線形演算、周期的な格子の上の配列での評価 |
 | 格子ゲージ理論 | ``Operadica`Gauge` `` | Lattice | 多重線形展開、ゲージ変分、作用 |
 | 格子ゲージ理論 | ``Operadica`Simplicial` `` | Lattice | 同じ cochain の式を単体の上で評価する:Steenrod の ∪ᵢ |
-| 格子ゲージ理論 | ``Operadica`Villain` `` | Lattice | modified Villain 形式の U(1) ゲージ場、differential cochain、Deligne–Beilinson 積、BF・Chern–Simons の作用、θ 項、奇数 level の障害とそれを消す符号(Grassmann 積分)、framing のある Wilson loop、Čech–de Rham の形と星積(arXiv:2601.15939 との照合)、コンパクトな link 変数からの Villain 場とその観測量(位相電荷、Chern–Simons の位相、Wilson loop、Polyakov loop)、Villain の重みと Z_N の模型の双対性 |
+| 格子ゲージ理論 | ``Operadica`Villain` `` | Lattice | modified Villain 形式の U(1) ゲージ場、differential cochain、Deligne–Beilinson 積、BF・Chern–Simons の作用、θ 項、奇数 level の障害とそれを消す符号(Grassmann 積分)、framing のある Wilson loop、Čech–de Rham の形と星積(arXiv:2601.15939 との照合)、コンパクトな link 変数からの Villain 場とその観測量(位相電荷、Chern–Simons の位相、Wilson loop、Polyakov loop)、Villain の重みと Z_N の模型の双対性、自由場としての modified Villain の厳密な期待値 |
 | 橋 | ``Operadica`EInfinity` `` | Graded, BarrattEccles, Lattice | 格子 cochain への E∞ operad の作用:∪ᵢ とその間のホモトピー |
 | 橋 | ``Operadica`Bridge` `` | Trees, Operads, LittleCubes, Loops, Graded, Presented, BarrattEccles, BarConstruction, Lattice, Simplicial, Villain, EnCategories | 層をつなぐ主張 |
 
@@ -724,6 +724,39 @@ sector への分解、Villain の重みの変換(数値。誤差は 10⁻¹⁵ �
 4 次元のゲージ理論の自己双対性は数え上げていない。U(1) そのものの双対性(整数の双対変数、monopole の気体、modified Villain の Lagrange 乗数を含む形)と、
 観測量を含む双対性(Wilson loop と 't Hooft loop)はまだない。
 
+**自由場としての modified Villain:期待値の厳密な式**(`VillainSelfEnergy`、`VillainFluxFactor`、`VillainExpectation`、`RectangleSurface`、
+`VillainWilsonLoopExpectation`。`reference/expectation_reference.py` で確認)
+
+monopole のない Villain 理論(重み `exp(−(β/2)|F|²)`、`F = δa − 2πn`、`δn = 0`)は自由場で、トーラスの上で厳密に解ける。次数 p は任意である。
+
+- **分解**:閉じた整数の n は「coboundary + トーラスの類の代表」である。coboundary の部分は a に吸収でき(a は実数全体を動く)、類 z は調和な代表 h_z
+  (方向の組 S の cell の上で定数 `z_S/L_S`。L_S は S の辺の長さの積)で表せる。したがって `F = δa′ − 2π h_z` で、2 つの部分は直交し、
+  `|F|² = |δa′|² + 4π² V Σ_S z_S²/L_S²`(V は site の数)。
+- **期待値**(`VillainExpectation[β, s, dims]`):任意の実の (p+1)-cochain s について
+
+  `⟨exp(i⟨s, F⟩)⟩ = exp(−G(s)/2β) × Π_S ϑ_S`
+
+  - `G(s) = |P_exact s|² = ⟨δ†s, (δ†δ)⁺ δ†s⟩`(`VillainSelfEnergy[s, dims]`):s の完全な部分の長さの 2 乗。整数の s では有理数で、厳密に出る。
+    p = 1 で s が面の指示関数なら、その境界を流れるカレントの格子 Coulomb エネルギーである。
+  - `ϑ_S = Σ_z exp(−2π²βV z²/L_S²) cos(2πz σ_S/L_S) / Σ_z exp(−2π²βV z²/L_S²)`(`VillainFluxFactor`):flux の sector の和。
+    σ_S は、方向の組が S の cell の上の s の和。θ 関数で書く。
+- **Wilson loop**(`VillainWilsonLoopExpectation[β, q, {μ, r}, {ν, t}, dims]`):s を「長方形の plaquette の上で q」(`RectangleSurface` の q 倍)に取ると、
+  `exp(i⟨s, F⟩)` は電荷 q の Wilson loop である(上の Stokes。n は整数なので現れない)。
+- **計算の仕方**:周期的な立方格子の Hodge Laplacian は、cochain の成分ごとにスカラーの Laplacian として働く。したがって `δ†s` の各成分にスカラーの
+  Green 関数を掛ければよい。site を 1 つ固定した V−1 次の厳密な線形方程式を解く(各成分の和は 0 なので、固定の仕方に依らない)。
+- **値**:辺の長さが等しい格子の plaquette は `G = 2(V − 1)/(dV)`(4³ で 21/32、3⁴ で 40/81)。弱結合での plaquette の平均 `exp(−1/(dβ))` の、有限体積での形である。
+  最高次数では `G = Σs² − (Σs)²/V` で、2 次元の長方形は `A(1 − A/V)`(面積則)。`G(δb) = |δb|²`、調和な s と余完全な s では 0。
+  4³ で β = 1 のとき、1×1 の loop は 0.7195、2×2 は 0.3861(flux の sector の因子は 0.9989 と 0.9858)。
+- **2 次元では指標展開と一致する**:`⟨W⟩ = Σ_m c_m^(V−A) c_(m+q)^A / Σ_m c_m^V`(`c_m` は上の `VillainCharacter`)。平方完成と Poisson の和公式で、
+  上の「Gauss の部分 × θ 関数の比」になる。数値で 10⁻¹⁵ まで一致する。2 次元では 3-cell がないので、monopole のある元の Villain 模型でも同じ値である。
+
+確かめたこと:参照実装で、G をスカラーの Green 関数で計算したものが、完全な cochain への射影(線形代数)と一致すること(次数 1〜3、辺の長さ 2 を含む 9 通りの格子)、
+上の性質、類の代表と調和な代表の差が完全であること、2 次元での指標展開との一致(3 通りの格子、3 通りの β、電荷 1〜3)。
+
+成り立つ範囲と、まだないもの:monopole のない理論に限る。3 次元以上の元の Villain 模型では、この値に monopole の気体の寄与が掛かる(まだない)。
+3 次元以上では、式の部品(G、分解の直交性)は確かめたが、期待値そのものを独立な計算(数え上げ、Monte Carlo)と比べてはいない。
+分配関数の規格化(行列式)、't Hooft loop、大きい格子のための数値版(運動量空間での和)はまだない。厳密な線形方程式なので、site の数は数百までを想定している。
+
 **背景場と 1-form 対称性のアノマリー**(橋の `ChernSimonsOneFormAnomalyQ` は 6 節。`reference/cech_reference.py` で確認)
 
 - `L_k(a, n, φ) = L_(kN²)(a/N, n/N, Nφ)`:level k の理論は、level kN² の理論で flux を Z/N まで許したものである(N = 2 が上の level 4k)。
@@ -1278,8 +1311,9 @@ c(a, b) とする。これは平面の向きの選び方で、逆に取ると `c
   実行時間(4 次元の 16⁴ で約 1 秒)も 3.9 節にある。次は、相関関数と 't Hooft loop、配位の集まりの上の平均を取る枠組み、
   Lüscher の位相電荷との符号・規格化の照合、SU(N) の位相電荷の構成との比較
 - 力学への橋:Villain の重みと、Z_N の模型の厳密な双対性(cochain 複体の上の Poisson の和公式)は 3.9 節にある。
-  次は、U(1) の双対性(整数の双対変数と monopole の気体、modified Villain の Lagrange 乗数を含む形)、自由場としての modified Villain
-  (伝播関数、flux の sector の θ 関数、Wilson loop の期待値の厳密な式)、観測量を含む双対性(Wilson loop と 't Hooft loop)、4 次元の自己双対性
+  自由場としての modified Villain(Wilson loop の期待値の厳密な式:格子 Coulomb エネルギーと flux の sector の θ 関数)も 3.9 節にある。
+  次は、monopole の気体(元の Villain 模型の 3 次元以上での補正)、U(1) の双対性(整数の双対変数、modified Villain の Lagrange 乗数を含む形)、
+  't Hooft loop と観測量を含む双対性、大きい格子のための数値版、Monte Carlo で作った配位との比較、4 次元の自己双対性
 - Z_N の背景場の続き:アノマリーの類と level kN² との関係は 3.9 節と 6 節にある。次は、背景場を入れた作用のゲージ変分(背景場のゲージ変換を含む)、
   ゲージ化した理論の線、`F_A∪₁F_B` のような格子に固有の項の系統的な扱い
 - 混合アノマリー(K(A, n) の積の上の cocycle)と 2-group(`δB = β(A)`)
@@ -1375,6 +1409,8 @@ operad の側の候補:
   単独の層のロードと、17 層すべてのロードも確認済み。`LinkPathAngle`、`WilsonLoopAngles`、`WilsonLoopAverage`、`PolyakovLoopAngles`、`ArrayCochainQ` を含む。
 - v0.31.0:`wolframscript -file Scripts/RunTests.wls` で 377/377 が通過(2026-11-30、Wolfram Language 15.0.1、利用者の環境)。
   単独の層のロードと、17 層すべてのロードも確認済み。`VillainWeight`、`VillainCharacter`、`ZNVillainWeights`、`ZNDualWeights`、`ZNPartitionFunction`、`ZNClosedCochainSum`、`ZNDualityQ` を含む。
+- v0.32.0:`wolframscript -file Scripts/RunTests.wls` で 379/379 が通過(2026-11-30、Wolfram Language 15.0.1、利用者の環境)。
+  単独の層のロードと、17 層すべてのロードも確認済み。`VillainSelfEnergy`、`VillainFluxFactor`、`VillainExpectation`、`RectangleSurface`、`VillainWilsonLoopExpectation` を含む。
 
 ### Python 参照実装(整数・有理数の厳密計算)
 
@@ -1465,3 +1501,6 @@ operad の側の候補:
 - `duality_reference.py`:Z_N の模型の分配関数(coboundary の部分群を並べたものが、配位の全数え上げと一致すること)、閉じた cochain の数え上げ、
   偶の重みでの双対性(1〜3 次元の 18 通り。Z₂、Z₃、Z₄、Z₆)、閉じた cochain の和がひねった sector の和であること、転送行列と 2 次元のゲージ理論、
   Villain の重みの Fourier 係数と Z_N の上の変換(数値)。実行に 15 秒ほどかかる
+- `expectation_reference.py`:完全な部分の長さ G(s) を、スカラーの Green 関数で成分ごとに計算したものと、射影の線形代数で計算したものの一致
+  (次数 1〜3。3×4、2×5、3×3×3、2×3×4、2×2×3、2⁴)、`G(δb) = |δb|²`、調和・余完全な cochain で 0、類の代表と調和な代表の差が完全であること、
+  辺の長さが等しい格子の plaquette の値、2 次元で期待値の式が指標展開と一致すること(数値)。実行に 30 秒ほどかかる

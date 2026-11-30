@@ -301,6 +301,16 @@ ZNClosedCochainSum::usage = "ZNClosedCochainSum[{u0, ..., u(n-1)}, q, dims] give
 
 ZNDualityQ::usage = "ZNDualityQ[n, p, dims] gives True if, for generic even weights w on Z_n, ZNPartitionFunction[w, p, dims] equals n^(N_p - N_(p+1)) ZNClosedCochainSum[ZNDualWeights[w], d - p - 1, dims] as polynomials in the weights (N_k is the number of k-cells, d the dimension): the duality of the Z_n model of p-cochains with the model of (d-p-2)-cochains summed over twisted boundary conditions (Kramers-Wannier for d = 2, p = 0; Wegner for d = 3). It is Poisson summation on the cochain complex.";
 
+RectangleSurface::usage = "RectangleSurface[{mu, r}, {nu, t}, dims] gives the integer 2-cochain on the periodic lattice with side lengths dims that counts the plaquettes of the r x t rectangle in the (mu, nu) plane with a corner at the origin: 1 on every plaquette of the rectangle (more where a rectangle longer than the lattice covers a plaquette several times). The sum of the curvature over it is, modulo 2 Pi, the angle of the Wilson loop around the rectangle.";
+
+VillainSelfEnergy::usage = "VillainSelfEnergy[s, dims] gives the squared length of the exact part of the (p+1)-cochain s on the periodic lattice with side lengths dims: the pairing of the current d*s (d* the adjoint of the coboundary) with the inverse of d* d on the coexact p-cochains applied to it. It is computed exactly (a rational number for integer s), with the scalar Green function for each component of d*s. For p = 1 and s the indicator of a surface it is the lattice Coulomb energy of the current around the boundary of the surface. For s = db it is the sum of the squares of db; for closed and coclosed s and for coexact s it is 0; for the plaquette of a lattice with equal sides it is 2 (V - 1) / (d V).";
+
+VillainFluxFactor::usage = "VillainFluxFactor[beta, s, dims] gives the contribution of the flux sectors of the torus to VillainExpectation: the product, over the sets S of p+1 directions, of the sum over the integers z of Exp[-2 Pi^2 beta V z^2 / L_S^2] Cos[2 Pi z sigma_S / L_S], divided by the same sum with sigma_S = 0. Here L_S is the product of the sides in the directions S, V the number of sites and sigma_S the sum of s over the cells with the directions S. It is written with EllipticTheta.";
+
+VillainExpectation::usage = "VillainExpectation[beta, s, dims] gives the expectation value of Exp[I <s, F>] (<s, F> is the sum of s F over the (p+1)-cells) in the modified Villain theory of a p-cochain at the coupling beta on the periodic lattice with side lengths dims: the weight is Exp[-(beta / 2) |F|^2] with F = da - 2 Pi n, and the integer field n is closed (no monopoles). This theory is free, and the result is Exp[-VillainSelfEnergy[s, dims] / (2 beta)] VillainFluxFactor[beta, s, dims].";
+
+VillainWilsonLoopExpectation::usage = "VillainWilsonLoopExpectation[beta, q, {mu, r}, {nu, t}, dims] gives the expectation value of the r x t rectangular Wilson loop of charge q in the (mu, nu) plane, in the modified Villain U(1) gauge theory at the coupling beta on the periodic lattice with side lengths dims: VillainExpectation[beta, q RectangleSurface[{mu, r}, {nu, t}, dims], dims]. In two dimensions it equals the ratio of the sum over m of c_m^(V - A) c_(m+q)^A to the sum of c_m^V, with c_m = VillainCharacter[beta][m], A = r t and V the number of sites.";
+
 VillainChernSimonsPhase::usage = "VillainChernSimonsPhase[k, {L1, L2, L3}, {h1, h2, h3}][A] gives, modulo 1, the phase of the Chern-Simons weight at level k of the flat Villain field A = VillainField[a, n] on the periodic lattice: the sum of VillainChernSimons[k] / (2 Pi), plus 1/2 if k is odd and GuWenGrassmannSign[dims, {h1, h2, h3}][n] is -1 (h_rho is 1 for periodic and -1 for antiperiodic fermions in the direction rho). It does not change under VillainGaugeTransform and VillainLargeGaugeTransform, so for A = VillainFromLinks[theta, dims] with admissible theta it is a function of the link variables, and it does not change when (2 Pi / k) w is added to the angles, for a closed integer 1-cochain w. VillainChernSimonsPhase[k, dims][A] for even k needs no boundary conditions. The result is $Failed if the flux of A is not closed.";
 
 StaggeredMomentumCount::usage = "StaggeredMomentumCount[{L1, ..., Ld}] gives the number of momenta p on the periodic lattice with sides L1, ..., Ld whose components add up to Pi modulo 2 Pi: L1 ... Ld / lcm(L1, ..., Ld) if the lcm is even, and 0 if all sides are odd.";
@@ -1437,6 +1447,92 @@ ZNDualityQ[n_Integer?Positive, p_Integer?NonNegative, dims : {__Integer}] /; p <
           ZNClosedCochainSum[ZNDualWeights[w], Length[dims] - p - 1, dims]
     ] === 0
   ];
+
+
+(* ---------------------------------------------------------------------- *)
+(* the modified Villain theory as a free field: exact expectation values  *)
+(* (checked in reference/expectation_reference.py)                        *)
+(*                                                                        *)
+(* closed n = coboundary + class; the coboundary is absorbed in a, the    *)
+(* class z has the harmonic representative z_S / L_S, so                  *)
+(*   F = da' - 2 Pi h_z,   |F|^2 = |da'|^2 + 4 Pi^2 V sum_S z_S^2 / L_S^2 *)
+(* ---------------------------------------------------------------------- *)
+
+RectangleSurface[{mu_Integer, r_Integer?Positive}, {nu_Integer, t_Integer?Positive}, dims : {__Integer}] /;
+    mu =!= nu && 1 <= mu <= Length[dims] && 1 <= nu <= Length[dims] :=
+  PeriodicCochain[2, dims,
+    Counts[
+      Flatten[
+        Table[
+          {Mod[i * UnitVector[Length[dims], mu] + j * UnitVector[Length[dims], nu], dims], Sort[{mu, nu}]},
+          {i, 0, r - 1}, {j, 0, t - 1}
+        ],
+        1
+      ]
+    ]
+  ];
+
+(* the values of a k-cochain on the k-cells, in the order of LCells *)
+vxVector[s_, dims_List, k_Integer] :=
+  Map[Function[c, CochainValue[s, c[[1]], c[[2]]]], znCells[dims, k]];
+
+(* the current d*s, as a matrix sites x components; the scalar Laplacian with
+   the first site pinned (the current of each component sums to 0, so the
+   constant that the pinning fixes does not matter) *)
+VillainSelfEnergy[s_, dims : {__Integer}] :=
+  With[{k = CochainDegree[s], vol = Apply[Times, dims]},
+    If[! IntegerQ[k] || k < 1 || k > Length[dims],
+      $Failed,
+      If[vol === 1,
+        0,
+        With[{vec = vxVector[s, dims, k], grad = znCoboundaryColumns[dims, 0]},
+          With[{
+              current = Partition[
+                Map[Function[col, col . vec], znCoboundaryColumns[dims, k - 1]],
+                Binomial[Length[dims], k - 1]
+              ],
+              lap = grad . Transpose[grad]
+            },
+            Total[Rest[current] * LinearSolve[lap[[2 ;; , 2 ;; ]], Rest[current]], 2]
+          ]
+        ]
+      ]
+    ]
+  ];
+
+VillainFluxFactor[beta_, s_, dims : {__Integer}] :=
+  With[{k = CochainDegree[s], vol = Apply[Times, dims]},
+    If[! IntegerQ[k] || k < 1 || k > Length[dims],
+      $Failed,
+      With[{
+          sums = Total[Partition[vxVector[s, dims, k], Binomial[Length[dims], k]]],
+          areas = Map[Function[dirs, Apply[Times, Part[dims, dirs]]], Subsets[Range[Length[dims]], {k}]]
+        },
+        Apply[Times,
+          MapThread[
+            Function[{sigma, area},
+              With[{nome = Exp[-2 Pi^2 beta vol / area^2]},
+                EllipticTheta[3, Pi sigma / area, nome] / EllipticTheta[3, 0, nome]
+              ]
+            ],
+            {sums, areas}
+          ]
+        ]
+      ]
+    ]
+  ];
+
+VillainExpectation[beta_, s_, dims : {__Integer}] :=
+  With[{energy = VillainSelfEnergy[s, dims]},
+    If[energy === $Failed, $Failed, Exp[-energy / (2 beta)] * VillainFluxFactor[beta, s, dims]]
+  ];
+
+VillainWilsonLoopExpectation[beta_, 0, {mu_Integer, r_Integer?Positive}, {nu_Integer, t_Integer?Positive},
+    dims : {__Integer}] /; mu =!= nu && 1 <= mu <= Length[dims] && 1 <= nu <= Length[dims] := 1;
+
+VillainWilsonLoopExpectation[beta_, q_Integer, {mu_Integer, r_Integer?Positive}, {nu_Integer, t_Integer?Positive},
+    dims : {__Integer}] /; mu =!= nu && 1 <= mu <= Length[dims] && 1 <= nu <= Length[dims] :=
+  VillainExpectation[beta, q * RectangleSurface[{mu, r}, {nu, t}, dims], dims];
 
 End[];
 

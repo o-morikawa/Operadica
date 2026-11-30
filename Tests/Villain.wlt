@@ -2466,6 +2466,119 @@ VerificationTest[
   TestID -> "Villain-ZN-duality"
 ]
 
+(* the modified Villain theory as a free field (expected values:
+   reference/expectation_reference.py).  VillainSelfEnergy is the squared
+   length of the exact part of a cochain, an exact rational number: rectangles
+   in two, three and four dimensions (the plaquette of a lattice with equal
+   sides has 2 (V - 1) / (d V)), single links (p = 0), and the properties:
+   |db|^2 on coboundaries, 0 on constants, quadratic, independent of the
+   orientation *)
+
+VerificationTest[
+  {
+    {
+      VillainSelfEnergy[RectangleSurface[{1, 1}, {2, 1}, {3, 4}], {3, 4}],
+      VillainSelfEnergy[RectangleSurface[{1, 2}, {2, 3}, {3, 4}], {3, 4}]
+    },
+    {
+      VillainSelfEnergy[PeriodicCochain[1, {3, 4}, <|{{0, 0}, {1}} -> 1|>], {3, 4}],
+      VillainSelfEnergy[PeriodicCochain[1, {3, 4}, <|{{0, 0}, {2}} -> 1|>], {3, 4}]
+    },
+    Map[
+      Function[c, VillainSelfEnergy[RectangleSurface[{1, c[[1]]}, {2, c[[2]]}, {4, 4, 4}], {4, 4, 4}]],
+      {{1, 1}, {1, 2}, {2, 2}, {4, 1}}
+    ],
+    {
+      VillainSelfEnergy[RectangleSurface[{1, 1}, {2, 1}, {3, 4, 5}], {3, 4, 5}],
+      VillainSelfEnergy[RectangleSurface[{1, 2}, {3, 3}, {3, 4, 5}], {3, 4, 5}]
+    },
+    {
+      VillainSelfEnergy[RectangleSurface[{1, 1}, {2, 1}, {3, 3, 3, 3}], {3, 3, 3, 3}],
+      VillainSelfEnergy[RectangleSurface[{1, 2}, {2, 2}, {3, 3, 3, 3}], {3, 3, 3, 3}]
+    },
+    With[{dims = {2, 3, 4}},
+      With[{
+          b = CochainArray[Cochain[1, Function[{y, s}, Mod[y[[1]] + 2 y[[2]] y[[3]] + s[[1]], 5] - 2]], dims],
+          const = Cochain[2, Function[{y, s}, Boole[s === {1, 3}]]],
+          rect = RectangleSurface[{2, 1}, {3, 2}, dims]
+        },
+        {
+          VillainSelfEnergy[Coboundary[b], dims] ===
+            Total[Map[Function[c, CochainValue[Coboundary[b], c[[1]], c[[2]]]^2], LCells[dims, 2]]],
+          VillainSelfEnergy[const, dims],
+          VillainSelfEnergy[5 rect, dims] === 25 VillainSelfEnergy[rect, dims],
+          VillainSelfEnergy[RectangleSurface[{3, 2}, {2, 1}, dims], dims] === VillainSelfEnergy[rect, dims],
+          VillainSelfEnergy[rect + Coboundary[b], dims] ===
+            VillainSelfEnergy[rect, dims] + VillainSelfEnergy[Coboundary[b], dims] +
+              2 Total[
+                Map[
+                  Function[c, CochainValue[rect, c[[1]], c[[2]]] CochainValue[Coboundary[b], c[[1]], c[[2]]]],
+                  LCells[dims, 2]
+                ]
+              ]
+        }
+      ]
+    ]
+  },
+  {
+    {11 / 12, 3},
+    {46 / 105, 67 / 140},
+    {21 / 32, 93 / 80, 15 / 8, 15 / 8},
+    {857336351 / 1326995340, 298844998 / 133462175},
+    {40 / 81, 92 / 81},
+    {True, 0, True, True, True}
+  },
+  TestID -> "Villain-self-energy"
+]
+
+(* exact expectation values of Wilson loops in the modified Villain U(1)
+   theory: Exp[-G / (2 beta)] times the theta functions of the flux sectors.
+   In two dimensions the result is the character expansion (the ranges of the
+   sums are chosen so that no term underflows); values in three and four
+   dimensions.  Machine numbers *)
+
+VerificationTest[
+  {
+    With[{beta = 2., dims = {3, 4}},
+      Map[
+        Function[c,
+          Abs[
+            VillainWilsonLoopExpectation[beta, c[[1]], {1, c[[2]]}, {2, c[[3]]}, dims] -
+              Total[
+                Table[
+                  VillainCharacter[beta][m]^(12 - c[[2]] c[[3]]) VillainCharacter[beta][m + c[[1]]]^(c[[2]] c[[3]]),
+                  {m, -8, 8}
+                ]
+              ] / Total[Table[VillainCharacter[beta][m]^12, {m, -8, 8}]]
+          ] < 10^-12
+        ],
+        {{1, 1, 1}, {1, 2, 3}, {2, 1, 2}, {3, 2, 2}}
+      ]
+    ],
+    {
+      Abs[VillainWilsonLoopExpectation[2., 1, {1, 2}, {2, 3}, {3, 4}] - 0.40684978060445676] < 10^-10,
+      Abs[VillainWilsonLoopExpectation[1., 1, {1, 1}, {2, 1}, {4, 4, 4}] - 0.7194955352157355] < 10^-10,
+      Abs[VillainWilsonLoopExpectation[1., 1, {1, 2}, {2, 2}, {4, 4, 4}] - 0.3860527301076143] < 10^-10,
+      Abs[VillainWilsonLoopExpectation[1., 2, {1, 1}, {2, 1}, {4, 4, 4}] - 0.2680285369062771] < 10^-10,
+      Abs[VillainFluxFactor[1., RectangleSurface[{1, 2}, {2, 2}, {4, 4, 4}], {4, 4, 4}] - 0.9858201818592163] < 10^-10,
+      Abs[VillainWilsonLoopExpectation[2., 1, {1, 2}, {3, 3}, {3, 4, 5}] - 0.571271698545205] < 10^-10,
+      Abs[VillainWilsonLoopExpectation[0.5, 1, {1, 1}, {2, 1}, {3, 3, 3, 3}] - 0.6102714870196476] < 10^-10,
+      Abs[N[VillainWilsonLoopExpectation[1 / 2, 1, {1, 1}, {2, 1}, {3, 3, 3, 3}]] - 0.6102714870196476] < 10^-10
+    },
+    {
+      VillainWilsonLoopExpectation[2., 0, {1, 1}, {2, 1}, {3, 4}],
+      VillainFluxFactor[1 / 2, Cochain[2, Function[{y, s}, 0]], {3, 4}],
+      VillainExpectation[1., Cochain[3, Function[{y, s}, 1]], {3, 4}]
+    }
+  },
+  {
+    {True, True, True, True},
+    {True, True, True, True, True, True, True, True},
+    {1, 1, $Failed}
+  },
+  TestID -> "Villain-expectation"
+]
+
 (* ---------------------------------------------------------------------- *)
 (* background fields of the 1-form symmetry                               *)
 (* ---------------------------------------------------------------------- *)
