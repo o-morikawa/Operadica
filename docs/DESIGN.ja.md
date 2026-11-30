@@ -1,6 +1,6 @@
 # Operadica 設計文書
 
-最終更新: 2026-11-30(v0.34.0)
+最終更新: 2026-11-30(v0.35.0)
 
 ## 1. 目的
 
@@ -757,7 +757,7 @@ monopole のない Villain 理論(重み `exp(−(β/2)|F|²)`、`F = δa − 2�
 (分配関数についての分解は次の項に、観測量についてはその次の項にある)。
 3 次元では、monopole の sector についての和の 1 項として、整数の双対模型(指標展開)と突き合わせて確かめた(2 つ下の項。2×2×2 と 2×2×3)。
 4 次元以上では、式の部品(G、分解の直交性)は確かめたが、期待値そのものを独立な計算と比べてはいない。
-'t Hooft loop、大きい格子のための数値版(運動量空間での和)はまだない。厳密な線形方程式なので、site の数は数百までを想定している。
+'t Hooft loop はまだない。厳密な線形方程式なので、site の数は数百までを想定している(大きい格子では、下の `Method -> "Fourier"` を使う)。
 
 **分配関数、厳密な双対性、monopole の sector**(`TorusSpanningTreeCount`、`CoboundaryLatticeDeterminant`、`VillainPartitionFunction`、`VillainDualCoupling`、
 `VillainDualityFactor`、`VillainMonopoleEnergy`、`VillainSectorWeight`。`reference/monopole_reference.py` で確認)
@@ -821,7 +821,7 @@ Wolfram Language のテストでは、双対性を厳密な β と 30 桁の数�
 
 成り立つ範囲と、まだないもの:周期的な立方格子に限る。τ は V−1 次の整数の行列式、E は V−1 次の厳密な線形方程式なので、site の数は数百までを想定している。
 monopole についての無限和を取る関数はない。重みは個々の配位について出るので、和の範囲は利用者が決める。
-観測量への monopole の寄与は次の項にある。't Hooft loop、大きい格子のための数値版はまだない。
+観測量への monopole の寄与は次の項にある。't Hooft loop はまだない。
 
 **monopole の sector の上の期待値:元の Villain 模型の Wilson loop**(`VillainMonopoleFlux`、`VillainSectorExpectation`、`VillainMonopoleGasExpectation`、
 `VillainMonopolePairs`、`VillainMonopoleField`。`reference/gas_reference.py` で確認)
@@ -861,7 +861,32 @@ Wolfram Language のテストでは、参照実装の値との一致と、3×1 �
 最近接の対だけで打ち切ると、確かめられる小さい格子では monopole の補正の 3 分の 2 ほどしか出ない(2×2×2 の plaquette、β = 0.7〜1.1)。
 残りは主に、対が 2 つ並んでトーラスを貫く flux のずれが整数になる配位で、小さいトーラスに固有のものである。
 重みの大きい sector を順に尽くす関数はなく、sector の選び方は利用者の側にある。大きな体積では、離れた monopole が効くことが知られているが
-(3 次元の閉じ込め)、ここでは確かめていない。't Hooft loop、大きい格子のための数値版、4 次元以上での独立な確認はまだない。
+(3 次元の閉じ込め)、ここでは確かめていない。't Hooft loop、4 次元以上での独立な確認はまだない。
+
+**大きい格子のための数値版:`Method -> "Fourier"`**(`VillainLogPartitionFunction`。`reference/fourier_reference.py` で確認)
+
+ここまでの関数は Laplacian の厳密な線形方程式を解くので、site の数は数百までだった。次の関数は、最後の引数に `Method -> "Fourier"` を付けると、
+機械精度の数で、Fourier 変換を使って計算する:`VillainSelfEnergy`、`VillainMonopoleEnergy`、`VillainMonopoleFlux`、`VillainExpectation`、
+`VillainWilsonLoopExpectation`、`VillainSectorWeight`、`VillainSectorExpectation`、`VillainMonopoleGasExpectation`。
+付けなければ(または `Method -> "Exact"` では)、これまでどおり厳密に計算する。
+
+- **仕組み**:Hodge Laplacian は cochain の成分ごとにスカラーの Laplacian で、運動量 k での固有値は `Σ_μ (2 − 2cos(2πk_μ/L_μ))` である。
+  したがって `⟨δu, Δ⁺ δv⟩` は、Parseval の等式で「成分と k ≠ 0 についての `conj(Û) V̂ / 固有値` の和」になる。cochain は配列の上で評価する(3.8 節の `CochainArray`)。
+- 余完全な部分 E と flux Φ は、この形そのものである。完全な部分は `G(s) = Σs² − (調和な部分) − E(s)` で出す(δ の配列だけで済む)。
+- sector の重みは対数で作る(小さい因子の積が、機械精度の数の下限を割らないように)。flux の sector の和は、上の 2 つの項と同じ直接の和である。
+- `VillainLogPartitionFunction[β, p, dims]` は分配関数の対数で、全域木の数を、固有値の対数の和から取る。16³、β = 1 のゲージ理論で 11629.99。
+- 値:16³、β = 1 の Wilson loop(monopole なし)は、1×1 で 0.7165、2×2 で 0.3533、4×4 で 0.0543、4×8 で 0.0073。
+  4×4 の loop を貫く、plaquette 1 つの sector(隣り合う立方体の monopole と反 monopole)の flux は、loop のすぐ上で −0.160、離れたところで −0.0013。
+  8⁴ の plaquette は `G = E = 4095/8192`(完全な部分と余完全な部分が等しい)。32×32 の XY 模型、β = 1.2 で、8 link 離れた 2 点関数は 0.6209(渦なし)。
+
+確かめたこと:参照実装(素朴な離散 Fourier 変換)で、小さい格子の厳密な有理数との一致(E、Φ、G、重み、期待値、分配関数の対数。差は 10⁻¹³ 以下)と、
+辺の長さが等しい格子の plaquette が `2(V − 1)/(dV)` になること(16³ と 8⁴)。Wolfram Language のテストでは、小さい格子で厳密な方法との一致を、
+16³、8⁴、32×32 で参照実装の値との一致を確かめる。
+
+成り立つ範囲と、まだないもの:既定は厳密な方法のままなので、大きい格子では `Method -> "Fourier"` を自分で付ける必要がある。
+sector を 1 つ評価するごとに cochain を配列に直すので、sector の数が数千になると遅い(並進で移り合う sector をまとめて足す仕組みはまだない)。
+実行時間は、この文書を書いた時点では測っていない。`G(s)` は差で出すので、面積の大きい s では桁が少し落ちる(面積 A に対して 10⁻¹⁶ × A 程度)。
+結果は機械精度の数で、厳密な有理数は出ない。
 
 **背景場と 1-form 対称性のアノマリー**(橋の `ChernSimonsOneFormAnomalyQ` は 6 節。`reference/cech_reference.py` で確認)
 
@@ -1420,7 +1445,8 @@ c(a, b) とする。これは平面の向きの選び方で、逆に取ると `c
   自由場としての modified Villain(Wilson loop の期待値の厳密な式:格子 Coulomb エネルギーと flux の sector の θ 関数)、その分配関数と
   厳密な双対性(β と 1/(4π²β))、元の Villain 模型の monopole の sector の重み、sector についての和としての期待値
   (Wilson loop、XY 模型の 2 点関数。小さい格子で整数の双対模型と一致)も 3.9 節にある。
-  次は、大きい格子のための数値版(運動量空間の Green 関数)、重みの大きい sector を尽くす列挙、
+  大きい格子のための数値版(`Method -> "Fourier"`。16³ や 8⁴)も 3.9 節にある。
+  次は、並進で移り合う sector をまとめて足すこと、重みの大きい sector を尽くす列挙、
   't Hooft loop と観測量を含む双対性、Monte Carlo で作った配位との比較
 - Z_N の背景場の続き:アノマリーの類と level kN² との関係は 3.9 節と 6 節にある。次は、背景場を入れた作用のゲージ変分(背景場のゲージ変換を含む)、
   ゲージ化した理論の線、`F_A∪₁F_B` のような格子に固有の項の系統的な扱い
@@ -1523,6 +1549,8 @@ operad の側の候補:
   単独の層のロードと、17 層すべてのロードも確認済み。`TorusSpanningTreeCount`、`CoboundaryLatticeDeterminant`、`VillainPartitionFunction`、`VillainDualCoupling`、`VillainDualityFactor`、`VillainMonopoleEnergy`、`VillainSectorWeight` を含む。
 - v0.34.0:`wolframscript -file Scripts/RunTests.wls` で 384/384 が通過(2026-11-30、Wolfram Language 15.0.1、利用者の環境)。
   単独の層のロードと、17 層すべてのロードも確認済み。`VillainMonopoleFlux`、`VillainSectorExpectation`、`VillainMonopoleGasExpectation`、`VillainMonopolePairs`、`VillainMonopoleField` を含む。
+- v0.35.0:`wolframscript -file Scripts/RunTests.wls` で 386/386 が通過(2026-12-01、Wolfram Language 15.0.1、利用者の環境)。
+  単独の層のロードと、17 層すべてのロードも確認済み。`Method -> "Fourier"`(8 つの関数)と `VillainLogPartitionFunction` を含む。
 
 ### Python 参照実装(整数・有理数の厳密計算)
 
@@ -1623,3 +1651,5 @@ operad の側の候補:
 - `gas_reference.py`:monopole の flux(Green 関数と射影の一致)、位相のついた θ 関数の比、元の Villain 模型の期待値について、
   すべての monopole の sector の和と整数の双対模型の一致(2 次元の XY 模型、3 次元のゲージ理論の 2×2×2 と 2×2×3、辺の長さ 1 を含む格子)、
   3×1 の格子の閉じた式、最近接の対だけで打ち切ったときの誤差、`VillainMonopoleField` の紐。実行に 1 分半ほどかかる
+- `fourier_reference.py`:Fourier 変換による E、Φ、G、sector の重み、期待値、分配関数の対数が、小さい格子の厳密な値と一致すること、
+  16³ と 8⁴ の plaquette の `2(V − 1)/(dV)`、16³・8⁴・32×32 の値。実行に 10 秒ほどかかる

@@ -303,7 +303,7 @@ ZNDualityQ::usage = "ZNDualityQ[n, p, dims] gives True if, for generic even weig
 
 RectangleSurface::usage = "RectangleSurface[{mu, r}, {nu, t}, dims] gives the integer 2-cochain on the periodic lattice with side lengths dims that counts the plaquettes of the r x t rectangle in the (mu, nu) plane with a corner at the origin: 1 on every plaquette of the rectangle (more where a rectangle longer than the lattice covers a plaquette several times). The sum of the curvature over it is, modulo 2 Pi, the angle of the Wilson loop around the rectangle.";
 
-VillainSelfEnergy::usage = "VillainSelfEnergy[s, dims] gives the squared length of the exact part of the (p+1)-cochain s on the periodic lattice with side lengths dims: the pairing of the current d*s (d* the adjoint of the coboundary) with the inverse of d* d on the coexact p-cochains applied to it. It is computed exactly (a rational number for integer s), with the scalar Green function for each component of d*s. For p = 1 and s the indicator of a surface it is the lattice Coulomb energy of the current around the boundary of the surface. For s = db it is the sum of the squares of db; for closed and coclosed s and for coexact s it is 0; for the plaquette of a lattice with equal sides it is 2 (V - 1) / (d V).";
+VillainSelfEnergy::usage = "VillainSelfEnergy[s, dims] gives the squared length of the exact part of the (p+1)-cochain s on the periodic lattice with side lengths dims: the pairing of the current d*s (d* the adjoint of the coboundary) with the inverse of d* d on the coexact p-cochains applied to it. It is computed exactly (a rational number for integer s), with the scalar Green function for each component of d*s. For p = 1 and s the indicator of a surface it is the lattice Coulomb energy of the current around the boundary of the surface. For s = db it is the sum of the squares of db; for closed and coclosed s and for coexact s it is 0; for the plaquette of a lattice with equal sides it is 2 (V - 1) / (d V). With Method -> \"Fourier\" as the last argument it is computed with machine numbers by Fourier transformation, for large lattices; the same holds for VillainMonopoleEnergy, VillainMonopoleFlux, VillainExpectation, VillainWilsonLoopExpectation, VillainSectorWeight, VillainSectorExpectation and VillainMonopoleGasExpectation.";
 
 VillainFluxFactor::usage = "VillainFluxFactor[beta, s, dims] gives the contribution of the flux sectors of the torus to VillainExpectation: the product, over the sets S of p+1 directions, of the sum over the integers z of Exp[-2 Pi^2 beta V z^2 / L_S^2] Cos[2 Pi z sigma_S / L_S], divided by the same sum with sigma_S = 0. Here L_S is the product of the sides in the directions S, V the number of sites and sigma_S the sum of s over the cells with the directions S. It is written with EllipticTheta.";
 
@@ -334,6 +334,8 @@ VillainMonopoleGasExpectation::usage = "VillainMonopoleGasExpectation[beta, s, {
 VillainMonopolePairs::usage = "VillainMonopolePairs[p, dims] gives the list of the smallest monopole sectors of the Villain model of a p-cochain on the periodic lattice with side lengths dims, as integer (p+1)-cochains: the basis cochains of single (p+1)-cells, one for each monopole configuration d(basis cochain) up to the sign, without the closed ones. In three dimensions with p = 1 these are the pairs of a monopole and an antimonopole in cubes that share a plaquette, in two dimensions with p = 0 the pairs of a vortex and an antivortex across a link, in four dimensions with p = 1 the monopole loops around a plaquette.";
 
 VillainMonopoleField::usage = "VillainMonopoleField[<|x1 -> q1, x2 -> q2, ...|>, dims] gives an integer (d-1)-cochain n on the periodic lattice with side lengths dims (d directions) whose coboundary is the given monopole charge: dn is qi on the d-cell at the site xi and 0 elsewhere. The charges must add up to 0 (otherwise the result is $Failed). n is the sum of strings from the origin to the xi; every other integer field with the same dn differs from it by a closed integer cochain and gives the same sector in VillainSectorWeight, VillainSectorExpectation and VillainMonopoleGasExpectation.";
+
+VillainLogPartitionFunction::usage = "VillainLogPartitionFunction[beta, p, dims] gives the logarithm of VillainPartitionFunction[beta, p, dims] as a machine number. The number of spanning trees is taken from the eigenvalues of the Laplacian (the sum of their logarithms), so that it also works on lattices where the exact determinant is out of reach.";
 
 VillainChernSimonsPhase::usage = "VillainChernSimonsPhase[k, {L1, L2, L3}, {h1, h2, h3}][A] gives, modulo 1, the phase of the Chern-Simons weight at level k of the flat Villain field A = VillainField[a, n] on the periodic lattice: the sum of VillainChernSimons[k] / (2 Pi), plus 1/2 if k is odd and GuWenGrassmannSign[dims, {h1, h2, h3}][n] is -1 (h_rho is 1 for periodic and -1 for antiperiodic fermions in the direction rho). It does not change under VillainGaugeTransform and VillainLargeGaugeTransform, so for A = VillainFromLinks[theta, dims] with admissible theta it is a function of the link variables, and it does not change when (2 Pi / k) w is added to the angles, for a closed integer 1-cochain w. VillainChernSimonsPhase[k, dims][A] for even k needs no boundary conditions. The result is $Failed if the flux of A is not closed.";
 
@@ -1887,6 +1889,237 @@ VillainMonopoleField[charges_Association, dims : {__Integer?Positive}] :=
           Total
         ]
       ]
+    ]
+  ];
+
+
+(* ---------------------------------------------------------------------- *)
+(* Method -> "Fourier": machine numbers on large lattices                 *)
+(* (checked in reference/fourier_reference.py)                            *)
+(*                                                                        *)
+(* The Hodge Laplacian acts on every component of a cochain as the scalar *)
+(* Laplacian, with the eigenvalue sum_mu (2 - 2 Cos[2 Pi k_mu / L_mu]) at *)
+(* the momentum k.  So <du, Laplacian^+ dv> is, by Parseval, the sum over *)
+(* the components and the momenta k != 0 of Conjugate[U] V / eigenvalue.  *)
+(* The cochains are evaluated on arrays (CochainArray).                   *)
+(*   coexact part  E(n) = <dn, Laplacian^+ dn>                            *)
+(*   flux          Phi(s, n) = <ds, Laplacian^+ dn>                       *)
+(*   exact part    G(s) = |s|^2 - harmonic part - E(s)                    *)
+(* ---------------------------------------------------------------------- *)
+
+(* 1 / eigenvalue at every momentum, and 0 at the momentum 0 *)
+vfInverse[dims_List] := vfInverse[dims] =
+  With[{
+      lam = Apply[Outer,
+        Prepend[Map[Function[len, N[Table[2 - 2 Cos[2 Pi j / len], {j, 0, len - 1}]]], dims], Plus]
+      ],
+      origin = ConstantArray[1, Length[dims]]
+    },
+    ReplacePart[1 / ReplacePart[lam, origin -> 1.], origin -> 0.]
+  ];
+
+(* the arrays of a cochain: an association from the sets of directions *)
+vfArrays[c_, dims_List] :=
+  With[{arr = CochainArray[c, dims]}, If[Head[arr] === ArrayCochain, arr[[3]], $Failed]];
+
+(* the arrays of the coboundary of the k-cochain with the arrays data *)
+vfCoboundary[data_Association, dims_List, k_Integer] :=
+  vfArrays[Coboundary[ArrayCochain[k, dims, data]], dims];
+
+vfPairing[u_Association, v_Association, dims_List] :=
+  With[{inv = vfInverse[dims]},
+    Total[
+      Map[
+        Function[key,
+          Re[Total[Conjugate[Fourier[Lookup[u, Key[key]]]] * Fourier[Lookup[v, Key[key]]] * inv, Infinity]]
+        ],
+        Keys[u]
+      ]
+    ]
+  ];
+
+(* for every set of k directions the sum of the values; the products of the sides *)
+vfSums[data_Association, dims_List, k_Integer] :=
+  Map[Function[dirs, Total[Lookup[data, Key[dirs]], Infinity]], Subsets[Range[Length[dims]], {k}]];
+
+vfAreas[dims_List, k_Integer] :=
+  Map[Function[dirs, Apply[Times, Part[dims, dirs]]], Subsets[Range[Length[dims]], {k}]];
+
+(* the exact part: the sum of the squares minus the harmonic and the coexact part *)
+vfExactPart[data_Association, dims_List, k_Integer] :=
+  With[{charge = vfCoboundary[data, dims, k]},
+    N[Total[Map[Function[arr, Total[arr^2, Infinity]], Values[data]]] -
+        Total[vfSums[data, dims, k]^2] / Apply[Times, dims]] - vfPairing[charge, charge, dims]
+  ];
+
+(* Exp[exponent] times the ratios of the flux sectors, formed in logarithms *)
+vfWeight[exponent_, ratios_List] :=
+  If[Min[ratios] <= 0,
+    0.,
+    With[{total = exponent + Total[Log[ratios]]}, If[total < -700, 0., Exp[total]]]
+  ];
+
+vfSectorWeight[beta_, ndata_Association, dims_List, k_Integer] :=
+  With[{vol = Apply[Times, dims], charge = vfCoboundary[ndata, dims, k]},
+    vfWeight[
+      -2 Pi^2 beta * vfPairing[charge, charge, dims],
+      MapThread[
+        Function[{ntotal, area},
+          With[{sigma = ntotal * area / vol}, vpThetaRatio[2 Pi beta vol / area^2, sigma - Round[sigma]]]
+        ],
+        {vfSums[ndata, dims, k], vfAreas[dims, k]}
+      ]
+    ]
+  ];
+
+(* the product over the flux sectors of the ratios with the phase of s *)
+vfFactor[beta_, ssums_List, nsums_List, dims_List, k_Integer] :=
+  With[{vol = Apply[Times, dims]},
+    Apply[Times,
+      MapThread[
+        Function[{stotal, ntotal, area},
+          With[{sigma = ntotal * area / vol},
+            vgPhaseRatio[2 Pi beta vol / area^2, sigma - Round[sigma], -stotal / area]
+          ]
+        ],
+        {ssums, nsums, vfAreas[dims, k]}
+      ]
+    ]
+  ];
+
+(* the degree of a cochain if it is between low and the dimension *)
+vfDegree[c_, dims_List, low_Integer] :=
+  With[{k = CochainDegree[c]}, If[IntegerQ[k] && low <= k <= Length[dims], k, $Failed]];
+
+VillainMonopoleEnergy[n_, dims : {__Integer?Positive}, Method -> "Exact"] := VillainMonopoleEnergy[n, dims];
+
+VillainMonopoleEnergy[n_, dims : {__Integer?Positive}, Method -> "Fourier"] :=
+  With[{k = vfDegree[n, dims, 0]},
+    If[k === $Failed,
+      $Failed,
+      With[{charge = vfCoboundary[vfArrays[n, dims], dims, k]}, vfPairing[charge, charge, dims]]
+    ]
+  ];
+
+VillainMonopoleFlux[s_, n_, dims : {__Integer?Positive}, Method -> "Exact"] := VillainMonopoleFlux[s, n, dims];
+
+VillainMonopoleFlux[s_, n_, dims : {__Integer?Positive}, Method -> "Fourier"] :=
+  With[{k = vfDegree[s, dims, 0], other = vfDegree[n, dims, 0]},
+    If[k === $Failed || k =!= other,
+      $Failed,
+      vfPairing[vfCoboundary[vfArrays[s, dims], dims, k], vfCoboundary[vfArrays[n, dims], dims, k], dims]
+    ]
+  ];
+
+VillainSelfEnergy[s_, dims : {__Integer?Positive}, Method -> "Exact"] := VillainSelfEnergy[s, dims];
+
+VillainSelfEnergy[s_, dims : {__Integer?Positive}, Method -> "Fourier"] :=
+  With[{k = vfDegree[s, dims, 1]},
+    If[k === $Failed, $Failed, vfExactPart[vfArrays[s, dims], dims, k]]
+  ];
+
+VillainExpectation[beta_, s_, dims : {__Integer?Positive}, Method -> "Exact"] := VillainExpectation[beta, s, dims];
+
+VillainExpectation[beta_, s_, dims : {__Integer?Positive}, Method -> "Fourier"] :=
+  With[{k = vfDegree[s, dims, 1], coupling = N[beta]},
+    If[k === $Failed,
+      $Failed,
+      With[{data = vfArrays[s, dims]},
+        With[{ssums = vfSums[data, dims, k]},
+          Exp[-vfExactPart[data, dims, k] / (2 coupling)] *
+            Re[vfFactor[coupling, ssums, 0 * ssums, dims, k]]
+        ]
+      ]
+    ]
+  ];
+
+VillainWilsonLoopExpectation[beta_, q_Integer, {mu_Integer, r_Integer?Positive}, {nu_Integer, t_Integer?Positive},
+    dims : {__Integer}, Method -> "Exact"] := VillainWilsonLoopExpectation[beta, q, {mu, r}, {nu, t}, dims];
+
+VillainWilsonLoopExpectation[beta_, 0, {mu_Integer, r_Integer?Positive}, {nu_Integer, t_Integer?Positive},
+    dims : {__Integer}, Method -> "Fourier"] /; mu =!= nu && 1 <= mu <= Length[dims] && 1 <= nu <= Length[dims] := 1;
+
+VillainWilsonLoopExpectation[beta_, q_Integer, {mu_Integer, r_Integer?Positive}, {nu_Integer, t_Integer?Positive},
+    dims : {__Integer}, Method -> "Fourier"] /; mu =!= nu && 1 <= mu <= Length[dims] && 1 <= nu <= Length[dims] :=
+  VillainExpectation[beta, q * RectangleSurface[{mu, r}, {nu, t}, dims], dims, Method -> "Fourier"];
+
+VillainSectorWeight[beta_, n_, dims : {__Integer?Positive}, Method -> "Exact"] := VillainSectorWeight[beta, n, dims];
+
+VillainSectorWeight[beta_, n_, dims : {__Integer?Positive}, Method -> "Fourier"] :=
+  With[{k = vfDegree[n, dims, 0]},
+    If[k === $Failed, $Failed, vfSectorWeight[N[beta], vfArrays[n, dims], dims, k]]
+  ];
+
+VillainSectorExpectation[beta_, s_, n_, dims : {__Integer?Positive}, Method -> "Exact"] :=
+  VillainSectorExpectation[beta, s, n, dims];
+
+VillainSectorExpectation[beta_, s_, n_, dims : {__Integer?Positive}, Method -> "Fourier"] :=
+  With[{k = vfDegree[s, dims, 1], other = vfDegree[n, dims, 1], coupling = N[beta]},
+    If[k === $Failed || k =!= other,
+      $Failed,
+      With[{sdata = vfArrays[s, dims], ndata = vfArrays[n, dims]},
+        Exp[-vfExactPart[sdata, dims, k] / (2 coupling)] *
+          Exp[-2 Pi * I * vfPairing[vfCoboundary[sdata, dims, k], vfCoboundary[ndata, dims, k], dims]] *
+          vfFactor[coupling, vfSums[sdata, dims, k], vfSums[ndata, dims, k], dims, k]
+      ]
+    ]
+  ];
+
+VillainMonopoleGasExpectation[beta_, s_, sectors_List, dims : {__Integer?Positive}, Method -> "Exact"] :=
+  VillainMonopoleGasExpectation[beta, s, sectors, dims];
+
+VillainMonopoleGasExpectation[beta_, s_, sectors_List, dims : {__Integer?Positive}, Method -> "Fourier"] :=
+  With[{k = vfDegree[s, dims, 1], coupling = N[beta]},
+    If[k === $Failed || ! AllTrue[sectors, Function[n, CochainDegree[n] === k]],
+      $Failed,
+      With[{sdata = vfArrays[s, dims]},
+        With[{
+            ssums = vfSums[sdata, dims, k],
+            scharge = vfCoboundary[sdata, dims, k],
+            gauss = Exp[-vfExactPart[sdata, dims, k] / (2 coupling)]
+          },
+          With[{
+              terms = Map[
+                Function[n,
+                  With[{ndata = vfArrays[n, dims]},
+                    {
+                      vfSectorWeight[coupling, ndata, dims, k],
+                      Exp[-2 Pi * I * vfPairing[scharge, vfCoboundary[ndata, dims, k], dims]] *
+                        vfFactor[coupling, ssums, vfSums[ndata, dims, k], dims, k]
+                    }
+                  ]
+                ],
+                sectors
+              ]
+            },
+            gauss * (Re[vfFactor[coupling, ssums, 0 * ssums, dims, k]] +
+                2 Total[Map[Function[pair, pair[[1]] * Re[pair[[2]]]], terms]]) /
+              (1 + 2 Total[Map[First, terms]])
+          ]
+        ]
+      ]
+    ]
+  ];
+
+(* the logarithm of the number of spanning trees: the sum of the logarithms
+   of the eigenvalues, minus Log[V] *)
+vfLogSpanningTrees[dims_List] :=
+  -Total[Log[ReplacePart[vfInverse[dims], ConstantArray[1, Length[dims]] -> 1.]], Infinity] -
+    Log[N[Apply[Times, dims]]];
+
+VillainLogPartitionFunction[beta_, p_Integer, dims : {__Integer?Positive}] /; -1 <= p <= Length[dims] - 1 :=
+  With[{len = Length[dims], vol = Apply[Times, dims], coupling = N[beta], trees = vfLogSpanningTrees[dims]},
+    With[{
+        count = Binomial[len, p] * vol,
+        rank = Binomial[len - 1, p] * (vol - 1),
+        logdet = Fold[
+          Function[{acc, j}, Binomial[len - 1, j] * trees + Binomial[len - 1, j - 1] * Log[N[vol]] - acc],
+          0,
+          Range[0, p]
+        ]
+      },
+      (count - rank) * Log[2. * Pi] + (rank / 2) * Log[2 Pi / coupling] - logdet / 2 +
+        Total[Map[Function[area, Log[vpThetaZero[2 Pi coupling vol / area^2]]], vfAreas[dims, p + 1]]]
     ]
   ];
 

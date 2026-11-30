@@ -557,6 +557,23 @@ lattices, and for the XY model in two dimensions, where `s` is a path of links
 and the result is the two-point function. With a finite list of sectors the
 result is an approximation, and its error is not estimated.
 
+**Large lattices.** The functions above solve linear equations with exact
+numbers, which is meant for a few hundred sites. With `Method -> "Fourier"` as
+the last argument, `VillainSelfEnergy`, `VillainMonopoleEnergy`,
+`VillainMonopoleFlux`, `VillainExpectation`, `VillainWilsonLoopExpectation`,
+`VillainSectorWeight`, `VillainSectorExpectation` and
+`VillainMonopoleGasExpectation` use machine numbers and Fourier transformation
+instead, and `VillainLogPartitionFunction` gives the logarithm of the partition
+function in the same way.
+
+```wolfram
+VillainWilsonLoopExpectation[1., 1, {1, 4}, {2, 4}, {16, 16, 16}, Method -> "Fourier"]   (* 0.0542512 *)
+VillainLogPartitionFunction[1., 1, {16, 16, 16}]                                         (* 11630. *)
+```
+
+On small lattices the two methods agree to rounding errors. The exact method
+is still the default.
+
 Framed Wilson loops follow arXiv:2303.06160: for the Poincare dual `b` of a
 curve of the dual lattice, `VillainFramedWilsonLoop[b][A]` is the cochain
 `(a cup b + b cup a) / 2 - Pi b cup_1 n`, two lines of charge 1/2 and the sheet
@@ -1199,6 +1216,7 @@ python3 reference/duality_reference.py      # the Villain weight and the exact d
 python3 reference/expectation_reference.py  # exact expectation values of the modified Villain theory
 python3 reference/monopole_reference.py     # the partition function, its duality, the monopole sectors (about one minute)
 python3 reference/gas_reference.py          # expectation values as sums over monopole sectors (about 90 seconds)
+python3 reference/fourier_reference.py      # the same quantities by Fourier transformation, on large lattices
 ```
 
 ## Layout

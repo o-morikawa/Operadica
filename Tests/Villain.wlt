@@ -3017,6 +3017,201 @@ VerificationTest[
   TestID -> "Villain-monopole-gas"
 ]
 
+(* Method -> "Fourier" (machine numbers, by Fourier transformation) against
+   the exact method on small lattices: the three parts of a cochain, the flux,
+   expectation values without monopoles, in a sector and with a list of
+   sectors; a link in the XY model, a plaquette and a cube in four dimensions,
+   the top degree; VillainLogPartitionFunction against the exact partition
+   function (reference/fourier_reference.py) *)
+
+VerificationTest[
+  {
+    With[{dims = {2, 3, 4}},
+      With[{
+          rect = RectangleSurface[{2, 2}, {3, 2}, dims],
+          p12 = PeriodicCochain[2, dims, <|{{0, 0, 0}, {1, 2}} -> 1|>],
+          p23 = PeriodicCochain[2, dims, <|{{0, 0, 0}, {2, 3}} -> 1|>],
+          shifted = PeriodicCochain[2, dims, <|{{1, 0, 0}, {2, 3}} -> 1|>],
+          field = VillainMonopoleField[<|{1, 2, 3} -> 1, {0, 1, 0} -> -2, {1, 0, 2} -> 1|>, dims],
+          link = PeriodicCochain[1, dims, <|{{0, 0, 0}, {3}} -> 1|>],
+          pairs = VillainMonopolePairs[1, dims]
+        },
+        {
+          Abs[VillainSelfEnergy[rect, dims, Method -> "Fourier"] - VillainSelfEnergy[rect, dims]] < 10^-11,
+          Abs[VillainSelfEnergy[link, dims, Method -> "Fourier"] - VillainSelfEnergy[link, dims]] < 10^-11,
+          Abs[VillainMonopoleEnergy[field, dims, Method -> "Fourier"] - 225091 / 166320] < 10^-11,
+          Abs[VillainMonopoleEnergy[link, dims, Method -> "Fourier"] - 100307 / 166320] < 10^-11,
+          Abs[VillainMonopoleFlux[rect, field, dims, Method -> "Fourier"] - 26 / 63] < 10^-11,
+          Abs[VillainMonopoleFlux[p12, p23, dims, Method -> "Fourier"] - 551 / 4752] < 10^-11,
+          Abs[VillainExpectation[0.5, p23, dims, Method -> "Fourier"] - VillainExpectation[0.5, p23, dims]] < 10^-11,
+          Abs[VillainExpectation[4 / 5, rect, dims, Method -> "Fourier"] - 0.24996983655572888] < 10^-11,
+          Abs[
+            VillainWilsonLoopExpectation[0.8, 1, {2, 2}, {3, 2}, dims, Method -> "Fourier"] - 0.24996983655572888
+          ] < 10^-11,
+          Abs[VillainSectorWeight[0.5, field, dims, Method -> "Fourier"] / (1.0843689017501242 / 10^6) - 1] < 10^-9,
+          Abs[
+            VillainSectorExpectation[0.5, rect, shifted, dims, Method -> "Fourier"] -
+              (-0.044030190103492184 + 0.05159613012370649 I)
+          ] < 10^-11,
+          Abs[
+            VillainSectorExpectation[0.5, p23, field, dims, Method -> "Fourier"] -
+              (0.4561381897934988 - 0.1595129535474913 I)
+          ] < 10^-11,
+          Abs[VillainMonopoleGasExpectation[0.5, p23, pairs, dims, Method -> "Fourier"] - 0.4559564925571839] < 10^-11,
+          Abs[
+            VillainMonopoleGasExpectation[0.8, rect, Append[pairs, field], dims, Method -> "Fourier"] -
+              VillainMonopoleGasExpectation[0.8, rect, Append[pairs, field], dims]
+          ] < 10^-11,
+          Abs[VillainMonopoleGasExpectation[0.5, p23, {}, dims, Method -> "Fourier"] - 0.483225030950937] < 10^-11,
+          VillainSelfEnergy[rect, dims, Method -> "Exact"] === VillainSelfEnergy[rect, dims],
+          VillainMonopoleFlux[rect, field, dims, Method -> "Exact"]
+        }
+      ]
+    ],
+    {
+      Abs[VillainSelfEnergy[PeriodicCochain[1, {3, 4}, <|{{0, 0}, {1}} -> 1|>], {3, 4}, Method -> "Fourier"] - 46 / 105] < 10^-11,
+      Abs[VillainMonopoleEnergy[PeriodicCochain[1, {3, 4}, <|{{0, 0}, {1}} -> 1|>], {3, 4}, Method -> "Fourier"] - 67 / 140] < 10^-11,
+      Abs[
+        VillainMonopoleEnergy[
+          PeriodicCochain[2, {2, 2, 2, 2}, <|{{0, 0, 0, 0}, {1, 2}} -> 1|>], {2, 2, 2, 2}, Method -> "Fourier"
+        ] - 15 / 32
+      ] < 10^-11,
+      Abs[
+        VillainMonopoleEnergy[
+          PeriodicCochain[3, {2, 2, 2, 2}, <|{{0, 0, 0, 0}, {1, 2, 3}} -> 1|>], {2, 2, 2, 2}, Method -> "Fourier"
+        ] - 15 / 64
+      ] < 10^-11,
+      Abs[VillainSelfEnergy[PeriodicCochain[2, {3, 4}, <|{{0, 0}, {1, 2}} -> 1|>], {3, 4}, Method -> "Fourier"] - 11 / 12] < 10^-11,
+      VillainMonopoleEnergy[PeriodicCochain[2, {3, 4}, <|{{0, 0}, {1, 2}} -> 1|>], {3, 4}, Method -> "Fourier"],
+      Abs[VillainSelfEnergy[PeriodicCochain[1, {5}, <|{{2}, {1}} -> 3|>], {5}, Method -> "Fourier"] - 36 / 5] < 10^-11
+    },
+    MapThread[
+      Function[{p, value}, Abs[VillainLogPartitionFunction[0.6, p, {3, 4}] - value] < 10^-9],
+      {{-1, 0, 1}, {0., 8.348780355849794, 36.146831733701625}}
+    ],
+    MapThread[
+      Function[{p, value}, Abs[VillainLogPartitionFunction[3 / 10, p, {2, 2, 2, 2}] - value] < 10^-9],
+      {{-1, 0, 1, 2, 3}, {0., 10.671024450481648, 74.04561844253439, 146.93498544299942, 112.55289815353608}}
+    ],
+    {
+      VillainSelfEnergy[Cochain[3, Function[{y, s}, 1]], {3, 4}, Method -> "Fourier"],
+      VillainMonopoleFlux[
+        Cochain[2, Function[{y, s}, 1]], Cochain[1, Function[{y, s}, 1]], {3, 4}, Method -> "Fourier"
+      ],
+      VillainMonopoleGasExpectation[
+        1., Cochain[2, Function[{y, s}, 1]], {Cochain[1, Function[{y, s}, 1]]}, {3, 4}, Method -> "Fourier"
+      ],
+      VillainWilsonLoopExpectation[0.7, 0, {1, 2}, {2, 2}, {3, 4}, Method -> "Fourier"]
+    }
+  },
+  {
+    {True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, 26 / 63},
+    {True, True, True, True, True, 0, True},
+    {True, True, True},
+    {True, True, True, True, True},
+    {$Failed, $Failed, $Failed, 1}
+  },
+  TestID -> "Villain-fourier-small"
+]
+
+(* Method -> "Fourier" on lattices that are out of reach of the exact method
+   (reference/fourier_reference.py): 16^3 (the plaquette has 2 (V - 1) / (d V),
+   Wilson loops up to 4 x 8, the flux of a 4 x 4 loop through monopole pairs,
+   a sector and three sectors, the logarithm of the partition function), 8^4,
+   and the XY model on 32 x 32 (the correlation function along 8 links) *)
+
+VerificationTest[
+  {
+    With[{dims = {16, 16, 16}, sizes = {{1, 1}, {2, 2}, {4, 4}, {4, 8}}},
+      With[{
+          near = PeriodicCochain[2, dims, <|{{2, 2, 1}, {1, 2}} -> 1|>],
+          far = PeriodicCochain[2, dims, <|{{9, 9, 9}, {1, 2}} -> 1|>],
+          side = PeriodicCochain[2, dims, <|{{1, 1, 1}, {1, 3}} -> 1|>],
+          loop = RectangleSurface[{1, 4}, {2, 4}, dims]
+        },
+        {
+          MapThread[
+            Function[{size, value},
+              Abs[
+                VillainSelfEnergy[RectangleSurface[{1, size[[1]]}, {2, size[[2]]}, dims], dims, Method -> "Fourier"] -
+                  value
+              ] < 10^-10
+            ],
+            {sizes, {1365 / 2048, 2.0771678101374738, 5.766489377976818, 9.592591138885187}}
+          ],
+          MapThread[
+            Function[{size, value},
+              Abs[
+                VillainWilsonLoopExpectation[1., 1, {1, size[[1]]}, {2, size[[2]]}, dims, Method -> "Fourier"] - value
+              ] < 10^-10
+            ],
+            {sizes, {0.7165030940143079, 0.3532723574895801, 0.054251174715737226, 0.007303180812842858}}
+          ],
+          Abs[VillainWilsonLoopExpectation[1, 2, {1, 2}, {2, 2}, dims, Method -> "Fourier"] - 0.01557539966655878] < 10^-10,
+          Abs[VillainMonopoleEnergy[near, dims, Method -> "Fourier"] - 1365 / 4096] < 10^-10,
+          MapThread[
+            Function[{sector, value}, Abs[VillainMonopoleFlux[loop, sector, dims, Method -> "Fourier"] - value] < 10^-10],
+            {{near, far, side}, {-0.16041348959313273, -0.0013474183479432675, -0.037010998918342086}}
+          ],
+          Abs[VillainSectorWeight[1., near, dims, Method -> "Fourier"] / 0.0013903761948599004 - 1] < 10^-9,
+          Abs[
+            VillainSectorExpectation[1., loop, near, dims, Method -> "Fourier"] -
+              (0.028963158946955316 + 0.04587115278979929 I)
+          ] < 10^-10,
+          Abs[VillainExpectation[0.7, loop, dims, Method -> "Fourier"] - 0.01555244224331243] < 10^-10,
+          Abs[
+            VillainMonopoleGasExpectation[0.7, loop, {near, far, side}, dims, Method -> "Fourier"] - 0.015407618708495736
+          ] < 10^-10,
+          MapThread[
+            Function[{p, value}, Abs[VillainLogPartitionFunction[1., p, dims] - value] < 10^-6],
+            {{-1, 0, 1, 2}, {0., 339.90605406874647, 11629.98688512221, 18819.861160031694}}
+          ]
+        }
+      ]
+    ],
+    With[{dims = {8, 8, 8, 8}},
+      With[{loop = PeriodicCochain[2, dims, <|{{1, 2, 3, 4}, {1, 2}} -> 1|>]},
+        {
+          Abs[VillainSelfEnergy[RectangleSurface[{1, 1}, {2, 1}, dims], dims, Method -> "Fourier"] - 4095 / 8192] < 10^-10,
+          Abs[VillainSelfEnergy[RectangleSurface[{2, 2}, {4, 3}, dims], dims, Method -> "Fourier"] - 1.8059340722959254] < 10^-10,
+          Abs[VillainWilsonLoopExpectation[1., 1, {1, 1}, {2, 1}, dims, Method -> "Fourier"] - 0.7788483187294798] < 10^-10,
+          Abs[VillainWilsonLoopExpectation[1., 1, {2, 2}, {4, 3}, dims, Method -> "Fourier"] - 0.40536514030740484] < 10^-10,
+          Abs[VillainMonopoleEnergy[loop, dims, Method -> "Fourier"] - 4095 / 8192] < 10^-10,
+          Abs[VillainSectorWeight[0.9, loop, dims, Method -> "Fourier"] / 0.00013847613340952614 - 1] < 10^-9
+        }
+      ]
+    ],
+    With[{dims = {32, 32}},
+      With[{
+          link = PeriodicCochain[1, dims, <|{{0, 0}, {1}} -> 1|>],
+          path = PeriodicCochain[1, dims, Association[Table[{{i, 0}, {1}} -> 1, {i, 0, 7}]]],
+          vortex = PeriodicCochain[1, dims, <|{{3, 0}, {2}} -> 1|>]
+        },
+        {
+          Abs[VillainSelfEnergy[link, dims, Method -> "Fourier"] - 1023 / 2048] < 10^-10,
+          Abs[VillainSelfEnergy[path, dims, Method -> "Fourier"] - 1.143940622869347] < 10^-10,
+          Abs[VillainExpectation[1.2, link, dims, Method -> "Fourier"] - 0.8121015518265525] < 10^-10,
+          Abs[VillainExpectation[1.2, path, dims, Method -> "Fourier"] - 0.6208648048541603] < 10^-10,
+          Abs[VillainSectorWeight[1.2, vortex, dims, Method -> "Fourier"] / (7.1023046795939246 / 10^6) - 1] < 10^-9,
+          Abs[
+            VillainSectorExpectation[1.2, path, vortex, dims, Method -> "Fourier"] -
+              (0.620308972609097 + 0.026265650710404178 I)
+          ] < 10^-10
+        }
+      ]
+    ]
+  },
+  {
+    {
+      {True, True, True, True}, {True, True, True, True}, True, True, {True, True, True}, True, True, True, True,
+      {True, True, True, True}
+    },
+    {True, True, True, True, True, True},
+    {True, True, True, True, True, True}
+  },
+  TestID -> "Villain-fourier-large"
+]
+
 (* ---------------------------------------------------------------------- *)
 (* background fields of the 1-form symmetry                               *)
 (* ---------------------------------------------------------------------- *)
