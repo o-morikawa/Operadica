@@ -53,6 +53,7 @@ automatically; the lattice and category layers do not need the operad layer.
 | lattice gauge theory | ``Operadica`Gauge` `` | Lattice | multilinear expansion, gauge variations, actions |
 | lattice gauge theory | ``Operadica`Simplicial` `` | Lattice | the same cochain expressions on simplices: Steenrod's cup-i products |
 | lattice gauge theory | ``Operadica`Villain` `` | Lattice | U(1) gauge fields in the modified Villain form, differential cochains, the Deligne-Beilinson product, BF and Chern-Simons actions, the theta term, the anomaly at odd level |
+| lattice gauge theory | ``Operadica`NonAbelian` `` | Lattice | lattice gauge fields with the gauge groups SO(3), PSU(N) and O(r): the lifts to SU(2), SU(N) and Pin+(r), and the cochains with values in the center (the 't Hooft flux, the discrete Stiefel-Whitney classes) |
 | bridge | ``Operadica`EInfinity` `` | Graded, BarrattEccles, Lattice | the E-infinity operad acts on lattice cochains: higher cup products and the homotopies between them |
 | bridge | ``Operadica`Bridge` `` | Trees, Operads, LittleCubes, Loops, Graded, Presented, BarrattEccles, BarConstruction, Lattice, Simplicial, Villain, EnCategories | statements connecting the layers |
 
@@ -722,7 +723,7 @@ phases of such a pair add up to `qx` times the shift for every `T`. Which
 momenta into the bulk occur on the half space, and the overall sign of
 Eq. (6.24) of the paper, are not computed here.
 
-**SO(3) lattice gauge fields.** `SO3CenterFlux[links, dims]` is the first step
+**SO(3) lattice gauge fields** (``Operadica`NonAbelian` ``). `SO3CenterFlux[links, dims]` is the first step
 beyond U(1): the 2-cochain `z` with values in Z_2 of an SO(3) lattice gauge
 field, from the discrete second Stiefel-Whitney class of Shiozaki and Chen
 (arXiv:2412.18796) for `r = 3`. Each link is lifted to the element of SU(2)

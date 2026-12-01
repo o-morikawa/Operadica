@@ -36,6 +36,8 @@
 (*                               Steenrod's cup-i products                *)
 (*      Operadica`Villain`       U(1) gauge fields in the modified Villain *)
 (*                               form, the Deligne-Beilinson product      *)
+(*      Operadica`NonAbelian`    SO(3), PSU(N), O(r) lattice gauge fields:  *)
+(*                               lifts and cochains in the center         *)
 (*    bridge                                                              *)
 (*      Operadica`EInfinity`     the E-infinity operad acts on lattice    *)
 (*                               cochains: higher cup products and the    *)
@@ -53,7 +55,7 @@ With[{dir = DirectoryName[$InputFileName]},
         Get[FileNameJoin[{dir, name <> ".wl"}]]
       ]
     ],
-    {"Trees", "Operads", "Rewriting", "LittleCubes", "Loops", "Graded", "AInfinity", "Presented", "BarrattEccles", "BarConstruction", "Lattice", "Gauge", "Simplicial", "Villain", "EnCategories", "EInfinity", "Bridge"}
+    {"Trees", "Operads", "Rewriting", "LittleCubes", "Loops", "Graded", "AInfinity", "Presented", "BarrattEccles", "BarConstruction", "Lattice", "Gauge", "Simplicial", "Villain", "NonAbelian", "EnCategories", "EInfinity", "Bridge"}
   ]
 ];
 
@@ -72,6 +74,7 @@ BeginPackage["Operadica`", {
   "Operadica`Gauge`",
   "Operadica`Simplicial`",
   "Operadica`Villain`",
+  "Operadica`NonAbelian`",
   "Operadica`EnCategories`",
   "Operadica`EInfinity`",
   "Operadica`Bridge`"
@@ -96,6 +99,7 @@ $OperadicaLayers = {
   "Operadica`Gauge`",
   "Operadica`Simplicial`",
   "Operadica`Villain`",
+  "Operadica`NonAbelian`",
   "Operadica`EnCategories`",
   "Operadica`EInfinity`",
   "Operadica`Bridge`"

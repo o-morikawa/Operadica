@@ -1,6 +1,6 @@
 # Operadica 設計文書
 
-最終更新: 2026-12-01(v0.54.0)
+最終更新: 2026-12-01(v0.55.0)
 
 ## 1. 目的
 
@@ -52,6 +52,7 @@ operad の標準的な理論を、Mathematica 上で実際に計算しながら�
 | 格子ゲージ理論 | ``Operadica`Gauge` `` | Lattice | 多重線形展開、ゲージ変分、作用 |
 | 格子ゲージ理論 | ``Operadica`Simplicial` `` | Lattice | 同じ cochain の式を単体の上で評価する:Steenrod の ∪ᵢ |
 | 格子ゲージ理論 | ``Operadica`Villain` `` | Lattice | modified Villain 形式の U(1) ゲージ場、differential cochain、Deligne–Beilinson 積、BF・Chern–Simons の作用、θ 項、奇数 level の障害とそれを消す符号(Grassmann 積分)、framing のある Wilson loop、Čech–de Rham の形と星積(arXiv:2601.15939 との照合)、コンパクトな link 変数からの Villain 場とその観測量(位相電荷、Chern–Simons の位相、Wilson loop、Polyakov loop)、Villain の重みと Z_N の模型の双対性、自由場としての modified Villain の厳密な期待値 |
+| 格子ゲージ理論 | ``Operadica`NonAbelian` `` | Lattice | SO(3)、PSU(N)、O(r) の格子ゲージ場:SU(2)、SU(N)、Pin⁺(r) への持ち上げと、中心に値を取る cochain('t Hooft の flux、離散的な Stiefel–Whitney 類) |
 | 橋 | ``Operadica`EInfinity` `` | Graded, BarrattEccles, Lattice | 格子 cochain への E∞ operad の作用:∪ᵢ とその間のホモトピー |
 | 橋 | ``Operadica`Bridge` `` | Trees, Operads, LittleCubes, Loops, Graded, Presented, BarrattEccles, BarConstruction, Lattice, Simplicial, Villain, EnCategories | 層をつなぐ主張 |
 
@@ -1434,6 +1435,8 @@ winding による定義(同論文 VI B 1 節)との一致。
 
 **非可換ゲージ群へ:SO(3) の格子ゲージ場の Z₂ の 2-cochain**(v0.52.0。`SO3SpinLift`、`SO3CenterFlux`。`reference/so3flux_reference.py` で確認)
 
+v0.55.0 から、この小節の関数は新しい層 ``Operadica`NonAbelian` `` にある(それまでは Villain の層に置いていた。関数とテストの中身は変えていない。テストは `Tests/NonAbelian.wlt`)。
+
 7 節の「大きな目標」の段階 2 の最初で、Shiozaki–Chen(arXiv:2412.18796)の離散的な w₂ の式 (13)〜(15) の、r = 3・向きづけ可能な場合を、
 周期的な立方格子の上に置いたものである(同論文は三角形分割で書いているが、立方格子でも同じように定義できると述べている)。
 
@@ -1997,6 +2000,8 @@ operad の側の候補:
   単独の層のロードと、17 層すべてのロードも確認済み。`SUNCenterFlux` を含む。
 - v0.54.0:`wolframscript -file Scripts/RunTests.wls` で 413/413 が通過(2026-12-01、Wolfram Language 15.0.1、利用者の環境)。
   単独の層のロードと、17 層すべてのロードも確認済み。`PinLift`、`StiefelWhitneyFlux` を含む。
+- v0.55.0:`wolframscript -file Scripts/RunTests.wls` で 413/413 が通過(2026-12-01、Wolfram Language 15.0.1、利用者の環境)。
+  単独の層のロードと、18 層すべてのロードも確認済み。非可換の関数 5 つとテスト 3 件を、新しい層 ``Operadica`NonAbelian` `` に移した。
 
 ### Python 参照実装(整数・有理数の厳密計算)
 
