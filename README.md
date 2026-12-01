@@ -640,9 +640,28 @@ With `tau = theta / (2 Pi) + 2 Pi I beta`, the partition function times
 `tau -> -1 / tau`, on every periodic lattice with four directions (`V` is the
 number of sites). The dependence on `theta` is an effect of the finite torus:
 on a lattice with equal sides the factor does not depend on the side length,
-and at `beta = 1` it is 1 within rounding. 't Hooft operators with the theta
-term are not there yet; they need the term that couples the connection to the
-monopole current.
+and at `beta = 1` it is 1 within rounding.
+
+**'t Hooft operators with the theta term.** With monopoles the theta term is
+no longer seen by the flux sectors only: it couples the connection to the
+monopole current. `VillainDyonExpectation[beta, theta, s, n, dims]` gives the
+expectation value of the Wilson operator of `s` together with the 't Hooft
+operator of `n`. The monopoles carry the electric charge `theta / (2 Pi)` (the
+Witten effect): on the lattice it is the Wilson operator of the surface
+`-(theta / (2 Pi)) VillainWittenSurface[n, dims]`, with half of the charge on
+each of two copies of the dual of `n`.
+
+```wolfram
+dims = {4, 4, 4, 4}; loop = VillainDualCochain[RectangleSurface[{1, 2}, {2, 2}, dims], dims];
+Table[Re[VillainDyonExpectation[0.3, theta, loop, dims]], {theta, {0, Pi, 2 Pi}}]
+(* {0.000304402, 0.000231142, 0.000101418} *)
+```
+
+The shift `theta -> theta + 2 Pi` is exact: the value at `(s, n)` becomes
+`(-1)^(sum of n cup n)` times the value at `(s - VillainWittenSurface[n, dims], n)`.
+The transformation `tau -> -1 / tau` with operators at nonzero `theta` is not
+checked, and with this theta term it is not expected to hold in the form of the
+duality above (arXiv:2201.09468 constructs a theta term that keeps it).
 
 Framed Wilson loops follow arXiv:2303.06160: for the Poincare dual `b` of a
 curve of the dual lattice, `VillainFramedWilsonLoop[b][A]` is the cochain
@@ -1291,6 +1310,7 @@ python3 reference/translations_reference.py # the sum over all translates of mon
 python3 reference/pairs_reference.py        # all pairs of a monopole and an antimonopole, and how dilute they are
 python3 reference/thooft_reference.py       # 't Hooft operators and the duality that exchanges them with Wilson operators
 python3 reference/theta_reference.py        # the theta term on the four-dimensional torus and SL(2, Z) (about one minute)
+python3 reference/dyon_reference.py         # 't Hooft operators with the theta term: the Witten effect
 ```
 
 ## Layout

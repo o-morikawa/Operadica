@@ -1,6 +1,6 @@
 # Operadica 設計文書
 
-最終更新: 2026-12-01(v0.39.0)
+最終更新: 2026-12-01(v0.40.0)
 
 ## 1. 目的
 
@@ -1027,9 +1027,40 @@ Q はその cocycle の cup 積から取る)と一致すること(2⁴ と 2×2�
 Wolfram Language のテストでは、参照実装の値との一致、周期、辺の長さによらないこと、2×2×2×3 と 4⁴ での SL(2, ℤ)、Wilson 演算子(厳密な G と Fourier 変換の G)を確かめる。
 
 成り立つ範囲と、まだないもの:4 方向の周期的な格子の、monopole のない(modified Villain の)理論に限る。flux の sector の和は機械精度の数の直接の和である。
-**θ 項のもとでの 't Hooft 演算子はまだない**:`δn ≠ 0` では θ 項は全微分でなくなり、a と monopole の流れを結ぶ項(`VillainWittenTerm`)が残る。
-monopole が電荷 θ/2π を持つ(dyon になる)という Witten 効果の本体と、SL(2, ℤ) が Wilson 演算子と 't Hooft 演算子をどう混ぜるかは、その項を入れた Gauss 積分が要る。
-トーラス以外の多様体(交差形式が偶でないと θ の周期は 4π になる)も扱っていない。
+θ 項のもとでの 't Hooft 演算子(`δn ≠ 0` では θ 項は全微分でなくなる)は次の項にある。
+トーラス以外の多様体(交差形式が偶でないと θ の周期は 4π になる)は扱っていない。
+
+**θ 項のもとでの 't Hooft 演算子:Witten 効果**(`VillainWittenSurface`、`VillainDyonExpectation`。`reference/dyon_reference.py` で確認)
+
+4 次元で、θ 項を入れたまま 't Hooft 演算子(`δn = δn₀`)を入れる。θ 項は、もう全微分ではない。
+
+- 2-cochain u、v について `Σ(u∪v + v∪u) = 2⟨u, B v⟩`、`(B v)(y, S) = (sign(S, S′)/2)(v(y − e_S′, S′) + v(y + e_S, S′))`(S′ は S の補集合)。
+  B は Hodge 双対 ⋆ とその逆の平均で、対称である。exact どうし、coexact どうし、調和なものと exact・coexact なものの間では 0 になる。
+  `VillainWittenSurface[n, dims]` が `B n` を返す。
+- したがって、F を exact な部分 u、coexact な部分 `−2π P_coexact n₀`、調和な部分に分けると、`Q = −(1/2π)⟨u, B n₀⟩ + Pf(z + σ)` で、u についての Gauss 積分から
+
+  `Q_(β,θ)(s, n₀) = exp(−G(s − (θ/2π) B n₀)/2β − 2π²β E(n₀) − 2πi Φ(s, n₀)) × (flux の sector の比)`
+
+  になる(`VillainDyonExpectation[β, θ, s, n, dims]`。s を省くと 't Hooft 演算子だけ)。flux の sector の和は、対ごとに `M = m + σ_S`、`N = n + σ_S′` として
+  `exp(−πg(a M² + N²/a) + i ε θ M N − 2πi(M x_S + N x_S′))` の和(ε は対 (13, 24) で −1、ほかで +1)。
+- **Witten 効果**:monopole は電荷 θ/2π を持つ。格子の上では、面 `−(θ/2π) B n₀` の Wilson 演算子として付き、電荷は、n₀ の双対の 2 つの写し
+  (互いに、すべての方向に 1 歩ずれている)に半分ずつ乗る。't Hooft loop は、その電荷の Coulomb エネルギー `(θ/2π)² G(B n₀)/2β` だけ抑えられ、
+  Wilson 演算子との間には `exp((θ/2πβ)⟨P_exact s, B n₀⟩)` という、位相でない相互作用が出る。
+- **θ → θ + 2π は厳密である**:`Q_(θ+2π)(s, n₀) = (−1)^(Σ n₀∪n₀) Q_θ(s − B n₀, n₀)`。monopole が電荷を 1 単位取り込む。
+  `B n₀` は半整数の cochain なので、`s − B n₀` は整数の電荷の Wilson 演算子ではない(2 つの位置に 1/2 ずつ)。
+- 値:4⁴、β = 0.3 で、2×2 の長方形の双対の 't Hooft loop(`E = 1.3125`、`G(B n₀) = 0.65625`)は、θ = 0、π/2、π、2π で
+  3.04×10⁻⁴、2.84×10⁻⁴、2.31×10⁻⁴、1.01×10⁻⁴。
+
+確かめたこと:参照実装で、(a) B の恒等式、対称性、exact どうしで 0 になること(整数の厳密な計算)、
+(b) Q が定義からの計算(coboundary の正規方程式による Gauss 積分。閉じた整数の場は「類 × 整数の cocycle」として足し、θ 項は実際の場の cup 積から取る)と一致すること
+(2⁴ と 2×2×2×3、32 例、差は 10⁻¹⁴ 以下)、(c) θ = 0 で上の 't Hooft 演算子の式に、n₀ = 0 で上の θ 項の式になること、(d) θ → θ + 2π の関係(18 例、差は 10⁻¹⁵ 程度)。
+Wolfram Language のテストでは、B の値と恒等式、参照実装の値との一致、θ = 0 での `VillainTHooftExpectation` との一致、
+θ → θ + 2π の関係(`Σ n∪n` が奇数で、符号が −1 になる例)を確かめる。
+
+成り立つ範囲と、まだないもの:4 方向の周期的な格子に限る。機械精度の数で、Fourier 変換を使う。
+**θ ≠ 0 での、演算子を含む S 変換(τ → −1/τ)は確かめていない**。この θ 項では、monopole に付く電荷の面が `⋆n₀` そのものではなく、2 つの並進の平均 `B n₀` なので、
+上の「演算子を含む双対性」の形のままでは成り立たないはずである(分配関数の SL(2, ℤ) は、上のとおり厳密)。
+自己双対性を厳密に保つ θ 項の作り方は arXiv:2201.09468 にあり、作用は局所的だが超局所的でなくなる。その構成とは、まだ照合していない。
 
 **背景場と 1-form 対称性のアノマリー**(橋の `ChernSimonsOneFormAnomalyQ` は 6 節。`reference/cech_reference.py` で確認)
 
@@ -1593,7 +1624,8 @@ c(a, b) とする。これは平面の向きの選び方で、逆に取ると `c
   3 次元の大きい格子では β がかなり大きくないと希薄にならない。
   't Hooft 演算子と、Wilson 演算子と入れ替わる厳密な双対性(`VillainTHooftExpectation`、`VillainDualCochain`)も 3.9 節にある。
   θ 項を入れた 4 次元の分配関数と、その SL(2, ℤ)(`VillainThetaFactor`。monopole がないので、θ は flux の sector にだけ効く)も 3.9 節にある。
-  次は、θ 項のもとでの 't Hooft 演算子(dyon の loop。`VillainWittenTerm` を入れた Gauss 積分)、2 次元の例(arXiv:2505.19412)、希薄でない領域のための配位の生成
+  θ 項のもとでの 't Hooft 演算子(`VillainDyonExpectation`。monopole が電荷 θ/2π を持つ Witten 効果と、厳密な θ → θ + 2π)も 3.9 節にある。
+  次は、θ ≠ 0 での演算子を含む S 変換(arXiv:2201.09468 の、自己双対性を保つ θ 項との照合)、2 次元の例(arXiv:2505.19412)、希薄でない領域のための配位の生成
   (整数の双対模型か Villain 模型の Monte Carlo)
 - Z_N の背景場の続き:アノマリーの類と level kN² との関係は 3.9 節と 6 節にある。次は、背景場を入れた作用のゲージ変分(背景場のゲージ変換を含む)、
   ゲージ化した理論の線、`F_A∪₁F_B` のような格子に固有の項の系統的な扱い
@@ -1713,6 +1745,8 @@ operad の側の候補:
   単独の層のロードと、17 層すべてのロードも確認済み。`VillainDualCochain`、`VillainTHooftExpectation` を含む。
 - v0.39.0:`wolframscript -file Scripts/RunTests.wls` で 393/393 が通過(2026-12-01、Wolfram Language 15.0.1、利用者の環境)。
   単独の層のロードと、17 層すべてのロードも確認済み。`VillainThetaFactor`、`VillainThetaDualCoupling`、`VillainThetaExpectation` を含む。
+- v0.40.0:`wolframscript -file Scripts/RunTests.wls` で 395/395 が通過(2026-12-01、Wolfram Language 15.0.1、利用者の環境)。
+  単独の層のロードと、17 層すべてのロードも確認済み。`VillainWittenSurface`、`VillainDyonExpectation` を含む。
 
 ### Python 参照実装(整数・有理数の厳密計算)
 
@@ -1823,3 +1857,5 @@ operad の側の候補:
   演算子を含む双対性(整数の cochain では位相なし、有理数の cochain では位相つき。2 次元から 4 次元の小さい格子)、32×32・16³・8⁴ の値。実行に 30 秒ほどかかる
 - `theta_reference.py`:4 次元のトーラスの上で `Σ F∪F` が flux の Pfaffian になること、θ 項を入れた分配関数の比と Wilson 演算子の期待値が定義からの計算と一致すること、
   `Z(τ)(Im τ)^(3V/2)` の SL(2, ℤ) 不変性(5 つの格子、100 例)、対の和の 2 つの形(Witten 効果)。実行に 1 分ほどかかる
+- `dyon_reference.py`:`Σ(u∪v + v∪u) = 2⟨u, B v⟩` と B の性質、θ 項のもとでの Wilson 演算子と 't Hooft 演算子の期待値が定義からの計算と一致すること
+  (2⁴ と 2×2×2×3)、θ = 0 と n₀ = 0 の極限、θ → θ + 2π の関係、4⁴ の値。実行に 30 秒ほどかかる

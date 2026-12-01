@@ -351,6 +351,10 @@ VillainThetaDualCoupling::usage = "VillainThetaDualCoupling[beta, theta] gives t
 
 VillainThetaExpectation::usage = "VillainThetaExpectation[beta, theta, s, dims] gives the expectation value of Exp[I <s, F>] for a 2-cochain s in the modified Villain gauge theory with the theta term on the periodic lattice with four directions: Exp[-VillainSelfEnergy[s, dims] / (2 beta)] times the ratio of the sums over the flux sectors with and without the phases of s, computed with machine numbers. At theta = 0 it is VillainExpectation[beta, s, dims]; it is even in theta and has the period 2 Pi. The self energy does not depend on theta: theta enters through the fluxes only, where the electric flux through a plane is moved by theta / (2 Pi) times the magnetic flux through the complementary plane (the Witten effect). With Method -> \"Fourier\" as the last argument the self energy is computed by Fourier transformation.";
 
+VillainWittenSurface::usage = "VillainWittenSurface[n, dims] gives, for a 2-cochain n on the periodic lattice with four directions and side lengths dims, the 2-cochain B n with (B n)(y, S) = (sign(S, S') / 2) (n(y - e_S', S') + n(y + e_S, S')), where S' is the complement of S and e_S the sum of the unit vectors of the directions S: the mean of VillainDualCochain[n, dims] and of the inverse dual. For 2-cochains u and v the sum of Cup[u, v] + Cup[v, u] over the lattice is twice the sum of u (B v). With the theta term the 't Hooft operator of n carries the Wilson operator of the surface -(theta / (2 Pi)) B n: the monopoles have the electric charge theta / (2 Pi), half of it on each of two copies of the dual of n (the Witten effect).";
+
+VillainDyonExpectation::usage = "VillainDyonExpectation[beta, theta, s, n, dims] gives the expectation value of the Wilson operator Exp[I <s, F>] together with the 't Hooft operator of the integer 2-cochain n, in the modified Villain gauge theory with the theta term on the periodic lattice with four directions, divided by the partition function with the theta term. VillainDyonExpectation[beta, theta, n, dims] gives the 't Hooft operator alone. The value is Exp[-G(s - (theta / (2 Pi)) B n) / (2 beta) - 2 Pi^2 beta E(n) - 2 Pi I Phi(s, n)] times the ratio of the sums over the flux sectors, with G = VillainSelfEnergy, E = VillainMonopoleEnergy, Phi = VillainMonopoleFlux and B n = VillainWittenSurface[n, dims]; it is computed with machine numbers by Fourier transformation. At theta = 0 it is VillainTHooftExpectation[beta, s, n, dims]. Under theta -> theta + 2 Pi the value at (s, n) becomes (-1)^(the sum of Cup[n, n]) times the value at (s - B n, n): the monopoles take up one unit of electric charge.";
+
 VillainChernSimonsPhase::usage = "VillainChernSimonsPhase[k, {L1, L2, L3}, {h1, h2, h3}][A] gives, modulo 1, the phase of the Chern-Simons weight at level k of the flat Villain field A = VillainField[a, n] on the periodic lattice: the sum of VillainChernSimons[k] / (2 Pi), plus 1/2 if k is odd and GuWenGrassmannSign[dims, {h1, h2, h3}][n] is -1 (h_rho is 1 for periodic and -1 for antiperiodic fermions in the direction rho). It does not change under VillainGaugeTransform and VillainLargeGaugeTransform, so for A = VillainFromLinks[theta, dims] with admissible theta it is a function of the link variables, and it does not change when (2 Pi / k) w is added to the angles, for a closed integer 1-cochain w. VillainChernSimonsPhase[k, dims][A] for even k needs no boundary conditions. The result is $Failed if the flux of A is not closed.";
 
 StaggeredMomentumCount::usage = "StaggeredMomentumCount[{L1, ..., Ld}] gives the number of momenta p on the periodic lattice with sides L1, ..., Ld whose components add up to Pi modulo 2 Pi: L1 ... Ld / lcm(L1, ..., Ld) if the lcm is even, and 0 if all sides are odd.";
@@ -2457,6 +2461,121 @@ VillainThetaExpectation[beta_, theta_, s_, dims : {__Integer?Positive}, Method -
     With[{data = vfArrays[s, dims]},
       vqExpectation[beta, theta, vfExactPart[data, dims, 2], vfSums[data, dims, 2], dims]
     ]
+  ];
+
+(* ---------------------------------------------------------------------- *)
+(* 't Hooft operators with the theta term: the Witten effect              *)
+(* (checked in reference/dyon_reference.py)                               *)
+(*                                                                        *)
+(* For 2-cochains u, v on four directions the sum of Cup[u, v] + Cup[v, u] *)
+(* is 2 <u, B v>; B vanishes between two exact cochains, between two      *)
+(* coexact ones, and between a harmonic and an exact or coexact one.  So  *)
+(* the theta term is -(theta / (2 Pi)) <exact part of F, B n> plus the    *)
+(* Pfaffian of the harmonic part, and the Gauss integral moves the        *)
+(* surface of the Wilson operator by -(theta / (2 Pi)) B n.               *)
+(* ---------------------------------------------------------------------- *)
+
+VillainWittenSurface[n_, dims : {__Integer?Positive}] /; Length[dims] === 4 :=
+  If[CochainDegree[n] =!= 2,
+    $Failed,
+    PeriodicCochain[2, dims,
+      Association[
+        Map[
+          Function[cell,
+            With[{rest = Complement[Range[4], cell[[2]]]},
+              cell -> (Signature[Join[cell[[2]], rest]] / 2) * (
+                  CochainValue[
+                    n,
+                    Mod[cell[[1]] - ReplacePart[{0, 0, 0, 0}, Map[Function[mu, mu -> 1], rest]], dims],
+                    rest
+                  ] +
+                    CochainValue[
+                      n,
+                      Mod[cell[[1]] + ReplacePart[{0, 0, 0, 0}, Map[Function[mu, mu -> 1], cell[[2]]]], dims],
+                      rest
+                    ]
+                )
+            ]
+          ],
+          znCells[dims, 2]
+        ]
+      ]
+    ]
+  ];
+
+(* the sum over m, n of Exp[-Pi g (a M^2 + N^2 / a) + I theta M N - 2 Pi I (M x + N y)]
+   with M = m + sigma, N = n + tau *)
+vqShiftedSum[g_, theta_, a_, sigma_, tau_, x_, y_] :=
+  With[{rm = Sqrt[700. / (Pi * g * a)], rn = Sqrt[700. * a / (Pi * g)]},
+    Total[
+      Table[
+        vgTerm[
+          -Pi * g * (a * (m + sigma)^2 + (n + tau)^2 / a),
+          theta * (m + sigma) * (n + tau) - 2 * Pi * ((m + sigma) * x + (n + tau) * y)
+        ],
+        {m, Ceiling[-rm - sigma], Floor[rm - sigma]}, {n, Ceiling[-rn - tau], Floor[rn - tau]}
+      ],
+      2
+    ]
+  ];
+
+(* the ratio of the sums over the flux sectors; stotals and ntotals are the
+   sums of s and of n over the plaquettes of the six planes *)
+vqFluxFactor[g_, theta_, stotals_List, ntotals_List, dims_List] :=
+  With[{
+      vol = Apply[Times, dims],
+      ssums = Association[Thread[Subsets[Range[4], {2}] -> stotals]],
+      nsums = Association[Thread[Subsets[Range[4], {2}] -> ntotals]]
+    },
+    Apply[Times,
+      MapThread[
+        Function[{pair, eps},
+          With[{
+              first = Apply[Times, Part[dims, First[pair]]],
+              second = Apply[Times, Part[dims, Last[pair]]]
+            },
+            vqShiftedSum[
+                g, eps * theta, vol / first^2,
+                Lookup[nsums, Key[First[pair]]] * first / vol,
+                Lookup[nsums, Key[Last[pair]]] * second / vol,
+                Lookup[ssums, Key[First[pair]]] / first,
+                Lookup[ssums, Key[Last[pair]]] / second
+              ] / vqPairSum[g, theta, vol / first^2, 0, 0]
+          ]
+        ],
+        {vqPlanes, {1, -1, 1}}
+      ]
+    ]
+  ];
+
+vqDyon[beta_, theta_, sdata_Association, ndata_Association, surface_Association, dims_List] :=
+  With[{coupling = N[beta], angle = N[theta]},
+    With[{
+        moved = Merge[{sdata, Map[Function[arr, -(angle / (2 Pi)) * arr], surface]}, Total],
+        charge = vfCoboundary[ndata, dims, 2]
+      },
+      vpExp[
+          -vfExactPart[moved, dims, 2] / (2 coupling) - 2 Pi^2 * coupling * vfPairing[charge, charge, dims] -
+            2 Pi * I * vfPairing[vfCoboundary[sdata, dims, 2], charge, dims]
+        ] * vqFluxFactor[2 Pi * coupling, angle, vfSums[sdata, dims, 2], vfSums[ndata, dims, 2], dims]
+    ]
+  ];
+
+VillainDyonExpectation[beta_, theta_, n_, dims : {__Integer?Positive}] /; Length[dims] === 4 :=
+  If[vfDegree[n, dims, 1] =!= 2,
+    $Failed,
+    With[{ndata = vfArrays[n, dims]},
+      vqDyon[
+        beta, theta, Map[Function[arr, 0 * arr], ndata], ndata,
+        vfArrays[VillainWittenSurface[n, dims], dims], dims
+      ]
+    ]
+  ];
+
+VillainDyonExpectation[beta_, theta_, s_, n_, dims : {__Integer?Positive}] /; Length[dims] === 4 :=
+  If[vfDegree[s, dims, 1] =!= 2 || vfDegree[n, dims, 1] =!= 2,
+    $Failed,
+    vqDyon[beta, theta, vfArrays[s, dims], vfArrays[n, dims], vfArrays[VillainWittenSurface[n, dims], dims], dims]
   ];
 
 End[];

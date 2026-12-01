@@ -3805,6 +3805,139 @@ VerificationTest[
   TestID -> "Villain-theta-expectation"
 ]
 
+(* the surface that the theta term attaches to a 't Hooft operator
+   (reference/dyon_reference.py): its cells on 2 x 2 x 2 x 3, the sum of the
+   squares, the sum of n cup n, the pairing with s, and the identity
+   sum of (s cup u + u cup s) = 2 <s, B u> *)
+
+VerificationTest[
+  With[{dims = {2, 2, 2, 3}},
+    With[{
+        n = PeriodicCochain[2, dims, <|{{0, 0, 0, 0}, {1, 2}} -> 1, {{1, 1, 0, 0}, {3, 4}} -> 1|>],
+        s = PeriodicCochain[2, dims, <|{{0, 0, 0, 0}, {1, 2}} -> 1, {{1, 1, 0, 2}, {2, 4}} -> 1|>],
+        u = PeriodicCochain[2, dims,
+          <|{{1, 1, 0, 0}, {3, 4}} -> 3, {{0, 1, 0, 1}, {1, 3}} -> 2, {{1, 0, 1, 2}, {2, 4}} -> -1|>]
+      },
+      With[{
+          surface = VillainWittenSurface[n, dims],
+          other = VillainWittenSurface[u, dims],
+          pairing = Function[{f, h},
+            Total[
+              Map[
+                Function[cell, CochainValue[f, cell[[1]], cell[[2]]] * CochainValue[h, cell[[1]], cell[[2]]]],
+                LCells[dims, 2]
+              ]
+            ]
+          ]
+        },
+        {
+          Map[
+            Function[cell, CochainValue[surface, cell[[1]], cell[[2]]]],
+            {
+              {{0, 0, 0, 0}, {1, 2}}, {{0, 0, 1, 2}, {3, 4}}, {{1, 1, 0, 0}, {3, 4}}, {{1, 1, 1, 1}, {1, 2}},
+              {{0, 0, 0, 0}, {3, 4}}
+            }
+          ],
+          pairing[surface, surface],
+          CochainIntegrate[Cup[n, n], dims],
+          pairing[s, surface],
+          {CochainIntegrate[Cup[s, u] + Cup[u, s], dims], 2 * pairing[s, other]},
+          pairing[s, other] === pairing[VillainWittenSurface[s, dims], u],
+          VillainWittenSurface[PeriodicCochain[1, dims, <|{{0, 0, 0, 0}, {1}} -> 1|>], dims]
+        }
+      ]
+    ]
+  ],
+  {{1 / 2, 1 / 2, 1 / 2, 1 / 2, 0}, 1, 1, 1 / 2, {3, 3}, True, $Failed},
+  TestID -> "Villain-witten-surface"
+]
+
+(* 't Hooft operators with the theta term (reference/dyon_reference.py): on
+   2 x 2 x 2 x 3 with a Wilson operator and alone; theta = 0 gives
+   VillainTHooftExpectation; under theta -> theta + 2 Pi the value becomes
+   minus the value with the surface s - B n (the sum of n cup n is 1).  On 4^4
+   the 't Hooft loop around a 2 x 2 rectangle of the dual lattice, alone and
+   with a Wilson loop; its monopole energy and the self energy of B n *)
+
+VerificationTest[
+  {
+    With[{dims = {2, 2, 2, 3}},
+      With[{
+          n = PeriodicCochain[2, dims, <|{{0, 0, 0, 0}, {1, 2}} -> 1, {{1, 1, 0, 0}, {3, 4}} -> 1|>],
+          s = PeriodicCochain[2, dims, <|{{0, 0, 0, 0}, {1, 2}} -> 1, {{1, 1, 0, 2}, {2, 4}} -> 1|>]
+        },
+        {
+          MapThread[
+            Function[{theta, both, alone},
+              {
+                Abs[VillainDyonExpectation[0.6, theta, s, n, dims] / both - 1] < 10^-8,
+                Abs[VillainDyonExpectation[0.6, theta, n, dims] / alone - 1] < 10^-8
+              }
+            ],
+            {
+              {0, 1.3, Pi},
+              {
+                -1.9506101296775487*^-6 + 7.056951264028805*^-7 I,
+                -2.104666854118414*^-6 + 6.442200654522618*^-7 I,
+                -2.2029987235945553*^-6 + 5.058820931699138*^-7 I
+              },
+              {
+                4.467760715514298*^-6,
+                4.387882311483776*^-6 + 2.1999326096736864*^-7 I,
+                4.020938484327284*^-6 + 4.905916948009625*^-7 I
+              }
+            }
+          ],
+          Abs[
+            VillainDyonExpectation[0.6, 0, s, n, dims] /
+              VillainTHooftExpectation[0.6, s, n, dims, Method -> "Fourier"] - 1
+          ] < 10^-10,
+          Abs[
+            VillainDyonExpectation[0.6, 1.3 + 2 Pi, s, n, dims] /
+              VillainDyonExpectation[0.6, 1.3, s - VillainWittenSurface[n, dims], n, dims] + 1
+          ] < 10^-9,
+          VillainDyonExpectation[0.6, 1., PeriodicCochain[1, dims, <|{{0, 0, 0, 0}, {1}} -> 1|>], n, dims]
+        }
+      ]
+    ],
+    With[{dims = {4, 4, 4, 4}},
+      With[{
+          loop = VillainDualCochain[RectangleSurface[{1, 2}, {2, 2}, dims], dims],
+          wilson = RectangleSurface[{3, 2}, {4, 2}, dims]
+        },
+        {
+          MapThread[
+            Function[{theta, value}, Abs[VillainDyonExpectation[0.3, theta, loop, dims] / value - 1] < 10^-8],
+            {
+              {0, Pi / 2, Pi, 2 Pi},
+              {0.0003044021913140814, 0.0002841407960928459, 0.000231142258053469, 0.00010141826474726065}
+            }
+          ],
+          MapThread[
+            Function[{theta, value},
+              Abs[VillainDyonExpectation[0.3, theta, wilson, loop, dims] / value - 1] < 10^-8
+            ],
+            {
+              {0, Pi / 2},
+              {
+                3.0205600061899983*^-5 + 1.2023818471058394*^-5 I,
+                2.8200556831603323*^-5 + 1.1220840868629201*^-5 I
+              }
+            }
+          ],
+          Abs[VillainMonopoleEnergy[loop, dims, Method -> "Fourier"] - 1.3125] < 10^-10,
+          Abs[VillainSelfEnergy[VillainWittenSurface[loop, dims], dims, Method -> "Fourier"] - 0.65625] < 10^-10
+        }
+      ]
+    ]
+  },
+  {
+    {{{True, True}, {True, True}, {True, True}}, True, True, $Failed},
+    {{True, True, True, True}, {True, True}, True, True}
+  },
+  TestID -> "Villain-dyon-expectation"
+]
+
 (* ---------------------------------------------------------------------- *)
 (* background fields of the 1-form symmetry                               *)
 (* ---------------------------------------------------------------------- *)
