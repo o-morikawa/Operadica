@@ -377,6 +377,8 @@ ChernSimonsMaxwellDecayFactor::usage = "ChernSimonsMaxwellDecayFactor[beta, k] g
 
 ChernSimonsMaxwellEdgeMode::usage = "ChernSimonsMaxwellEdgeMode[beta, k, qx] gives {z1, z3} for the edge mode of the lattice Chern-Simons-Maxwell theory on the half space x3 >= 0 with vanishing field strength on the boundary plane (Section 4 and Eqs. (6.20)-(6.22) of arXiv:2410.11034, in Euclidean signature): the mode is A = (0, 0, 1) z1^x1 Exp[I qx x2] z3^x3 with Abs[z3] < 1. z1 is Exp[-2 sign ArcSinh[Sin[qx / 2]]], and z3 is (1 + sign (m / 2) Exp[-I a]) / (1 - sign (m / 2) Exp[I a]) with m = k / (2 Pi beta) and a = qx / 2 + sign I ArcSinh[Sin[qx / 2]]; sign is 1 for qx below -2 ArcCot[m / 2] and -1 above it. The pair of momenta is a zero of ChernSimonsMaxwellInversePropagator, and at qx = 0 z3 is ChernSimonsMaxwellDecayFactor[beta, k]. After the rotation to real time the dispersion is Sin[omega / 2] = Sin[qx / 2] up to a sign, in one direction only, which changes with the sign of k.";
 
+ChernSimonsMaxwellEdgePhase::usage = "ChernSimonsMaxwellEdgePhase[beta, k, T, qx] gives phi = Arg[(z^T - 1) / (z^T - Exp[-I qx])] for z the factor per time step of ChernSimonsMaxwellEdgeMode[beta, k, qx] and a real qx between -Pi and Pi: the contribution of the edge mode of momentum qx to the phase of the square of the partition function on a lattice with T sites in the time direction, when the identification of the time direction is shifted by one site along the boundary (Eq. (6.23) of arXiv:2410.11034, where T is called beta). ChernSimonsMaxwellEdgePhase[beta, k, T, qx, dx] shifts by dx sites. For large T it is close to qx dx between 0 and -2 ArcCot[m / 2] and to 0 elsewhere. The part of the sum over qx = 2 Pi j / L that is not proportional to L, compared between T1 much larger than L and T2 much smaller than L, is (1/12) (2 Pi / L) dx Sign[k]: the gravitational anomaly 2 Pi Sign[k] dx / (24 L) of the phase of the partition function, from the edge mode alone.";
+
 VillainChernSimonsPhase::usage = "VillainChernSimonsPhase[k, {L1, L2, L3}, {h1, h2, h3}][A] gives, modulo 1, the phase of the Chern-Simons weight at level k of the flat Villain field A = VillainField[a, n] on the periodic lattice: the sum of VillainChernSimons[k] / (2 Pi), plus 1/2 if k is odd and GuWenGrassmannSign[dims, {h1, h2, h3}][n] is -1 (h_rho is 1 for periodic and -1 for antiperiodic fermions in the direction rho). It does not change under VillainGaugeTransform and VillainLargeGaugeTransform, so for A = VillainFromLinks[theta, dims] with admissible theta it is a function of the link variables, and it does not change when (2 Pi / k) w is added to the angles, for a closed integer 1-cochain w. VillainChernSimonsPhase[k, dims][A] for even k needs no boundary conditions. The result is $Failed if the flux of A is not closed.";
 
 StaggeredMomentumCount::usage = "StaggeredMomentumCount[{L1, ..., Ld}] gives the number of momenta p on the periodic lattice with sides L1, ..., Ld whose components add up to Pi modulo 2 Pi: L1 ... Ld / lcm(L1, ..., Ld) if the lcm is even, and 0 if all sides are odd.";
@@ -2876,6 +2878,29 @@ ChernSimonsMaxwellEdgeMode[beta_, k_, qx_] :=
     With[{plus = cmEdgeCandidate[m, qx, 1], minus = cmEdgeCandidate[m, qx, -1]},
       With[{chosen = If[Abs[N[plus[[2]]]] < Abs[N[plus[[3]]]], plus, minus]},
         {chosen[[1]], chosen[[2]] / chosen[[3]]}
+      ]
+    ]
+  ];
+
+(* the phase of the edge mode under a twist (checked in
+   reference/csanomaly_reference.py): the logarithm of z1 of the decaying
+   mode, and its sign *)
+cmEdgeLog[beta_, k_, qx_] :=
+  With[{plus = cmEdgeCandidate[k / (2 Pi * beta), qx, 1]},
+    With[{sign = If[Abs[N[plus[[2]]]] < Abs[N[plus[[3]]]], 1, -1]},
+      {-2 * sign * ArcSinh[Sin[qx / 2]], sign}
+    ]
+  ];
+
+ChernSimonsMaxwellEdgePhase[beta_, k_, time_, qx_] := ChernSimonsMaxwellEdgePhase[beta, k, time, qx, 1];
+
+ChernSimonsMaxwellEdgePhase[beta_, k_, time_, qx_, dx_] :=
+  With[{pair = cmEdgeLog[beta, k, qx]},
+    With[{u = N[time * pair[[1]]], w = Exp[-I * N[qx * dx]]},
+      Which[
+        TrueQ[qx == 0], N[pair[[2]] * ArcTan[dx / time]],
+        u <= 0, Arg[(vpExp[u] - 1) / (vpExp[u] - w)],
+        True, Arg[(1 - vpExp[-u]) / (1 - w * vpExp[-u])]
       ]
     ]
   ];

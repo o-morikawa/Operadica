@@ -4517,6 +4517,35 @@ VerificationTest[
   TestID -> "Villain-chern-simons-maxwell-edge"
 ]
 
+(* the phase of the edge mode under a twist of the time direction
+   (reference/csanomaly_reference.py): values, and the sum over the momenta
+   of a boundary of 64 sites of the difference between T = 4000 and T = 8 *)
+
+VerificationTest[
+  With[{phase = Function[{t, q}, ChernSimonsMaxwellEdgePhase[0.5, 2, t, q]]},
+    {
+      Abs[phase[12, -1.] + 1.0000126454163207] < 10^-12,
+      Abs[phase[12, 0.3] + 0.008521479457843527] < 10^-12,
+      Abs[phase[12, 0.] + ArcTan[1 / 12]] < 10^-12,
+      Abs[phase[400, -1.] + 1] < 10^-12,
+      Abs[phase[8, -2.6] - 5.868345227056832*^-7] < 10^-12,
+      Abs[ChernSimonsMaxwellEdgePhase[0.5, -2, 12, 1.] - 1.0000126454163207] < 10^-12,
+      Abs[
+        Total[
+          Map[
+            Function[j,
+              With[{q = N[2 Pi * If[j <= 32, j, j - 64] / 64]}, phase[4000, q] - phase[8, q]]
+            ],
+            Range[0, 63]
+          ]
+        ] - 0.5341827785727702
+      ] < 10^-10
+    }
+  ],
+  {True, True, True, True, True, True, True},
+  TestID -> "Villain-chern-simons-maxwell-edge-phase"
+]
+
 (* ---------------------------------------------------------------------- *)
 (* background fields of the 1-form symmetry                               *)
 (* ---------------------------------------------------------------------- *)

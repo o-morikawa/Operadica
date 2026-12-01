@@ -707,6 +707,17 @@ Eqs. (6.20)-(6.22) of the paper. Around `qx = 0` it is
 mode with a linear dispersion that moves in one direction only, given by the
 sign of `k`. At `qx = 0` the factor `z3` is the `rho` above.
 
+`ChernSimonsMaxwellEdgePhase[beta, k, T, qx]` is the contribution of this mode
+to the phase of the square of the partition function when the identification
+of the time direction (`T` sites) is shifted by one site along the boundary
+(Eq. (6.23) of the paper). Summed over the momenta of a boundary of `L` sites
+and compared between a low and a high temperature, the part that is not
+proportional to `L` is `(1/12) (2 Pi / L) Sign[k]` (0.99995 to 1.00000 of it in
+`reference/csanomaly_reference.py`): the gravitational anomaly
+`2 Pi Sign[k] / (24 L)`, the chiral central charge `Sign[k]`. This is the
+contribution of the edge mode alone; the bulk modes, which the paper argues do
+not contribute, are not computed here.
+
 `ChernSimonsMaxwellWilsonLoop[beta, k, s, dims]` is the expectation value of
 the Wilson loop along the boundary of `s`. For two linked loops, the ratio of
 the value for both to the product of the two values has a phase, and this
@@ -1409,6 +1420,7 @@ python3 reference/chentata_reference.py     # the Grassmann integral of Chen-Tat
 python3 reference/csmaxwell_reference.py    # the Chern-Simons-Maxwell theory on the three-torus: the degeneracy Abs[k]
 python3 reference/csbulk_reference.py       # the bulk in momentum space: the partition function in closed form, the decay factor
 python3 reference/csedge_reference.py       # the chiral edge mode on the half space
+python3 reference/csanomaly_reference.py    # the gravitational anomaly 2 Pi Sign[k] / (24 L) from the edge mode
 python3 reference/cswilson_reference.py     # Wilson loops in that theory: the phase of the linking number
 python3 reference/csspin_reference.py       # one Wilson loop: the spin 1 / (2 k) and the framing
 python3 reference/cscup_reference.py        # the same with the cup product displaced along another diagonal
