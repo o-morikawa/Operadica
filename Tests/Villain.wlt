@@ -4546,6 +4546,33 @@ VerificationTest[
   TestID -> "Villain-chern-simons-maxwell-edge-phase"
 ]
 
+(* the bulk zeros under the twist (reference/csbulkphase_reference.py):
+   values, zeros of the inverse propagator, and the phase q dx of the pair
+   z1, 1 / Conjugate[z1] for every number of time steps *)
+
+VerificationTest[
+  With[{
+      root = Function[{qx, qy}, ChernSimonsMaxwellBulkRoot[0.5, 2, {qx, qy}]],
+      pair = Function[{t, qx, qy, dx},
+        With[{z = ChernSimonsMaxwellBulkRoot[0.5, 2, {qx, qy}], w = Exp[-I * qx * dx]},
+          Arg[((z^t - 1) / (z^t - w)) * (((1 / Conjugate[z])^t - 1) / ((1 / Conjugate[z])^t - w)) * w]
+        ]
+      ]
+    },
+    {
+      ChernSimonsMaxwellBulkRoot[1 / (2 Pi), 4, {0, 0}],
+      Abs[root[0.3, -1.1] - (0.299339341095836 - 0.023409494665383532 I)] < 10^-12,
+      Abs[root[2., 3.] - (0.10903268047544415 - 0.01090702214635286 I)] < 10^-12,
+      Abs[root[0., 0.] - ChernSimonsMaxwellDecayFactor[0.5, 2]] < 10^-12,
+      Abs[ChernSimonsMaxwellInversePropagator[0.5, 2, {-I * Log[root[0.3, -1.1]], 0.3, -1.1}]] < 10^-12,
+      Abs[ChernSimonsMaxwellInversePropagator[0.5, 2, {I * Log[Conjugate[root[2., 3.]]], 2., 3.}]] < 10^-12,
+      Max[Abs[{pair[7, 0.3, -1.1, 1], pair[20, 2., 3., 1], pair[3, -2.5, 0.4, 2], pair[12, 1., 1., 3]}]] < 10^-10
+    }
+  ],
+  {-1/3, True, True, True, True, True, True},
+  TestID -> "Villain-chern-simons-maxwell-bulk-root"
+]
+
 (* ---------------------------------------------------------------------- *)
 (* background fields of the 1-form symmetry                               *)
 (* ---------------------------------------------------------------------- *)

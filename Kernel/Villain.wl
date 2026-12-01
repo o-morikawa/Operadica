@@ -379,6 +379,8 @@ ChernSimonsMaxwellEdgeMode::usage = "ChernSimonsMaxwellEdgeMode[beta, k, qx] giv
 
 ChernSimonsMaxwellEdgePhase::usage = "ChernSimonsMaxwellEdgePhase[beta, k, T, qx] gives phi = Arg[(z^T - 1) / (z^T - Exp[-I qx])] for z the factor per time step of ChernSimonsMaxwellEdgeMode[beta, k, qx] and a real qx between -Pi and Pi: the contribution of the edge mode of momentum qx to the phase of the square of the partition function on a lattice with T sites in the time direction, when the identification of the time direction is shifted by one site along the boundary (Eq. (6.23) of arXiv:2410.11034, where T is called beta). ChernSimonsMaxwellEdgePhase[beta, k, T, qx, dx] shifts by dx sites. For large T it is close to qx dx between 0 and -2 ArcCot[m / 2] and to 0 elsewhere. The part of the sum over qx = 2 Pi j / L that is not proportional to L, compared between T1 much larger than L and T2 much smaller than L, is (1/12) (2 Pi / L) dx Sign[k]: the gravitational anomaly 2 Pi Sign[k] dx / (24 L) of the phase of the partition function, from the edge mode alone.";
 
+ChernSimonsMaxwellBulkRoot::usage = "ChernSimonsMaxwellBulkRoot[beta, k, {qx, qy}] gives, for real momenta qx and qy, the zero z1 with Abs[z1] < 1 of ChernSimonsMaxwellInversePropagator as a function of z = Exp[I q] in the third direction: z1 = 2 Conjugate[a] / (c0 + Sqrt[c0^2 - 4 Abs[a]^2]) with c0 = 2 + (2 - 2 Cos[qx]) + (2 - 2 Cos[qy]) + m^2 / 2, a = 1 - (m^2 / 4) Exp[I (qx + qy)] and m = k / (2 Pi beta). The other zero is 1 / Conjugate[z1], so no bulk mode has Abs[z] = 1: the theory has a gap. At qx = qy = 0 it is ChernSimonsMaxwellDecayFactor[beta, k]. Under the twist of ChernSimonsMaxwellEdgePhase the two zeros together contribute the phase qx dx exactly, for every number of time steps, so the bulk modes do not contribute to the gravitational anomaly.";
+
 VillainChernSimonsPhase::usage = "VillainChernSimonsPhase[k, {L1, L2, L3}, {h1, h2, h3}][A] gives, modulo 1, the phase of the Chern-Simons weight at level k of the flat Villain field A = VillainField[a, n] on the periodic lattice: the sum of VillainChernSimons[k] / (2 Pi), plus 1/2 if k is odd and GuWenGrassmannSign[dims, {h1, h2, h3}][n] is -1 (h_rho is 1 for periodic and -1 for antiperiodic fermions in the direction rho). It does not change under VillainGaugeTransform and VillainLargeGaugeTransform, so for A = VillainFromLinks[theta, dims] with admissible theta it is a function of the link variables, and it does not change when (2 Pi / k) w is added to the angles, for a closed integer 1-cochain w. VillainChernSimonsPhase[k, dims][A] for even k needs no boundary conditions. The result is $Failed if the flux of A is not closed.";
 
 StaggeredMomentumCount::usage = "StaggeredMomentumCount[{L1, ..., Ld}] gives the number of momenta p on the periodic lattice with sides L1, ..., Ld whose components add up to Pi modulo 2 Pi: L1 ... Ld / lcm(L1, ..., Ld) if the lcm is even, and 0 if all sides are odd.";
@@ -2902,6 +2904,18 @@ ChernSimonsMaxwellEdgePhase[beta_, k_, time_, qx_, dx_] :=
         u <= 0, Arg[(vpExp[u] - 1) / (vpExp[u] - w)],
         True, Arg[(1 - vpExp[-u]) / (1 - w * vpExp[-u])]
       ]
+    ]
+  ];
+
+(* the zero of G inside the unit circle for real transverse momenta
+   (checked in reference/csbulkphase_reference.py) *)
+ChernSimonsMaxwellBulkRoot[beta_, k_, {qx_, qy_}] :=
+  With[{m2 = (k / (2 Pi * beta))^2},
+    With[{
+        c0 = 2 + (2 - 2 * Cos[qx]) + (2 - 2 * Cos[qy]) + m2 / 2,
+        a = 1 - (m2 / 4) * Exp[I * (qx + qy)]
+      },
+      2 * Conjugate[a] / (c0 + Sqrt[c0^2 - 4 * Abs[a]^2])
     ]
   ];
 

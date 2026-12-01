@@ -715,8 +715,12 @@ and compared between a low and a high temperature, the part that is not
 proportional to `L` is `(1/12) (2 Pi / L) Sign[k]` (0.99995 to 1.00000 of it in
 `reference/csanomaly_reference.py`): the gravitational anomaly
 `2 Pi Sign[k] / (24 L)`, the chiral central charge `Sign[k]`. This is the
-contribution of the edge mode alone; the bulk modes, which the paper argues do
-not contribute, are not computed here.
+contribution of the edge mode. The bulk modes do not contribute: for real
+momenta the two zeros of `G` in `z = Exp[I q]` of the time direction are `z1`
+(`ChernSimonsMaxwellBulkRoot`, `Abs[z1] < 1`) and `1 / Conjugate[z1]`, and the
+phases of such a pair add up to `qx` times the shift for every `T`. Which
+momenta into the bulk occur on the half space, and the overall sign of
+Eq. (6.24) of the paper, are not computed here.
 
 `ChernSimonsMaxwellWilsonLoop[beta, k, s, dims]` is the expectation value of
 the Wilson loop along the boundary of `s`. For two linked loops, the ratio of
@@ -1421,6 +1425,7 @@ python3 reference/csmaxwell_reference.py    # the Chern-Simons-Maxwell theory on
 python3 reference/csbulk_reference.py       # the bulk in momentum space: the partition function in closed form, the decay factor
 python3 reference/csedge_reference.py       # the chiral edge mode on the half space
 python3 reference/csanomaly_reference.py    # the gravitational anomaly 2 Pi Sign[k] / (24 L) from the edge mode
+python3 reference/csbulkphase_reference.py  # the bulk zeros come in pairs z1, 1 / Conjugate[z1] and do not contribute
 python3 reference/cswilson_reference.py     # Wilson loops in that theory: the phase of the linking number
 python3 reference/csspin_reference.py       # one Wilson loop: the spin 1 / (2 k) and the framing
 python3 reference/cscup_reference.py        # the same with the cup product displaced along another diagonal

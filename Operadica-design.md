@@ -1,6 +1,6 @@
 # Operadica 設計文書
 
-最終更新: 2026-12-01(v0.50.0)
+最終更新: 2026-12-01(v0.51.0)
 
 ## 1. 目的
 
@@ -1339,9 +1339,14 @@ N の Chern 数(2 を法として)を flux に持つ `THooftFluxCochain` を n�
     0.99999(L = 512、T₁ = 10⁸、T₂ = 16)。k = −2 では符号だけが逆になり、k = 3、β = 0.2 でも T₂ = 16 なら 0.99995〜0.99999。
     **分配関数そのものの位相では `A_IR = 2π sgn(k) δx/(24 L)`、カイラル中心電荷 sgn(k)** にあたる。
   - 補正:T₁ が有限だと、12 D は 1 から約 1.9 L/T₁ だけ小さくなる(L = 64、T₁ = 4000 で 0.970)。T₂ が小さすぎると、q_c での跳びが打ち消しきれない(k = 3、β = 0.2、T₂ = 8 で 1.003)。
-  - **入っていないもの**:同論文の (6.24) の符号 `(−1)^{n₀(L−1)δx}` と、bulk のモードの寄与。同論文はこれらが A_IR に効かないと論じているが、ここでは確かめていない。
-    したがって、ここで確かめたのは「核から導いたエッジのモードの寄与が 2π sgn(k) δx/(24 L) を与える」ことまでである。
-    境界のない有限の格子での framing anomaly は、同論文も未解決としている。
+  - **bulk のモードは効かない**(v0.51.0。`ChernSimonsMaxwellBulkRoot`。`reference/csbulkphase_reference.py` で確認):実の (q_x, q_y) では、G は z = e^{iq_τ} の関数として
+    `G = c₀ − a z − ā/z`、`c₀ = 2 + λ(q_x) + λ(q_y) + m²/2`、`a = 1 − (m²/4) e^{i(q_x+q_y)}` で、つねに c₀ > 2|a| である。
+    2 つの零点は `z₁ = 2ā/(c₀ + √(c₀² − 4|a|²))`(|z₁| < 1)と `1/z̄₁` で、|z| = 1 の上には来ない(gap がある。q = 0 では z₁ = ρ)。
+    gap(−log|z₁| の最小)は、β = 0.5、k = 2 で 0.660(q = 0 でとり、−log ρ に等しい)、β = 0.2、k = 3 で 1.064(q = 0 以外でとる)。
+    この対について、上の位相の式の積は `e^{iq_xδx} × (正の数)` になる。つまり **bulk の零点の対は、どの T でも厳密に q_xδx だけを与え、2 つの温度の比較には効かない**
+    (乱数で選んだ運動量、T、δx で 10⁻¹⁶)。エッジのモードが違うのは、z が実で、相手になる零点を持たないからである。
+  - **入っていないもの**:半空間で、どの実の q_y が現れるか(境界条件で決まる。上の主張は、実の q_y のひとつひとつについて成り立つ)と、
+    同論文の (6.24) の符号 `(−1)^{n₀(L−1)δx}`(T によらない)。境界のない有限の格子での framing anomaly は、同論文も未解決としている。
 
 - **Wilson loop と絡みの位相**(v0.45.0。`ChernSimonsMaxwellWilsonLoop`。`reference/cswilson_reference.py` で確認):整数の 2-cochain s について
   `⟨e^{i⟨s, F⟩}⟩ = exp(−(1/2) Jᵀ M⁺ J)`、`J = dᵀ s`(M⁺ は閉じた 1-cochain の補空間での逆)。運動量空間では、ゲージ変換の方向 g を足した
@@ -1940,6 +1945,8 @@ operad の側の候補:
   単独の層のロードと、17 層すべてのロードも確認済み。`ChernSimonsMaxwellEdgeMode` を含む。
 - v0.50.0:`wolframscript -file Scripts/RunTests.wls` で 409/409 が通過(2026-12-01、Wolfram Language 15.0.1、利用者の環境)。
   単独の層のロードと、17 層すべてのロードも確認済み。`ChernSimonsMaxwellEdgePhase` を含む。
+- v0.51.0:`wolframscript -file Scripts/RunTests.wls` で 410/410 が通過(2026-12-01、Wolfram Language 15.0.1、利用者の環境)。
+  単独の層のロードと、17 層すべてのロードも確認済み。`ChernSimonsMaxwellBulkRoot` を含む。
 
 ### Python 参照実装(整数・有理数の厳密計算)
 
@@ -2059,6 +2066,7 @@ operad の側の候補:
 - `cswilson_reference.py`:Chern–Simons–Maxwell 理論の Wilson loop。運動量空間と位置空間の一致、20³ と 32³ での絡みの位相、Chern–Simons 核の零点。実行に 25 秒ほどかかる
 - `csspin_reference.py`:1 本の Wilson loop の位相。ずらした曲線との絡み数(cup 積との一致、8 つの向き)、spin 1/(2k)、framing の重みが β/k で変わること。実行に 50 秒ほどかかる
 - `cscup_reference.py`:cup 積をほかの対角方向にずらした Chern–Simons–Maxwell 理論。核の恒等式、鏡映との関係、4 つの cup 積での 1 本の loop の位相。実行に 25 秒ほどかかる
+- `csbulkphase_reference.py`:ねじりのもとでの bulk のモード。G の z についての 2 つの零点 z₁ と 1/z̄₁、gap、対の位相が厳密に q_xδx であること
 - `csanomaly_reference.py`:エッジのモードからの重力アノマリー。位相 φ_T(q) と同論文の (6.23)、和から積分を引いた普遍的な項が sgn(k)/12 になること
 - `csedge_reference.py`:Chern–Simons–Maxwell 理論のカイラルなエッジのモード。解析接続した核、`M(q)(0,0,1)ᵀ = 0` の解、同論文の (6.20)〜(6.22) との一致、k の符号と進む向き
 - `csbulk_reference.py`:Chern–Simons–Maxwell 理論の bulk。`det′ M = β² λ G` の恒等式、分配関数の閉じた式、軸に沿った厳密な減衰の因子 ρ、絡みの位相の補正との比較。実行に 30 秒ほどかかる
