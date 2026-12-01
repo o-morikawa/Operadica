@@ -24,8 +24,16 @@ and GaussMilgramSum of Operadica`EnCategories`.
    sqrt(k) exp(2 pi i / 8): c = 1 modulo 8.  At an odd level the lines are
    j = 0, ..., 2 k - 1 and the sum is 0, because the line k is a transparent fermion.
 
+3. Eqs. (2.6), (2.8), (2.9) of arXiv:2410.11034: with the Lagrangian
+       L(A, s) = (k / (4 pi)) (A cup dA - A cup 2 pi s - 2 pi s cup A),
+   under A -> A + 2 pi n, s -> s + dn (their n is the m of VillainLargeGaugeTransform,
+   their s the integer field n of VillainField):
+       L -> L - (k / 2) d(n cup A) - k pi (n cup s + s cup n + dn cup n),
+   as cochains, for every s (closed or not).
+
 Checked here: 1 with exact determinants on lattices with one to four
-directions; 2 for the levels 1 to 12.
+directions; 2 for the levels 1 to 12; 3 on random integer fields with an
+integer T in the place of 2 pi (the common factor k / (2 T) left out).
 
 Run:  python3 reference/xuchen_reference.py      (a few seconds)
 """
@@ -35,7 +43,11 @@ import math
 import sys
 from fractions import Fraction as Fr
 
+import random
+
+import cubical_reference as cr
 from oddlevel_reference import Torus
+from duality_reference import cells
 from monopole_reference import volume, binom, spanning_trees, pseudo_det_laplacian
 
 
@@ -71,7 +83,34 @@ def check_gauss():
     return worst
 
 
+def check_action(rng):
+    count = 0
+    for dims in ((3, 3, 3), (2, 3, 4)):
+        lat = Torus(dims)
+        for T in (1, 5, 7):
+            for _ in range(3):
+                a, m = lat.random_cochain(1, rng, 2), lat.random_cochain(1, rng, 2)
+                s = lat.random_cochain(2, rng, 2)
+
+                def lagrangian(conn, flux):
+                    cup = cr.higher_cup
+                    return cr.comb(lat, 3, [(1, cup(0, conn, cr.delta(conn))), (-T, cup(0, conn, flux)),
+                                            (-T, cup(0, flux, conn))])
+
+                moved_a = cr.comb(lat, 1, [(1, a), (T, m)])
+                moved_s = cr.comb(lat, 2, [(1, s), (1, cr.delta(m))])
+                lhs = cr.comb(lat, 3, [(1, lagrangian(moved_a, moved_s)), (-1, lagrangian(a, s))])
+                cup = cr.higher_cup
+                rhs = cr.comb(lat, 3, [(-T, cr.delta(cup(0, m, a))), (-T * T, cup(0, m, s)), (-T * T, cup(0, s, m)),
+                                       (-T * T, cup(0, cr.delta(m), m))])
+                assert all(lhs(x, S) == rhs(x, S) for x, S in cells(lat, 3))
+                count += 1
+    return count
+
+
 def main():
+    print("3. the change of the Chern-Simons term of Eq. (2.6) under the 1-form gauge transformation: %d fields"
+          % check_action(random.Random(20261205)))
     table = check_torsion()
     print("1. det'(d_k^T d_k) = (V tau)^binom(d-1, k) and the torsion: %d lattices" % len(table))
     for dims, dets in table:

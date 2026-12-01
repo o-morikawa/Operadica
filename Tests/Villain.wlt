@@ -4050,6 +4050,41 @@ VerificationTest[
   TestID -> "Villain-chen-tata-grassmann"
 ]
 
+(* the Chern-Simons term of Xu and Chen, Eq. (2.6) of arXiv:2410.11034, and
+   its change (2.8), (2.9) under the 1-form gauge transformation
+   (reference/xuchen_reference.py): their s is the integer field n here, their
+   n is the m of VillainLargeGaugeTransform, their Lagrange multiplier is phi *)
+
+VerificationTest[
+  With[{a = Cochain[1, fa], n = Cochain[2, fn], m = Cochain[1, fm], phi = Cochain[0, fp]},
+    With[{
+        lagrangian = Function[{conn, flux},
+          (kk / (4 Pi)) (Cup[conn, Coboundary[conn]] - Cup[conn, 2 Pi flux] - Cup[2 Pi flux, conn])
+        ]
+      },
+      {
+        CochainEqualQ[
+          VillainChernSimons[kk][VillainField[a, n], phi],
+          lagrangian[a, n] - (kk / 2) HigherCup[1][a, Coboundary[n]] + Cup[phi, Coboundary[n]],
+          3
+        ],
+        CochainEqualQ[
+          lagrangian[a + 2 Pi m, n + Coboundary[m]] - lagrangian[a, n],
+          -(kk / 2) Coboundary[Cup[m, a]] - kk Pi (Cup[m, n] + Cup[n, m] + Cup[Coboundary[m], m]),
+          3
+        ],
+        CochainEqualQ[
+          ChernSimonsLargeGaugeAnomaly[m, n] - HigherCup[1][m, Coboundary[n]],
+          Cup[m, n] + Cup[n, m] + Cup[Coboundary[m], m],
+          3
+        ]
+      }
+    ]
+  ],
+  {True, True, True},
+  TestID -> "Villain-xu-chen-action"
+]
+
 (* ---------------------------------------------------------------------- *)
 (* background fields of the 1-form symmetry                               *)
 (* ---------------------------------------------------------------------- *)

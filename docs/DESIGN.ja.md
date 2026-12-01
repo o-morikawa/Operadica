@@ -1,6 +1,6 @@
 # Operadica 設計文書
 
-最終更新: 2026-12-01(v0.42.0)
+最終更新: 2026-12-01(v0.42.1)
 
 ## 1. 目的
 
@@ -1270,6 +1270,12 @@ N の Chern 数(2 を法として)を flux に持つ `THooftFluxCochain` を n�
   同論文が格子で得る位相 2π/12 のうち、2π/8 の部分がこの和から来る(残りの 2π/24 は力学の側で、まだ扱っていない。位相の符号の規約は照合していない)。
   奇数 level では、線は 2k 本あり、和は 0 になる(線 k が透明な fermion であるため。spin 構造が要ることと合う)。
 
+- **作用と 1-form のゲージ変換**(arXiv:2410.11034 の (2.6)、(2.8)、(2.9)。v0.42.1):同論文の `S_CS = (k/4π) Σ[A∪dA − A∪2πs − 2πs∪A]` は、
+  `VillainChernSimons[k]` から ∪₁ の項 `−(k/2) a∪₁δn` と Lagrange 乗数の項 `φ∪δn` を除いたものに、cochain として等しい
+  (同論文の s がここでの n、Lagrange 乗数 λ が φ。同論文は `ds = 0` を課すので、∪₁ の項は現れない)。
+  変換 `A → A + 2πn、s → s + dn`(同論文の n は、ここでの `VillainLargeGaugeTransform` の m)での変化は、s が閉じていなくても、cochain として
+  `−(k/2) δ(n∪A) − kπ(n∪s + s∪n + dn∪n)` である。これは (2.9) の式で、`ChernSimonsLargeGaugeAnomaly` の q(m, n) から ∪₁ の項を除いたものに等しい。
+
 まだ照合していないもの:T³ の分配関数と基底状態の縮退 |k|(arXiv:2410.11034 の 5 節。Chern–Simons 項を Gauss 積分の核に入れる拡張が要る)、framing anomaly の 2π/24、
 奇数 level の Majorana の符号(出典の arXiv:1902.06756 が未入手)、cup 積の規約を回す構成(同 7.2 節)。
 
@@ -1789,6 +1795,8 @@ operad の側の候補:
   単独の層のロードと、17 層すべてのロードも確認済み。`CoboundaryPseudoDeterminant`、`TorusReidemeisterTorsion`、`GaussMilgramSum` を含む。
 - v0.42.0:`wolframscript -file Scripts/RunTests.wls` で 398/398 が通過(2026-12-01、Wolfram Language 15.0.1、利用者の環境)。
   単独の層のロードと、17 層すべてのロードも確認済み。`ChenTataGrassmannSign` を含む。
+- v0.42.1:`wolframscript -file Scripts/RunTests.wls` で 399/399 が通過(2026-12-01、Wolfram Language 15.0.1、利用者の環境)。
+  単独の層のロードと、17 層すべてのロードも確認済み。テスト `Villain-xu-chen-action` を含む(関数の追加はない)。
 
 ### Python 参照実装(整数・有理数の厳密計算)
 
@@ -1902,6 +1910,6 @@ operad の側の候補:
 - `dyon_reference.py`:`Σ(u∪v + v∪u) = 2⟨u, B v⟩` と B の性質、θ 項のもとでの Wilson 演算子と 't Hooft 演算子の期待値が定義からの計算と一致すること
   (2⁴ と 2×2×2×3)、θ = 0 と n₀ = 0 の極限、θ → θ + 2π の関係、4⁴ の値。実行に 30 秒ほどかかる
 - `xuchen_reference.py`:`det′(d_kᵀ d_k) = (Vτ)^binom(d−1, k)` と、その交代積(arXiv:2410.11034 の (5.12) の Reidemeister torsion)が 1 であること(1〜4 次元の 10 通りの格子。厳密)、
-  U(1) の level 1〜12 の Gauss–Milgram の和
+  U(1) の level 1〜12 の Gauss–Milgram の和、同論文の (2.6) の Chern–Simons 項の 1-form のゲージ変換での変化((2.8)、(2.9))
 - `chentata_reference.py`:arXiv:2106.05274 の (51)、(52) を式どおりに実装した Grassmann 積分が、測度の 2 つの規約のそれぞれで
   `GuWenGrassmannSign`(周期的、または境界条件 (−1)^L)に等しいこと、同論文の (48)〜(50)
