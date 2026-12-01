@@ -686,6 +686,17 @@ sign of J.-Y. Chen (arXiv:1902.06756), which is 1 on the only flux class that
 contributes: the formula is the same, and the degeneracy is 3.00001 for
 `k = 3` in this example. The framing anomaly is not compared yet.
 
+`ChernSimonsMaxwellInversePropagator[beta, k, q]` is
+`G(q) = lam(q) + m^2 (1 + Cos[q1 + q2 + q3]) / 2` with `m = k / (2 Pi beta)`: the
+product of the two eigenvalues of the kernel outside the gauge direction is
+`beta^2 lam(q) G(q)` (Section 3 of the paper in Euclidean signature). The
+partition function is then `Abs[k]` divided by the product over all momenta of
+`2 Pi beta Sqrt[G(q)]`, which is positive, and the factor of `q = 0` is the
+origin of the degeneracy. Along an axis the Fourier transform of `1 / G` is
+exactly `rho^Abs[r] / (2 m)` with `rho = (2 - m) / (2 + m)`
+(`ChernSimonsMaxwellDecayFactor`): the sign alternates for `m > 2`, and `rho`
+is 0 at `beta / k = 1 / (4 Pi)`.
+
 `ChernSimonsMaxwellWilsonLoop[beta, k, s, dims]` is the expectation value of
 the Wilson loop along the boundary of `s`. For two linked loops, the ratio of
 the value for both to the product of the two values has a phase, and this
@@ -1386,6 +1397,7 @@ python3 reference/dyon_reference.py         # 't Hooft operators with the theta 
 python3 reference/xuchen_reference.py       # first comparison with Xu-Chen: the Reidemeister torsion, the Gauss-Milgram sum
 python3 reference/chentata_reference.py     # the Grassmann integral of Chen-Tata against GuWenGrassmannSign
 python3 reference/csmaxwell_reference.py    # the Chern-Simons-Maxwell theory on the three-torus: the degeneracy Abs[k]
+python3 reference/csbulk_reference.py       # the bulk in momentum space: the partition function in closed form, the decay factor
 python3 reference/cswilson_reference.py     # Wilson loops in that theory: the phase of the linking number
 python3 reference/csspin_reference.py       # one Wilson loop: the spin 1 / (2 k) and the framing
 python3 reference/cscup_reference.py        # the same with the cup product displaced along another diagonal

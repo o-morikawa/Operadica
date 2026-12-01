@@ -4437,6 +4437,54 @@ VerificationTest[
   TestID -> "Villain-chern-simons-maxwell-cup-convention"
 ]
 
+(* the bulk of the Chern-Simons-Maxwell theory in momentum space
+   (reference/csbulk_reference.py): the partition function in closed form
+   against the determinants, and the exact decay rho^r / (2 m) along an axis *)
+
+VerificationTest[
+  With[{
+      closed = Function[{b, k, dims},
+        Log[Abs[k]] - Total[
+          Map[
+            Function[j, Log[2 Pi * b] + Log[ChernSimonsMaxwellInversePropagator[b, k, N[2 Pi * j / dims]]] / 2],
+            Tuples[Map[Function[len, Range[0, len - 1]], dims]]
+          ]
+        ]
+      ]
+    },
+    {
+      Abs[closed[1., 2, {3, 4, 5}] - ChernSimonsMaxwellLogPartitionFunction[1., 2, {3, 4, 5}]] < 10^-10,
+      Abs[closed[0.3, 3, {4, 4, 3}] - ChernSimonsMaxwellLogPartitionFunction[0.3, 3, {4, 4, 3}]] < 10^-10,
+      Abs[closed[0.7, -4, {3, 3, 6}] - ChernSimonsMaxwellLogPartitionFunction[0.7, -4, {3, 3, 6}]] < 10^-10,
+      Abs[closed[1., 2, {3, 4, 5}] + 159.332566759652] < 10^-9,
+      ChernSimonsMaxwellInversePropagator[1 / (2 Pi), 3, {0, 0, 0}],
+      ChernSimonsMaxwellInversePropagator[1 / (2 Pi), 4, {Pi, 0, 0}],
+      {
+        ChernSimonsMaxwellDecayFactor[1 / Pi, 1],
+        ChernSimonsMaxwellDecayFactor[1 / (4 Pi), 1],
+        ChernSimonsMaxwellDecayFactor[1 / (2 Pi), 4],
+        ChernSimonsMaxwellDecayFactor[1 / (2 Pi), -4]
+      },
+      Max[
+        Table[
+          Abs[
+            Total[
+              Table[
+                Cos[N[2 Pi * j * r / 40]] /
+                  ChernSimonsMaxwellInversePropagator[1 / (2 Pi), 4, {N[2 Pi * j / 40], 0, 0}],
+                {j, 0, 39}
+              ]
+            ] / 40 - ChernSimonsMaxwellDecayFactor[1 / (2 Pi), 4]^r / 8
+          ],
+          {r, 0, 6}
+        ]
+      ] < 10^-12
+    }
+  ],
+  {True, True, True, True, 9, 4, {3/5, 0, -1/3, -1/3}, True},
+  TestID -> "Villain-chern-simons-maxwell-bulk"
+]
+
 (* ---------------------------------------------------------------------- *)
 (* background fields of the 1-form symmetry                               *)
 (* ---------------------------------------------------------------------- *)

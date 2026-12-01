@@ -371,6 +371,10 @@ ChernSimonsMaxwellWilsonLoop::usage = "ChernSimonsMaxwellWilsonLoop[beta, k, s, 
 
 DisplacedLinkingNumber::usage = "DisplacedLinkingNumber[s, t, {L1, L2, L3}] gives the linking number of the boundary of the integer 2-cochain s, displaced by (1/2, 1/2, 1/2), with the boundary of the integer 2-cochain t on the periodic lattice: the number of times the displaced curve passes through the surface t, with signs. It is the sum of Cup[J, t] for the 1-cochain J of the boundary of s. DisplacedLinkingNumber[s, t, sigma, {L1, L2, L3}] displaces by sigma / 2 for a list sigma of three signs 1 or -1; for {-1, -1, -1} it is the sum of Cup[t, J]. DisplacedLinkingNumber[s, s, sigma, dims] is the self-linking number of the curve with the framing sigma. In the theory of ChernSimonsMaxwellWilsonLoop the phase of two loops far from each other is -(2 Pi / k) times this number. The phase of one loop is -(Pi / k) times its self-linking number, the spin 1 / (2 k) of the line, when that number is the same for all sigma and all parts of the curve are several lattice units long; otherwise it is a mean of the eight numbers with weights that depend on beta / k.";
 
+ChernSimonsMaxwellInversePropagator::usage = "ChernSimonsMaxwellInversePropagator[beta, k, {q1, q2, q3}] gives G(q) = lam(q) + m^2 (1 + Cos[q1 + q2 + q3]) / 2 with lam(q) the sum of 2 - 2 Cos[q_mu] and m = k / (2 Pi beta), for the lattice Chern-Simons-Maxwell theory of ChernSimonsMaxwellLogPartitionFunction. The product of the two eigenvalues of the kernel M(q) outside the gauge direction is beta^2 lam(q) G(q) (Eqs. (3.6), (3.7) of arXiv:2410.11034 in Euclidean signature), and the logarithm of the partition function on the three-torus is Log[Abs[k]] minus the sum over all momenta, q = 0 included, of Log[2 Pi beta] + Log[G(q)] / 2: every factor is positive, and the factor of q = 0 is k^2. Without the Maxwell term G is proportional to 1 + Cos[q1 + q2 + q3], which vanishes for q1 + q2 + q3 = Pi.";
+
+ChernSimonsMaxwellDecayFactor::usage = "ChernSimonsMaxwellDecayFactor[beta, k] gives rho = (2 - m) / (2 + m) with m = Abs[k] / (2 Pi beta): along one axis of the lattice (q2 = q3 = 0) the Fourier transform of 1 / ChernSimonsMaxwellInversePropagator is exactly rho^Abs[r] / (2 m). For m < 2 it decays without a change of sign, like Exp[-m r] for small m (the correlation length 2 Pi beta / Abs[k] of the continuum theory); for m > 2 the sign alternates from site to site, with the length m / 4 for large m; for m = 2, that is beta / Abs[k] = 1 / (4 Pi), it is 0. The corrections to the phases of ChernSimonsMaxwellWilsonLoop decrease with the distance like powers of rho.";
+
 VillainChernSimonsPhase::usage = "VillainChernSimonsPhase[k, {L1, L2, L3}, {h1, h2, h3}][A] gives, modulo 1, the phase of the Chern-Simons weight at level k of the flat Villain field A = VillainField[a, n] on the periodic lattice: the sum of VillainChernSimons[k] / (2 Pi), plus 1/2 if k is odd and GuWenGrassmannSign[dims, {h1, h2, h3}][n] is -1 (h_rho is 1 for periodic and -1 for antiperiodic fermions in the direction rho). It does not change under VillainGaugeTransform and VillainLargeGaugeTransform, so for A = VillainFromLinks[theta, dims] with admissible theta it is a function of the link variables, and it does not change when (2 Pi / k) w is added to the angles, for a closed integer 1-cochain w. VillainChernSimonsPhase[k, dims][A] for even k needs no boundary conditions. The result is $Failed if the flux of A is not closed.";
 
 StaggeredMomentumCount::usage = "StaggeredMomentumCount[{L1, ..., Ld}] gives the number of momenta p on the periodic lattice with sides L1, ..., Ld whose components add up to Pi modulo 2 Pi: L1 ... Ld / lcm(L1, ..., Ld) if the lcm is even, and 0 if all sides are odd.";
@@ -2847,6 +2851,13 @@ DisplacedLinkingNumber[s_, t_, sigma : {(1 | -1) ..}, dims : {__Integer?Positive
       ]
     ]
   ];
+
+(* the bulk in momentum space (checked in reference/csbulk_reference.py) *)
+ChernSimonsMaxwellInversePropagator[beta_, k_, q_List] /; Length[q] === 3 :=
+  Total[2 - 2 * Cos[q]] + (k / (2 Pi * beta))^2 * (1 + Cos[Total[q]]) / 2;
+
+ChernSimonsMaxwellDecayFactor[beta_, k_] :=
+  With[{m = Abs[k] / (2 Pi * beta)}, (2 - m) / (2 + m)];
 
 End[];
 
