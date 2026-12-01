@@ -783,6 +783,28 @@ random fields and by a search on one cube in the Python reference. The
 derivation has not been compared with the literature, and the bound is
 sufficient, not necessary.
 
+`WhitneySumLift[w, wp]` is the lift `u(w) u'(wp)` in Pin+(r + rp) of a direct
+sum (Sec. II C of the paper), and `LiftedFlux[lifts, dims]` is the 2-cochain of
+link variables that are already lifted. With these lifts the Whitney sum
+formula holds for the cochains themselves, mod 2 and on every plaquette of the
+cubic lattice (Eq. (23) of the paper, there on triangles):
+
+```wolfram
+{s1, z1} = StiefelWhitneyFlux[links1, dims];
+{s2, z2} = StiefelWhitneyFlux[links2, dims];
+lifts = Association[KeyValueMap[Function[{key, w}, key -> WhitneySumLift[w, Lookup[links2, Key[key]]]], links1]];
+CochainEqualQ[LiftedFlux[lifts, dims], z1 + z2 + Cup[s2, s1], dims, Modulus -> 2]     (* True *)
+```
+
+With the two fields in the other order the cochain is `z1 + z2 + Cup[s1, s2]`.
+The two lifts differ by the sign `(-1)^(s1 s2)` on each link (Eq. (21)), and
+this product on the links is the cup-1 product of `s1` and `s2`, so the two
+cochains differ by the coboundary of `HigherCup[1][s1, s2]`. The paper notes
+that this lift depends on the branching structure (footnote 7); for cochains
+this is the statement that the cup product is commutative only up to the cup-1
+product. The equalities need closed `s1` and `s2`, and no condition on the
+size of the plaquettes. The formula on simplices has not been compared.
+
 `ChernSimonsMaxwellWilsonLoop[beta, k, s, dims]` is the expectation value of
 the Wilson loop along the boundary of `s`. For two linked loops, the ratio of
 the value for both to the product of the two values has a phase, and this
@@ -1491,6 +1513,7 @@ python3 reference/so3flux_reference.py      # SO(3) lattice gauge fields: the Z_
 python3 reference/sunflux_reference.py      # PSU(N) lattice gauge fields: the Z_N 2-cochain
 python3 reference/pinflux_reference.py      # O(r) -> Pin+(r) and the Stiefel-Whitney cochains; the Whitney sum formula
 python3 reference/swmonopole_reference.py   # Z_2 monopoles, the bound on the plaquettes under which there are none, the cochain of W_3 (20 s)
+python3 reference/whitney_reference.py      # the lift of a direct sum and the Whitney sum formula for the cochains; the order of the summands and cup-1
 python3 reference/cswilson_reference.py     # Wilson loops in that theory: the phase of the linking number
 python3 reference/csspin_reference.py       # one Wilson loop: the spin 1 / (2 k) and the framing
 python3 reference/cscup_reference.py        # the same with the cup product displaced along another diagonal

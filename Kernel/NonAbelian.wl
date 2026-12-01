@@ -9,14 +9,16 @@
 (*  plaquettes: the 't Hooft flux, and the discrete Stiefel-Whitney        *)
 (*  classes of Shiozaki and Chen (arXiv:2412.18796); the Z_n monopoles,    *)
 (*  the bound on the plaquettes under which there are none, and the       *)
-(*  cochain of the third integral Stiefel-Whitney class.                  *)
+(*  cochain of the third integral Stiefel-Whitney class; the lift of a    *)
+(*  direct sum and the Whitney sum formula on the level of cochains.      *)
 (*                                                                        *)
 (*  This is the extension by a finite center, the second stage on the way  *)
 (*  to the non-abelian Villain constructions of J.-Y. Chen                 *)
 (*  (arXiv:2406.06673).  The cochains are PeriodicCochain objects of       *)
 (*  Operadica`Lattice`.  The expected values of the tests are those of     *)
 (*  reference/so3flux_reference.py, sunflux_reference.py,                  *)
-(*  pinflux_reference.py and swmonopole_reference.py.                      *)
+(*  pinflux_reference.py, swmonopole_reference.py and                      *)
+(*  whitney_reference.py.                                                  *)
 (* ====================================================================== *)
 
 BeginPackage["Operadica`NonAbelian`", {"Operadica`Lattice`"}];
@@ -38,6 +40,10 @@ StiefelWhitneyAdmissibleQ::usage = "StiefelWhitneyAdmissibleQ[links, {L1, ..., L
 CenterMonopoles::usage = "CenterMonopoles[z, n, {L1, ..., Ld}] lists the 3-cells of the periodic lattice on which the coboundary of the 2-cochain z is not 0 mod n, as rules {x, {mu, nu, rho}} -> value with the value in 1, ..., n - 1: the Z_n monopoles of a lattice gauge field for z = SUNCenterFlux[links, n, dims], and the Z_2 monopoles, with n = 2, for z = SO3CenterFlux[links, dims] or the second part of StiefelWhitneyFlux[links, dims]. A gauge transformation changes z by a coboundary mod n, so the monopoles do not change.";
 
 BocksteinCochain::usage = "BocksteinCochain[z, n, {L1, ..., Ld}] gives the integer cochain (coboundary of Z) / n on the periodic lattice, as a PeriodicCochain, where Z is the cochain with the values 0, ..., n - 1 that equals z mod n; it gives $Failed if the coboundary of z is not 0 mod n on some cell. For n = 2 and z the second part of StiefelWhitneyFlux[links, dims] it is the cochain of the third integral Stiefel-Whitney class of Shiozaki and Chen (arXiv:2412.18796, Sec. II D), which is defined when there are no Z_2 monopoles. On the periodic lattice it is the coboundary of an integer cochain, so its sum over a three-torus is 0.";
+
+WhitneySumLift::usage = "WhitneySumLift[w, wp] gives the lift u(w) u'(wp) in Pin+(r + rp) of the direct sum of w in O(r) and wp in O(rp), r, rp >= 1, of Shiozaki and Chen (arXiv:2412.18796, Sec. II C), as a matrix in the r + rp gamma matrices of PinLift: u(w) is the lift of PinLift written in the gamma matrices 1, ..., r, with the reflection gamma_1, and u'(wp) is the same in the gamma matrices r + 1, ..., r + rp, with the reflection gamma_(r+1). The two factors commute up to the sign (-1)^(s sp), with s = (1 - Det[w]) / 2 and sp = (1 - Det[wp]) / 2. It is PinLift of the direct sum up to a sign, and it is defined also for Det[wp] = -1, where PinLift of the block-diagonal matrix is not (after the reflection is taken out, that matrix has the eigenvalue -1).";
+
+LiftedFlux::usage = "LiftedFlux[lifts, {L1, ..., Ld}] gives the 2-cochain z with values 0 and 1 of link variables that are already lifted, as a PeriodicCochain: lifts is an association from {x, mu} to a unitary matrix (an element of SU(2), Spin(r) or Pin+(r)), and z is 0 or 1 when the trace of the product u1 u2 u3^-1 u4^-1 around the plaquette is positive or negative. It gives $Failed if the trace vanishes on some plaquette, as it does for elements of Pin+(r) when the number of reflections around the plaquette is odd. LiftedFlux[Map[PinLift, links], dims] is the second part of StiefelWhitneyFlux[links, dims]. Multiplying the lifts by signs (-1)^eta changes z by the coboundary of eta mod 2. For the lifts WhitneySumLift[w1, w2] of two fields with the cochains {s1, z1} and {s2, z2} of StiefelWhitneyFlux, z is z1 + z2 + Cup[s2, s1] mod 2 on every plaquette: the Whitney sum formula of arXiv:2412.18796, Eq. (23), on the cubic lattice. With the two fields in the other order it is z1 + z2 + Cup[s1, s2], and the two differ by the coboundary of HigherCup[1][s1, s2] mod 2.";
 
 Begin["`Private`"];
 
@@ -328,6 +334,82 @@ BocksteinCochain[z_?CochainQ, n_Integer /; n >= 2, dims : {__Integer?Positive}] 
   ];
 
 BocksteinCochain[_, _, _] := $Failed;
+
+(* the lift of a direct sum of Shiozaki and Chen (Sec. II C), and the
+   2-cochain of link variables that are already lifted
+   (checked in reference/whitney_reference.py) *)
+
+(* the element with positive trace over q in SO(r), written in the gamma
+   matrices g, a list of r of them: pinSpinLift with other gamma matrices *)
+pinSpinLiftIn[q_, g_] :=
+  With[{r = Length[q], dim = Length[First[g]]},
+    With[{gp = Table[Sum[g[[j]] * q[[j, i]], {j, 1, r}], {i, 1, r}]},
+      With[{
+          total = Total[
+            Map[
+              Function[sub,
+                Apply[Dot, Join[{IdentityMatrix[dim]}, gp[[sub]]]] .
+                  Apply[Dot, Join[{IdentityMatrix[dim]}, g[[Reverse[sub]]]]]
+              ],
+              Subsets[Range[r]]
+            ]
+          ]
+        },
+        total / Sqrt[Total[Flatten[Abs[total]^2]] / dim]
+      ]
+    ]
+  ];
+
+(* the lift of w in O(r) in the gamma matrices g, with the reflection g[[1]] *)
+pinLiftIn[w_, g_] :=
+  If[Det[w] > 0,
+    pinSpinLiftIn[w, g],
+    pinSpinLiftIn[w . DiagonalMatrix[Join[{-1}, ConstantArray[1, Length[w] - 1]]], g] . First[g]
+  ];
+
+WhitneySumLift[w_?MatrixQ, wp_?MatrixQ] /;
+    Dimensions[w] === {Length[w], Length[w]} && Dimensions[wp] === {Length[wp], Length[wp]} :=
+  With[{g = pinGammas[Length[w] + Length[wp]]},
+    pinLiftIn[w, Take[g, Length[w]]] . pinLiftIn[wp, Drop[g, Length[w]]]
+  ];
+
+LiftedFlux[lifts_Association, dims : {__Integer?Positive}] :=
+  If[
+    Length[lifts] =!= Length[dims] * Apply[Times, dims] ||
+      !AllTrue[Keys[lifts], Function[key, MatchQ[key, {{__Integer}, _Integer}]]] ||
+      !AllTrue[Values[lifts], Function[u, MatrixQ[u] && Dimensions[u] === {Length[u], Length[u]}]],
+    $Failed,
+    With[{d = Length[dims]},
+      With[{
+          faces = Flatten[
+            Map[
+              Function[x,
+                Map[
+                  Function[dirs,
+                    With[{
+                        loop = Lookup[lifts, Key[{x, dirs[[1]]}]] .
+                          Lookup[lifts, Key[{Mod[x + UnitVector[d, dirs[[1]]], dims], dirs[[2]]}]] .
+                          ConjugateTranspose[Lookup[lifts, Key[{Mod[x + UnitVector[d, dirs[[2]]], dims], dirs[[1]]}]]] .
+                          ConjugateTranspose[Lookup[lifts, Key[{x, dirs[[2]]}]]]
+                      },
+                      {x, dirs} -> Which[
+                        Abs[Re[Tr[loop]]] <= Length[loop] / 10^10, $Failed,
+                        Re[Tr[loop]] < 0, 1,
+                        True, 0
+                      ]
+                    ]
+                  ],
+                  Subsets[Range[d], {2}]
+                ]
+              ],
+              Tuples[Map[Function[len, Range[0, len - 1]], dims]]
+            ]
+          ]
+        },
+        If[MemberQ[Map[Last, faces], $Failed], $Failed, PeriodicCochain[2, dims, Association[faces]]]
+      ]
+    ]
+  ];
 
 End[];
 

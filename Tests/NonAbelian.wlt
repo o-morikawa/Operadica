@@ -2,8 +2,8 @@
    O(r); the lifts to SU(2), SU(N) and Pin+(r) and the cochains with values
    in the center.
    The expected values are those of reference/so3flux_reference.py,
-   reference/sunflux_reference.py, reference/pinflux_reference.py and
-   reference/swmonopole_reference.py. *)
+   reference/sunflux_reference.py, reference/pinflux_reference.py,
+   reference/swmonopole_reference.py and reference/whitney_reference.py. *)
 
 (* the Z_2 2-cochain of an SO(3) lattice gauge field
    (reference/so3flux_reference.py): a field on 4 x 4 before and after a
@@ -577,4 +577,173 @@ VerificationTest[
     $Failed
   },
   TestID -> "NonAbelian-bockstein"
+]
+
+(* the Whitney sum formula on the level of cochains
+   (reference/whitney_reference.py; Eqs. (21)-(23) of arXiv:2412.18796 on the
+   cubic lattice).  Two O(2) fields on 4 x 4, twisted in the directions 1 and
+   2, and an O(3) and an O(2) field on 3 x 3 x 3, twisted in the directions 1
+   and 3, all after gauge transformations with reflections.  For each pair:
+   the 2-cochain of the lifts WhitneySumLift is z1 + z2 + Cup[s2, s1] mod 2 on
+   every plaquette; with the fields in the other order it is
+   z1 + z2 + Cup[s1, s2]; the two differ by the coboundary of the cup-1
+   product of s1 and s2 (on 12 and on 16 plaquettes); the sums of z1, z2 and
+   of the two cochains.  Then: changing the sign of two lifts changes the
+   cochain by the coboundary; LiftedFlux of the lifts PinLift is the z of
+   StiefelWhitneyFlux; the lifts for r = r' = 1; the two Moebius bundles
+   (one plaquette with the value 1); twice the same bundle; $Failed *)
+
+VerificationTest[
+  With[{
+      o2 = Function[{t, flip}, RotationMatrix[t] . DiagonalMatrix[{If[flip, -1., 1.], 1.}]],
+      o3 = Function[{t, axis, flip}, RotationMatrix[t, axis] . DiagonalMatrix[{If[flip, -1., 1.], 1., 1.}]],
+      pts = Function[sides, Tuples[Map[Function[len, Range[0, len - 1]], sides]]]
+    },
+    With[{
+        moved = Function[{raw, gauge, sides},
+          Association[
+            Flatten[
+              Map[
+                Function[x,
+                  Map[
+                    Function[mu,
+                      {x, mu} -> gauge[x] . raw[x, mu] .
+                        Transpose[gauge[Mod[x + UnitVector[Length[sides], mu], sides]]]
+                    ],
+                    Range[Length[sides]]
+                  ]
+                ],
+                pts[sides]
+              ]
+            ]
+          ]
+        ],
+        sumLifts = Function[{a, b},
+          Association[
+            KeyValueMap[Function[{key, w}, key -> WhitneySumLift[w, Lookup[b, Key[key]]]], a]
+          ]
+        ],
+        total = Function[{c, sides}, Total[Map[Function[cell, CochainValue[c, cell]], LCells[sides, 2]]]],
+        line = Function[dir,
+          Association[
+            Flatten[
+              Map[
+                Function[x, Map[Function[mu, {x, mu} -> {{If[mu == dir && x[[mu]] == 3, -1, 1]}}], {1, 2}]],
+                pts[{4, 4}]
+              ]
+            ]
+          ]
+        ]
+      },
+      With[{
+          e1 = moved[
+            Function[{y, nu}, o2[0.5 * Sin[1.3 * y[[1]] + 2.1 * y[[2]] + 0.7 * nu], nu == 1 && y[[1]] == 3]],
+            Function[y, o2[0.3 + 0.1 * y[[1]] - 0.2 * y[[2]], OddQ[y[[2]]]]],
+            {4, 4}
+          ],
+          e2 = moved[
+            Function[{y, nu}, o2[0.5 * Sin[1.3 * y[[1]] + 2.1 * y[[2]] + 0.7 * nu + 0.8], nu == 2 && y[[2]] == 3]],
+            Function[y, o2[0.2 + 0.15 * y[[1]] - 0.1 * y[[2]], OddQ[y[[1]] * y[[2]] + y[[2]]]]],
+            {4, 4}
+          ],
+          f1 = moved[
+            Function[{y, nu},
+              o3[
+                0.5 * Sin[1.3 * y[[1]] + 2.1 * y[[2]] + 0.9 * y[[3]] + 0.7 * nu],
+                {Cos[y[[1]] + nu], Sin[2 * y[[2]] + nu], 0.5 + 0.2 * y[[3]]},
+                nu == 1 && y[[1]] == 2
+              ]
+            ],
+            Function[y,
+              o3[
+                0.2 + 0.15 * y[[1]] - 0.2 * y[[2]] + 0.1 * y[[3]],
+                {1., y[[1]] + 1., y[[2]] - 1.5 + 0.5 * y[[3]]},
+                OddQ[y[[2]] + y[[1]] * y[[3]]]
+              ]
+            ],
+            {3, 3, 3}
+          ],
+          f2 = moved[
+            Function[{y, nu},
+              o2[0.5 * Sin[1.3 * y[[1]] + 2.1 * y[[2]] + 0.9 * y[[3]] + 0.7 * nu + 0.8], nu == 3 && y[[3]] == 2]
+            ],
+            Function[y, o2[0.2 + 0.15 * y[[1]] - 0.1 * y[[2]] + 0.05 * y[[3]], OddQ[y[[1]] * y[[2]] + y[[3]]]]],
+            {3, 3, 3}
+          ],
+          report = Function[{a, b, sides},
+            With[{
+                first = StiefelWhitneyFlux[a, sides],
+                second = StiefelWhitneyFlux[b, sides],
+                zt = LiftedFlux[sumLifts[a, b], sides],
+                zo = LiftedFlux[sumLifts[b, a], sides]
+              },
+              {
+                CochainEqualQ[zt, first[[2]] + second[[2]] + Cup[second[[1]], first[[1]]], sides, Modulus -> 2],
+                CochainEqualQ[zo, first[[2]] + second[[2]] + Cup[first[[1]], second[[1]]], sides, Modulus -> 2],
+                CochainEqualQ[zt - zo, Coboundary[HigherCup[1][first[[1]], second[[1]]]], sides, Modulus -> 2],
+                Total[
+                  Map[Function[cell, Mod[CochainValue[zt, cell] - CochainValue[zo, cell], 2]], LCells[sides, 2]]
+                ],
+                {total[first[[2]], sides], total[second[[2]], sides], total[zt, sides], total[zo, sides]}
+              }
+            ]
+          ]
+        },
+        With[{lifts = sumLifts[e1, e2]},
+          {
+            report[e1, e2, {4, 4}],
+            report[f1, f2, {3, 3, 3}],
+            CochainEqualQ[
+              LiftedFlux[
+                Association[
+                  KeyValueMap[
+                    Function[{key, u}, key -> If[MemberQ[{{{1, 1}, 1}, {{2, 3}, 2}}, key], -u, u]],
+                    lifts
+                  ]
+                ],
+                {4, 4}
+              ],
+              LiftedFlux[lifts, {4, 4}] +
+                Coboundary[PeriodicCochain[1, {4, 4}, <|{{1, 1}, {1}} -> 1, {{2, 3}, {2}} -> 1|>]],
+              {4, 4},
+              Modulus -> 2
+            ],
+            CochainEqualQ[LiftedFlux[Map[PinLift, e1], {4, 4}], StiefelWhitneyFlux[e1, {4, 4}][[2]], {4, 4}],
+            {
+              WhitneySumLift[{{-1}}, {{1}}],
+              WhitneySumLift[{{1}}, {{-1}}],
+              WhitneySumLift[{{-1}}, {{-1}}],
+              WhitneySumLift[{{1}}, {{1}}]
+            },
+            Table[
+              CochainValue[LiftedFlux[sumLifts[line[1], line[2]], {4, 4}], {i, j}, {1, 2}],
+              {i, 0, 3}, {j, 0, 3}
+            ],
+            total[LiftedFlux[sumLifts[line[2], line[1]], {4, 4}], {4, 4}],
+            total[LiftedFlux[sumLifts[line[1], line[1]], {4, 4}], {4, 4}],
+            LiftedFlux[sumLifts[Association[line[1], {{1, 1}, 1} -> {{-1}}], line[2]], {4, 4}],
+            LiftedFlux[<||>, {4, 4}]
+          }
+        ]
+      ]
+    ]
+  ],
+  {
+    {True, True, True, 12, {0, 0, 7, 7}},
+    {True, True, True, 16, {0, 0, 35, 35}},
+    True,
+    True,
+    {
+      {{0, 1}, {1, 0}},
+      {{0, -I}, {I, 0}},
+      {{I, 0}, {0, -I}},
+      {{1, 0}, {0, 1}}
+    },
+    {{0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 1}},
+    1,
+    0,
+    $Failed,
+    $Failed
+  },
+  TestID -> "NonAbelian-whitney-sum"
 ]
