@@ -1,6 +1,6 @@
 # Operadica 設計文書
 
-最終更新: 2026-12-01(v0.48.0)
+最終更新: 2026-12-01(v0.49.0)
 
 ## 1. 目的
 
@@ -1313,7 +1313,20 @@ N の Chern 数(2 を法として)を flux に持つ `THooftFluxCochain` を n�
     同論文の 7.1 節が挙げる長さ ke²/2π は、ここでの m にあたる。軸に沿った厳密な値は、|m| が大きいとき |m|/4 で、係数が違う(向きの違いかもしれない。確かめていない)。
   - 同論文の (3.7) は、PDF から取り出した文字列では `cos(q_x + q_y + ω)` となっているが、(3.5) と本文は `q_x + q_y − ω` であり、ここでの計算(Euclid で q₁+q₂+q₃)は後者に合う。
     誤植の可能性があるので記録しておく(PDF の図版そのものは見直していない)。
-  - まだないもの:Lorentz 符号と、時間と空間の格子間隔が違う場合(c ≠ 1)の分散関係、境界条件とエッジのスペクトル(同 2.5 節、4 節)、重力アノマリー(同 6 節)。
+  - まだないもの:Lorentz 符号と、時間と空間の格子間隔が違う場合(c ≠ 1)の分散関係、重力アノマリー(同 6 節)。エッジのモードは次の項。
+
+- **境界とカイラルなエッジのモード**(v0.49.0。`ChernSimonsMaxwellEdgeMode`。`reference/csedge_reference.py` で確認。同論文の 4 節と (6.20)〜(6.22)):
+  半空間 x₃ ≥ 0 で、境界の面の上の field strength を 0 とする(同 4 節の、同次の Dirichlet 条件)。
+  `A(x) = a z₁^{x₁} e^{i q₂ x₂} z₃^{x₃}`、|z₃| < 1、F₁₂ = 0 という形のモードは、ゲージ変換を除いて a = (0, 0, 1) で、
+  運動方程式は、複素の運動量に解析接続した核の第 3 列 `M(q)(0,0,1)ᵀ = 0` になる。その第 3 成分は `β(4 sin²(q₁/2) + 4 sin²(q₂/2)) = 0` なので、
+  - `sin(q₁/2) = ± i sin(q₂/2)`、つまり `z₁ = e^{iq₁} = e^{∓2 asinh(sin(q₂/2))}`。実時間に直すと `sin(ω/2) = ± sin(q₂/2)` で、格子の上でも厳密に線形の分散になる。
+  - 第 1 成分から `z₃ = (1 ± (m/2) e^{−ia})/(1 ∓ (m/2) e^{ia})`、`a = (q₁+q₂)/2`。同論文の (6.20) の `tan(q_y/2)` の式と 10⁻¹⁵ で一致する(符号の対応も同じ)。
+    このとき上の項の G(q) も 0 になる(bulk の方程式の、複素の運動量での解)。
+  - 実の q₂ ごとに、2 つの符号の一方だけが |z₃| < 1 である(2 つの |z₃| の積は 1)。減衰するのは q₂ < q_c で +、q₂ > q_c で −、`q_c = −2 arccot(m/2)`(同 (6.21)、(6.22))。
+    q_c は k > 0 で負、k < 0 で正なので、q₂ = 0 のまわりでは `z₁ = e^{2 sgn(k) asinh(sin(q₂/2))}`:**進む向きが k の符号で決まる、片方向だけのモード**である。
+  - q₂ = 0 での z₃ は、上の項の ρ = (2 − |m|)/(2 + |m|) に等しい。エッジのモードが bulk にしみ込む深さは、bulk の軸方向の減衰と同じ因子で決まる。
+  - 確かめていないこと:半空間の位置空間での運動方程式そのもの(このような解の重ね合わせが一般解であることは、同論文の付録 C に依っている)、
+    時間と空間の格子間隔が違う場合(c ≠ 1)。次は、これを使った重力アノマリーの計算(同 6 節の (6.17)〜(6.19))。
 
 - **Wilson loop と絡みの位相**(v0.45.0。`ChernSimonsMaxwellWilsonLoop`。`reference/cswilson_reference.py` で確認):整数の 2-cochain s について
   `⟨e^{i⟨s, F⟩}⟩ = exp(−(1/2) Jᵀ M⁺ J)`、`J = dᵀ s`(M⁺ は閉じた 1-cochain の補空間での逆)。運動量空間では、ゲージ変換の方向 g を足した
@@ -1908,6 +1921,8 @@ operad の側の候補:
   整数値の `PeriodicCochain` を配列に直す近道で、Villain-displaced-linking-number は 2.52 秒から 0.029 秒になった。
 - v0.48.0:`wolframscript -file Scripts/RunTests.wls` で 407/407 が通過(2026-12-01、Wolfram Language 15.0.1、利用者の環境)。
   単独の層のロードと、17 層すべてのロードも確認済み。`ChernSimonsMaxwellInversePropagator`、`ChernSimonsMaxwellDecayFactor` を含む。
+- v0.49.0:`wolframscript -file Scripts/RunTests.wls` で 408/408 が通過(2026-12-01、Wolfram Language 15.0.1、利用者の環境)。
+  単独の層のロードと、17 層すべてのロードも確認済み。`ChernSimonsMaxwellEdgeMode` を含む。
 
 ### Python 参照実装(整数・有理数の厳密計算)
 
@@ -2027,6 +2042,7 @@ operad の側の候補:
 - `cswilson_reference.py`:Chern–Simons–Maxwell 理論の Wilson loop。運動量空間と位置空間の一致、20³ と 32³ での絡みの位相、Chern–Simons 核の零点。実行に 25 秒ほどかかる
 - `csspin_reference.py`:1 本の Wilson loop の位相。ずらした曲線との絡み数(cup 積との一致、8 つの向き)、spin 1/(2k)、framing の重みが β/k で変わること。実行に 50 秒ほどかかる
 - `cscup_reference.py`:cup 積をほかの対角方向にずらした Chern–Simons–Maxwell 理論。核の恒等式、鏡映との関係、4 つの cup 積での 1 本の loop の位相。実行に 25 秒ほどかかる
+- `csedge_reference.py`:Chern–Simons–Maxwell 理論のカイラルなエッジのモード。解析接続した核、`M(q)(0,0,1)ᵀ = 0` の解、同論文の (6.20)〜(6.22) との一致、k の符号と進む向き
 - `csbulk_reference.py`:Chern–Simons–Maxwell 理論の bulk。`det′ M = β² λ G` の恒等式、分配関数の閉じた式、軸に沿った厳密な減衰の因子 ρ、絡みの位相の補正との比較。実行に 30 秒ほどかかる
 - `chentata_reference.py`:arXiv:2106.05274 の (51)、(52) を式どおりに実装した Grassmann 積分が、測度の 2 つの規約のそれぞれで
   `GuWenGrassmannSign`(周期的、または境界条件 (−1)^L)に等しいこと、同論文の (48)〜(50)。

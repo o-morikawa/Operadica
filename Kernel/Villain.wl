@@ -375,6 +375,8 @@ ChernSimonsMaxwellInversePropagator::usage = "ChernSimonsMaxwellInversePropagato
 
 ChernSimonsMaxwellDecayFactor::usage = "ChernSimonsMaxwellDecayFactor[beta, k] gives rho = (2 - m) / (2 + m) with m = Abs[k] / (2 Pi beta): along one axis of the lattice (q2 = q3 = 0) the Fourier transform of 1 / ChernSimonsMaxwellInversePropagator is exactly rho^Abs[r] / (2 m). For m < 2 it decays without a change of sign, like Exp[-m r] for small m (the correlation length 2 Pi beta / Abs[k] of the continuum theory); for m > 2 the sign alternates from site to site, with the length m / 4 for large m; for m = 2, that is beta / Abs[k] = 1 / (4 Pi), it is 0. The corrections to the phases of ChernSimonsMaxwellWilsonLoop decrease with the distance like powers of rho.";
 
+ChernSimonsMaxwellEdgeMode::usage = "ChernSimonsMaxwellEdgeMode[beta, k, qx] gives {z1, z3} for the edge mode of the lattice Chern-Simons-Maxwell theory on the half space x3 >= 0 with vanishing field strength on the boundary plane (Section 4 and Eqs. (6.20)-(6.22) of arXiv:2410.11034, in Euclidean signature): the mode is A = (0, 0, 1) z1^x1 Exp[I qx x2] z3^x3 with Abs[z3] < 1. z1 is Exp[-2 sign ArcSinh[Sin[qx / 2]]], and z3 is (1 + sign (m / 2) Exp[-I a]) / (1 - sign (m / 2) Exp[I a]) with m = k / (2 Pi beta) and a = qx / 2 + sign I ArcSinh[Sin[qx / 2]]; sign is 1 for qx below -2 ArcCot[m / 2] and -1 above it. The pair of momenta is a zero of ChernSimonsMaxwellInversePropagator, and at qx = 0 z3 is ChernSimonsMaxwellDecayFactor[beta, k]. After the rotation to real time the dispersion is Sin[omega / 2] = Sin[qx / 2] up to a sign, in one direction only, which changes with the sign of k.";
+
 VillainChernSimonsPhase::usage = "VillainChernSimonsPhase[k, {L1, L2, L3}, {h1, h2, h3}][A] gives, modulo 1, the phase of the Chern-Simons weight at level k of the flat Villain field A = VillainField[a, n] on the periodic lattice: the sum of VillainChernSimons[k] / (2 Pi), plus 1/2 if k is odd and GuWenGrassmannSign[dims, {h1, h2, h3}][n] is -1 (h_rho is 1 for periodic and -1 for antiperiodic fermions in the direction rho). It does not change under VillainGaugeTransform and VillainLargeGaugeTransform, so for A = VillainFromLinks[theta, dims] with admissible theta it is a function of the link variables, and it does not change when (2 Pi / k) w is added to the angles, for a closed integer 1-cochain w. VillainChernSimonsPhase[k, dims][A] for even k needs no boundary conditions. The result is $Failed if the flux of A is not closed.";
 
 StaggeredMomentumCount::usage = "StaggeredMomentumCount[{L1, ..., Ld}] gives the number of momenta p on the periodic lattice with sides L1, ..., Ld whose components add up to Pi modulo 2 Pi: L1 ... Ld / lcm(L1, ..., Ld) if the lcm is even, and 0 if all sides are odd.";
@@ -2858,6 +2860,25 @@ ChernSimonsMaxwellInversePropagator[beta_, k_, q_List] /; Length[q] === 3 :=
 
 ChernSimonsMaxwellDecayFactor[beta_, k_] :=
   With[{m = Abs[k] / (2 Pi * beta)}, (2 - m) / (2 + m)];
+
+(* the chiral edge mode (checked in reference/csedge_reference.py): for
+   Sin[q1 / 2] = sign I Sin[qx / 2], the list of z1 and of the numerator and
+   the denominator of z3 *)
+cmEdgeCandidate[m_, qx_, sign_] :=
+  With[{t = ArcSinh[Sin[qx / 2]]},
+    With[{a = qx / 2 + sign * I * t},
+      {Exp[-2 * sign * t], 1 + sign * (m / 2) * Exp[-I * a], 1 - sign * (m / 2) * Exp[I * a]}
+    ]
+  ];
+
+ChernSimonsMaxwellEdgeMode[beta_, k_, qx_] :=
+  With[{m = k / (2 Pi * beta)},
+    With[{plus = cmEdgeCandidate[m, qx, 1], minus = cmEdgeCandidate[m, qx, -1]},
+      With[{chosen = If[Abs[N[plus[[2]]]] < Abs[N[plus[[3]]]], plus, minus]},
+        {chosen[[1]], chosen[[2]] / chosen[[3]]}
+      ]
+    ]
+  ];
 
 End[];
 

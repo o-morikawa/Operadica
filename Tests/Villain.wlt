@@ -4485,6 +4485,38 @@ VerificationTest[
   TestID -> "Villain-chern-simons-maxwell-bulk"
 ]
 
+(* the chiral edge mode of the Chern-Simons-Maxwell theory
+   (reference/csedge_reference.py): values, the decay into the bulk, a zero
+   of the inverse propagator, and the direction (z1 above or below 1), which
+   changes at q_c = -2.5253 for beta = 0.5, k = 2 and with the sign of k *)
+
+VerificationTest[
+  With[{mode = Function[qx, ChernSimonsMaxwellEdgeMode[0.5, 2, qx]]},
+    {
+      ChernSimonsMaxwellEdgeMode[1 / (2 Pi), 4, 0],
+      ChernSimonsMaxwellEdgeMode[1 / (2 Pi), 4, 0][[2]] === ChernSimonsMaxwellDecayFactor[1 / (2 Pi), 4],
+      Max[Abs[mode[-3.] - {5.8078028397085415, 0.7131345094198764 - 0.4376787135828446 I}]] < 10^-12,
+      Max[Abs[mode[-1.] - {0.39634574945226836, 0.4866835163752771 - 0.16638241465293768 I}]] < 10^-12,
+      Max[Abs[mode[0.3] - {1.346858565354799, 0.5341589445884078 + 0.008422965378195762 I}]] < 10^-12,
+      Max[Abs[mode[2.] - {4.615638945138753, 0.6034520648326751 - 0.16252858348412047 I}]] < 10^-12,
+      AllTrue[Range[-3., 3., 0.25], Function[qx, Abs[mode[qx][[2]]] < 1]],
+      Max[
+        Map[
+          Function[qx,
+            With[{z = mode[qx]},
+              Abs[ChernSimonsMaxwellInversePropagator[0.5, 2, {-I * Log[z[[1]]], qx, -I * Log[z[[2]]]}]]
+            ]
+          ],
+          Range[-3., 3., 0.25]
+        ]
+      ] < 10^-12,
+      {mode[-2.6][[1]] > 1, mode[-2.45][[1]] < 1, mode[0.3][[1]] > 1, ChernSimonsMaxwellEdgeMode[0.5, -2, 0.3][[1]] < 1}
+    }
+  ],
+  {{1, -1/3}, True, True, True, True, True, True, True, {True, True, True, True}},
+  TestID -> "Villain-chern-simons-maxwell-edge"
+]
+
 (* ---------------------------------------------------------------------- *)
 (* background fields of the 1-form symmetry                               *)
 (* ---------------------------------------------------------------------- *)

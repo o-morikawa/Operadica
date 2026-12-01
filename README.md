@@ -697,6 +697,16 @@ exactly `rho^Abs[r] / (2 m)` with `rho = (2 - m) / (2 + m)`
 (`ChernSimonsMaxwellDecayFactor`): the sign alternates for `m > 2`, and `rho`
 is 0 at `beta / k = 1 / (4 Pi)`.
 
+`ChernSimonsMaxwellEdgeMode[beta, k, qx]` is the chiral edge mode on the half
+space with vanishing field strength on the boundary plane (Section 4 of the
+paper): the pair `{z1, z3}` of the factors per lattice step along the
+boundary and into the bulk, with `Abs[z3] < 1`. It is the solution of the
+third column of the kernel continued to complex momenta, and it agrees with
+Eqs. (6.20)-(6.22) of the paper. Around `qx = 0` it is
+`z1 = Exp[2 Sign[k] ArcSinh[Sin[qx / 2]]]`: after the rotation to real time, a
+mode with a linear dispersion that moves in one direction only, given by the
+sign of `k`. At `qx = 0` the factor `z3` is the `rho` above.
+
 `ChernSimonsMaxwellWilsonLoop[beta, k, s, dims]` is the expectation value of
 the Wilson loop along the boundary of `s`. For two linked loops, the ratio of
 the value for both to the product of the two values has a phase, and this
@@ -1398,6 +1408,7 @@ python3 reference/xuchen_reference.py       # first comparison with Xu-Chen: the
 python3 reference/chentata_reference.py     # the Grassmann integral of Chen-Tata against GuWenGrassmannSign
 python3 reference/csmaxwell_reference.py    # the Chern-Simons-Maxwell theory on the three-torus: the degeneracy Abs[k]
 python3 reference/csbulk_reference.py       # the bulk in momentum space: the partition function in closed form, the decay factor
+python3 reference/csedge_reference.py       # the chiral edge mode on the half space
 python3 reference/cswilson_reference.py     # Wilson loops in that theory: the phase of the linking number
 python3 reference/csspin_reference.py       # one Wilson loop: the spin 1 / (2 k) and the framing
 python3 reference/cscup_reference.py        # the same with the cup product displaced along another diagonal
