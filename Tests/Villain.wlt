@@ -4263,6 +4263,110 @@ VerificationTest[
   TestID -> "Villain-chern-simons-maxwell-wilson"
 ]
 
+(* linking numbers with a displaced copy (reference/csspin_reference.py):
+   the two loops of the test above, and a figure eight in the plane with one
+   strand lifted over the length 2 w around the crossing *)
+
+VerificationTest[
+  {
+    With[{dims = {20, 20, 20}},
+      With[{
+          first = RectangleSurface[{1, 8}, {2, 8}, dims],
+          linked = PeriodicCochain[2, dims,
+            Association[Flatten[Table[{{i, 4, Mod[j, 20]}, {1, 3}} -> 1, {i, 4, 13}, {j, -4, 3}]]]],
+          beside = PeriodicCochain[2, dims,
+            Association[Flatten[Table[{{i, 4, Mod[j, 20]}, {1, 3}} -> 1, {i, 12, 17}, {j, -4, 3}]]]]
+        },
+        {
+          Map[Function[sg, DisplacedLinkingNumber[first, linked, sg, dims]], Tuples[{1, -1}, 3]],
+          DisplacedLinkingNumber[linked, first, dims],
+          DisplacedLinkingNumber[first, beside, dims],
+          DisplacedLinkingNumber[first, first, dims],
+          DisplacedLinkingNumber[first, PeriodicCochain[1, dims, <|{{0, 0, 0}, {1}} -> 1|>], dims]
+        }
+      ]
+    ],
+    With[{dims = {24, 24, 24}},
+      With[{
+          curl = Function[w,
+            PeriodicCochain[2, dims,
+              Association[
+                Flatten[{
+                  Table[{{i, j, 0}, {1, 2}} -> 1, {i, 3, 8}, {j, 3, 8}],
+                  Table[{{i, j, 0}, {1, 2}} -> -1, {i, 9, 14}, {j, 9, 14}],
+                  Table[{{i, 9, z}, {1, 3}} -> 1, {i, 9 - w, 8 + w}, {z, 0, 2}]
+                }]
+              ]
+            ]
+          ]
+        },
+        {
+          Map[Function[sg, DisplacedLinkingNumber[curl[3], curl[3], sg, dims]], Tuples[{1, -1}, 3]],
+          Map[Function[sg, DisplacedLinkingNumber[curl[6], curl[6], sg, dims]], Tuples[{1, -1}, 3]]
+        }
+      ]
+    ]
+  },
+  {
+    {{-1, -1, -1, -1, -1, -1, -1, -1}, -1, 0, 0, $Failed},
+    {{-1, -1, -1, -1, -1, -1, -1, -1}, {0, 0, -1, -1, -1, -1, 0, 0}}
+  },
+  TestID -> "Villain-displaced-linking-number"
+]
+
+(* the phase of one Wilson loop (reference/csspin_reference.py), 28^3 at
+   beta / k = 0.1: -(Pi / k) times the self-linking number when it does not
+   depend on the displacement; for the curve with the numbers 0, 0, -1, -1
+   and its mirror image with 1, 1, 0, 0 the phases times k / Pi differ by 1 *)
+
+VerificationTest[
+  With[{dims = {28, 28, 28}},
+    With[{
+        curl = Function[w,
+          PeriodicCochain[2, dims,
+            Association[
+              Flatten[{
+                Table[{{i, j, 0}, {1, 2}} -> 1, {i, 3, 10}, {j, 3, 10}],
+                Table[{{i, j, 0}, {1, 2}} -> -1, {i, 11, 18}, {j, 11, 18}],
+                Table[{{i, 11, z}, {1, 3}} -> 1, {i, 11 - w, 10 + w}, {z, 0, 3}]
+              }]
+            ]
+          ]
+        ],
+        reflected = Function[w,
+          PeriodicCochain[2, dims,
+            Association[
+              Flatten[{
+                Table[{{27 - i, j, 0}, {1, 2}} -> -1, {i, 3, 10}, {j, 3, 10}],
+                Table[{{27 - i, j, 0}, {1, 2}} -> 1, {i, 11, 18}, {j, 11, 18}],
+                Table[{{27 - i, 11, z}, {1, 3}} -> -1, {i, 11 - w, 10 + w}, {z, 0, 3}]
+              }]
+            ]
+          ]
+        ]
+      },
+      With[{
+          four = Log[ChernSimonsMaxwellWilsonLoop[0.2, 2, curl[4], dims]],
+          eight = Log[ChernSimonsMaxwellWilsonLoop[0.2, 2, curl[8], dims]],
+          other = Log[ChernSimonsMaxwellWilsonLoop[0.2, 2, reflected[8], dims]]
+        },
+        {
+          DisplacedLinkingNumber[curl[4], curl[4], dims],
+          Abs[four - (-38.44396596866079 + 1.5708247851290866 I)] < 10^-6,
+          Abs[Im[four] * 2 / Pi + DisplacedLinkingNumber[curl[4], curl[4], dims]] < 10^-4,
+          Map[Function[sg, DisplacedLinkingNumber[curl[8], curl[8], sg, dims]], Tuples[{1, -1}, 3]],
+          Map[Function[sg, DisplacedLinkingNumber[reflected[8], reflected[8], sg, dims]], Tuples[{1, -1}, 3]],
+          Abs[eight - (-38.8009970918194 + 0.5781141475488848 I)] < 10^-6,
+          Abs[other - (-38.801030999163764 - 0.9924280257929816 I)] < 10^-6,
+          Abs[(Im[eight] - Im[other]) * 2 / Pi - 1] < 2 * 10^-4
+        }
+      ]
+    ]
+  ],
+  {-1, True, True, {0, 0, -1, -1, -1, -1, 0, 0}, {1, 1, 0, 0, 0, 0, 1, 1}, True, True, True},
+  TestID -> "Villain-chern-simons-maxwell-spin"
+]
+
 (* ---------------------------------------------------------------------- *)
 (* background fields of the 1-form symmetry                               *)
 (* ---------------------------------------------------------------------- *)

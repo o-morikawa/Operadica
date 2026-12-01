@@ -697,6 +697,20 @@ loops have to be far from each other. For `beta / k = 0.25` the two values are
 Chern-Simons term alone vanishes for the momenta with `q1 + q2 + q3 = Pi`,
 and only the Maxwell term gives these modes a gap.
 
+`DisplacedLinkingNumber[s, t, sigma, dims]` is the linking number of the
+boundary of `s`, displaced by `sigma / 2`, with the boundary of `t`; for
+`sigma = {1, 1, 1}` it is the sum of the cup product of the boundary with `t`.
+The phase of one Wilson loop is `-(Pi / k)` times its self-linking number, the
+spin `1 / (2 k)` of the line: on a 28^3 lattice at `beta / k = 0.1` the ratio is
+1.00002 for a curve whose self-linking number is -1 for all eight displacements
+and whose parts are 4 lattice units long or longer. When the number depends on
+the displacement, the phase is a mean of the eight numbers, and the weights
+depend on `beta / k`. For a curve with the numbers 0, 0, -1, -1 the phase times
+`k / Pi` is 0.17 at `beta / k = 0.03` and 0.42 at `beta / k = 0.16`; it would be
+0 for the displacement of the cup product alone and 0.5 for the writhe. This is
+the interpolation between the two framings of Section 7.1 of arXiv:2410.11034.
+The weights are read from the numbers and are not derived.
+
 `ChenTataGrassmannSign[dims][n]` is the Grassmann integral of Chen and Tata
 (Eqs. (51), (52) of arXiv:2106.05274, three dimensions), coded from their
 formula. With the weight 1 for theta-bar theta it equals
@@ -1361,6 +1375,7 @@ python3 reference/xuchen_reference.py       # first comparison with Xu-Chen: the
 python3 reference/chentata_reference.py     # the Grassmann integral of Chen-Tata against GuWenGrassmannSign
 python3 reference/csmaxwell_reference.py    # the Chern-Simons-Maxwell theory on the three-torus: the degeneracy Abs[k]
 python3 reference/cswilson_reference.py     # Wilson loops in that theory: the phase of the linking number
+python3 reference/csspin_reference.py       # one Wilson loop: the spin 1 / (2 k) and the framing
 ```
 
 ## Layout

@@ -369,6 +369,8 @@ ChenFermionSign::usage = "ChenFermionSign[{L1, L2, L3}][n] gives the fermion pat
 
 ChernSimonsMaxwellWilsonLoop::usage = "ChernSimonsMaxwellWilsonLoop[beta, k, s, {L1, L2, L3}] gives the expectation value of Exp[I <s, F>] for an integer 2-cochain s, the Wilson loop along the boundary of s, in the lattice Chern-Simons-Maxwell theory of ChernSimonsMaxwellLogPartitionFunction at the level k != 0: Exp[-(1/2) J^T M^+ J] with J = d^T s, M = beta d^T d - (I k / (4 Pi)) C and M^+ its inverse on the complement of the closed 1-cochains, computed in momentum space with machine numbers. For two loops the ratio of the value for s1 + s2 to the product of the values for s1 and s2 is Exp[-J1^T M^+ J2]. For loops far from each other it is the phase Exp[2 Pi I Lk / k] of their linking number Lk. The corrections depend on beta / k and on the distance, and they are not small in general: for beta / k = 0.25 and the distance 4 the phase is 0.81 (2 Pi / k), and the corrections are smallest near beta / k = 0.1.";
 
+DisplacedLinkingNumber::usage = "DisplacedLinkingNumber[s, t, {L1, L2, L3}] gives the linking number of the boundary of the integer 2-cochain s, displaced by (1/2, 1/2, 1/2), with the boundary of the integer 2-cochain t on the periodic lattice: the number of times the displaced curve passes through the surface t, with signs. It is the sum of Cup[J, t] for the 1-cochain J of the boundary of s. DisplacedLinkingNumber[s, t, sigma, {L1, L2, L3}] displaces by sigma / 2 for a list sigma of three signs 1 or -1; for {-1, -1, -1} it is the sum of Cup[t, J]. DisplacedLinkingNumber[s, s, sigma, dims] is the self-linking number of the curve with the framing sigma. In the theory of ChernSimonsMaxwellWilsonLoop the phase of two loops far from each other is -(2 Pi / k) times this number. The phase of one loop is -(Pi / k) times its self-linking number, the spin 1 / (2 k) of the line, when that number is the same for all sigma and all parts of the curve are several lattice units long; otherwise it is a mean of the eight numbers with weights that depend on beta / k.";
+
 VillainChernSimonsPhase::usage = "VillainChernSimonsPhase[k, {L1, L2, L3}, {h1, h2, h3}][A] gives, modulo 1, the phase of the Chern-Simons weight at level k of the flat Villain field A = VillainField[a, n] on the periodic lattice: the sum of VillainChernSimons[k] / (2 Pi), plus 1/2 if k is odd and GuWenGrassmannSign[dims, {h1, h2, h3}][n] is -1 (h_rho is 1 for periodic and -1 for antiperiodic fermions in the direction rho). It does not change under VillainGaugeTransform and VillainLargeGaugeTransform, so for A = VillainFromLinks[theta, dims] with admissible theta it is a function of the link variables, and it does not change when (2 Pi / k) w is added to the angles, for a closed integer 1-cochain w. VillainChernSimonsPhase[k, dims][A] for even k needs no boundary conditions. The result is $Failed if the flux of A is not closed.";
 
 StaggeredMomentumCount::usage = "StaggeredMomentumCount[{L1, ..., Ld}] gives the number of momenta p on the periodic lattice with sides L1, ..., Ld whose components add up to Pi modulo 2 Pi: L1 ... Ld / lcm(L1, ..., Ld) if the lcm is even, and 0 if all sides are odd.";
@@ -2775,6 +2777,54 @@ ChernSimonsMaxwellWilsonLoop[beta_, k_Integer, s_, dims : {__Integer?Positive}] 
       If[!AssociationQ[sdata],
         $Failed,
         vpExp[-(1 / 2) * cmQuadratic[N[beta], N[k / (4 Pi)], sdata, dims]]
+      ]
+    ]
+  ];
+
+(* linking numbers with a displaced copy (checked in
+   reference/csspin_reference.py).  The boundary of the surface with the
+   arrays data, the 1-cochain J = d^T s, as the list of its three arrays *)
+cmBoundary[data_Association] :=
+  With[{
+      a = Lookup[data, Key[{1, 2}]],
+      b = Lookup[data, Key[{1, 3}]],
+      c = Lookup[data, Key[{2, 3}]],
+      back = Function[{arr, mu}, RotateRight[arr, UnitVector[3, mu]]]
+    },
+    {
+      a - back[a, 2] + b - back[b, 3],
+      c - back[c, 3] + back[a, 1] - a,
+      back[b, 1] - b + back[c, 2] - c
+    }
+  ];
+
+DisplacedLinkingNumber[s_, t_, dims : {__Integer?Positive}] := DisplacedLinkingNumber[s, t, {1, 1, 1}, dims];
+
+(* the link (x, mu) displaced by sigma / 2 passes through the plaquette at
+   x + (sigma - 1) / 2 + e_mu in the two other directions *)
+DisplacedLinkingNumber[s_, t_, sigma : {(1 | -1) ..}, dims : {__Integer?Positive}] /;
+    Length[dims] === 3 && Length[sigma] === 3 :=
+  If[vfDegree[s, dims, 1] =!= 2 || vfDegree[t, dims, 1] =!= 2,
+    $Failed,
+    With[{sdata = vfArrays[s, dims], tdata = vfArrays[t, dims]},
+      If[!AssociationQ[sdata] || !AssociationQ[tdata],
+        $Failed,
+        With[{current = cmBoundary[sdata]},
+          Total[
+            Map[
+              Function[mu,
+                Part[{1, -1, 1}, mu] * Total[
+                  Part[current, mu] * RotateLeft[
+                    Lookup[tdata, Key[Complement[{1, 2, 3}, {mu}]]],
+                    (sigma - 1) / 2 + UnitVector[3, mu]
+                  ],
+                  Infinity
+                ]
+              ],
+              {1, 2, 3}
+            ]
+          ]
+        ]
       ]
     ]
   ];
