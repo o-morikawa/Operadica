@@ -1466,6 +1466,15 @@ python3 reference/csspin_reference.py       # one Wilson loop: the spin 1 / (2 k
 python3 reference/cscup_reference.py        # the same with the cup product displaced along another diagonal
 ```
 
+Comparisons with formulas in papers are recorded in Section 4 of
+[docs/DESIGN.ja.md](docs/DESIGN.ja.md) with two labels: the strength of the
+check, and how independent it is of the paper (A: from another principle, such
+as gauge invariance or a quantity on the category side; B: the formula of the
+paper is implemented and its numbers are reproduced; C: read from numerical
+values). Places where a paper and the computation here do not agree, or where
+a paper does not agree with itself, are recorded in
+[docs/DISCREPANCIES.md](docs/DISCREPANCIES.md).
+
 ## Layout
 
 ```
@@ -1486,15 +1495,19 @@ Kernel/Lattice.wl         lattice gauge theory layer
 Kernel/Gauge.wl
 Kernel/Simplicial.wl
 Kernel/Villain.wl
+Kernel/NonAbelian.wl
 Kernel/EInfinity.wl       bridge
 Kernel/Bridge.wl
 Tests/*.wlt               one VerificationTest file per layer file
 Scripts/RunTests.wls      test runner
-Scripts/RunExamples.wls   evaluates the input cells of Examples/*.nb in a plain kernel
+Scripts/RunExamples.wls   evaluates the input cells of Examples/*.nb and Templates/*.nb in a plain kernel
 Scripts/Benchmark.wls     timings of the evaluation on arrays
+Scripts/ExtractTemplates.wls   writes the .wl copies of Templates/*.nb
 Examples/*.nb             notebooks: start with Operadica-Tour.nb
+Templates/*.nb            notebooks to start from, with .wl copies
 reference/*.py            Python references for the conventions
 docs/DESIGN.ja.md         design and roadmap
+docs/DISCREPANCIES.md     differences between papers and the computations here
 ```
 
 ## How this is developed
