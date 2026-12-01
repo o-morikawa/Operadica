@@ -4085,6 +4085,43 @@ VerificationTest[
   TestID -> "Villain-xu-chen-action"
 ]
 
+(* the partition function of the Chern-Simons-Maxwell theory on the
+   three-torus, Section 5 of arXiv:2410.11034
+   (reference/csmaxwell_reference.py): its logarithm on four lattices, and the
+   ground state degeneracy Abs[k] read from Z(L)^(L + 1) / Z(L + 1)^L *)
+
+VerificationTest[
+  {
+    MapThread[
+      Function[{args, value}, Abs[Apply[ChernSimonsMaxwellLogPartitionFunction, args] / value - 1] < 10^-9],
+      {
+        {{1., 2, {2, 2, 2}}, {0.5, 2, {2, 3, 4}}, {1., 2, {4, 4, 4}}, {1., 4, {4, 4, 4}}, {1, 2, {3, 3, 12}}},
+        {-19.325075067643052, -46.64568421005457, -170.23248303273454, -171.12031261087012, -287.0711197128636}
+      }
+    ],
+    MapThread[
+      Function[{args, value}, Abs[Apply[ChernSimonsMaxwellDegeneracy, args] / value - 1] < 10^-7],
+      {
+        {{1., 2, {3, 3}, 8}, {1., 2, {3, 3}, 32}, {1., 4, {3, 3}, 16}, {1., 6, {3, 3}, 16}, {0.3, 2, {3, 3}, 16}},
+        {2.594449937390398, 2.0006763398587104, 4.000912157645582, 6.000004070015634, 2.0000001454321907}
+      }
+    ],
+    Abs[ChernSimonsMaxwellDegeneracy[1., 4, {3, 3}, 32] - 4] < 10^-6,
+    Abs[ChernSimonsMaxwellDegeneracy[1., 6, {3, 3}, 32] - 6] < 10^-6,
+    Abs[ChernSimonsMaxwellDegeneracy[1., 2, {4, 4}, 32] - 2] < 10^-3,
+    Head[ChernSimonsMaxwellLogPartitionFunction[1., 3, {2, 2, 2}]]
+  },
+  {
+    {True, True, True, True, True},
+    {True, True, True, True, True},
+    True,
+    True,
+    True,
+    ChernSimonsMaxwellLogPartitionFunction
+  },
+  TestID -> "Villain-chern-simons-maxwell"
+]
+
 (* ---------------------------------------------------------------------- *)
 (* background fields of the 1-form symmetry                               *)
 (* ---------------------------------------------------------------------- *)

@@ -1,6 +1,6 @@
 # Operadica 設計文書
 
-最終更新: 2026-12-01(v0.42.1)
+最終更新: 2026-12-01(v0.43.0)
 
 ## 1. 目的
 
@@ -1276,8 +1276,23 @@ N の Chern 数(2 を法として)を flux に持つ `THooftFluxCochain` を n�
   変換 `A → A + 2πn、s → s + dn`(同論文の n は、ここでの `VillainLargeGaugeTransform` の m)での変化は、s が閉じていなくても、cochain として
   `−(k/2) δ(n∪A) − kπ(n∪s + s∪n + dn∪n)` である。これは (2.9) の式で、`ChernSimonsLargeGaugeAnomaly` の q(m, n) から ∪₁ の項を除いたものに等しい。
 
-まだ照合していないもの:T³ の分配関数と基底状態の縮退 |k|(arXiv:2410.11034 の 5 節。Chern–Simons 項を Gauss 積分の核に入れる拡張が要る)、framing anomaly の 2π/24、
-奇数 level の Majorana の符号(出典の arXiv:1902.06756 が未入手)、cup 積の規約を回す構成(同 7.2 節)。
+- **T³ の分配関数と基底状態の縮退**(arXiv:2410.11034 の 5 節。v0.43.0。`ChernSimonsMaxwellLogPartitionFunction`、`ChernSimonsMaxwellDegeneracy`。
+  `reference/csmaxwell_reference.py` で確認):偶数 level k ≠ 0、`β = 1/e²`、測度 `da/2π` の Chern–Simons–Maxwell 理論((2.11))を 3 次元のトーラスで計算する。
+  - flux の類は 0 だけが残る:平坦な a(holonomy θ)と類 z の n について、Chern–Simons 項は `−k Σ θ_ρ z` の形で、holonomy の積分が z = 0 以外を消す。
+  - Gauss 積分:上の「分配関数」の項と同じ格子の行列式を使うと、`Z = √det′(d₀ᵀd₀) / √det′(2πM)`、`M = β dᵀd − (ik/4π) C`(C は `Σ a∪da` の対称な形)で、
+    同論文の (5.10) になる。運動量空間では M(q) は 3×3 で、ゲージ変換の方向が零固有値、残りの 2 つの積は主小行列式の和。
+    `log Z = −(1/2) Σ_(q≠0) log f(q)`、`f(q) = det′(2πM(q))/λ(q)`(λ は Laplacian の固有値)。`q → 0` で `f → k²` で、これが (5.15) の `Z = |k| e^(−Σ h(q))` の |k| にあたる。
+  - **縮退を数値で読む**:`Z(L) = g e^(−E₀L)(1 + …)` なら `Z(L)^(L+1)/Z(L+1)^L → g`。空間 3×3、β = 1 で、
+    k = 2:L = 8、16、32 で 2.594、2.0647、2.00068。k = 4:4.101、4.00091、4.00000005。k = 6:6.0093、6.000004、6.0000000。
+    補正は `e^(−mL)`(m は k/(2πβ) の程度)で、β = 0.3、k = 2 では L = 16 で 2.0000001、β = 3 では L = 32 でまだ 2.31。空間が 4×4、3×5 でも同じ値に近づく。
+  - 確かめたこと:(a) 平坦な場と flux の類の Chern–Simons 項(厳密)、(b) 運動量空間の det′ の積が、位置空間の行列式
+    `det(M + KKᵀ)/det(KᵀK)`(K は閉じた 1-cochain の基底)と一致すること(2×2×2、2×2×3、3×3×3。複素有理数で厳密に計算したものと 10⁻¹⁴)、
+    (c) k = 0(すべての flux の類が寄与する)で、同じ計算が modified Villain の分配関数を再現すること(10⁻¹⁶)、(d) `f(q) → k²`。
+  - 成り立つ範囲:偶数 level だけ(奇数 level は Majorana の符号が要る)。k ≠ 0 での規格化は「Gauss 積分の核と flux の類の和だけが k = 0 から変わる」という導出によるもので、
+    コンパクトな積分の独立な数え上げはしていない(縮退が整数 |k| になることが、規格化の確認になっている)。Z が正の実数であることは、計算した場合について数値で見ただけである。
+    同論文の `K_E(q)` への因子分解((5.13))、エッジのスペクトルとは照合していない。
+
+まだ照合していないもの:framing anomaly の 2π/24、奇数 level の Majorana の符号(出典の arXiv:1902.06756 が未入手)、cup 積の規約を回す構成(同 7.2 節)。
 
 **Chen–Tata の Grassmann 積分との照合**(`ChenTataGrassmannSign`。`reference/chentata_reference.py` で確認)
 
@@ -1680,7 +1695,7 @@ c(a, b) とする。これは平面の向きの選び方で、逆に取ると `c
   Pin⁺(r) → O(r)、SU(2) → SO(3)、SU(N) → PSU(N)。行列の計算だけで済み、出てくるのは Z_N の 2-cochain なので、6 節と 3.9 節の層につながる)、
   (3) SU(N) の π₃(立方体ごとの U(1) と超立方体ごとの整数。鞍点に WZW 型の数値積分が要る)。
   先に、U(1) の側で Xu–Chen の格子 Chern–Simons–Maxwell 理論(arXiv:2410.11034、arXiv:2601.04318)の式との照合を、テストとして実行する
-  (その 1:Reidemeister torsion と Gauss–Milgram の和、Chen–Tata(arXiv:2106.05274)の Grassmann 積分との一致は、3.9 節の最後にある)
+  (Reidemeister torsion、Gauss–Milgram の和、作用とゲージ変換、T³ の分配関数と基底状態の縮退 |k|、Chen–Tata(arXiv:2106.05274)の Grassmann 積分との一致は、3.9 節の最後にある)
 - 非可逆な対称性:fusion 圏の F・R 記号を厳密に扱う層
 
 operad の側の候補:
@@ -1797,6 +1812,8 @@ operad の側の候補:
   単独の層のロードと、17 層すべてのロードも確認済み。`ChenTataGrassmannSign` を含む。
 - v0.42.1:`wolframscript -file Scripts/RunTests.wls` で 399/399 が通過(2026-12-01、Wolfram Language 15.0.1、利用者の環境)。
   単独の層のロードと、17 層すべてのロードも確認済み。テスト `Villain-xu-chen-action` を含む(関数の追加はない)。
+- v0.43.0:`wolframscript -file Scripts/RunTests.wls` で 400/400 が通過(2026-12-01、Wolfram Language 15.0.1、利用者の環境)。
+  単独の層のロードと、17 層すべてのロードも確認済み。`ChernSimonsMaxwellLogPartitionFunction`、`ChernSimonsMaxwellDegeneracy` を含む。
 
 ### Python 参照実装(整数・有理数の厳密計算)
 
@@ -1911,5 +1928,7 @@ operad の側の候補:
   (2⁴ と 2×2×2×3)、θ = 0 と n₀ = 0 の極限、θ → θ + 2π の関係、4⁴ の値。実行に 30 秒ほどかかる
 - `xuchen_reference.py`:`det′(d_kᵀ d_k) = (Vτ)^binom(d−1, k)` と、その交代積(arXiv:2410.11034 の (5.12) の Reidemeister torsion)が 1 であること(1〜4 次元の 10 通りの格子。厳密)、
   U(1) の level 1〜12 の Gauss–Milgram の和、同論文の (2.6) の Chern–Simons 項の 1-form のゲージ変換での変化((2.8)、(2.9))
+- `csmaxwell_reference.py`:3 次元トーラスの Chern–Simons–Maxwell 理論(arXiv:2410.11034 の 5 節)。flux の類、運動量空間と位置空間の行列式の一致、
+  level 0 で modified Villain の分配関数になること、`f(q) → k²`、縮退 |k|(k = 2、4、6)。実行に 20 秒ほどかかる
 - `chentata_reference.py`:arXiv:2106.05274 の (51)、(52) を式どおりに実装した Grassmann 積分が、測度の 2 つの規約のそれぞれで
   `GuWenGrassmannSign`(周期的、または境界条件 (−1)^L)に等しいこと、同論文の (48)〜(50)

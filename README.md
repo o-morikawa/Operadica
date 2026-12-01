@@ -669,8 +669,20 @@ theory of Xu and Chen (arXiv:2410.11034, arXiv:2601.04318) are turned into
 tests. `TorusReidemeisterTorsion[{2, 2, 3}]` is 1 (their Eq. (5.12)), from
 `CoboundaryPseudoDeterminant[k, dims]`, which is `(V tau)^Binomial[d - 1, k]`.
 `GaussMilgramSum[ChernSimonsAnyons[k]]` is `Sqrt[k] Exp[2 Pi I / 8]` at even
-levels and 0 at odd levels. The partition function on the three-torus with the
-Chern-Simons term and the framing anomaly are not compared yet.
+levels and 0 at odd levels.
+
+`ChernSimonsMaxwellLogPartitionFunction[beta, k, {L1, L2, L3}]` is the
+logarithm of the partition function of their theory on the three-torus (even
+level, `beta = 1 / e^2`), from their Eq. (5.10) in momentum space, and the
+ground state degeneracy can be read from it:
+
+```wolfram
+Table[ChernSimonsMaxwellDegeneracy[1., k, {3, 3}, 32], {k, {2, 4, 6}}]     (* {2.00068, 4., 6.} *)
+```
+
+This is `Z(L)^(L + 1) / Z(L + 1)^L`, which tends to `Abs[k]` with corrections
+that decay with the length `L`. Odd levels and the framing anomaly are not
+compared yet.
 
 `ChenTataGrassmannSign[dims][n]` is the Grassmann integral of Chen and Tata
 (Eqs. (51), (52) of arXiv:2106.05274, three dimensions), coded from their
@@ -1331,6 +1343,7 @@ python3 reference/theta_reference.py        # the theta term on the four-dimensi
 python3 reference/dyon_reference.py         # 't Hooft operators with the theta term: the Witten effect
 python3 reference/xuchen_reference.py       # first comparison with Xu-Chen: the Reidemeister torsion, the Gauss-Milgram sum
 python3 reference/chentata_reference.py     # the Grassmann integral of Chen-Tata against GuWenGrassmannSign
+python3 reference/csmaxwell_reference.py    # the Chern-Simons-Maxwell theory on the three-torus: the degeneracy Abs[k]
 ```
 
 ## Layout
