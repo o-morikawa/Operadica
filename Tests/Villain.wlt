@@ -4786,6 +4786,107 @@ VerificationTest[
   TestID -> "Villain-sun-center-flux"
 ]
 
+(* the lift O(r) -> Pin+(r) and the two Stiefel-Whitney cochains
+   (reference/pinflux_reference.py): values of the lift; r = 3 against
+   SO3CenterFlux; sums of real line bundles on 4 x 4 after a gauge
+   transformation (the sum of the two Moebius bundles has one plaquette with
+   z = 1, twice the same bundle has none); $Failed when s is not closed *)
+
+VerificationTest[
+  With[{
+      pts = Tuples[{Range[0, 3], Range[0, 3]}],
+      plane = Function[{r, i, t},
+        ReplacePart[IdentityMatrix[r], {{i, i} -> Cos[t], {i, i + 1} -> -Sin[t], {i + 1, i} -> Sin[t], {i + 1, i + 1} -> Cos[t]}]
+      ]
+    },
+    With[{
+        gauge = Function[{x, r},
+          Apply[Dot, Table[plane[r, i, 0.4 + 0.3 * x[[1]] - 0.2 * x[[2]] + 0.5 * (i - 1)], {i, 1, r - 1}]]
+        ],
+        bundle = Function[twists,
+          Association[
+            Flatten[
+              Map[
+                Function[x,
+                  Map[
+                    Function[mu,
+                      {x, mu} -> DiagonalMatrix[
+                        Map[Function[tw, If[tw == mu && x[[mu]] == 3, -1., 1.]], twists]
+                      ]
+                    ],
+                    {1, 2}
+                  ]
+                ],
+                pts
+              ]
+            ]
+          ]
+        ],
+        values = Function[{c, dirs}, Table[CochainValue[c, {i, j}, dirs], {i, 0, 3}, {j, 0, 3}]],
+        rot = Association[
+          Flatten[
+            Map[
+              Function[x,
+                Map[
+                  Function[mu,
+                    {x, mu} -> RotationMatrix[
+                      2.5 * Sin[1.3 * x[[1]] + 2.1 * x[[2]] + 0.7 * mu],
+                      {Cos[x[[1]] + mu], Sin[2 * x[[2]] + mu], 0.5}
+                    ]
+                  ],
+                  {1, 2}
+                ]
+              ],
+              pts
+            ]
+          ]
+        ]
+      },
+      With[{
+          links = Function[twists,
+            Association[
+              KeyValueMap[
+                Function[{key, w},
+                  key -> gauge[key[[1]], Length[twists]] . w .
+                    Transpose[gauge[Mod[key[[1]] + UnitVector[2, key[[2]]], {4, 4}], Length[twists]]]
+                ],
+                bundle[twists]
+              ]
+            ]
+          ]
+        },
+        With[{moved = Function[twists, StiefelWhitneyFlux[links[twists], {4, 4}]]},
+        {
+          Max[Abs[Flatten[PinLift[RotationMatrix[0.7]] - {{Exp[-0.35 I], 0}, {0, Exp[0.35 I]}}]]] < 10^-12,
+          Max[Abs[Flatten[PinLift[{{-1, 0}, {0, 1}}] - {{0, 1}, {1, 0}}]]] < 10^-12,
+          Max[Abs[Flatten[PinLift[rot[{{1, 2}, 1}]] - SO3SpinLift[rot[{{1, 2}, 1}]]]]] < 10^-10,
+          values[StiefelWhitneyFlux[rot, {4, 4}][[2]], {1, 2}] === values[SO3CenterFlux[rot, {4, 4}], {1, 2}],
+          {values[moved[{1, 2}][[2]], {1, 2}], values[moved[{1, 2}][[1]], {1}], values[moved[{1, 2}][[1]], {2}]},
+          Total[Flatten[values[moved[{1, 1}][[2]], {1, 2}]]],
+          values[moved[{1, 2, 0}][[2]], {1, 2}],
+          StiefelWhitneyFlux[
+            Association[links[{1, 2}], {{1, 1}, 1} -> links[{1, 2}][{{1, 1}, 1}] . {{-1., 0.}, {0., 1.}}],
+            {4, 4}
+          ]
+        }
+        ]
+      ]
+    ]
+  ],
+  {
+    True, True, True, True,
+    {
+      {{0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 1}},
+      {{0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}, {1, 1, 1, 1}},
+      {{0, 0, 0, 1}, {0, 0, 0, 1}, {0, 0, 0, 1}, {0, 0, 0, 1}}
+    },
+    0,
+    {{0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 1}},
+    $Failed
+  },
+  TestID -> "Villain-stiefel-whitney-flux"
+]
+
 (* ---------------------------------------------------------------------- *)
 (* background fields of the 1-form symmetry                               *)
 (* ---------------------------------------------------------------------- *)

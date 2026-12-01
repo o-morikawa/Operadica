@@ -1,6 +1,6 @@
 # Operadica 設計文書
 
-最終更新: 2026-12-01(v0.53.0)
+最終更新: 2026-12-01(v0.54.0)
 
 ## 1. 目的
 
@@ -1312,7 +1312,8 @@ N の Chern 数(2 を法として)を flux に持つ `THooftFluxCochain` を n�
     β/k = 0.1 では補正そのものが小さく(−7.8×10⁻⁴ と −2×10⁻⁶)、比は ρ³ の 1.9 倍。
     同論文の 7.1 節が挙げる長さ ke²/2π は、ここでの m にあたる。軸に沿った厳密な値は、|m| が大きいとき |m|/4 で、係数が違う(向きの違いかもしれない。確かめていない)。
   - 同論文の (3.7) は、PDF から取り出した文字列では `cos(q_x + q_y + ω)` となっているが、(3.5) と本文は `q_x + q_y − ω` であり、ここでの計算(Euclid で q₁+q₂+q₃)は後者に合う。
-    誤植の可能性があるので記録しておく(PDF の図版そのものは見直していない)。
+    誤植と考えられる(2026-12-01 に PDF の本文で確認済み:(3.7) の直後の文は `(1 + cos(q_x + q_y − ω))/2` と書いており、定義 `q_μ = (−ω, q_x, q_y)` に合うのは −ω の方である。
+    +ω のままだと空間反転した分散になり、カイラリティの読み方に関わる)。
   - まだないもの:Lorentz 符号と、時間と空間の格子間隔が違う場合(c ≠ 1)の分散関係、重力アノマリー(同 6 節)。エッジのモードは次の項。
 
 - **境界とカイラルなエッジのモード**(v0.49.0。`ChernSimonsMaxwellEdgeMode`。`reference/csedge_reference.py` で確認。同論文の 4 節と (6.20)〜(6.22)):
@@ -1458,7 +1459,19 @@ winding による定義(同論文 VI B 1 節)との一致。
   N = 3 で確かめたこと:ゲージ変換で z は coboundary だけ変わる(mod 3)。方向 T = diag(1, 1, −2)/3(`e^{2πiT}` が中心の元 `e^{2πi/3}`)の一様な flux c で Σz = −c mod 3
   (符号は、4 つの角の和 = plaquette の角 + 2πn と置いた Villain の整数 n の符号で、z = n mod N)。4³ の乱数の link では Z₃ monopole が 43 個あり、charge の和は 0 mod 3。
   成り立つ条件:link と plaquette の trace が、扇形の境目(と 0)から離れていること。N ≥ 3 では、この持ち上げは 1 つの選び方であり、対数の主値による持ち上げとは違う。
-- まだないもの:O(r) → Pin⁺(r)(一般の r と向きづけ不可能な場合。Clifford 代数が要る。バンド理論の w₂ の例)、Whitney の和の式、W₃ = δz/2、
+- **O(r) → Pin⁺(r):一般の r と、向きづけ不可能な場合**(v0.54.0。`PinLift`、`StiefelWhitneyFlux`。`reference/pinflux_reference.py` で確認。同論文の (6)〜(15)):
+  - gamma 行列は `γ_{2a−1} = Z…Z X 1…1`、`γ_{2a} = Z…Z Y 1…1`、r が奇数なら `γ_r = Z…Z`(大きさ 2^⌊r/2⌋)。
+  - 持ち上げ:w ∈ O(r) に対し `s = (1 − det w)/2`、`q = w R₁^s`(R₁ は第 1 座標の鏡映)、`u(w) = u(q) γ₁^s`。
+    u(q) は同論文では q の対数(角は (−π, π))の指数関数だが、ここでは対数を使わずに `S = Σ_I γ′_I γ_I⁻¹`(I は {1, …, r} の部分集合、`γ′_i = Σ_j γ_j q_ji`)を規格化して作る。
+    S は γ と γ′ を絡める行列なので q の上の Spin(r) の元の定数倍で、その定数は `2^r tr(u⁻¹)/dim` である。同論文の持ち上げは trace が正
+    (`dim × Π cos(θ/2)`)なので、S はその正の定数倍になる。r = 2〜6 の乱数の回転で、`u γ_i u⁻¹ = γ′_i`、trace が正、可換な平面の回転では同論文の指数関数に一致、`u(qᵀ) = u(q)⁻¹` を確かめた(10⁻¹⁵)。
+  - cochain:link の上の s と、面の上の z(`W̃ = u(w₁) u(w₂) u(w₃)⁻¹ u(w₄)⁻¹` の trace の符号)。面のまわりの s の和が奇数だと z は決まらない(`$Failed`)。
+  - 確かめたこと:r = 3 で回転だけなら、z は `SO3CenterFlux` と一致する。二次元トーラスの上の実の直線束の和(L₁、L₂ は 2 つの方向の Möbius の束)で、
+    乱数の O(r) のゲージ変換(鏡映を含む)の後、Σz mod 2 は、L₁ が n₁ 個、L₂ が n₂ 個のとき n₁n₂ mod 2 になる
+    (L₁ ⊕ L₂ で 1、L₁ ⊕ L₁ で 0、L₁ ⊕ L₂ ⊕ 自明で 1、L₁ ⊕ L₂ ⊕ L₁ で 0、L₁ ⊕ L₂ ⊕ L₁ ⊕ L₂ で 0)。
+    **Whitney の和の式 `w₂(E ⊕ E′) = w₂(E) + w₂(E′) + w₁(E) w₁(E′)`** の、トーラスの上での現れである(w₁(L₁)² = w₁(L₂)² = 0、w₁(L₁) w₁(L₂) = 1)。
+  - 成り立つ条件:q が固有値 −1 を持たないこと(持つと S = 0 になる)。ねじれた直線束の link は、そのままでは q = −1 を含むので、一般の位置へのゲージ変換の後で計算している(同論文も乱数のゲージ変換を勧めている)。
+- まだないもの:cochain の段階での Whitney の和の式(`z + z′ + s′∪s`。直和の持ち上げの選び方に依る)、W₃ = δz/2、三角形分割の上の同じ式、バンド理論の模型での w₂ の例、
   z を力学変数にした重み(Chen の構成の意味での Villain 化。分配関数には群の上の積分が要る)。
 
 ## 4. 自動検証の4つの強さ
@@ -1982,6 +1995,8 @@ operad の側の候補:
   単独の層のロードと、17 層すべてのロードも確認済み。`SO3SpinLift`、`SO3CenterFlux` を含む。
 - v0.53.0:`wolframscript -file Scripts/RunTests.wls` で 412/412 が通過(2026-12-01、Wolfram Language 15.0.1、利用者の環境)。
   単独の層のロードと、17 層すべてのロードも確認済み。`SUNCenterFlux` を含む。
+- v0.54.0:`wolframscript -file Scripts/RunTests.wls` で 413/413 が通過(2026-12-01、Wolfram Language 15.0.1、利用者の環境)。
+  単独の層のロードと、17 層すべてのロードも確認済み。`PinLift`、`StiefelWhitneyFlux` を含む。
 
 ### Python 参照実装(整数・有理数の厳密計算)
 
@@ -2101,6 +2116,7 @@ operad の側の候補:
 - `cswilson_reference.py`:Chern–Simons–Maxwell 理論の Wilson loop。運動量空間と位置空間の一致、20³ と 32³ での絡みの位相、Chern–Simons 核の零点。実行に 25 秒ほどかかる
 - `csspin_reference.py`:1 本の Wilson loop の位相。ずらした曲線との絡み数(cup 積との一致、8 つの向き)、spin 1/(2k)、framing の重みが β/k で変わること。実行に 50 秒ほどかかる
 - `cscup_reference.py`:cup 積をほかの対角方向にずらした Chern–Simons–Maxwell 理論。核の恒等式、鏡映との関係、4 つの cup 積での 1 本の loop の位相。実行に 25 秒ほどかかる
+- `pinflux_reference.py`:O(r) → Pin⁺(r) の持ち上げ(対数を使わない作り方)と、O(r) の格子ゲージ場の s と z。r = 3 での一致、直線束の和と Whitney の和の式
 - `sunflux_reference.py`:PSU(N) の格子ゲージ場の Z_N の 2-cochain。持ち上げ、N = 2 での `so3flux_reference.py` との一致、ゲージ変換、一様な flux、Z₃ monopole
 - `so3flux_reference.py`:SO(3) の格子ゲージ場の Z₂ の 2-cochain。SU(2) への持ち上げ、U(1) の整数 mod 2 との一致、ゲージ変換、一様な flux、Z₂ monopole
 - `csbulkphase_reference.py`:ねじりのもとでの bulk のモード。G の z についての 2 つの零点 z₁ と 1/z̄₁、gap、対の位相が厳密に q_xδx であること

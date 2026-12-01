@@ -735,8 +735,14 @@ dimensions the cubes where its coboundary is odd are the Z_2 monopoles.
 values in Z_n: the links are lifted to the elements of SU(n) whose traces have
 their arguments between `-Pi / n` and `Pi / n`, and `z` is the sector of the
 trace of the product around the plaquette. For `n = 2` it agrees with
-`SO3CenterFlux`. The general case O(r) and weights with `z` as a dynamical
-variable are not implemented.
+`SO3CenterFlux`. `PinLift[w]` is the lift of an element of O(r) to Pin+(r) of
+Shiozaki and Chen for any `r`, computed without a logarithm as the normalized
+sum over the subsets `I` of `gamma'_I gamma_I^-1`, and
+`StiefelWhitneyFlux[links, dims]` gives the two cochains `s` and `z` of an
+O(r) lattice gauge field. For sums of real line bundles on the two-torus the
+sum of `z` follows the Whitney sum formula: 1 for the sum of the two Moebius
+bundles along the two directions, 0 for twice the same bundle. Weights with
+`z` as a dynamical variable are not implemented.
 
 `ChernSimonsMaxwellWilsonLoop[beta, k, s, dims]` is the expectation value of
 the Wilson loop along the boundary of `s`. For two linked loops, the ratio of
@@ -1444,6 +1450,7 @@ python3 reference/csanomaly_reference.py    # the gravitational anomaly 2 Pi Sig
 python3 reference/csbulkphase_reference.py  # the bulk zeros come in pairs z1, 1 / Conjugate[z1] and do not contribute
 python3 reference/so3flux_reference.py      # SO(3) lattice gauge fields: the Z_2 2-cochain of Shiozaki and Chen
 python3 reference/sunflux_reference.py      # PSU(N) lattice gauge fields: the Z_N 2-cochain
+python3 reference/pinflux_reference.py      # O(r) -> Pin+(r) and the Stiefel-Whitney cochains; the Whitney sum formula
 python3 reference/cswilson_reference.py     # Wilson loops in that theory: the phase of the linking number
 python3 reference/csspin_reference.py       # one Wilson loop: the spin 1 / (2 k) and the framing
 python3 reference/cscup_reference.py        # the same with the cup product displaced along another diagonal

@@ -387,6 +387,10 @@ SO3CenterFlux::usage = "SO3CenterFlux[links, {L1, ..., Ld}] gives the 2-cochain 
 
 SUNCenterFlux::usage = "SUNCenterFlux[links, n, {L1, ..., Ld}] gives the 2-cochain z with values 0, ..., n - 1 of a lattice gauge field with the gauge group PSU(n) = SU(n) / Z_n on the periodic lattice, as a PeriodicCochain: links is an association from {x, mu} to any n x n unitary matrix over the element of PSU(n) on the link. Each link is lifted to V Exp[-2 Pi I m / n] with V = U / Det[U]^(1 / n) and m = Round[n Arg[Tr[V]] / (2 Pi)], the element of SU(n) over it whose trace has its argument between -Pi / n and Pi / n, and z is Round[n Arg[Tr[W]] / (2 Pi)] mod n for the product W = u1 u2 u3^-1 u4^-1 of the lifts around the plaquette. z does not depend on the matrices chosen over the links. For n = 2 it is SO3CenterFlux of the rotations. A gauge transformation changes z by a coboundary mod n, so the sum of z over a closed surface mod n is the 't Hooft flux; the cubes where the coboundary of z is not 0 mod n are the Z_n monopoles. For the uniform flux c in a direction T with Exp[2 Pi I T] = Exp[2 Pi I / n] the sum is -c mod n. It needs traces away from the boundaries between the sectors.";
 
+PinLift::usage = "PinLift[w] gives the lift of w in O(r), r >= 2, to Pin+(r) of Shiozaki and Chen (arXiv:2412.18796), as a matrix of size 2^Floor[r / 2] in the gamma matrices gamma_(2a-1) = Z..Z X 1..1, gamma_(2a) = Z..Z Y 1..1 and, for odd r, gamma_r = Z..Z. For Det[w] = 1 it is the element u of Spin(r) with u gamma_i u^-1 = Sum of gamma_j w_ji and a positive trace, which is Exp[Sum of theta_ij Sigma_ij] for the logarithm of w with angles in (-Pi, Pi); it is computed without a logarithm, as the normalized sum over the subsets I of gamma'_I gamma_I^-1. For Det[w] = -1 it is the lift of w R1 times gamma_1, with R1 the reflection of the first coordinate. It needs the rotation w (or w R1) without the eigenvalue -1.";
+
+StiefelWhitneyFlux::usage = "StiefelWhitneyFlux[links, {L1, ..., Ld}] gives {s, z} for an O(r) lattice gauge field on the periodic lattice, links being an association from {x, mu} to the orthogonal matrix on the link: the 1-cochain s = (1 - Det[w]) / 2 and the 2-cochain z, both with values 0 and 1 and as PeriodicCochain, the discrete first and second Stiefel-Whitney classes of Shiozaki and Chen (arXiv:2412.18796). On a plaquette z is 0 or 1 when the trace of the product of the lifts PinLift around it, u1 u2 u3^-1 u4^-1, is positive or negative. It gives $Failed when the sum of s around some plaquette is odd. For r = 3 and rotations z is SO3CenterFlux. For a sum of real line bundles on the two-torus the sum of z mod 2 is the Whitney sum formula: 1 for the sum of the two Moebius bundles along the two directions.";
+
 VillainChernSimonsPhase::usage = "VillainChernSimonsPhase[k, {L1, L2, L3}, {h1, h2, h3}][A] gives, modulo 1, the phase of the Chern-Simons weight at level k of the flat Villain field A = VillainField[a, n] on the periodic lattice: the sum of VillainChernSimons[k] / (2 Pi), plus 1/2 if k is odd and GuWenGrassmannSign[dims, {h1, h2, h3}][n] is -1 (h_rho is 1 for periodic and -1 for antiperiodic fermions in the direction rho). It does not change under VillainGaugeTransform and VillainLargeGaugeTransform, so for A = VillainFromLinks[theta, dims] with admissible theta it is a function of the link variables, and it does not change when (2 Pi / k) w is added to the angles, for a closed integer 1-cochain w. VillainChernSimonsPhase[k, dims][A] for even k needs no boundary conditions. The result is $Failed if the flux of A is not closed.";
 
 StaggeredMomentumCount::usage = "StaggeredMomentumCount[{L1, ..., Ld}] gives the number of momenta p on the periodic lattice with sides L1, ..., Ld whose components add up to Pi modulo 2 Pi: L1 ... Ld / lcm(L1, ..., Ld) if the lcm is even, and 0 if all sides are odd.";
@@ -3009,6 +3013,116 @@ SUNCenterFlux[links_Association, n_Integer /; n >= 2, dims : {__Integer?Positive
               Tuples[Map[Function[len, Range[0, len - 1]], dims]]
             ]
           ]
+        ]
+      ]
+    ]
+  ];
+
+(* O(r) lattice gauge fields: the lift to Pin+(r) and the two
+   Stiefel-Whitney cochains (checked in reference/pinflux_reference.py) *)
+pinGammas[r_Integer] :=
+  With[{
+      k = Quotient[r, 2],
+      px = {{0, 1}, {1, 0}}, py = {{0, -I}, {I, 0}}, pz = {{1, 0}, {0, -1}}, one = {{1, 0}, {0, 1}}
+    },
+    Join[
+      Flatten[
+        Table[
+          Map[
+            Function[mid,
+              Apply[KroneckerProduct, Join[{{{1}}}, Table[Which[t < a, pz, t == a, mid, True, one], {t, 1, k}]]]
+            ],
+            {px, py}
+          ],
+          {a, 1, k}
+        ],
+        1
+      ],
+      If[OddQ[r], {Apply[KroneckerProduct, Join[{{{1}}}, Table[pz, {t, 1, k}]]]}, {}]
+    ]
+  ];
+
+(* the element of Spin(r) over q in SO(r) with positive trace: the
+   normalized sum over the subsets of gamma'_I gamma_I^-1 *)
+pinSpinLift[q_] :=
+  With[{r = Length[q], g = pinGammas[Length[q]]},
+    With[{dim = Length[First[g]], gp = Table[Sum[g[[j]] * q[[j, i]], {j, 1, r}], {i, 1, r}]},
+      With[{
+          total = Total[
+            Map[
+              Function[sub,
+                Apply[Dot, Join[{IdentityMatrix[dim]}, gp[[sub]]]] .
+                  Apply[Dot, Join[{IdentityMatrix[dim]}, g[[Reverse[sub]]]]]
+              ],
+              Subsets[Range[r]]
+            ]
+          ]
+        },
+        total / Sqrt[Total[Flatten[Abs[total]^2]] / dim]
+      ]
+    ]
+  ];
+
+PinLift[w_?MatrixQ] /; Length[w] >= 2 && Dimensions[w] === {Length[w], Length[w]} :=
+  If[Det[w] > 0,
+    pinSpinLift[w],
+    pinSpinLift[w . DiagonalMatrix[Join[{-1}, ConstantArray[1, Length[w] - 1]]]] . First[pinGammas[Length[w]]]
+  ];
+
+StiefelWhitneyFlux[links_Association, dims : {__Integer?Positive}] :=
+  If[
+    Length[links] =!= Length[dims] * Apply[Times, dims] ||
+      !AllTrue[Keys[links], Function[key, MatchQ[key, {{__Integer}, _Integer}]]] ||
+      !AllTrue[Values[links], Function[w, MatrixQ[w] && Length[w] >= 2 && Dimensions[w] === {Length[w], Length[w]}]],
+    $Failed,
+    With[{
+        lifts = Map[PinLift, links],
+        signs = Map[Function[w, If[Det[w] > 0, 0, 1]], links],
+        d = Length[dims]
+      },
+      With[{
+          faces = Flatten[
+            Map[
+              Function[x,
+                Map[
+                  Function[dirs,
+                    With[{
+                        a = {x, dirs[[1]]},
+                        b = {Mod[x + UnitVector[d, dirs[[1]]], dims], dirs[[2]]},
+                        c = {Mod[x + UnitVector[d, dirs[[2]]], dims], dirs[[1]]},
+                        e = {x, dirs[[2]]}
+                      },
+                      {x, dirs} -> If[
+                        OddQ[Total[Map[Function[key, Lookup[signs, Key[key]]], {a, b, c, e}]]],
+                        $Failed,
+                        If[
+                          Re[
+                            Tr[
+                              Lookup[lifts, Key[a]] . Lookup[lifts, Key[b]] .
+                                ConjugateTranspose[Lookup[lifts, Key[c]]] . ConjugateTranspose[Lookup[lifts, Key[e]]]
+                            ]
+                          ] < 0,
+                          1,
+                          0
+                        ]
+                      ]
+                    ]
+                  ],
+                  Subsets[Range[d], {2}]
+                ]
+              ],
+              Tuples[Map[Function[len, Range[0, len - 1]], dims]]
+            ]
+          ]
+        },
+        If[MemberQ[Map[Last, faces], $Failed],
+          $Failed,
+          {
+            PeriodicCochain[1, dims,
+              Association[KeyValueMap[Function[{key, v}, {key[[1]], {key[[2]]}} -> v], signs]]
+            ],
+            PeriodicCochain[2, dims, Association[faces]]
+          }
         ]
       ]
     ]
