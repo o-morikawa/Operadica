@@ -361,9 +361,11 @@ TorusReidemeisterTorsion::usage = "TorusReidemeisterTorsion[dims] gives the alte
 
 ChenTataGrassmannSign::usage = "ChenTataGrassmannSign[{L1, L2, L3}][n] gives the Grassmann integral of Chen and Tata, Eqs. (51) and (52) of arXiv:2106.05274 in three dimensions, for the integer 2-cochain n, closed modulo 2, on the periodic cubic lattice: every plaquette on which n is odd carries theta in one of its two cubes and theta-bar in the other, and a cube contributes theta(3+) theta(2-) theta(1+) theta-bar(3-) theta-bar(2+) theta-bar(1-), where mu+ is the face at x + e_mu and mu- the face at x. The pair of a plaquette is integrated with the weight 1 for theta-bar theta. It equals GuWenGrassmannSign[{L1, L2, L3}][n]. ChenTataGrassmannSign[dims, \"ThetaThetaBar\"][n] uses the weight 1 for theta theta-bar instead (the text of the paper does not fix this choice); it differs by the sign (-1)^(the number of odd plaquettes of n) and equals GuWenGrassmannSign[dims, {(-1)^L1, (-1)^L2, (-1)^L3}][n], another boundary condition when a side is odd. ChenTataGrassmannSign[dims, \"ThetaBarTheta\"] is the first form.";
 
-ChernSimonsMaxwellLogPartitionFunction::usage = "ChernSimonsMaxwellLogPartitionFunction[beta, k, {L1, L2, L3}] gives the logarithm of the partition function of the lattice Chern-Simons-Maxwell theory of arXiv:2410.11034 (Eq. (2.11), beta = 1 / e^2) at the even level k != 0 on the periodic lattice with three directions: the real 1-cochain a with the measure da / (2 Pi) on every link, the integers n on the plaquettes with dn = 0, and the weight Exp[-(beta / 2) |da - 2 Pi n|^2 + I S], S the sum of (k / (4 Pi)) (Cup[a, da] - Cup[a, 2 Pi n] - Cup[2 Pi n, a]). Only the flux class 0 contributes, and Z = Sqrt[det'(d_0^T d_0)] / Sqrt[det'(2 Pi M)] with M = beta d^T d - (I k / (4 Pi)) C, C the symmetric form of the sum of Cup[a, da] (Eq. (5.10) there). It is computed in momentum space with machine numbers: -(1/2) times the sum over q != 0 of Log[f(q)], f(q) = det'(2 Pi M(q)) / (the eigenvalue of the Laplacian); f(q) tends to k^2 for q -> 0.";
+ChernSimonsMaxwellLogPartitionFunction::usage = "ChernSimonsMaxwellLogPartitionFunction[beta, k, {L1, L2, L3}] gives the logarithm of the partition function of the lattice Chern-Simons-Maxwell theory of arXiv:2410.11034 (Eq. (2.11), beta = 1 / e^2) at the integer level k != 0 on the periodic lattice with three directions (at an odd level the weight below has the further factor z[n]^k with the fermionic sign z, GuWenGrassmannSign with any boundary conditions, which is 1 on the only flux class that contributes, so that the result is the same): the real 1-cochain a with the measure da / (2 Pi) on every link, the integers n on the plaquettes with dn = 0, and the weight Exp[-(beta / 2) |da - 2 Pi n|^2 + I S], S the sum of (k / (4 Pi)) (Cup[a, da] - Cup[a, 2 Pi n] - Cup[2 Pi n, a]). Only the flux class 0 contributes, and Z = Sqrt[det'(d_0^T d_0)] / Sqrt[det'(2 Pi M)] with M = beta d^T d - (I k / (4 Pi)) C, C the symmetric form of the sum of Cup[a, da] (Eq. (5.10) there). It is computed in momentum space with machine numbers: -(1/2) times the sum over q != 0 of Log[f(q)], f(q) = det'(2 Pi M(q)) / (the eigenvalue of the Laplacian); f(q) tends to k^2 for q -> 0.";
 
 ChernSimonsMaxwellDegeneracy::usage = "ChernSimonsMaxwellDegeneracy[beta, k, {L1, L2}, L] gives Z(L)^(L + 1) / Z(L + 1)^L for the partition functions Z(L) of ChernSimonsMaxwellLogPartitionFunction on the lattices {L1, L2, L}. If Z(L) is g Exp[-E0 L] up to corrections that decay with L, this is g: it tends to the ground state degeneracy Abs[k] on the torus, with corrections that decay like Exp[-m L], m of the order k / (2 Pi beta).";
+
+ChenFermionSign::usage = "ChenFermionSign[{L1, L2, L3}][n] gives the fermion path integral of J.-Y. Chen, Eqs. (82) and (83) of arXiv:1902.06756, for the integer 2-cochain n, closed modulo 2, on the periodic cubic lattice: every plaquette on which n is odd carries psi and psi-bar, a cube contributes psi(+x) psi(-z) psi(+y) psi-bar(-x) psi-bar(+z) psi-bar(-y) (the faces of the cube in the six directions), and the pair of a plaquette is integrated with the weight 1 for psi-bar psi, as fixed there by the mass factor 1 + psi-bar psi. It is the sign z_chi[s] of the odd levels in arXiv:2410.11034, and it equals GuWenGrassmannSign[{L1, L2, L3}][n].";
 
 VillainChernSimonsPhase::usage = "VillainChernSimonsPhase[k, {L1, L2, L3}, {h1, h2, h3}][A] gives, modulo 1, the phase of the Chern-Simons weight at level k of the flat Villain field A = VillainField[a, n] on the periodic lattice: the sum of VillainChernSimons[k] / (2 Pi), plus 1/2 if k is odd and GuWenGrassmannSign[dims, {h1, h2, h3}][n] is -1 (h_rho is 1 for periodic and -1 for antiperiodic fermions in the direction rho). It does not change under VillainGaugeTransform and VillainLargeGaugeTransform, so for A = VillainFromLinks[theta, dims] with admissible theta it is a function of the link variables, and it does not change when (2 Pi / k) w is added to the angles, for a closed integer 1-cochain w. VillainChernSimonsPhase[k, dims][A] for even k needs no boundary conditions. The result is $Failed if the flux of A is not closed.";
 
@@ -612,6 +614,41 @@ ctSlots[x_List, dims_List] :=
     {Mod[x + UnitVector[3, 2], dims], 2, 0},
     {x, 1, 0}
   };
+
+(* Eqs. (82), (83) of arXiv:1902.06756 (checked in reference/chentata_reference.py):
+   in the cube x the product is psi(+x) psi(-z) psi(+y) psi-bar(-x)
+   psi-bar(+z) psi-bar(-y).  The tag is 1 for psi: sorting gives the weight 1
+   to psi-bar psi, as the mass factor 1 + psi-bar psi there *)
+jcSlots[x_List, dims_List] :=
+  {
+    {Mod[x + UnitVector[3, 1], dims], 1, 1},
+    {x, 3, 1},
+    {Mod[x + UnitVector[3, 2], dims], 2, 1},
+    {x, 1, 0},
+    {Mod[x + UnitVector[3, 3], dims], 3, 0},
+    {x, 2, 0}
+  };
+
+ChenFermionSign[dims : {_Integer, _Integer, _Integer}][n_] :=
+  If[! CochainZeroQ[Coboundary[n], dims, Modulus -> 2],
+    $Failed,
+    Signature[
+      Flatten[
+        Map[
+          Function[x,
+            Map[
+              Function[slot, gwVariable[slot, dims]],
+              Select[
+                jcSlots[x, dims],
+                Function[slot, OddQ[CochainValue[n, slot[[1]], DeleteCases[{1, 2, 3}, slot[[2]]]]]]
+              ]
+            ]
+          ],
+          Tuples[Map[Function[len, Range[0, len - 1]], dims]]
+        ]
+      ]
+    ]
+  ];
 
 ChenTataGrassmannSign[dims : {_Integer, _Integer, _Integer}][n_] :=
   ChenTataGrassmannSign[dims, "ThetaBarTheta"][n];
@@ -2677,7 +2714,7 @@ cmMinors[m_] :=
     m[[2, 2]] * m[[3, 3]] - m[[2, 3]] * m[[3, 2]];
 
 ChernSimonsMaxwellLogPartitionFunction[beta_, k_Integer, dims : {__Integer?Positive}] /;
-    Length[dims] === 3 && EvenQ[k] && k != 0 :=
+    Length[dims] === 3 && k != 0 :=
   With[{coupling = N[beta], cc = N[k / (4 Pi)]},
     -(1 / 2) * Total[
       Map[
@@ -2692,7 +2729,7 @@ ChernSimonsMaxwellLogPartitionFunction[beta_, k_Integer, dims : {__Integer?Posit
   ];
 
 ChernSimonsMaxwellDegeneracy[beta_, k_Integer, {l1_Integer?Positive, l2_Integer?Positive}, len_Integer?Positive] /;
-    EvenQ[k] && k != 0 :=
+    k != 0 :=
   Exp[
     (len + 1) * ChernSimonsMaxwellLogPartitionFunction[beta, k, {l1, l2, len}] -
       len * ChernSimonsMaxwellLogPartitionFunction[beta, k, {l1, l2, len + 1}]

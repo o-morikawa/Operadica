@@ -672,8 +672,8 @@ tests. `TorusReidemeisterTorsion[{2, 2, 3}]` is 1 (their Eq. (5.12)), from
 levels and 0 at odd levels.
 
 `ChernSimonsMaxwellLogPartitionFunction[beta, k, {L1, L2, L3}]` is the
-logarithm of the partition function of their theory on the three-torus (even
-level, `beta = 1 / e^2`), from their Eq. (5.10) in momentum space, and the
+logarithm of the partition function of their theory on the three-torus
+(`beta = 1 / e^2`), from their Eq. (5.10) in momentum space, and the
 ground state degeneracy can be read from it:
 
 ```wolfram
@@ -681,8 +681,10 @@ Table[ChernSimonsMaxwellDegeneracy[1., k, {3, 3}, 32], {k, {2, 4, 6}}]     (* {2
 ```
 
 This is `Z(L)^(L + 1) / Z(L + 1)^L`, which tends to `Abs[k]` with corrections
-that decay with the length `L`. Odd levels and the framing anomaly are not
-compared yet.
+that decay with the length `L`. At odd levels the theory has the fermionic
+sign of J.-Y. Chen (arXiv:1902.06756), which is 1 on the only flux class that
+contributes: the formula is the same, and the degeneracy is 3.00001 for
+`k = 3` in this example. The framing anomaly is not compared yet.
 
 `ChenTataGrassmannSign[dims][n]` is the Grassmann integral of Chen and Tata
 (Eqs. (51), (52) of arXiv:2106.05274, three dimensions), coded from their
@@ -691,7 +693,10 @@ formula. With the weight 1 for theta-bar theta it equals
 another order. The paper does not say which of theta-bar theta and
 theta theta-bar has the integral 1; with the other choice the result is
 `GuWenGrassmannSign[dims, {(-1)^L1, (-1)^L2, (-1)^L3}][n]`, another boundary
-condition in the directions of odd length.
+condition in the directions of odd length. `ChenFermionSign[dims][n]` is the
+fermion path integral of J.-Y. Chen (Eqs. (82), (83) of arXiv:1902.06756), the
+sign of the odd levels above; there the mass factor fixes the measure, and the
+result equals `GuWenGrassmannSign[dims][n]`.
 
 Framed Wilson loops follow arXiv:2303.06160: for the Poincare dual `b` of a
 curve of the dual lattice, `VillainFramedWilsonLoop[b][A]` is the cochain

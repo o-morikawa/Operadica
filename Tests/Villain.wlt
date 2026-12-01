@@ -4109,7 +4109,7 @@ VerificationTest[
     Abs[ChernSimonsMaxwellDegeneracy[1., 4, {3, 3}, 32] - 4] < 10^-6,
     Abs[ChernSimonsMaxwellDegeneracy[1., 6, {3, 3}, 32] - 6] < 10^-6,
     Abs[ChernSimonsMaxwellDegeneracy[1., 2, {4, 4}, 32] - 2] < 10^-3,
-    Head[ChernSimonsMaxwellLogPartitionFunction[1., 3, {2, 2, 2}]]
+    Head[ChernSimonsMaxwellLogPartitionFunction[1., 0, {2, 2, 2}]]
   },
   {
     {True, True, True, True, True},
@@ -4120,6 +4120,83 @@ VerificationTest[
     ChernSimonsMaxwellLogPartitionFunction
   },
   TestID -> "Villain-chern-simons-maxwell"
+]
+
+(* the fermion path integral of J.-Y. Chen, Eqs. (82), (83) of
+   arXiv:1902.06756 (reference/chentata_reference.py): it equals
+   GuWenGrassmannSign on the eight flux classes and on the same with the
+   coboundary of four links added; on that coboundary dm it is
+   (-1)^(sum of dm cup m), which cancels the change of the Chern-Simons term
+   at odd level *)
+
+VerificationTest[
+  Map[
+    Function[dims,
+      With[{
+          tabulate = Function[c,
+            PeriodicCochain[2, dims,
+              Association[
+                Map[
+                  Function[cell, {cell[[1]], cell[[2]]} -> CochainValue[c, cell[[1]], cell[[2]]]],
+                  LCells[dims, 2]
+                ]
+              ]
+            ]
+          ],
+          fluxes = Map[
+            Function[bits,
+              THooftFluxCochain[
+                {{0, bits[[1]], bits[[2]]}, {-bits[[1]], 0, bits[[3]]}, {-bits[[2]], -bits[[3]], 0}}, dims
+              ]
+            ],
+            Tuples[{0, 1}, 3]
+          ],
+          links = PeriodicCochain[1, dims,
+            <|{{0, 0, 0}, {1}} -> 1, {{1, 0, 0}, {2}} -> 1, {{1, 1, 2}, {3}} -> 1, {{0, 1, 1}, {2}} -> 1|>]
+        },
+        With[{twist = tabulate[Coboundary[links]]},
+          With[{fields = Join[fluxes, Map[Function[f, tabulate[f + twist]], fluxes]]},
+            {
+              Map[Function[f, ChenFermionSign[dims][f]], fields] ===
+                Map[Function[f, GuWenGrassmannSign[dims][f]], fields],
+              Map[Function[f, ChenFermionSign[dims][f]], fluxes],
+              {ChenFermionSign[dims][twist], (-1)^CochainIntegrate[Cup[Coboundary[links], links], dims]}
+            }
+          ]
+        ]
+      ]
+    ],
+    {{3, 3, 3}, {3, 3, 4}, {4, 4, 4}}
+  ],
+  {
+    {True, {1, -1, -1, -1, -1, -1, -1, 1}, {-1, -1}},
+    {True, {1, -1, -1, -1, -1, -1, -1, 1}, {-1, -1}},
+    {True, {1, -1, -1, -1, -1, -1, -1, 1}, {-1, -1}}
+  },
+  TestID -> "Villain-chen-fermion-sign"
+]
+
+(* the Chern-Simons-Maxwell theory at odd levels
+   (reference/csmaxwell_reference.py): the same formula, and the degeneracy
+   Abs[k] *)
+
+VerificationTest[
+  {
+    MapThread[
+      Function[{args, value}, Abs[Apply[ChernSimonsMaxwellDegeneracy, args] / value - 1] < 10^-7],
+      {
+        {{1., 3, {3, 3}, 16}, {1., 3, {3, 3}, 32}, {1., 5, {3, 3}, 16}, {0.3, 1, {3, 3}, 16}, {0.3, 1, {3, 3}, 32}},
+        {3.0089167526417677, 3.0000068548325003, 5.000070946056704, 1.0012900481545828, 1.0000004031645306}
+      }
+    ],
+    ChernSimonsMaxwellDegeneracy[1., -3, {3, 3}, 16] == ChernSimonsMaxwellDegeneracy[1., 3, {3, 3}, 16],
+    MapThread[
+      Function[{k, value}, Abs[ChernSimonsMaxwellLogPartitionFunction[1., k, {4, 4, 4}] / value - 1] < 10^-9],
+      {{1, 3}, {-170.00350419230932, -170.6077278856546}}
+    ]
+  },
+  {{True, True, True, True, True}, True, {True, True}},
+  TestID -> "Villain-chern-simons-maxwell-odd"
 ]
 
 (* ---------------------------------------------------------------------- *)

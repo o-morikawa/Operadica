@@ -1,6 +1,6 @@
 # Operadica 設計文書
 
-最終更新: 2026-12-01(v0.43.0)
+最終更新: 2026-12-01(v0.44.0)
 
 ## 1. 目的
 
@@ -1288,11 +1288,16 @@ N の Chern 数(2 を法として)を flux に持つ `THooftFluxCochain` を n�
   - 確かめたこと:(a) 平坦な場と flux の類の Chern–Simons 項(厳密)、(b) 運動量空間の det′ の積が、位置空間の行列式
     `det(M + KKᵀ)/det(KᵀK)`(K は閉じた 1-cochain の基底)と一致すること(2×2×2、2×2×3、3×3×3。複素有理数で厳密に計算したものと 10⁻¹⁴)、
     (c) k = 0(すべての flux の類が寄与する)で、同じ計算が modified Villain の分配関数を再現すること(10⁻¹⁶)、(d) `f(q) → k²`。
-  - 成り立つ範囲:偶数 level だけ(奇数 level は Majorana の符号が要る)。k ≠ 0 での規格化は「Gauss 積分の核と flux の類の和だけが k = 0 から変わる」という導出によるもので、
+  - **奇数 level**(v0.44.0):重みに fermion の符号 `z[n]^k` が掛かる((2.10)、(2.11)。z は下の `ChenFermionSign` = `GuWenGrassmannSign`)。
+    z は `a → a + 2πm、n → n + δm` での Chern–Simons 項の変化 `(−1)^(kΣq)` を打ち消すので、holonomy の積分は同じように z ≠ 0 の類を消し、
+    類 0 では n = δm の重みが「n = 0、a − 2πm」の重み(z = 1)に等しい。したがって同じ式になり、spin 構造にもよらない。
+    縮退は |k|:空間 3×3、β = 1、L = 32 で k = 3 は 3.000007、k = 5 は L = 16 で 5.00007。k = 1(可逆な理論)は β = 0.3、L = 32 で 1.0000004。
+  - 成り立つ範囲:k ≠ 0 での規格化は「Gauss 積分の核と flux の類の和だけが k = 0 から変わる」という導出によるもので、
     コンパクトな積分の独立な数え上げはしていない(縮退が整数 |k| になることが、規格化の確認になっている)。Z が正の実数であることは、計算した場合について数値で見ただけである。
     同論文の `K_E(q)` への因子分解((5.13))、エッジのスペクトルとは照合していない。
 
-まだ照合していないもの:framing anomaly の 2π/24、奇数 level の Majorana の符号(出典の arXiv:1902.06756 が未入手)、cup 積の規約を回す構成(同 7.2 節)。
+まだ照合していないもの:framing anomaly の 2π/24、cup 積の規約を回す構成(同 7.2 節)、エッジのスペクトル。
+奇数 level の符号は、下の項で arXiv:1902.06756 の定義と照合した(spin 構造ごとの違いが現れる量、たとえば線の演算子を入れた場合は、まだ見ていない)。
 
 **Chen–Tata の Grassmann 積分との照合**(`ChenTataGrassmannSign`。`reference/chentata_reference.py` で確認)
 
@@ -1311,6 +1316,14 @@ plaquette ごとに、それを挟む 2 つの立方体の一方に θ、他方�
 
 確かめたこと:参照実装で、2 つの等式(8 つの flux の類と乱数で作った閉じた cochain、3×3×3、3×3×4、3×4×5、4×4×4、2×3×4 の 240 個)と、(48)〜(50)(138 例)。
 Wolfram Language のテストでは、3×3×3、3×3×4、4×4×4 の、8 つの類とそれに 4 本の link の coboundary を足したものの上で、2 つの等式と値を確かめる。
+
+**J.-Y. Chen の fermion の経路積分**(arXiv:1902.06756 の (82)、(83)。v0.44.0。`ChenFermionSign`):Xu–Chen の奇数 level の符号 `z_χ[s]` の出典である。
+立方体ごとに `ψ(+x) ψ(−z) ψ(+y) ψ̄(−x) ψ̄(+z) ψ̄(−y)` を掛け、plaquette の対を積分する。こちらは質量の因子 `1 + ψ̄ψ` があるので、
+測度の規約は「ψ̄ψ の積分が 1」に決まっている。式どおりに実装すると、`GuWenGrassmannSign[dims]` に関数として一致する
+(面の順も ψ と ψ̄ の置き方も、ここでの順とも Chen–Tata とも違うが、条件を満たす 12 通りの順の 1 つである)。
+参照実装で 5 つの格子の 240 個の閉じた cochain、Wolfram Language のテストで 3 つの格子の 16 個ずつ。
+`δm` の上の値が `(−1)^(Σ δm∪m)` であること(奇数 level で Chern–Simons 項の変化を打ち消す符号)もテストにした。
+同論文の単体複体の上の構成、(84) の性質の符号の規約との項ごとの対応は、照合していない。
 
 まだ照合していないもの:d が偶数の場合の (52)、同論文の ∪ᵢ の式とここでの ∪ᵢ の規約の項ごとの対応(ここでは、(48) が `∪₁` で成り立つことだけを見た)、
 winding による定義(同論文 VI B 1 節)との一致。
@@ -1814,6 +1827,8 @@ operad の側の候補:
   単独の層のロードと、17 層すべてのロードも確認済み。テスト `Villain-xu-chen-action` を含む(関数の追加はない)。
 - v0.43.0:`wolframscript -file Scripts/RunTests.wls` で 400/400 が通過(2026-12-01、Wolfram Language 15.0.1、利用者の環境)。
   単独の層のロードと、17 層すべてのロードも確認済み。`ChernSimonsMaxwellLogPartitionFunction`、`ChernSimonsMaxwellDegeneracy` を含む。
+- v0.44.0:`wolframscript -file Scripts/RunTests.wls` で 402/402 が通過(2026-12-01、Wolfram Language 15.0.1、利用者の環境)。
+  単独の層のロードと、17 層すべてのロードも確認済み。`ChenFermionSign` と、奇数 level の `ChernSimonsMaxwellLogPartitionFunction` を含む。
 
 ### Python 参照実装(整数・有理数の厳密計算)
 
@@ -1929,6 +1944,7 @@ operad の側の候補:
 - `xuchen_reference.py`:`det′(d_kᵀ d_k) = (Vτ)^binom(d−1, k)` と、その交代積(arXiv:2410.11034 の (5.12) の Reidemeister torsion)が 1 であること(1〜4 次元の 10 通りの格子。厳密)、
   U(1) の level 1〜12 の Gauss–Milgram の和、同論文の (2.6) の Chern–Simons 項の 1-form のゲージ変換での変化((2.8)、(2.9))
 - `csmaxwell_reference.py`:3 次元トーラスの Chern–Simons–Maxwell 理論(arXiv:2410.11034 の 5 節)。flux の類、運動量空間と位置空間の行列式の一致、
-  level 0 で modified Villain の分配関数になること、`f(q) → k²`、縮退 |k|(k = 2、4、6)。実行に 20 秒ほどかかる
+  level 0 で modified Villain の分配関数になること、`f(q) → k²`、縮退 |k|(k = 2、4、6 と、奇数の 1、3、5)。実行に 20 秒ほどかかる
 - `chentata_reference.py`:arXiv:2106.05274 の (51)、(52) を式どおりに実装した Grassmann 積分が、測度の 2 つの規約のそれぞれで
-  `GuWenGrassmannSign`(周期的、または境界条件 (−1)^L)に等しいこと、同論文の (48)〜(50)
+  `GuWenGrassmannSign`(周期的、または境界条件 (−1)^L)に等しいこと、同論文の (48)〜(50)。
+  arXiv:1902.06756 の (82)、(83) を式どおりに実装したものが `GuWenGrassmannSign` に等しいこと

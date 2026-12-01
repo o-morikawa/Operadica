@@ -33,6 +33,16 @@ existing grassmann_reference.py):
     sigma(d lambda) = (-1)^(sum of lambda cup d lambda);
  c. the numbers of the tests.
 
+The same for the fermion path integral of J.-Y. Chen, Eqs. (82), (83) of
+arXiv:1902.06756, the sign z_chi[s] of the odd levels in arXiv:2410.11034
+(ChenFermionSign).  There a cube contributes
+
+    psi(+x) psi(-z) psi(+y) psi-bar(-x) psi-bar(+z) psi-bar(-y),
+
+and the mass factor 1 + psi-bar psi fixes the measure: the integral of
+psi-bar psi is 1.  Coded from this formula, it equals GuWenGrassmannSign[dims]
+on the same cochains (check a).
+
 Run:  python3 reference/chentata_reference.py      (a few seconds)
 """
 
@@ -63,6 +73,23 @@ def chen_tata(lat, n, bar_first=True):
     return perm_sign(seq)
 
 
+CHEN = ("F1", "B3", "F2", "B1", "F3", "B2")        # +x, -z, +y, -x, +z, -y
+PSI = ("F1", "B3", "F2")                           # these carry psi, the others psi-bar
+
+
+def chen_fermion(lat, n):
+    """Eqs. (82), (83) of arXiv:1902.06756; psi-bar psi has the integral 1"""
+    dims = lat.dims
+    seq = []
+    for x in lat.points():
+        for slot in CHEN:
+            mu = int(slot[1])
+            y = addv(x, unit(mu), dims) if slot[0] == "F" else x
+            if n(y, COMP[mu]) % 2:
+                seq.append(2 * (3 * site_index(y, dims) + mu - 1) + int(slot in PSI))
+    return perm_sign(seq)
+
+
 def flux_classes(lat):
     return [thooft(lat, {(1, 2): b[0], (1, 3): b[1], (2, 3): b[2]}) for b in itertools.product((0, 1), repeat=3)]
 
@@ -77,6 +104,7 @@ def check_equal(rng):
         for n in fields:
             assert chen_tata(lat, n, True) == grassmann(lat, n), dims
             assert chen_tata(lat, n, False) == twisted(n), dims
+            assert chen_fermion(lat, n) == grassmann(lat, n), dims
             count += 1
     return count
 

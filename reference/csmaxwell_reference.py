@@ -31,6 +31,14 @@ with dn = 0, weight
 3. The degeneracy.  Z(L1, L2, L3) = Tr exp(-L3 H) = g exp(-E0 L3) (1 + ...),
    so Z(L)^(L + 1) / Z(L + 1)^L -> g for long L = L3: g = |k|.
 
+Odd levels.  There the weight has the factor z[n]^k, z the fermionic sign
+(GuWenGrassmannSign, equal to the z_chi of arXiv:1902.06756; see
+chentata_reference.py), which makes the weight invariant under
+a -> a + 2 pi m, n -> n + dm.  The flux classes z != 0 are still removed by
+the holonomies, and in the class 0 the weight of n = dm is the weight of
+n = 0 at a - 2 pi m, where z = 1.  So the same formula holds, for every spin
+structure, and the degeneracy is |k| (1, 3, 5 below).
+
 Checked here:
  a. 1 exactly, with an integer T in the place of 2 pi;
  b. the product over q of det' M(q) against the determinant in position
@@ -235,6 +243,10 @@ def test_numbers():
     for level in (2, 4, 6):
         out.append(("degeneracy, beta = 1, k = %d, space 3x3, lengths 4, 8, 16, 32" % level,
                     [degeneracy(1.0, level, (3, 3), L) for L in (4, 8, 16, 32)]))
+    for beta, level in ((1.0, 3), (1.0, 5), (1.0, -3), (0.3, 1)):
+        out.append(("degeneracy, beta = %g, k = %d (odd), space 3x3, lengths 8, 16, 32" % (beta, level),
+                    [degeneracy(beta, level, (3, 3), L) for L in (8, 16, 32)]))
+    out.append(("log Z (4, 4, 4) beta = 1, k = 1, 3", [log_partition_function((4, 4, 4), 1.0, k) for k in (1, 3)]))
     out.append(("degeneracy, beta = 1, k = 2, space 4x4 and 3x5, lengths 8, 16, 32",
                 [[degeneracy(1.0, 2, sp, L) for L in (8, 16, 32)] for sp in ((4, 4), (3, 5))]))
     out.append(("degeneracy, beta = 0.3 and 3, k = 2, space 3x3, lengths 8, 16, 32",
