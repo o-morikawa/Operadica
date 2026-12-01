@@ -1,6 +1,6 @@
 # Operadica 設計文書
 
-最終更新: 2026-12-01(v0.44.0)
+最終更新: 2026-12-01(v0.45.0)
 
 ## 1. 目的
 
@@ -1296,6 +1296,23 @@ N の Chern 数(2 を法として)を flux に持つ `THooftFluxCochain` を n�
     コンパクトな積分の独立な数え上げはしていない(縮退が整数 |k| になることが、規格化の確認になっている)。Z が正の実数であることは、計算した場合について数値で見ただけである。
     同論文の `K_E(q)` への因子分解((5.13))、エッジのスペクトルとは照合していない。
 
+- **Wilson loop と絡みの位相**(v0.45.0。`ChernSimonsMaxwellWilsonLoop`。`reference/cswilson_reference.py` で確認):整数の 2-cochain s について
+  `⟨e^{i⟨s, F⟩}⟩ = exp(−(1/2) Jᵀ M⁺ J)`、`J = dᵀ s`(M⁺ は閉じた 1-cochain の補空間での逆)。運動量空間では、ゲージ変換の方向 g を足した
+  `(M(q) + g g†)⁻¹` で計算する。2 つの loop については `⟨W₁W₂⟩/(⟨W₁⟩⟨W₂⟩) = exp(−J₁ᵀ M⁺ J₂)`。
+  - **相互統計が出る条件**:`M = k((β/k) dᵀd − (i/4π) C)` なので、位相 × k は β/k だけの関数になる。
+    20³ で、8×8 の loop と、それを貫く 10×8 の loop(辺どうしの距離 4。絡み数 1)について、位相 × k/2π は
+    β/k = 0.05、0.1、0.25、0.75 に対し 1.013、0.9992、0.812、0.233(k = 2。k = 3 でも β/k = 0.1 なら同じ 0.9992)。
+    32³ で距離を 7 にすると(14×14 と 16×14)、β/k = 0.05、0.1、0.25 に対し 0.99984、1.00000、0.970。
+    つまり、loop が十分離れていれば位相は `2π/k × (絡み数)` になる。「十分」は 2 つの長さに対してである。
+    - 連続理論の相関長 2πβ/k:補正はおおよそ `e^{−距離 k/(2πβ)}` のように減る(β/k = 0.25 で、距離 4 → 7 のとき 0.19 → 0.03)。
+    - β/k を小さくすると伸びる、格子の長さ:Chern–Simons 核だけでは、`q₁ + q₂ + q₃ = π` の運動量で(ゲージ方向以外にも)零になり、
+      そのモードに gap を与えるのは Maxwell 項だけである(20³ で 400 個の運動量。奇数の 21³ にはない)。
+      零点があることは確かめた。それが小さい β/k での補正の原因であることは、直接には確かめていない。
+    補正が最も小さいのは β/k = 0.1 の付近。貫かない loop(絡み数 0)では、位相は −0.016(k = 2、β = 0.2、20³)。
+  - 確かめたこと:運動量空間の和が、位置空間で `(M + KKᵀ)x = J` を解いたものと一致すること(2×3×4、3×3×3。10⁻¹⁴)。
+  - まだないもの:1 本の loop の自己絡み(framing)の位相と `VillainFramedWilsonLoop` との照合(同論文の 7.1 節。平面の長方形では位相は 0 になる)、
+    spin 構造による違い、非可縮な loop。
+
 まだ照合していないもの:framing anomaly の 2π/24、cup 積の規約を回す構成(同 7.2 節)、エッジのスペクトル。
 奇数 level の符号は、下の項で arXiv:1902.06756 の定義と照合した(spin 構造ごとの違いが現れる量、たとえば線の演算子を入れた場合は、まだ見ていない)。
 
@@ -1829,6 +1846,8 @@ operad の側の候補:
   単独の層のロードと、17 層すべてのロードも確認済み。`ChernSimonsMaxwellLogPartitionFunction`、`ChernSimonsMaxwellDegeneracy` を含む。
 - v0.44.0:`wolframscript -file Scripts/RunTests.wls` で 402/402 が通過(2026-12-01、Wolfram Language 15.0.1、利用者の環境)。
   単独の層のロードと、17 層すべてのロードも確認済み。`ChenFermionSign` と、奇数 level の `ChernSimonsMaxwellLogPartitionFunction` を含む。
+- v0.45.0:`wolframscript -file Scripts/RunTests.wls` で 403/403 が通過(2026-12-01、Wolfram Language 15.0.1、利用者の環境)。
+  単独の層のロードと、17 層すべてのロードも確認済み。`ChernSimonsMaxwellWilsonLoop` を含む。
 
 ### Python 参照実装(整数・有理数の厳密計算)
 
@@ -1945,6 +1964,7 @@ operad の側の候補:
   U(1) の level 1〜12 の Gauss–Milgram の和、同論文の (2.6) の Chern–Simons 項の 1-form のゲージ変換での変化((2.8)、(2.9))
 - `csmaxwell_reference.py`:3 次元トーラスの Chern–Simons–Maxwell 理論(arXiv:2410.11034 の 5 節)。flux の類、運動量空間と位置空間の行列式の一致、
   level 0 で modified Villain の分配関数になること、`f(q) → k²`、縮退 |k|(k = 2、4、6 と、奇数の 1、3、5)。実行に 20 秒ほどかかる
+- `cswilson_reference.py`:Chern–Simons–Maxwell 理論の Wilson loop。運動量空間と位置空間の一致、20³ と 32³ での絡みの位相、Chern–Simons 核の零点。実行に 25 秒ほどかかる
 - `chentata_reference.py`:arXiv:2106.05274 の (51)、(52) を式どおりに実装した Grassmann 積分が、測度の 2 つの規約のそれぞれで
   `GuWenGrassmannSign`(周期的、または境界条件 (−1)^L)に等しいこと、同論文の (48)〜(50)。
   arXiv:1902.06756 の (82)、(83) を式どおりに実装したものが `GuWenGrassmannSign` に等しいこと

@@ -4199,6 +4199,70 @@ VerificationTest[
   TestID -> "Villain-chern-simons-maxwell-odd"
 ]
 
+(* Wilson loops in the Chern-Simons-Maxwell theory
+   (reference/cswilson_reference.py): values on 4 x 4 x 4; on 20^3 the ratio
+   for an 8 x 8 loop and a 10 x 8 loop through it is the phase 2 Pi / k of the
+   linking number to 10^-3 (k = 2 at beta = 0.2, k = 3 at beta = 0.3), and for
+   a loop beside it the phase is small *)
+
+VerificationTest[
+  {
+    With[{dims = {4, 4, 4}},
+      With[{
+          s = RectangleSurface[{1, 2}, {2, 2}, dims],
+          t = PeriodicCochain[2, dims,
+            <|{{1, 1, 3}, {1, 3}} -> 1, {{1, 1, 0}, {1, 3}} -> 1, {{2, 1, 3}, {1, 3}} -> 1, {{2, 1, 0}, {1, 3}} -> 1|>]
+        },
+        {
+          Abs[ChernSimonsMaxwellWilsonLoop[1., 2, s, dims] - 0.3968456951866581] < 10^-10,
+          Abs[ChernSimonsMaxwellWilsonLoop[1., 2, t, dims] - 0.3968456951866581] < 10^-10,
+          Abs[
+            ChernSimonsMaxwellWilsonLoop[1., 2, s + t, dims] - (0.15635468452864737 + 0.014230382919908514 I)
+          ] < 10^-10,
+          Abs[ChernSimonsMaxwellWilsonLoop[0.3, 3, s, dims] - 0.09169666195215181] < 10^-10,
+          Abs[
+            ChernSimonsMaxwellWilsonLoop[0.3, 3, s + t, dims] - (0.0038979010641340167 + 0.005998774199732918 I)
+          ] < 10^-10,
+          ChernSimonsMaxwellWilsonLoop[1., 2, PeriodicCochain[1, dims, <|{{0, 0, 0}, {1}} -> 1|>], dims]
+        }
+      ]
+    ],
+    With[{dims = {20, 20, 20}},
+      With[{
+          first = RectangleSurface[{1, 8}, {2, 8}, dims],
+          linked = PeriodicCochain[2, dims,
+            Association[Flatten[Table[{{i, 4, Mod[j, 20]}, {1, 3}} -> 1, {i, 4, 13}, {j, -4, 3}]]]],
+          beside = PeriodicCochain[2, dims,
+            Association[Flatten[Table[{{i, 4, Mod[j, 20]}, {1, 3}} -> 1, {i, 12, 17}, {j, -4, 3}]]]],
+          w = Function[{b, k, u}, ChernSimonsMaxwellWilsonLoop[b, k, u, dims]]
+        },
+        With[{a2 = w[0.2, 2, first], a3 = w[0.3, 3, first]},
+          With[{
+              two = Log[w[0.2, 2, first + linked] / (a2 * w[0.2, 2, linked])],
+              three = Log[w[0.3, 3, first + linked] / (a3 * w[0.3, 3, linked])],
+              side = Log[w[0.2, 2, first + beside] / (a2 * w[0.2, 2, beside])]
+            },
+            {
+              Abs[Log[a2] + 17.16582148733694] < 10^-8,
+              Abs[Log[a3] + 11.443880991557934] < 10^-8,
+              Abs[two - (-0.0013843351038348686 + 3.1391329595585007 I)] < 10^-6,
+              Abs[three - (-0.0009228900692233995 + 2.092755306372333 I)] < 10^-6,
+              Abs[Im[two] * 2 / (2 Pi) - 1] < 2 * 10^-3,
+              Abs[Im[three] * 3 / (2 Pi) - 1] < 2 * 10^-3,
+              Abs[side - (-0.0006756712909525564 - 0.01579063773202588 I)] < 10^-6
+            }
+          ]
+        ]
+      ]
+    ]
+  },
+  {
+    {True, True, True, True, True, $Failed},
+    {True, True, True, True, True, True, True}
+  },
+  TestID -> "Villain-chern-simons-maxwell-wilson"
+]
+
 (* ---------------------------------------------------------------------- *)
 (* background fields of the 1-form symmetry                               *)
 (* ---------------------------------------------------------------------- *)

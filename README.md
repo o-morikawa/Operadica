@@ -686,6 +686,17 @@ sign of J.-Y. Chen (arXiv:1902.06756), which is 1 on the only flux class that
 contributes: the formula is the same, and the degeneracy is 3.00001 for
 `k = 3` in this example. The framing anomaly is not compared yet.
 
+`ChernSimonsMaxwellWilsonLoop[beta, k, s, dims]` is the expectation value of
+the Wilson loop along the boundary of `s`. For two linked loops, the ratio of
+the value for both to the product of the two values has a phase, and this
+phase times `k / (2 Pi)` depends on `beta / k` only. For `beta / k = 0.1` it is
+0.9992 on a 20^3 lattice (the distance of the loops is 4) and 1.00000 on a
+32^3 lattice (the distance is 7): the mutual statistics of the lines. The
+loops have to be far from each other. For `beta / k = 0.25` the two values are
+0.81 and 0.97, and for `beta / k = 0.05` they are 1.013 and 0.9998: the
+Chern-Simons term alone vanishes for the momenta with `q1 + q2 + q3 = Pi`,
+and only the Maxwell term gives these modes a gap.
+
 `ChenTataGrassmannSign[dims][n]` is the Grassmann integral of Chen and Tata
 (Eqs. (51), (52) of arXiv:2106.05274, three dimensions), coded from their
 formula. With the weight 1 for theta-bar theta it equals
@@ -1349,6 +1360,7 @@ python3 reference/dyon_reference.py         # 't Hooft operators with the theta 
 python3 reference/xuchen_reference.py       # first comparison with Xu-Chen: the Reidemeister torsion, the Gauss-Milgram sum
 python3 reference/chentata_reference.py     # the Grassmann integral of Chen-Tata against GuWenGrassmannSign
 python3 reference/csmaxwell_reference.py    # the Chern-Simons-Maxwell theory on the three-torus: the degeneracy Abs[k]
+python3 reference/cswilson_reference.py     # Wilson loops in that theory: the phase of the linking number
 ```
 
 ## Layout

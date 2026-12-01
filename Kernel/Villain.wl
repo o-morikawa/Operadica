@@ -367,6 +367,8 @@ ChernSimonsMaxwellDegeneracy::usage = "ChernSimonsMaxwellDegeneracy[beta, k, {L1
 
 ChenFermionSign::usage = "ChenFermionSign[{L1, L2, L3}][n] gives the fermion path integral of J.-Y. Chen, Eqs. (82) and (83) of arXiv:1902.06756, for the integer 2-cochain n, closed modulo 2, on the periodic cubic lattice: every plaquette on which n is odd carries psi and psi-bar, a cube contributes psi(+x) psi(-z) psi(+y) psi-bar(-x) psi-bar(+z) psi-bar(-y) (the faces of the cube in the six directions), and the pair of a plaquette is integrated with the weight 1 for psi-bar psi, as fixed there by the mass factor 1 + psi-bar psi. It is the sign z_chi[s] of the odd levels in arXiv:2410.11034, and it equals GuWenGrassmannSign[{L1, L2, L3}][n].";
 
+ChernSimonsMaxwellWilsonLoop::usage = "ChernSimonsMaxwellWilsonLoop[beta, k, s, {L1, L2, L3}] gives the expectation value of Exp[I <s, F>] for an integer 2-cochain s, the Wilson loop along the boundary of s, in the lattice Chern-Simons-Maxwell theory of ChernSimonsMaxwellLogPartitionFunction at the level k != 0: Exp[-(1/2) J^T M^+ J] with J = d^T s, M = beta d^T d - (I k / (4 Pi)) C and M^+ its inverse on the complement of the closed 1-cochains, computed in momentum space with machine numbers. For two loops the ratio of the value for s1 + s2 to the product of the values for s1 and s2 is Exp[-J1^T M^+ J2]. For loops far from each other it is the phase Exp[2 Pi I Lk / k] of their linking number Lk. The corrections depend on beta / k and on the distance, and they are not small in general: for beta / k = 0.25 and the distance 4 the phase is 0.81 (2 Pi / k), and the corrections are smallest near beta / k = 0.1.";
+
 VillainChernSimonsPhase::usage = "VillainChernSimonsPhase[k, {L1, L2, L3}, {h1, h2, h3}][A] gives, modulo 1, the phase of the Chern-Simons weight at level k of the flat Villain field A = VillainField[a, n] on the periodic lattice: the sum of VillainChernSimons[k] / (2 Pi), plus 1/2 if k is odd and GuWenGrassmannSign[dims, {h1, h2, h3}][n] is -1 (h_rho is 1 for periodic and -1 for antiperiodic fermions in the direction rho). It does not change under VillainGaugeTransform and VillainLargeGaugeTransform, so for A = VillainFromLinks[theta, dims] with admissible theta it is a function of the link variables, and it does not change when (2 Pi / k) w is added to the angles, for a closed integer 1-cochain w. VillainChernSimonsPhase[k, dims][A] for even k needs no boundary conditions. The result is $Failed if the flux of A is not closed.";
 
 StaggeredMomentumCount::usage = "StaggeredMomentumCount[{L1, ..., Ld}] gives the number of momenta p on the periodic lattice with sides L1, ..., Ld whose components add up to Pi modulo 2 Pi: L1 ... Ld / lcm(L1, ..., Ld) if the lcm is even, and 0 if all sides are odd.";
@@ -2733,6 +2735,48 @@ ChernSimonsMaxwellDegeneracy[beta_, k_Integer, {l1_Integer?Positive, l2_Integer?
   Exp[
     (len + 1) * ChernSimonsMaxwellLogPartitionFunction[beta, k, {l1, l2, len}] -
       len * ChernSimonsMaxwellLogPartitionFunction[beta, k, {l1, l2, len + 1}]
+  ];
+
+(* Wilson loops in the Chern-Simons-Maxwell theory (checked in
+   reference/cswilson_reference.py): the sum over q != 0 of
+   J(q)^dagger (M(q) + g g^dagger)^(-1) J(q), J(q) = d(q)^dagger s(q),
+   g = Exp[I q] - 1 the direction of the gauge transformations.  InverseFourier
+   gives the components for the plane waves Exp[I q x] *)
+cmCoboundary[q_List] :=
+  With[{s = Exp[I * q] - 1},
+    {{-s[[2]], s[[1]], 0}, {-s[[3]], 0, s[[1]]}, {0, -s[[3]], s[[2]]}}
+  ];
+
+cmQuadratic[beta_, cc_, sdata_Association, dims_List] :=
+  With[{
+      st = Map[Function[dirs, InverseFourier[N[Lookup[sdata, Key[dirs]]]]], {{1, 2}, {1, 3}, {2, 3}}]
+    },
+    Total[
+      Map[
+        Function[j,
+          With[{q = N[2 Pi * j / dims], pos = j + 1},
+            With[{
+                g = Exp[I * q] - 1,
+                current = ConjugateTranspose[cmCoboundary[q]] . Map[Function[arr, Extract[arr, pos]], st]
+              },
+              Conjugate[current] . LinearSolve[cmKernel[q, beta, cc] + Outer[Times, g, Conjugate[g]], current]
+            ]
+          ]
+        ],
+        Rest[Tuples[Map[Function[len, Range[0, len - 1]], dims]]]
+      ]
+    ]
+  ];
+
+ChernSimonsMaxwellWilsonLoop[beta_, k_Integer, s_, dims : {__Integer?Positive}] /; Length[dims] === 3 && k != 0 :=
+  If[vfDegree[s, dims, 1] =!= 2,
+    $Failed,
+    With[{sdata = vfArrays[s, dims]},
+      If[!AssociationQ[sdata],
+        $Failed,
+        vpExp[-(1 / 2) * cmQuadratic[N[beta], N[k / (4 Pi)], sdata, dims]]
+      ]
+    ]
   ];
 
 End[];
