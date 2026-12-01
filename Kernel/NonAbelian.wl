@@ -7,14 +7,16 @@
 (*  the lifts of the link variables to SU(2), SU(N) and Pin+(r), and the   *)
 (*  cochains with values in the center that they define on the            *)
 (*  plaquettes: the 't Hooft flux, and the discrete Stiefel-Whitney        *)
-(*  classes of Shiozaki and Chen (arXiv:2412.18796).                       *)
+(*  classes of Shiozaki and Chen (arXiv:2412.18796); the Z_n monopoles,    *)
+(*  the bound on the plaquettes under which there are none, and the       *)
+(*  cochain of the third integral Stiefel-Whitney class.                  *)
 (*                                                                        *)
 (*  This is the extension by a finite center, the second stage on the way  *)
 (*  to the non-abelian Villain constructions of J.-Y. Chen                 *)
 (*  (arXiv:2406.06673).  The cochains are PeriodicCochain objects of       *)
 (*  Operadica`Lattice`.  The expected values of the tests are those of     *)
-(*  reference/so3flux_reference.py, sunflux_reference.py and               *)
-(*  pinflux_reference.py.                                                  *)
+(*  reference/so3flux_reference.py, sunflux_reference.py,                  *)
+(*  pinflux_reference.py and swmonopole_reference.py.                      *)
 (* ====================================================================== *)
 
 BeginPackage["Operadica`NonAbelian`", {"Operadica`Lattice`"}];
@@ -28,6 +30,14 @@ SUNCenterFlux::usage = "SUNCenterFlux[links, n, {L1, ..., Ld}] gives the 2-cocha
 PinLift::usage = "PinLift[w] gives the lift of w in O(r), r >= 2, to Pin+(r) of Shiozaki and Chen (arXiv:2412.18796), as a matrix of size 2^Floor[r / 2] in the gamma matrices gamma_(2a-1) = Z..Z X 1..1, gamma_(2a) = Z..Z Y 1..1 and, for odd r, gamma_r = Z..Z. For Det[w] = 1 it is the element u of Spin(r) with u gamma_i u^-1 = Sum of gamma_j w_ji and a positive trace, which is Exp[Sum of theta_ij Sigma_ij] for the logarithm of w with angles in (-Pi, Pi); it is computed without a logarithm, as the normalized sum over the subsets I of gamma'_I gamma_I^-1. For Det[w] = -1 it is the lift of w R1 times gamma_1, with R1 the reflection of the first coordinate. It needs the rotation w (or w R1) without the eigenvalue -1.";
 
 StiefelWhitneyFlux::usage = "StiefelWhitneyFlux[links, {L1, ..., Ld}] gives {s, z} for an O(r) lattice gauge field on the periodic lattice, links being an association from {x, mu} to the orthogonal matrix on the link: the 1-cochain s = (1 - Det[w]) / 2 and the 2-cochain z, both with values 0 and 1 and as PeriodicCochain, the discrete first and second Stiefel-Whitney classes of Shiozaki and Chen (arXiv:2412.18796). On a plaquette z is 0 or 1 when the trace of the product of the lifts PinLift around it, u1 u2 u3^-1 u4^-1, is positive or negative. It gives $Failed when the sum of s around some plaquette is odd. For r = 3 and rotations z is SO3CenterFlux. For a sum of real line bundles on the two-torus the sum of z mod 2 is the Whitney sum formula: 1 for the sum of the two Moebius bundles along the two directions.";
+
+PlaquetteAngle::usage = "PlaquetteAngle[links, {L1, ..., Ld}] gives the 2-cochain Theta = 2 ArcSin[Sqrt[r - Tr[W]] / 2] of an O(r) lattice gauge field on the periodic lattice, as a PeriodicCochain: W = w1 w2 w3^-1 w4^-1 is the holonomy around the plaquette, and links is an association from {x, mu} to the orthogonal matrix on the link. For a rotation in one plane (always for r = 2 and r = 3) Theta is the angle of rotation, and for rotations about one axis it is the absolute value of the reduced plaquette angle of the U(1) field. In general, with theta_a the angles of W in its planes of rotation, Theta is at least Sqrt[theta_1^2 + theta_2^2 + ...] when r - Tr[W] <= 4, and Pi otherwise. It does not change under gauge transformations. For a holonomy with determinant -1 it is at least Pi / 2. r - Tr[W] is computed as half of the squared norm of W - 1.";
+
+StiefelWhitneyAdmissibleQ::usage = "StiefelWhitneyAdmissibleQ[links, {L1, ..., Ld}] gives True if PlaquetteAngle[links, dims] is smaller than Pi / 3 on every plaquette of the O(r) lattice gauge field, that is, if Tr[W] > r - 1 for every plaquette holonomy W. Then the two cochains {s, z} of StiefelWhitneyFlux[links, dims] are closed mod 2: the sum of s around every plaquette is even, and the coboundary of z is even on every cube (no Z_2 monopoles). The reason is that the six lifted loops of a cube multiply to 1 in Pin+(r), while -1 is at the distance 2 Pi from 1 in Spin(r) and the lift with positive trace of W is at a distance of at most PlaquetteAngle. In the same way a cube whose six angles add up to less than 2 Pi has no monopole; there are fields with a monopole on a cube whose six angles add up to exactly 2 Pi. For rotations about one axis this is the bound of VillainAdmissibleQ. The bound is not in arXiv:2412.18796, which assumes a sufficiently fine lattice. StiefelWhitneyAdmissibleQ[links, dims, bound] uses another bound for the angle.";
+
+CenterMonopoles::usage = "CenterMonopoles[z, n, {L1, ..., Ld}] lists the 3-cells of the periodic lattice on which the coboundary of the 2-cochain z is not 0 mod n, as rules {x, {mu, nu, rho}} -> value with the value in 1, ..., n - 1: the Z_n monopoles of a lattice gauge field for z = SUNCenterFlux[links, n, dims], and the Z_2 monopoles, with n = 2, for z = SO3CenterFlux[links, dims] or the second part of StiefelWhitneyFlux[links, dims]. A gauge transformation changes z by a coboundary mod n, so the monopoles do not change.";
+
+BocksteinCochain::usage = "BocksteinCochain[z, n, {L1, ..., Ld}] gives the integer cochain (coboundary of Z) / n on the periodic lattice, as a PeriodicCochain, where Z is the cochain with the values 0, ..., n - 1 that equals z mod n; it gives $Failed if the coboundary of z is not 0 mod n on some cell. For n = 2 and z the second part of StiefelWhitneyFlux[links, dims] it is the cochain of the third integral Stiefel-Whitney class of Shiozaki and Chen (arXiv:2412.18796, Sec. II D), which is defined when there are no Z_2 monopoles. On the periodic lattice it is the coboundary of an integer cochain, so its sum over a three-torus is 0.";
 
 Begin["`Private`"];
 
@@ -229,6 +239,95 @@ StiefelWhitneyFlux[links_Association, dims : {__Integer?Positive}] :=
       ]
     ]
   ];
+
+(* the Z_n monopoles, the bound on the plaquettes under which an O(r) field
+   has none, and the cochain (coboundary of Z) / n
+   (checked in reference/swmonopole_reference.py) *)
+naLinksQ[links_, dims_] :=
+  Length[links] === Length[dims] * Apply[Times, dims] &&
+    AllTrue[Keys[links], Function[key, MatchQ[key, {{__Integer}, _Integer}]]] &&
+    AllTrue[Values[links], Function[w, MatrixQ[w] && Length[w] >= 2 && Dimensions[w] === {Length[w], Length[w]}]];
+
+(* 2 ArcSin[Sqrt[r - Tr[W]] / 2] for the holonomy W around every plaquette.
+   For an orthogonal W, r - Tr[W] is half of the squared norm of W - 1, and
+   that form does not lose digits when W is close to 1 *)
+naAngles[links_, dims_] :=
+  With[{d = Length[dims]},
+    Association[
+      Flatten[
+        Map[
+          Function[x,
+            Map[
+              Function[dirs,
+                With[{
+                    loop = Lookup[links, Key[{x, dirs[[1]]}]] .
+                      Lookup[links, Key[{Mod[x + UnitVector[d, dirs[[1]]], dims], dirs[[2]]}]] .
+                      Transpose[Lookup[links, Key[{Mod[x + UnitVector[d, dirs[[2]]], dims], dirs[[1]]}]]] .
+                      Transpose[Lookup[links, Key[{x, dirs[[2]]}]]]
+                  },
+                  {x, dirs} -> 2 * ArcSin[
+                    Min[1., Sqrt[Total[Flatten[Abs[N[loop - IdentityMatrix[Length[loop]]]]^2]] / 8]]
+                  ]
+                ]
+              ],
+              Subsets[Range[d], {2}]
+            ]
+          ],
+          Tuples[Map[Function[len, Range[0, len - 1]], dims]]
+        ]
+      ]
+    ]
+  ];
+
+PlaquetteAngle[links_Association, dims : {__Integer?Positive}] :=
+  If[naLinksQ[links, dims], PeriodicCochain[2, dims, naAngles[links, dims]], $Failed];
+
+StiefelWhitneyAdmissibleQ[links_Association, dims : {__Integer?Positive}] :=
+  StiefelWhitneyAdmissibleQ[links, dims, Pi / 3];
+
+StiefelWhitneyAdmissibleQ[links_Association, dims : {__Integer?Positive}, bound_] :=
+  If[naLinksQ[links, dims], Max[Values[naAngles[links, dims]]] < bound, $Failed];
+
+CenterMonopoles[z_?CochainQ, n_Integer /; n >= 2, dims : {__Integer?Positive}] :=
+  If[CochainDegree[z] =!= 2,
+    $Failed,
+    Select[
+      Map[
+        Function[cell,
+          {cell[[1]], cell[[2]]} -> Mod[CochainValue[Coboundary[z], cell[[1]], cell[[2]]], n]
+        ],
+        LCells[dims, 3]
+      ],
+      Function[rule, Last[rule] =!= 0]
+    ]
+  ];
+
+CenterMonopoles[_, _, _] := $Failed;
+
+(* Z is the cochain with the values 0, ..., n - 1 that equals z mod n *)
+BocksteinCochain[z_?CochainQ, n_Integer /; n >= 2, dims : {__Integer?Positive}] :=
+  With[{p = CochainDegree[z]},
+    If[!IntegerQ[p],
+      $Failed,
+      With[{lift = Cochain[p, Function[{pt, sub}, Mod[CochainValue[z, pt, sub], n]]]},
+        With[{
+            values = Map[
+              Function[cell,
+                {cell[[1]], cell[[2]]} -> CochainValue[Coboundary[lift], cell[[1]], cell[[2]]] / n
+              ],
+              LCells[dims, p + 1]
+            ]
+          },
+          If[AllTrue[values, Function[rule, IntegerQ[Last[rule]]]],
+            PeriodicCochain[p + 1, dims, Association[values]],
+            $Failed
+          ]
+        ]
+      ]
+    ]
+  ];
+
+BocksteinCochain[_, _, _] := $Failed;
 
 End[];
 

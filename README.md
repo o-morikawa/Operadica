@@ -62,7 +62,7 @@ automatically; the lattice and category layers do not need the operad layer.
 | lattice gauge theory | ``Operadica`Gauge` `` | Lattice | multilinear expansion, gauge variations, actions |
 | lattice gauge theory | ``Operadica`Simplicial` `` | Lattice | the same cochain expressions on simplices: Steenrod's cup-i products |
 | lattice gauge theory | ``Operadica`Villain` `` | Lattice | U(1) gauge fields in the modified Villain form, differential cochains, the Deligne-Beilinson product, BF and Chern-Simons actions, the theta term, the anomaly at odd level |
-| lattice gauge theory | ``Operadica`NonAbelian` `` | Lattice | lattice gauge fields with the gauge groups SO(3), PSU(N) and O(r): the lifts to SU(2), SU(N) and Pin+(r), and the cochains with values in the center (the 't Hooft flux, the discrete Stiefel-Whitney classes) |
+| lattice gauge theory | ``Operadica`NonAbelian` `` | Lattice | lattice gauge fields with the gauge groups SO(3), PSU(N) and O(r): the lifts to SU(2), SU(N) and Pin+(r), and the cochains with values in the center (the 't Hooft flux, the discrete Stiefel-Whitney classes); the Z_n monopoles and a bound under which there are none |
 | bridge | ``Operadica`EInfinity` `` | Graded, BarrattEccles, Lattice | the E-infinity operad acts on lattice cochains: higher cup products and the homotopies between them |
 | bridge | ``Operadica`Bridge` `` | Trees, Operads, LittleCubes, Loops, Graded, Presented, BarrattEccles, BarConstruction, Lattice, Simplicial, Villain, EnCategories | statements connecting the layers |
 
@@ -753,6 +753,35 @@ O(r) lattice gauge field. For sums of real line bundles on the two-torus the
 sum of `z` follows the Whitney sum formula: 1 for the sum of the two Moebius
 bundles along the two directions, 0 for twice the same bundle. Weights with
 `z` as a dynamical variable are not implemented.
+
+`PlaquetteAngle[links, dims]` is the 2-cochain `2 ArcSin[Sqrt[r - Tr[W]] / 2]`
+of the plaquette holonomies `W` of an O(r) lattice gauge field: the angle of
+rotation for `r = 2` and `r = 3`, and an upper bound for the length of the
+rotation in general. `StiefelWhitneyAdmissibleQ[links, dims]` is True if it is
+smaller than `Pi / 3` on every plaquette, that is, if `Tr[W] > r - 1`. Then `s`
+and `z` are closed mod 2, and there are no Z_2 monopoles. The paper of Shiozaki
+and Chen assumes a sufficiently fine lattice and gives no bound; this one is
+derived here. The six lifted loops of a cube multiply to 1 in Pin+(r), and -1
+is at the distance `2 Pi` from 1 in Spin(r), so a cube whose six angles add up
+to less than `2 Pi` has no monopole. For rotations about one axis it is the
+bound of `VillainAdmissibleQ`. For one cube it cannot be improved: there are
+fields with a monopole on a cube whose six angles add up to exactly `2 Pi`.
+
+```wolfram
+(* a U(1) field around one cube of a 3 x 3 x 3 lattice, as rotations in SO(3) after a gauge transformation *)
+CenterMonopoles[SO3CenterFlux[links, {3, 3, 3}], 2, {3, 3, 3}]
+(* {{{1, 1, 0}, {1, 2, 3}} -> 1, {{1, 1, 1}, {1, 2, 3}} -> 1}: the six angles of the cube at {1, 1, 1} add up to 2 Pi *)
+```
+
+`CenterMonopoles[z, n, dims]` lists the cubes where the coboundary of `z` is not
+0 mod `n`, and `BocksteinCochain[z, n, dims]` is `(coboundary of Z) / n` for the
+lift `Z` of `z` with the values 0, ..., n - 1. For `n = 2` and no monopoles it
+is the cochain of the third integral Stiefel-Whitney class of the paper
+(Sec. II D). On the periodic lattice this cochain is always the coboundary of
+an integer cochain, so it gives no new invariant there. The bound is checked on
+random fields and by a search on one cube in the Python reference. The
+derivation has not been compared with the literature, and the bound is
+sufficient, not necessary.
 
 `ChernSimonsMaxwellWilsonLoop[beta, k, s, dims]` is the expectation value of
 the Wilson loop along the boundary of `s`. For two linked loops, the ratio of
@@ -1461,6 +1490,7 @@ python3 reference/csbulkphase_reference.py  # the bulk zeros come in pairs z1, 1
 python3 reference/so3flux_reference.py      # SO(3) lattice gauge fields: the Z_2 2-cochain of Shiozaki and Chen
 python3 reference/sunflux_reference.py      # PSU(N) lattice gauge fields: the Z_N 2-cochain
 python3 reference/pinflux_reference.py      # O(r) -> Pin+(r) and the Stiefel-Whitney cochains; the Whitney sum formula
+python3 reference/swmonopole_reference.py   # Z_2 monopoles, the bound on the plaquettes under which there are none, the cochain of W_3 (20 s)
 python3 reference/cswilson_reference.py     # Wilson loops in that theory: the phase of the linking number
 python3 reference/csspin_reference.py       # one Wilson loop: the spin 1 / (2 k) and the framing
 python3 reference/cscup_reference.py        # the same with the cup product displaced along another diagonal

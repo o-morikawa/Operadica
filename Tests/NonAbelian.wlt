@@ -2,7 +2,8 @@
    O(r); the lifts to SU(2), SU(N) and Pin+(r) and the cochains with values
    in the center.
    The expected values are those of reference/so3flux_reference.py,
-   reference/sunflux_reference.py and reference/pinflux_reference.py. *)
+   reference/sunflux_reference.py, reference/pinflux_reference.py and
+   reference/swmonopole_reference.py. *)
 
 (* the Z_2 2-cochain of an SO(3) lattice gauge field
    (reference/so3flux_reference.py): a field on 4 x 4 before and after a
@@ -316,4 +317,264 @@ VerificationTest[
     $Failed
   },
   TestID -> "NonAbelian-stiefel-whitney-flux"
+]
+
+(* the angle of the plaquette holonomies and the bound Pi / 3
+   (reference/swmonopole_reference.py): the uniform flux c = 1, ..., 4 on
+   5 x 4 has the angle 2 Pi c / 20 on every plaquette, before and after a
+   gauge transformation, and is below Pi / 3 for c = 1, 2, 3; on 3 x 3 with
+   the links 1 in O(2) and one link reflected, the two plaquettes with that
+   link have the angle Pi / 2 *)
+
+VerificationTest[
+  With[{
+      pts = Function[sides, Tuples[Map[Function[len, Range[0, len - 1]], sides]]],
+      gauge = Function[x, RotationMatrix[1.1 + 0.7 * x[[1]] - 0.4 * x[[2]], {1., x[[1]] + 1., x[[2]] - 1.5}]]
+    },
+    With[{
+        uniform = Function[c,
+          Association[
+            Flatten[
+              Map[
+                Function[x,
+                  {
+                    {x, 1} -> RotationMatrix[N[-2 Pi * c * x[[2]] / 20], {0, 0, 1}],
+                    {x, 2} -> RotationMatrix[N[If[x[[2]] == 3, 2 Pi * c * x[[1]] / 5, 0]], {0, 0, 1}]
+                  }
+                ],
+                pts[{5, 4}]
+              ]
+            ]
+          ]
+        ],
+        transformed = Function[links,
+          Association[
+            KeyValueMap[
+              Function[{key, r},
+                key -> gauge[key[[1]]] . r . Transpose[gauge[Mod[key[[1]] + UnitVector[2, key[[2]]], {5, 4}]]]
+              ],
+              links
+            ]
+          ]
+        ],
+        angles = Function[{links, sides},
+          Flatten[
+            Table[
+              CochainValue[PlaquetteAngle[links, sides], {i, j}, {1, 2}],
+              {i, 0, sides[[1]] - 1}, {j, 0, sides[[2]] - 1}
+            ]
+          ]
+        ],
+        reflected = Association[
+          Join[
+            Flatten[Map[Function[x, {{x, 1} -> {{1., 0.}, {0., 1.}}, {x, 2} -> {{1., 0.}, {0., 1.}}}], pts[{3, 3}]]],
+            {{{1, 1}, 1} -> {{-1., 0.}, {0., 1.}}}
+          ]
+        ]
+      },
+      {
+        Table[Max[Abs[angles[uniform[k], {5, 4}] - 2 Pi * k / 20]] < 10^-10, {k, 1, 4}],
+        Table[Max[Abs[angles[transformed[uniform[k]], {5, 4}] - 2 Pi * k / 20]] < 10^-10, {k, 1, 4}],
+        Table[StiefelWhitneyAdmissibleQ[transformed[uniform[k]], {5, 4}], {k, 1, 4}],
+        {
+          StiefelWhitneyAdmissibleQ[uniform[4], {5, 4}, 0.39 * Pi],
+          StiefelWhitneyAdmissibleQ[uniform[4], {5, 4}, 0.41 * Pi]
+        },
+        Round[2 * angles[reflected, {3, 3}] / Pi],
+        StiefelWhitneyAdmissibleQ[reflected, {3, 3}],
+        StiefelWhitneyFlux[reflected, {3, 3}],
+        PlaquetteAngle[<||>, {4, 4}],
+        StiefelWhitneyAdmissibleQ[<||>, {4, 4}]
+      }
+    ]
+  ],
+  {
+    {True, True, True, True},
+    {True, True, True, True},
+    {True, True, True, False},
+    {False, True},
+    {0, 0, 0, 1, 1, 0, 0, 0, 0},
+    False,
+    $Failed,
+    $Failed,
+    $Failed
+  },
+  TestID -> "NonAbelian-plaquette-angle"
+]
+
+(* Z_2 monopoles and the bound (reference/swmonopole_reference.py): the U(1)
+   field with the angles 5 a / 4 around the bottom face and a / 4 around the
+   top face of the cube at {1, 1, 1} on 3 x 3 x 3, as rotations in SO(3)
+   after a gauge transformation and in O(2) after a gauge transformation
+   with reflections, for a = 0.05 Pi, 0.18 Pi, 0.22 Pi and 1.001 Pi / 3: the
+   monopoles (for the last two, on that cube and on the cube below it),
+   whether every plaquette is below Pi / 3, and the sum of the angles of the
+   six faces of the cube (10 a, and 2 Pi when there is a monopole) *)
+
+VerificationTest[
+  With[{
+      pts = Tuples[{Range[0, 2], Range[0, 2], Range[0, 2]}],
+      shifted = Function[{x, mu}, Mod[x + UnitVector[3, mu], {3, 3, 3}]],
+      gauge3 = Function[x,
+        RotationMatrix[
+          0.5 + 0.3 * x[[1]] - 0.5 * x[[2]] + 0.2 * x[[3]],
+          {1., x[[1]] + 1., x[[2]] - 1.5 + 0.5 * x[[3]]}
+        ]
+      ],
+      gauge2 = Function[x,
+        RotationMatrix[0.3 + 0.2 * x[[1]] - 0.25 * x[[2]] - 0.3 * x[[3]]] .
+          DiagonalMatrix[{If[OddQ[x[[1]] + x[[2]] * x[[3]]], -1., 1.], 1.}]
+      ],
+      cubeFaces = {
+        {{2, 1, 1}, {2, 3}}, {{1, 1, 1}, {2, 3}}, {{1, 2, 1}, {1, 3}},
+        {{1, 1, 1}, {1, 3}}, {{1, 1, 2}, {1, 2}}, {{1, 1, 1}, {1, 2}}
+      }
+    },
+    With[{
+        linkAngles = Function[size,
+          Association[
+            Join[
+              Flatten[Map[Function[x, {{x, 1} -> 0., {x, 2} -> 0., {x, 3} -> 0.}], pts]],
+              {
+                {{1, 1, 1}, 1} -> 5 * size / 4, {{2, 1, 1}, 2} -> 5 * size / 4,
+                {{1, 2, 1}, 1} -> -5 * size / 4, {{1, 1, 1}, 2} -> -5 * size / 4,
+                {{1, 1, 2}, 1} -> size / 4, {{2, 1, 2}, 2} -> size / 4,
+                {{1, 2, 2}, 1} -> -size / 4, {{1, 1, 2}, 2} -> -size / 4
+              }
+            ]
+          ]
+        ],
+        moved = Function[{links, gauge},
+          Association[
+            KeyValueMap[
+              Function[{key, w}, key -> gauge[key[[1]]] . w . Transpose[gauge[shifted[key[[1]], key[[2]]]]]],
+              links
+            ]
+          ]
+        ]
+      },
+      Map[
+        Function[a,
+          With[{
+              links3 = moved[Map[Function[t, RotationMatrix[t, {0, 0, 1}]], linkAngles[a]], gauge3],
+              links2 = moved[Map[Function[t, RotationMatrix[t]], linkAngles[a]], gauge2]
+            },
+            {
+              CenterMonopoles[SO3CenterFlux[links3, {3, 3, 3}], 2, {3, 3, 3}],
+              CenterMonopoles[StiefelWhitneyFlux[links2, {3, 3, 3}][[2]], 2, {3, 3, 3}],
+              StiefelWhitneyAdmissibleQ[links3, {3, 3, 3}],
+              StiefelWhitneyAdmissibleQ[links2, {3, 3, 3}],
+              Abs[
+                Total[
+                  Map[
+                    Function[face, CochainValue[PlaquetteAngle[links3, {3, 3, 3}], face[[1]], face[[2]]]],
+                    cubeFaces
+                  ]
+                ] / Pi - If[5 * a < Pi, 10 * a / Pi, 2]
+              ] < 10^-9
+            }
+          ]
+        ],
+        N[{0.05 * Pi, 0.18 * Pi, 0.22 * Pi, 1.001 * Pi / 3}]
+      ]
+    ]
+  ],
+  {
+    {{}, {}, True, True, True},
+    {{}, {}, False, False, True},
+    {
+      {{{1, 1, 0}, {1, 2, 3}} -> 1, {{1, 1, 1}, {1, 2, 3}} -> 1},
+      {{{1, 1, 0}, {1, 2, 3}} -> 1, {{1, 1, 1}, {1, 2, 3}} -> 1},
+      False, False, True
+    },
+    {
+      {{{1, 1, 0}, {1, 2, 3}} -> 1, {{1, 1, 1}, {1, 2, 3}} -> 1},
+      {{{1, 1, 0}, {1, 2, 3}} -> 1, {{1, 1, 1}, {1, 2, 3}} -> 1},
+      False, False, True
+    }
+  },
+  TestID -> "NonAbelian-center-monopoles"
+]
+
+(* the cochain (coboundary of Z) / n (reference/swmonopole_reference.py):
+   for z = 1 on one plaquette, the two cubes with a monopole mod 2 and
+   mod 3, and $Failed; for the coboundary of eta = 1 on one link, mod 2 and
+   mod 3, the two cubes with the values 1 and -1; for a smooth SO(3) field
+   after a gauge transformation with large angles (it is below Pi / 3 on
+   every plaquette and has z = 1 on 16 plaquettes), no monopoles, the four
+   cubes where the cochain is not 0, and its sum 0 *)
+
+VerificationTest[
+  With[{
+      pts = Tuples[{Range[0, 2], Range[0, 2], Range[0, 2]}],
+      one = PeriodicCochain[2, {3, 3, 3}, <|{{1, 1, 1}, {1, 2}} -> 1|>],
+      eta = PeriodicCochain[1, {3, 3, 3}, <|{{1, 1, 1}, {3}} -> 1|>],
+      gauge = Function[x,
+        RotationMatrix[
+          2.5 * Sin[0.2 + 2.6 * x[[1]] + 0.5 * x[[2]] + 0.6 * x[[3]]],
+          {Cos[x[[1]] + 0.3], Sin[x[[2]] + 2 * x[[3]] + 0.5], 0.4 + 0.3 * x[[3]]}
+        ]
+      ]
+    },
+    With[{
+        links = Association[
+          Flatten[
+            Map[
+              Function[x,
+                Map[
+                  Function[mu,
+                    {x, mu} -> gauge[x] .
+                      RotationMatrix[
+                        0.3 * Sin[1.3 * x[[1]] + 2.1 * x[[2]] + 0.9 * x[[3]] + 0.7 * mu],
+                        {Cos[x[[1]] + mu], Sin[2 * x[[2]] + mu], 0.5 + 0.2 * x[[3]]}
+                      ] . Transpose[gauge[Mod[x + UnitVector[3, mu], {3, 3, 3}]]]
+                  ],
+                  {1, 2, 3}
+                ]
+              ],
+              pts
+            ]
+          ]
+        ],
+        nonzero = Function[c,
+          Select[
+            Map[Function[x, x -> CochainValue[c, x, {1, 2, 3}]], pts],
+            Function[rule, Last[rule] =!= 0]
+          ]
+        ],
+        count = Function[c, Total[Map[Function[cell, CochainValue[c, cell]], LCells[{3, 3, 3}, 2]]]]
+      },
+      With[{flux = SO3CenterFlux[links, {3, 3, 3}]},
+        {
+          CenterMonopoles[one, 2, {3, 3, 3}],
+          CenterMonopoles[one, 3, {3, 3, 3}],
+          BocksteinCochain[one, 2, {3, 3, 3}],
+          nonzero[BocksteinCochain[Coboundary[eta], 2, {3, 3, 3}]],
+          nonzero[BocksteinCochain[Coboundary[eta], 3, {3, 3, 3}]],
+          StiefelWhitneyAdmissibleQ[links, {3, 3, 3}],
+          count[flux],
+          CenterMonopoles[flux, 2, {3, 3, 3}],
+          nonzero[BocksteinCochain[flux, 2, {3, 3, 3}]],
+          CochainIntegrate[BocksteinCochain[flux, 2, {3, 3, 3}], {3, 3, 3}],
+          BocksteinCochain[flux, 1, {3, 3, 3}],
+          CenterMonopoles[links, 2, {3, 3, 3}]
+        }
+      ]
+    ]
+  ],
+  {
+    {{{1, 1, 0}, {1, 2, 3}} -> 1, {{1, 1, 1}, {1, 2, 3}} -> 1},
+    {{{1, 1, 0}, {1, 2, 3}} -> 1, {{1, 1, 1}, {1, 2, 3}} -> 2},
+    $Failed,
+    {{0, 1, 1} -> 1, {1, 0, 1} -> -1},
+    {{0, 1, 1} -> 1, {1, 0, 1} -> -1},
+    True,
+    16,
+    {},
+    {{0, 1, 2} -> 1, {0, 2, 1} -> -1, {1, 0, 2} -> -1, {1, 2, 0} -> 1},
+    0,
+    $Failed,
+    $Failed
+  },
+  TestID -> "NonAbelian-bockstein"
 ]

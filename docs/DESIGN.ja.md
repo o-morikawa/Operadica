@@ -1,6 +1,6 @@
 # Operadica 設計文書
 
-最終更新: 2026-12-02(v0.57.0)
+最終更新: 2026-12-02(v0.58.0)
 
 ## 1. 目的
 
@@ -52,7 +52,7 @@ operad の標準的な理論を、Mathematica 上で実際に計算しながら�
 | 格子ゲージ理論 | ``Operadica`Gauge` `` | Lattice | 多重線形展開、ゲージ変分、作用 |
 | 格子ゲージ理論 | ``Operadica`Simplicial` `` | Lattice | 同じ cochain の式を単体の上で評価する:Steenrod の ∪ᵢ |
 | 格子ゲージ理論 | ``Operadica`Villain` `` | Lattice | modified Villain 形式の U(1) ゲージ場、differential cochain、Deligne–Beilinson 積、BF・Chern–Simons の作用、θ 項、奇数 level の障害とそれを消す符号(Grassmann 積分)、framing のある Wilson loop、Čech–de Rham の形と星積(arXiv:2601.15939 との照合)、コンパクトな link 変数からの Villain 場とその観測量(位相電荷、Chern–Simons の位相、Wilson loop、Polyakov loop)、Villain の重みと Z_N の模型の双対性、自由場としての modified Villain の厳密な期待値 |
-| 格子ゲージ理論 | ``Operadica`NonAbelian` `` | Lattice | SO(3)、PSU(N)、O(r) の格子ゲージ場:SU(2)、SU(N)、Pin⁺(r) への持ち上げと、中心に値を取る cochain('t Hooft の flux、離散的な Stiefel–Whitney 類) |
+| 格子ゲージ理論 | ``Operadica`NonAbelian` `` | Lattice | SO(3)、PSU(N)、O(r) の格子ゲージ場:SU(2)、SU(N)、Pin⁺(r) への持ち上げと、中心に値を取る cochain('t Hooft の flux、離散的な Stiefel–Whitney 類)、Z_N monopole と、それが現れない十分条件 |
 | 橋 | ``Operadica`EInfinity` `` | Graded, BarrattEccles, Lattice | 格子 cochain への E∞ operad の作用:∪ᵢ とその間のホモトピー |
 | 橋 | ``Operadica`Bridge` `` | Trees, Operads, LittleCubes, Loops, Graded, Presented, BarrattEccles, BarConstruction, Lattice, Simplicial, Villain, EnCategories | 層をつなぐ主張 |
 
@@ -1474,7 +1474,46 @@ v0.55.0 から、この小節の関数は新しい層 ``Operadica`NonAbelian` ``
     (L₁ ⊕ L₂ で 1、L₁ ⊕ L₁ で 0、L₁ ⊕ L₂ ⊕ 自明で 1、L₁ ⊕ L₂ ⊕ L₁ で 0、L₁ ⊕ L₂ ⊕ L₁ ⊕ L₂ で 0)。
     **Whitney の和の式 `w₂(E ⊕ E′) = w₂(E) + w₂(E′) + w₁(E) w₁(E′)`** の、トーラスの上での現れである(w₁(L₁)² = w₁(L₂)² = 0、w₁(L₁) w₁(L₂) = 1)。
   - 成り立つ条件:q が固有値 −1 を持たないこと(持つと S = 0 になる)。ねじれた直線束の link は、そのままでは q = −1 を含むので、一般の位置へのゲージ変換の後で計算している(同論文も乱数のゲージ変換を勧めている)。
-- まだないもの:cochain の段階での Whitney の和の式(`z + z′ + s′∪s`。直和の持ち上げの選び方に依る)、W₃ = δz/2、三角形分割の上の同じ式、バンド理論の模型での w₂ の例、
+- **Z₂ monopole、「十分に細かい」の十分条件、W₃ の cochain**(v0.58.0。`PlaquetteAngle`、`StiefelWhitneyAdmissibleQ`、`CenterMonopoles`、`BocksteinCochain`。
+  `reference/swmonopole_reference.py` で確認。同論文の II.D 節):同論文は、格子が十分に細かければ δz = 0(mod 2)で、z を値 0、1 の整数の cochain Z に持ち上げると
+  δZ/2 が整数の cochain になり、その類が第 3 整 Stiefel–Whitney 類 W₃ である、と述べる。「十分に細かい」の条件は書いていない。ここでは、その十分条件を導いた(同論文にはない)。
+  - **立方体の 6 つの面の恒等式**:link を Pin⁺(r) に持ち上げると、立方体の 6 つの面の loop W̃ を 1 つの角に運んだものは、適当な順に掛けると 1 になる
+    (12 本の辺の自由群の恒等式。`P₁₂ · [U₂ P₁₃(x+2̂) U₂⁻¹] · P₂₃ · [U₃ P₁₂(x+3̂) U₃⁻¹]⁻¹ · P₁₃⁻¹ · [U₁ P₂₃(x+1̂) U₁⁻¹]⁻¹ = 1`)。
+    `W̃ = (−1)^z u(W)`(u(W) は面の holonomy W ∈ SO(r) の、trace が正の持ち上げ)なので、`(−1)^{δz}` は 6 つの u(W) の積に等しい。
+    したがって δz mod 2 は 6 つの holonomy だけで決まり、link の持ち上げの取り方にも、ゲージ変換にもよらない。
+  - **条件**:W の回転面ごとの角を θ_a ∈ (−π, π) とする。1 つの面の中の角 t の回転の長さが |t| になるように規格化した Spin(r) の両側不変な計量で、
+    u(W) は 1 から距離 `√(Σθ_a²)`、−1 は距離 2π にある。三角不等式から、6 つの距離の和が 2π より小さければ積は −1 になれず、δz = 0 である。
+    `Θ(W) = 2 arcsin(√(r − tr W)/2)`(`PlaquetteAngle`)と置くと、`r − tr W ≤ 4` のとき `√(Σθ_a²) ≤ Θ(W)` である
+    (`r − tr W = 4 Σ sin²(θ_a/2)` と、`t ↦ (2 arcsin √t)²` が凸で t = 0 で 0 になることから。1 つの面の中の回転では等号。
+    `r − tr W > 4` の面では Θ = π と置く。そのような面があっても、残りの 5 つの距離の和が π より小さければ、その積の trace は正なので、下の結論は変わらない)。よって
+    **立方体の 6 つの面の Θ の和が 2π より小さければ、その立方体に Z₂ monopole はない。とくに、すべての plaquette で `tr W > r − 1`(Θ < π/3)なら、どこにもない**
+    (`StiefelWhitneyAdmissibleQ`)。行列式が −1 の holonomy は `tr W ≤ r − 2` なので、このとき δs = 0 でもあり、s と z がともに cocycle になる。
+  - 1 つの軸のまわりの回転では、Θ は plaquette の角(−π から π に直したもの)の絶対値、z は Villain 形式の整数 n の mod 2 で、
+    条件は U(1) の admissibility(`VillainAdmissibleQ` の π/3)と同じものになる。
+  - **1 つの立方体については、これ以上よくならない**:立方体の底面のまわりの 4 本の link に角 5a/4、上面のまわりの 4 本に a/4 を置いた U(1) の場は、
+    外向きの plaquette の角が上面と 4 つの側面で a、底面で −5a になる。π/5 < a < 2π/5 では底面の角が 2π − 5a に直り、monopole があって、
+    6 つの角の和はちょうど 2π である(a = π/3 で 6 つとも π/3)。
+  - `CenterMonopoles[z, n, dims]` は、δz が n を法として 0 でない立方体の一覧(Z_n monopole。n = 2 が上の Z₂ monopole)。
+    `BocksteinCochain[z, n, dims]` は、z を値 0, …, n − 1 に持ち上げた Z についての δZ/n(n で割り切れない立方体があれば `$Failed`)で、n = 2 が同論文の W₃ の cochain である。
+    **周期的な格子の上では、この cochain はいつも整数の cochain の coboundary である**(トーラスの整係数コホモロジーに torsion がないため)。
+    三次元トーラスの上の和は 0 で、新しい不変量にはならない。値が 0 でない立方体は現れる(z = 1 の面の並び方による)。
+    W₃ の類が自明でない例には、torsion のある複体(向きづけ不可能な多様体の三角形分割など)が要る。
+  - 確かめたこと(参照実装):
+    - 6 つの loop の積が 1 で、trace が正の持ち上げの積が `(−1)^{δz}` であること(r = 2〜5、192 個の立方体、10⁻¹²)。
+    - 4³ の乱数の場(r = 2〜5、link の大きさを変えた 11 通り、704 個の立方体):Θ の和が 2π より小さい 379 個に monopole はない。
+      monopole のある 52 個での和の最小は、r = 2 で 2π ちょうど、r = 3 で 1.37 × 2π、r = 4 で 1.59 × 2π。
+    - 1 つの立方体の上の探索(monopole を保ったまま Θ の和を下げる乱数の歩み):r = 3 で 1.000004 × 2π、r = 4 で 1.0002 × 2π まで下がり、2π を下回らない。
+    - 鏡映を含む O(r) のゲージ変換で、Θ は変わらず(10⁻¹⁴)、monopole のある立方体も変わらない(3³、r = 2、3、4)。
+    - r = 2 の乱数の角(4³):Θ は plaquette の角の絶対値、δz = δn mod 2(δn = ±2 の立方体は z には現れない)。
+    - 上の 1 つの立方体の場(3³。SO(3) でゲージ変換したものと、O(2) で鏡映を含むゲージ変換をしたもの):a = 0.05π、0.18π では monopole がなく(和は 10a)、
+      a = 0.22π、1.001π/3 では、その立方体と下の立方体に monopole がある(和は 2π)。
+    - なめらかな SO(3) の場(Θ の最大は 0.23π)を、大きな角のゲージ変換で動かしたもの:z = 1 の面が 16 枚あり、δz は偶数、δZ/2 は 4 つの立方体で ±1、和は 0。
+  - 成り立つ条件と、確かめていないこと:これは十分条件で、必要条件ではない(乱数の場では、和が 2π を超えても monopole のない立方体が多い)。
+    導出はここでのもので、著者による確認と、文献との照合はまだである(三角不等式から出る簡単な結果なので、既知かもしれない)。
+    Wolfram Language のテストは、決めた格子と場の上の確認である(4 節の強さ 5)。r ≥ 4 では Θ は `√(Σθ_a²)` の上界で、等しくはない。
+    PSU(N) の Z_N monopole についての同じ形の条件は導いていない(`SUNCenterFlux` の持ち上げは対数の主値ではないので、別の議論が要る)。
+- まだないもの:cochain の段階での Whitney の和の式(`z + z′ + s′∪s`。直和の持ち上げの選び方に依る)、W₃ の類が自明でない例(torsion のある複体。周期的な格子では、上のとおりいつも自明)、
+  「十分に細かい」の必要条件と、乱数の配位での monopole の割合、三角形分割の上の同じ式、バンド理論の模型での w₂ の例、
   z を力学変数にした重み(Chen の構成の意味での Villain 化。分配関数には群の上の積分が要る)。
 
 ## 4. 検証の強さと独立性
@@ -1553,6 +1592,24 @@ Wolfram Language の実装と Python の参照実装は、同じ読み手(Claude
 | 奇数 level の符号 `z_χ[s]` | arXiv:1902.06756 の (82)、(83)。arXiv:2106.05274 の (51)、(52) | `Villain-chen-fermion-sign`、`Villain-chen-tata-grassmann`、`Villain-Gu-Wen-sign` | 5(厳密。3×3×3 から 4×4×4 の 3 つの格子の 16 個ずつ) | A | v0.22.0 で条件から探して作った順(`GuWenGrassmannSign`)、Chen–Tata の式、Chen の式の 3 つが、関数として一致する。d = 3 だけ。d が偶数の場合、∪ᵢ の規約の項ごとの対応、spin 構造ごとの違いが現れる量は未 |
 | 場所ごとに cup 積を変える中間の層 | 7.2 節、Fig. 21 | なし | | | 未。`LocalOperation` の係数を Leibniz 則から解く。operad の側から先に答えが出る候補 |
 | Lorentz 符号と c ≠ 1 | 2、3 節 | なし | | | 未 |
+
+### 4.5 照合の記録:有限の中心による拡大
+
+出典の式番号は、断らないかぎり arXiv:2412.18796(Shiozaki–Chen)のもの。内容は 3.9 節の最後の小節にある。
+
+| 主張 | 出典 | TestID | 強さ | 独立性 | 根拠、成り立つ条件、残り |
+|---|---|---|---|---|---|
+| 持ち上げ u(w) | (6)〜(12) | `NonAbelian-stiefel-whitney-flux` | 5(浮動小数点、10⁻¹⁰〜10⁻¹²) | A(w の上にあることと trace の符号) | 対数を使わずに作っている。同論文の指数関数との一致は、可換な面の中の回転についてだけ確かめた。それと `u(wᵀ) = u(w)†`((11)、(12))は参照実装(r = 2〜6)にあり、テストにはない |
+| ゲージ変換で z は coboundary だけ変わり、閉じた面の上の和は変わらない | (16)〜(20) | `NonAbelian-so3-center-flux`、`NonAbelian-sun-center-flux`、`NonAbelian-stiefel-whitney-flux` | 5(4×4 と 5×4 の決めた場) | A | ゲージ不変性。テストは和(mod 2、mod 3)を見る。η による式 (19) は参照実装(SO(3)、6×6) |
+| link の持ち上げの取り方に依らない | II.B 節 | なし | | | 未(持ち上げの符号を変えると z は coboundary だけ変わる。式の上では明らかだが、テストにしていない) |
+| 立方格子の式 | (24)、(25) | 上の 3 つ | | | この式をそのまま使っている。単体の式 (13)〜(15) との比較と、branching structure に依らないこと((12))は未 |
+| 1 つの軸のまわりの回転では z = n mod 2 | IV 節の類比 | `NonAbelian-so3-center-flux`(一様な flux の和) | 5 | A | Villain の層の整数 n との一致。面ごとの一致は参照実装(6×6、4³) |
+| N = 2 で、PSU(N) の z と SO(3) の z が一致する | — | `NonAbelian-sun-center-flux` | 5(4×4) | A | 2 つの別々の持ち上げ(trace の扇形と、四元数)の一致 |
+| Whitney の和(コホモロジーの段階) | (2) | `NonAbelian-stiefel-whitney-flux` | 5(4×4。鏡映を含むゲージ変換の後) | A | 期待する値 n₁n₂ mod 2 は、直線束の和の位相から出る。cochain の段階の式 (23) は未 |
+| 十分に細かければ δz = 0 | II.D 節 | `NonAbelian-center-monopoles`、`NonAbelian-plaquette-angle` | 5(3³ と 5×4 の決めた場。乱数の場と探索は参照実装) | A | 同論文は条件を書いていない。十分条件 `tr W > r − 1` をここで導いた(三角不等式)。著者による導出の確認と、文献との照合は未 |
+| W₃ の cochain δZ/2 が整数 | II.D 節 | `NonAbelian-bockstein` | 5(厳密な整数の例と、3³ の場) | A | 整数であることは δz = 0 の言い換えである。周期的な格子では類はいつも自明で、自明でない例は未 |
+| band 模型の数値 | (27)〜(31) | なし | | | 未 |
+| SVD による正規化が鞍点であること | (4)、IV 節 | なし | | | 未 |
 
 ## 5. 符号規約(格子層)
 
@@ -2064,6 +2121,8 @@ operad の側の候補:
   `Templates/` の 5 つのノートブックを `Scripts/RunExamples.wls` で実行した(01-LatticeAction 15/16、02-BackgroundAnomaly 12/13、03-ExactExpectation 11/12、04-LinkConfiguration 10/11、05-PaperCrosscheck 7/8、どれも 1 skipped)。`Scripts/ExtractTemplates.wls check` で .nb と .wl に差はない。
 - v0.57.0:`wolframscript -file Scripts/RunTests.wls` で 413/413 が通過(2026-12-02、Wolfram Language 15.0.1、利用者の環境)。
   文書だけの変更(4 節を「検証の強さと独立性」にし、照合の記録の表を置いた。`docs/DISCREPANCIES.md` を新しく作った)。
+- v0.58.0:`wolframscript -file Scripts/RunTests.wls` で 416/416 が通過(2026-12-02、Wolfram Language 15.0.1、利用者の環境)。
+  単独の層のロードと、18 層すべてのロードも確認済み。`PlaquetteAngle`、`StiefelWhitneyAdmissibleQ`、`CenterMonopoles`、`BocksteinCochain` を含む。
 
 ### Python 参照実装(整数・有理数の厳密計算)
 
@@ -2184,6 +2243,8 @@ operad の側の候補:
 - `csspin_reference.py`:1 本の Wilson loop の位相。ずらした曲線との絡み数(cup 積との一致、8 つの向き)、spin 1/(2k)、framing の重みが β/k で変わること。実行に 50 秒ほどかかる
 - `cscup_reference.py`:cup 積をほかの対角方向にずらした Chern–Simons–Maxwell 理論。核の恒等式、鏡映との関係、4 つの cup 積での 1 本の loop の位相。実行に 25 秒ほどかかる
 - `templates_reference.py`:`Templates/` のノートブックで使う恒等式のうち、テストにないものの確認(立方格子と単体の上)
+- `swmonopole_reference.py`:O(r) の格子ゲージ場の Z₂ monopole。立方体の 6 つの面の恒等式、Θ の和が 2π より小さい立方体に monopole がないこと(乱数の場と、1 つの立方体の上の探索)、
+  ゲージ変換、U(1) への帰着、和がちょうど 2π になる場、δZ/2(W₃ の cochain)。浮動小数点の計算で、実行に 20 秒ほどかかる
 - `pinflux_reference.py`:O(r) → Pin⁺(r) の持ち上げ(対数を使わない作り方)と、O(r) の格子ゲージ場の s と z。r = 3 での一致、直線束の和と Whitney の和の式
 - `sunflux_reference.py`:PSU(N) の格子ゲージ場の Z_N の 2-cochain。持ち上げ、N = 2 での `so3flux_reference.py` との一致、ゲージ変換、一様な flux、Z₃ monopole
 - `so3flux_reference.py`:SO(3) の格子ゲージ場の Z₂ の 2-cochain。SU(2) への持ち上げ、U(1) の整数 mod 2 との一致、ゲージ変換、一様な flux、Z₂ monopole
