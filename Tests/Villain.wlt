@@ -4367,6 +4367,76 @@ VerificationTest[
   TestID -> "Villain-chern-simons-maxwell-spin"
 ]
 
+(* the Chern-Simons term with the cup product displaced along another
+   diagonal (reference/cscup_reference.py): sigma and -sigma give the same
+   value; the value for {-1, 1, 1} is the complex conjugate of the value for
+   the curve reflected in the first axis; on 28^3 the curve with the
+   self-linking numbers 0, 0, -1, -1 has the phases 0.632 Pi / k and
+   0.368 Pi / k for {-1, 1, 1} and {1, 1, -1} at beta / k = 0.1 *)
+
+VerificationTest[
+  {
+    With[{dims = {12, 12, 12}},
+      With[{
+          small = PeriodicCochain[2, dims,
+            Association[
+              Flatten[{
+                Table[{{i, j, 0}, {1, 2}} -> 1, {i, 2, 4}, {j, 2, 4}],
+                Table[{{i, j, 0}, {1, 2}} -> -1, {i, 5, 7}, {j, 5, 7}],
+                Table[{{i, 5, z}, {1, 3}} -> 1, {i, 4, 5}, {z, 0, 1}]
+              }]
+            ]
+          ],
+          reflected = PeriodicCochain[2, dims,
+            Association[
+              Flatten[{
+                Table[{{11 - i, j, 0}, {1, 2}} -> -1, {i, 2, 4}, {j, 2, 4}],
+                Table[{{11 - i, j, 0}, {1, 2}} -> 1, {i, 5, 7}, {j, 5, 7}],
+                Table[{{11 - i, 5, z}, {1, 3}} -> -1, {i, 4, 5}, {z, 0, 1}]
+              }]
+            ]
+          ],
+          w = Function[{u, sg}, ChernSimonsMaxwellWilsonLoop[0.3, 2, u, sg, dims]]
+        },
+        {
+          Abs[w[small, {1, 1, 1}] / ChernSimonsMaxwellWilsonLoop[0.3, 2, small, dims] - 1] < 10^-12,
+          Abs[w[small, {1, 1, 1}] - (9.72490063530503*^-6 + 1.3278388197760989*^-5 I)] < 10^-15,
+          Abs[w[small, {-1, 1, 1}] - (1.0327086276953436*^-5 + 1.3593939692378587*^-5 I)] < 10^-15,
+          Abs[w[small, {-1, 1, 1}] / w[small, {1, -1, -1}] - 1] < 10^-10,
+          Abs[w[small, {-1, 1, 1}] / Conjugate[w[reflected, {1, 1, 1}]] - 1] < 10^-10,
+          ChernSimonsMaxwellWilsonLoop[0.3, 2, PeriodicCochain[1, dims, <|{{0, 0, 0}, {1}} -> 1|>], {1, 1, -1}, dims]
+        }
+      ]
+    ],
+    With[{dims = {28, 28, 28}},
+      With[{
+          whole = PeriodicCochain[2, dims,
+            Association[
+              Flatten[{
+                Table[{{i, j, 0}, {1, 2}} -> 1, {i, 3, 10}, {j, 3, 10}],
+                Table[{{i, j, 0}, {1, 2}} -> -1, {i, 11, 18}, {j, 11, 18}],
+                Table[{{i, 11, z}, {1, 3}} -> 1, {i, 3, 18}, {z, 0, 3}]
+              }]
+            ]
+          ]
+        },
+        {
+          Abs[
+            Log[ChernSimonsMaxwellWilsonLoop[0.2, 2, whole, {-1, 1, 1}, dims]] -
+              (-38.80103099916383 + 0.9924280257929917 I)
+          ] < 10^-6,
+          Abs[
+            Log[ChernSimonsMaxwellWilsonLoop[0.2, 2, whole, {1, 1, -1}, dims]] -
+              (-38.80099709181943 + 0.5781141475488879 I)
+          ] < 10^-6
+        }
+      ]
+    ]
+  },
+  {{True, True, True, True, True, $Failed}, {True, True}},
+  TestID -> "Villain-chern-simons-maxwell-cup-convention"
+]
+
 (* ---------------------------------------------------------------------- *)
 (* background fields of the 1-form symmetry                               *)
 (* ---------------------------------------------------------------------- *)

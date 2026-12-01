@@ -711,6 +711,18 @@ depend on `beta / k`. For a curve with the numbers 0, 0, -1, -1 the phase times
 the interpolation between the two framings of Section 7.1 of arXiv:2410.11034.
 The weights are read from the numbers and are not derived.
 
+`ChernSimonsMaxwellWilsonLoop[beta, k, s, sigma, dims]` uses the cup product
+displaced along `sigma` in the Chern-Simons term (`{1, 1, 1}` is the cup
+product used everywhere else, and `sigma` and `-sigma` give the same theory).
+For the curve with the numbers 0, 0, -1, -1 the phase times `k / Pi` at
+`beta / k = 0.03` is 0.17 with the cup products `{1, 1, 1}` and `{1, 1, -1}` and
+0.79 with `{1, -1, 1}` and `{-1, 1, 1}`: the phase of the same loop depends on
+the cup product. The difference grows when `beta / k` decreases (0.26 at 0.1,
+0.61 at 0.03) towards `Pi / k`, which is `2 Pi` times the spin; the limit itself
+is not computed. A curve whose self-linking number is the same for all
+displacements has the same phase for the four. The cup product that changes
+from place to place (Fig. 21 of arXiv:2410.11034) is not implemented.
+
 `ChenTataGrassmannSign[dims][n]` is the Grassmann integral of Chen and Tata
 (Eqs. (51), (52) of arXiv:2106.05274, three dimensions), coded from their
 formula. With the weight 1 for theta-bar theta it equals
@@ -1376,6 +1388,7 @@ python3 reference/chentata_reference.py     # the Grassmann integral of Chen-Tat
 python3 reference/csmaxwell_reference.py    # the Chern-Simons-Maxwell theory on the three-torus: the degeneracy Abs[k]
 python3 reference/cswilson_reference.py     # Wilson loops in that theory: the phase of the linking number
 python3 reference/csspin_reference.py       # one Wilson loop: the spin 1 / (2 k) and the framing
+python3 reference/cscup_reference.py        # the same with the cup product displaced along another diagonal
 ```
 
 ## Layout

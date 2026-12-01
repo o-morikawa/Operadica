@@ -367,7 +367,7 @@ ChernSimonsMaxwellDegeneracy::usage = "ChernSimonsMaxwellDegeneracy[beta, k, {L1
 
 ChenFermionSign::usage = "ChenFermionSign[{L1, L2, L3}][n] gives the fermion path integral of J.-Y. Chen, Eqs. (82) and (83) of arXiv:1902.06756, for the integer 2-cochain n, closed modulo 2, on the periodic cubic lattice: every plaquette on which n is odd carries psi and psi-bar, a cube contributes psi(+x) psi(-z) psi(+y) psi-bar(-x) psi-bar(+z) psi-bar(-y) (the faces of the cube in the six directions), and the pair of a plaquette is integrated with the weight 1 for psi-bar psi, as fixed there by the mass factor 1 + psi-bar psi. It is the sign z_chi[s] of the odd levels in arXiv:2410.11034, and it equals GuWenGrassmannSign[{L1, L2, L3}][n].";
 
-ChernSimonsMaxwellWilsonLoop::usage = "ChernSimonsMaxwellWilsonLoop[beta, k, s, {L1, L2, L3}] gives the expectation value of Exp[I <s, F>] for an integer 2-cochain s, the Wilson loop along the boundary of s, in the lattice Chern-Simons-Maxwell theory of ChernSimonsMaxwellLogPartitionFunction at the level k != 0: Exp[-(1/2) J^T M^+ J] with J = d^T s, M = beta d^T d - (I k / (4 Pi)) C and M^+ its inverse on the complement of the closed 1-cochains, computed in momentum space with machine numbers. For two loops the ratio of the value for s1 + s2 to the product of the values for s1 and s2 is Exp[-J1^T M^+ J2]. For loops far from each other it is the phase Exp[2 Pi I Lk / k] of their linking number Lk. The corrections depend on beta / k and on the distance, and they are not small in general: for beta / k = 0.25 and the distance 4 the phase is 0.81 (2 Pi / k), and the corrections are smallest near beta / k = 0.1.";
+ChernSimonsMaxwellWilsonLoop::usage = "ChernSimonsMaxwellWilsonLoop[beta, k, s, {L1, L2, L3}] gives the expectation value of Exp[I <s, F>] for an integer 2-cochain s, the Wilson loop along the boundary of s, in the lattice Chern-Simons-Maxwell theory of ChernSimonsMaxwellLogPartitionFunction at the level k != 0: Exp[-(1/2) J^T M^+ J] with J = d^T s, M = beta d^T d - (I k / (4 Pi)) C and M^+ its inverse on the complement of the closed 1-cochains, computed in momentum space with machine numbers. For two loops the ratio of the value for s1 + s2 to the product of the values for s1 and s2 is Exp[-J1^T M^+ J2]. For loops far from each other it is the phase Exp[2 Pi I Lk / k] of their linking number Lk. The corrections depend on beta / k and on the distance, and they are not small in general: for beta / k = 0.25 and the distance 4 the phase is 0.81 (2 Pi / k), and the corrections are smallest near beta / k = 0.1. ChernSimonsMaxwellWilsonLoop[beta, k, s, sigma, {L1, L2, L3}] uses in the Chern-Simons term the cup product displaced along sigma, a list of three signs 1 or -1: the link (x, mu) is paired with the plaquette at x + (sigma - 1) / 2 + e_mu. {1, 1, 1} is the cup product of Cup, and sigma and -sigma give the same theory. The value is the complex conjugate of the value for the curve reflected in the axes with sigma_mu = -1, when their number is odd, with the cup product {1, 1, 1}.";
 
 DisplacedLinkingNumber::usage = "DisplacedLinkingNumber[s, t, {L1, L2, L3}] gives the linking number of the boundary of the integer 2-cochain s, displaced by (1/2, 1/2, 1/2), with the boundary of the integer 2-cochain t on the periodic lattice: the number of times the displaced curve passes through the surface t, with signs. It is the sum of Cup[J, t] for the 1-cochain J of the boundary of s. DisplacedLinkingNumber[s, t, sigma, {L1, L2, L3}] displaces by sigma / 2 for a list sigma of three signs 1 or -1; for {-1, -1, -1} it is the sum of Cup[t, J]. DisplacedLinkingNumber[s, s, sigma, dims] is the self-linking number of the curve with the framing sigma. In the theory of ChernSimonsMaxwellWilsonLoop the phase of two loops far from each other is -(2 Pi / k) times this number. The phase of one loop is -(Pi / k) times its self-linking number, the spin 1 / (2 k) of the line, when that number is the same for all sigma and all parts of the curve are several lattice units long; otherwise it is a mean of the eight numbers with weights that depend on beta / k.";
 
@@ -2744,12 +2744,27 @@ ChernSimonsMaxwellDegeneracy[beta_, k_Integer, {l1_Integer?Positive, l2_Integer?
    J(q)^dagger (M(q) + g g^dagger)^(-1) J(q), J(q) = d(q)^dagger s(q),
    g = Exp[I q] - 1 the direction of the gauge transformations.  InverseFourier
    gives the components for the plane waves Exp[I q x] *)
+(* the kernel with the cup product displaced along sigma (checked in
+   reference/cscup_reference.py): the term of the cup product gets the phase
+   Exp[I q . (sigma - 1) / 2] *)
+cmKernel[q_List, beta_, cc_, sigma_List] :=
+  With[{s = Exp[I * q] - 1, e = Exp[I * q + I * (q . ((sigma - 1) / 2))]},
+    With[{
+        d = {{-s[[2]], s[[1]], 0}, {-s[[3]], 0, s[[1]]}, {0, -s[[3]], s[[2]]}},
+        u = {{0, 0, e[[1]]}, {0, -e[[2]], 0}, {e[[3]], 0, 0}}
+      },
+      With[{w = u . d},
+        beta * ConjugateTranspose[d] . d - I * cc * (w + ConjugateTranspose[w])
+      ]
+    ]
+  ];
+
 cmCoboundary[q_List] :=
   With[{s = Exp[I * q] - 1},
     {{-s[[2]], s[[1]], 0}, {-s[[3]], 0, s[[1]]}, {0, -s[[3]], s[[2]]}}
   ];
 
-cmQuadratic[beta_, cc_, sdata_Association, dims_List] :=
+cmQuadratic[beta_, cc_, sdata_Association, sigma_List, dims_List] :=
   With[{
       st = Map[Function[dirs, InverseFourier[N[Lookup[sdata, Key[dirs]]]]], {{1, 2}, {1, 3}, {2, 3}}]
     },
@@ -2761,7 +2776,7 @@ cmQuadratic[beta_, cc_, sdata_Association, dims_List] :=
                 g = Exp[I * q] - 1,
                 current = ConjugateTranspose[cmCoboundary[q]] . Map[Function[arr, Extract[arr, pos]], st]
               },
-              Conjugate[current] . LinearSolve[cmKernel[q, beta, cc] + Outer[Times, g, Conjugate[g]], current]
+              Conjugate[current] . LinearSolve[cmKernel[q, beta, cc, sigma] + Outer[Times, g, Conjugate[g]], current]
             ]
           ]
         ],
@@ -2771,12 +2786,16 @@ cmQuadratic[beta_, cc_, sdata_Association, dims_List] :=
   ];
 
 ChernSimonsMaxwellWilsonLoop[beta_, k_Integer, s_, dims : {__Integer?Positive}] /; Length[dims] === 3 && k != 0 :=
+  ChernSimonsMaxwellWilsonLoop[beta, k, s, {1, 1, 1}, dims];
+
+ChernSimonsMaxwellWilsonLoop[beta_, k_Integer, s_, sigma : {(1 | -1) ..}, dims : {__Integer?Positive}] /;
+    Length[dims] === 3 && Length[sigma] === 3 && k != 0 :=
   If[vfDegree[s, dims, 1] =!= 2,
     $Failed,
     With[{sdata = vfArrays[s, dims]},
       If[!AssociationQ[sdata],
         $Failed,
-        vpExp[-(1 / 2) * cmQuadratic[N[beta], N[k / (4 Pi)], sdata, dims]]
+        vpExp[-(1 / 2) * cmQuadratic[N[beta], N[k / (4 Pi)], sdata, sigma, dims]]
       ]
     ]
   ];

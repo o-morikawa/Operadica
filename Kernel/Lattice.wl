@@ -322,6 +322,32 @@ ca[ArrayCochain[_, dims_, data_Association], dims_] := data;
 ca[ArrayCochain[_, other_, _], dims_] :=
   (Message[CochainArray::dims, other, dims]; Throw[$Failed, caFail]);
 
+(* a PeriodicCochain with integer values on the same lattice: only the cells
+   that are present are visited.  The arrays are the same as those of the
+   general definition below.  The Function on the left-hand side is wrapped
+   in HoldPattern: without it the Function is evaluated when the definition
+   is read, and its pattern parameters give the message Function::flpar *)
+caSparse[data_Association, dirs_List, dims_List] :=
+  With[{
+      rules = KeyValueMap[
+        Function[{key, value}, (First[key] + 1) -> value],
+        KeySelect[data,
+          Function[key,
+            MatchQ[key, {{__Integer}, dirs}] && Length[First[key]] === Length[dims] &&
+              Mod[First[key], dims] === First[key]
+          ]
+        ]
+      ]
+    },
+    If[rules === {}, ConstantArray[0, dims], Normal[SparseArray[rules, dims, 0]]]
+  ];
+
+ca[
+    Cochain[p_, HoldPattern[Function[{x_, s_}, Lookup[data_Association, Key[{Mod[x_, pdims_List], s_}], 0]]]],
+    dims_
+  ] /; pdims === dims && AllTrue[Values[data], IntegerQ] :=
+  Association[Map[Function[dirs, dirs -> caSparse[data, dirs, dims]], caSubsets[dims, p]]];
+
 ca[Cochain[p_, f_], dims_] :=
   Association[Map[Function[s, s -> caTabulate[f, s, dims]], caSubsets[dims, p]]];
 
