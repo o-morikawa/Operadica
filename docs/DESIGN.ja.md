@@ -1,6 +1,6 @@
 # Operadica 設計文書
 
-最終更新: 2026-12-01(v0.41.0)
+最終更新: 2026-12-01(v0.42.0)
 
 ## 1. 目的
 
@@ -1271,8 +1271,28 @@ N の Chern 数(2 を法として)を flux に持つ `THooftFluxCochain` を n�
   奇数 level では、線は 2k 本あり、和は 0 になる(線 k が透明な fermion であるため。spin 構造が要ることと合う)。
 
 まだ照合していないもの:T³ の分配関数と基底状態の縮退 |k|(arXiv:2410.11034 の 5 節。Chern–Simons 項を Gauss 積分の核に入れる拡張が要る)、framing anomaly の 2π/24、
-奇数 level の Majorana の符号(出典の arXiv:1902.06756 が未入手)、cup 積の規約を回す構成(同 7.2 節)、
-Chen–Tata(arXiv:2106.05274)の Grassmann 積分の順序と `GuWenGrassmannSign` が関数として一致すること。
+奇数 level の Majorana の符号(出典の arXiv:1902.06756 が未入手)、cup 積の規約を回す構成(同 7.2 節)。
+
+**Chen–Tata の Grassmann 積分との照合**(`ChenTataGrassmannSign`。`reference/chentata_reference.py` で確認)
+
+Chen–Tata(arXiv:2106.05274)の (51)、(52) は、立方格子の Gu–Wen 型の Grassmann 積分を任意の次元で定める。3 次元(d が奇数)では、
+plaquette ごとに、それを挟む 2 つの立方体の一方に θ、他方に θ̄ を置き、立方体ごとに `θ(3+) θ(2−) θ(1+) θ̄(3−) θ̄(2+) θ̄(1−)` を掛ける(μ± は ±x_μ の向きの面)。
+これを式のとおりに実装したものが `ChenTataGrassmannSign` で、上の `GuWenGrassmannSign`(面の順は 1+、2−、3+、1−、2+、3−)と比べる。
+
+- **関数として一致する**:plaquette の対を「θ̄θ の積分が 1」で積分すると、`ChenTataGrassmannSign[dims][n] = GuWenGrassmannSign[dims][n]`。
+  面の順は違う(逆向きに読んで出発点をずらしたもの)が、値は同じである。
+- **測度の規約で、境界条件が変わる**:同論文の本文は、θ̄θ と θθ̄ のどちらの積分を 1 とするかを書いていない。2 つの規約の差は `(−1)^(n が奇数の plaquette の数)` で、
+  coboundary の上では 1、方向 ρ のまっすぐな flux の管の上では `(−1)^(L_ρ)` になる。したがって「θθ̄ の積分が 1」では
+  `GuWenGrassmannSign[dims, {(−1)^L₁, (−1)^L₂, (−1)^L₃}]` に等しく、辺が奇数の方向で境界条件(spin 構造)が入れ替わる。辺がすべて偶数なら差はない。
+  同論文も、トーラスでは非自明な loop の上の値は局所的な条件では決まらない、と述べている。
+- 同論文の性質も、式どおりの実装で成り立つ:(48) の二次の精密化 `σ(a)σ(b) = σ(a + b)(−1)^(Σ a∪₁b)`、(49) の「link の coboundary の上で +1」、
+  (50) の `σ(δλ) = (−1)^(Σ λ∪δλ)`(d = 3)。
+
+確かめたこと:参照実装で、2 つの等式(8 つの flux の類と乱数で作った閉じた cochain、3×3×3、3×3×4、3×4×5、4×4×4、2×3×4 の 240 個)と、(48)〜(50)(138 例)。
+Wolfram Language のテストでは、3×3×3、3×3×4、4×4×4 の、8 つの類とそれに 4 本の link の coboundary を足したものの上で、2 つの等式と値を確かめる。
+
+まだ照合していないもの:d が偶数の場合の (52)、同論文の ∪ᵢ の式とここでの ∪ᵢ の規約の項ごとの対応(ここでは、(48) が `∪₁` で成り立つことだけを見た)、
+winding による定義(同論文 VI B 1 節)との一致。
 
 ## 4. 自動検証の4つの強さ
 
@@ -1654,7 +1674,7 @@ c(a, b) とする。これは平面の向きの選び方で、逆に取ると `c
   Pin⁺(r) → O(r)、SU(2) → SO(3)、SU(N) → PSU(N)。行列の計算だけで済み、出てくるのは Z_N の 2-cochain なので、6 節と 3.9 節の層につながる)、
   (3) SU(N) の π₃(立方体ごとの U(1) と超立方体ごとの整数。鞍点に WZW 型の数値積分が要る)。
   先に、U(1) の側で Xu–Chen の格子 Chern–Simons–Maxwell 理論(arXiv:2410.11034、arXiv:2601.04318)の式との照合を、テストとして実行する
-  (その 1:Reidemeister torsion と Gauss–Milgram の和は、3.9 節の最後にある)
+  (その 1:Reidemeister torsion と Gauss–Milgram の和、Chen–Tata(arXiv:2106.05274)の Grassmann 積分との一致は、3.9 節の最後にある)
 - 非可逆な対称性:fusion 圏の F・R 記号を厳密に扱う層
 
 operad の側の候補:
@@ -1767,6 +1787,8 @@ operad の側の候補:
   単独の層のロードと、17 層すべてのロードも確認済み。`VillainWittenSurface`、`VillainDyonExpectation` を含む。
 - v0.41.0:`wolframscript -file Scripts/RunTests.wls` で 397/397 が通過(2026-12-01、Wolfram Language 15.0.1、利用者の環境)。
   単独の層のロードと、17 層すべてのロードも確認済み。`CoboundaryPseudoDeterminant`、`TorusReidemeisterTorsion`、`GaussMilgramSum` を含む。
+- v0.42.0:`wolframscript -file Scripts/RunTests.wls` で 398/398 が通過(2026-12-01、Wolfram Language 15.0.1、利用者の環境)。
+  単独の層のロードと、17 層すべてのロードも確認済み。`ChenTataGrassmannSign` を含む。
 
 ### Python 参照実装(整数・有理数の厳密計算)
 
@@ -1881,3 +1903,5 @@ operad の側の候補:
   (2⁴ と 2×2×2×3)、θ = 0 と n₀ = 0 の極限、θ → θ + 2π の関係、4⁴ の値。実行に 30 秒ほどかかる
 - `xuchen_reference.py`:`det′(d_kᵀ d_k) = (Vτ)^binom(d−1, k)` と、その交代積(arXiv:2410.11034 の (5.12) の Reidemeister torsion)が 1 であること(1〜4 次元の 10 通りの格子。厳密)、
   U(1) の level 1〜12 の Gauss–Milgram の和
+- `chentata_reference.py`:arXiv:2106.05274 の (51)、(52) を式どおりに実装した Grassmann 積分が、測度の 2 つの規約のそれぞれで
+  `GuWenGrassmannSign`(周期的、または境界条件 (−1)^L)に等しいこと、同論文の (48)〜(50)

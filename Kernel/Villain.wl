@@ -359,6 +359,8 @@ CoboundaryPseudoDeterminant::usage = "CoboundaryPseudoDeterminant[k, dims] gives
 
 TorusReidemeisterTorsion::usage = "TorusReidemeisterTorsion[dims] gives the alternating product of det'(d_k), k from 0 to the number of directions minus 1, for the coboundaries d_k of the periodic lattice with side lengths dims, where det'(d_k) is the product of the nonzero singular values, the square root of CoboundaryPseudoDeterminant[k, dims]. With three directions it is R = det'(d_2) det'(d_0) / det'(d_1) of Eq. (5.12) of arXiv:2410.11034. It is 1 for two or more directions, where the exponent of V tau, half the alternating sum of Binomial[d - 1, k], is 0; this is what is expected for a torus, whose cohomology has no torsion.";
 
+ChenTataGrassmannSign::usage = "ChenTataGrassmannSign[{L1, L2, L3}][n] gives the Grassmann integral of Chen and Tata, Eqs. (51) and (52) of arXiv:2106.05274 in three dimensions, for the integer 2-cochain n, closed modulo 2, on the periodic cubic lattice: every plaquette on which n is odd carries theta in one of its two cubes and theta-bar in the other, and a cube contributes theta(3+) theta(2-) theta(1+) theta-bar(3-) theta-bar(2+) theta-bar(1-), where mu+ is the face at x + e_mu and mu- the face at x. The pair of a plaquette is integrated with the weight 1 for theta-bar theta. It equals GuWenGrassmannSign[{L1, L2, L3}][n]. ChenTataGrassmannSign[dims, \"ThetaThetaBar\"][n] uses the weight 1 for theta theta-bar instead (the text of the paper does not fix this choice); it differs by the sign (-1)^(the number of odd plaquettes of n) and equals GuWenGrassmannSign[dims, {(-1)^L1, (-1)^L2, (-1)^L3}][n], another boundary condition when a side is odd. ChenTataGrassmannSign[dims, \"ThetaBarTheta\"] is the first form.";
+
 VillainChernSimonsPhase::usage = "VillainChernSimonsPhase[k, {L1, L2, L3}, {h1, h2, h3}][A] gives, modulo 1, the phase of the Chern-Simons weight at level k of the flat Villain field A = VillainField[a, n] on the periodic lattice: the sum of VillainChernSimons[k] / (2 Pi), plus 1/2 if k is odd and GuWenGrassmannSign[dims, {h1, h2, h3}][n] is -1 (h_rho is 1 for periodic and -1 for antiperiodic fermions in the direction rho). It does not change under VillainGaugeTransform and VillainLargeGaugeTransform, so for A = VillainFromLinks[theta, dims] with admissible theta it is a function of the link variables, and it does not change when (2 Pi / k) w is added to the angles, for a closed integer 1-cochain w. VillainChernSimonsPhase[k, dims][A] for even k needs no boundary conditions. The result is $Failed if the flux of A is not closed.";
 
 StaggeredMomentumCount::usage = "StaggeredMomentumCount[{L1, ..., Ld}] gives the number of momenta p on the periodic lattice with sides L1, ..., Ld whose components add up to Pi modulo 2 Pi: L1 ... Ld / lcm(L1, ..., Ld) if the lcm is even, and 0 if all sides are odd.";
@@ -583,6 +585,48 @@ GuWenGrassmannSign[dims : {_Integer, _Integer, _Integer}][n_] :=
               Function[slot, gwVariable[slot, dims]],
               Select[
                 gwSlots[x, dims],
+                Function[slot, OddQ[CochainValue[n, slot[[1]], DeleteCases[{1, 2, 3}, slot[[2]]]]]]
+              ]
+            ]
+          ],
+          Tuples[Map[Function[len, Range[0, len - 1]], dims]]
+        ]
+      ]
+    ]
+  ];
+
+(* Eqs. (51), (52) of arXiv:2106.05274 for three dimensions (checked in
+   reference/chentata_reference.py): in the cube x the faces 3+, 2-, 1+ carry
+   theta and 3-, 2+, 1- carry theta-bar, multiplied in this order.  The tag
+   is 1 for theta: sorting puts, for every plaquette, theta-bar first *)
+ctSlots[x_List, dims_List] :=
+  {
+    {Mod[x + UnitVector[3, 3], dims], 3, 1},
+    {x, 2, 1},
+    {Mod[x + UnitVector[3, 1], dims], 1, 1},
+    {x, 3, 0},
+    {Mod[x + UnitVector[3, 2], dims], 2, 0},
+    {x, 1, 0}
+  };
+
+ChenTataGrassmannSign[dims : {_Integer, _Integer, _Integer}][n_] :=
+  ChenTataGrassmannSign[dims, "ThetaBarTheta"][n];
+
+ChenTataGrassmannSign[dims : {_Integer, _Integer, _Integer}, weight : ("ThetaBarTheta" | "ThetaThetaBar")][n_] :=
+  If[! CochainZeroQ[Coboundary[n], dims, Modulus -> 2],
+    $Failed,
+    Signature[
+      Flatten[
+        Map[
+          Function[x,
+            Map[
+              Function[slot,
+                gwVariable[
+                  {slot[[1]], slot[[2]], If[weight === "ThetaBarTheta", slot[[3]], 1 - slot[[3]]]}, dims
+                ]
+              ],
+              Select[
+                ctSlots[x, dims],
                 Function[slot, OddQ[CochainValue[n, slot[[1]], DeleteCases[{1, 2, 3}, slot[[2]]]]]]
               ]
             ]

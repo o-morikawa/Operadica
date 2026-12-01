@@ -672,6 +672,15 @@ tests. `TorusReidemeisterTorsion[{2, 2, 3}]` is 1 (their Eq. (5.12)), from
 levels and 0 at odd levels. The partition function on the three-torus with the
 Chern-Simons term and the framing anomaly are not compared yet.
 
+`ChenTataGrassmannSign[dims][n]` is the Grassmann integral of Chen and Tata
+(Eqs. (51), (52) of arXiv:2106.05274, three dimensions), coded from their
+formula. With the weight 1 for theta-bar theta it equals
+`GuWenGrassmannSign[dims][n]`, although the faces of a cube are multiplied in
+another order. The paper does not say which of theta-bar theta and
+theta theta-bar has the integral 1; with the other choice the result is
+`GuWenGrassmannSign[dims, {(-1)^L1, (-1)^L2, (-1)^L3}][n]`, another boundary
+condition in the directions of odd length.
+
 Framed Wilson loops follow arXiv:2303.06160: for the Poincare dual `b` of a
 curve of the dual lattice, `VillainFramedWilsonLoop[b][A]` is the cochain
 `(a cup b + b cup a) / 2 - Pi b cup_1 n`, two lines of charge 1/2 and the sheet
@@ -1321,6 +1330,7 @@ python3 reference/thooft_reference.py       # 't Hooft operators and the duality
 python3 reference/theta_reference.py        # the theta term on the four-dimensional torus and SL(2, Z) (about one minute)
 python3 reference/dyon_reference.py         # 't Hooft operators with the theta term: the Witten effect
 python3 reference/xuchen_reference.py       # first comparison with Xu-Chen: the Reidemeister torsion, the Gauss-Milgram sum
+python3 reference/chentata_reference.py     # the Grassmann integral of Chen-Tata against GuWenGrassmannSign
 ```
 
 ## Layout

@@ -3990,6 +3990,66 @@ VerificationTest[
   TestID -> "Villain-reidemeister-torsion"
 ]
 
+(* the Grassmann integral of Chen and Tata, Eqs. (51), (52) of
+   arXiv:2106.05274 (reference/chentata_reference.py): with the weight 1 for
+   theta-bar theta it is GuWenGrassmannSign; with the weight 1 for
+   theta theta-bar it is GuWenGrassmannSign with the boundary conditions
+   (-1)^L.  The fields are the eight flux classes and the same with the
+   coboundary of four links added *)
+
+VerificationTest[
+  Map[
+    Function[dims,
+      With[{
+          tabulate = Function[c,
+            PeriodicCochain[2, dims,
+              Association[
+                Map[
+                  Function[cell, {cell[[1]], cell[[2]]} -> CochainValue[c, cell[[1]], cell[[2]]]],
+                  LCells[dims, 2]
+                ]
+              ]
+            ]
+          ],
+          fluxes = Map[
+            Function[bits,
+              THooftFluxCochain[
+                {{0, bits[[1]], bits[[2]]}, {-bits[[1]], 0, bits[[3]]}, {-bits[[2]], -bits[[3]], 0}}, dims
+              ]
+            ],
+            Tuples[{0, 1}, 3]
+          ],
+          twist = Coboundary[
+            PeriodicCochain[1, dims,
+              <|{{0, 0, 0}, {1}} -> 1, {{1, 0, 0}, {2}} -> 1, {{1, 1, 2}, {3}} -> 1, {{0, 1, 1}, {2}} -> 1|>]
+          ],
+          signs = Map[Function[len, (-1)^len], dims]
+        },
+        With[{moved = Map[Function[f, tabulate[f + twist]], fluxes]},
+          With[{fields = Join[fluxes, moved]},
+            {
+              Map[Function[f, ChenTataGrassmannSign[dims][f]], fields] ===
+                Map[Function[f, GuWenGrassmannSign[dims][f]], fields],
+              Map[Function[f, ChenTataGrassmannSign[dims, "ThetaThetaBar"][f]], fields] ===
+                Map[Function[f, GuWenGrassmannSign[dims, signs][f]], fields],
+              Map[Function[f, ChenTataGrassmannSign[dims][f]], fluxes],
+              Map[Function[f, ChenTataGrassmannSign[dims][f]], moved],
+              ChenTataGrassmannSign[dims][tabulate[twist]]
+            }
+          ]
+        ]
+      ]
+    ],
+    {{3, 3, 3}, {3, 3, 4}, {4, 4, 4}}
+  ],
+  {
+    {True, True, {1, -1, -1, -1, -1, -1, -1, 1}, {-1, -1, 1, -1, 1, -1, 1, 1}, -1},
+    {True, True, {1, -1, -1, -1, -1, -1, -1, 1}, {-1, -1, 1, -1, 1, -1, 1, 1}, -1},
+    {True, True, {1, -1, -1, -1, -1, -1, -1, 1}, {-1, -1, 1, -1, 1, -1, 1, 1}, -1}
+  },
+  TestID -> "Villain-chen-tata-grassmann"
+]
+
 (* ---------------------------------------------------------------------- *)
 (* background fields of the 1-form symmetry                               *)
 (* ---------------------------------------------------------------------- *)
