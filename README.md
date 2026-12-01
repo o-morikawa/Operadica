@@ -663,6 +663,15 @@ The transformation `tau -> -1 / tau` with operators at nonzero `theta` is not
 checked, and with this theta term it is not expected to hold in the form of the
 duality above (arXiv:2201.09468 constructs a theta term that keeps it).
 
+**Comparison with Xu and Chen.** As a first step towards the non-abelian
+constructions of J.-Y. Chen, formulas of the lattice Chern-Simons-Maxwell
+theory of Xu and Chen (arXiv:2410.11034, arXiv:2601.04318) are turned into
+tests. `TorusReidemeisterTorsion[{2, 2, 3}]` is 1 (their Eq. (5.12)), from
+`CoboundaryPseudoDeterminant[k, dims]`, which is `(V tau)^Binomial[d - 1, k]`.
+`GaussMilgramSum[ChernSimonsAnyons[k]]` is `Sqrt[k] Exp[2 Pi I / 8]` at even
+levels and 0 at odd levels. The partition function on the three-torus with the
+Chern-Simons term and the framing anomaly are not compared yet.
+
 Framed Wilson loops follow arXiv:2303.06160: for the Poincare dual `b` of a
 curve of the dual lattice, `VillainFramedWilsonLoop[b][A]` is the cochain
 `(a cup b + b cup a) / 2 - Pi b cup_1 n`, two lines of charge 1/2 and the sheet
@@ -1311,6 +1320,7 @@ python3 reference/pairs_reference.py        # all pairs of a monopole and an ant
 python3 reference/thooft_reference.py       # 't Hooft operators and the duality that exchanges them with Wilson operators
 python3 reference/theta_reference.py        # the theta term on the four-dimensional torus and SL(2, Z) (about one minute)
 python3 reference/dyon_reference.py         # 't Hooft operators with the theta term: the Witten effect
+python3 reference/xuchen_reference.py       # first comparison with Xu-Chen: the Reidemeister torsion, the Gauss-Milgram sum
 ```
 
 ## Layout

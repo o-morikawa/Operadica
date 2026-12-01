@@ -79,6 +79,8 @@ Semion::usage = "Semion[] gives ZNAnyons[2, 1], whose nontrivial object has spin
 
 ChernSimonsAnyons::usage = "ChernSimonsAnyons[k] gives the braided category of the lines of U(1) Chern-Simons theory at level k > 0, in which the line of charge j has the spin j^2 / (2 k): ZNAnyons[k, 1] on Z_k for even k, and ZNAnyons[2 k, 2] on Z_(2 k) for odd k. For even k it is modular. For odd k its Mueger center is {0, k} and the line k is a fermion: the theory depends on a spin structure.";
 
+GaussMilgramSum::usage = "GaussMilgramSum[cat] gives the sum of Exp[2 Pi I h] over the simple objects of the pointed braided category cat, h being the spin (TopologicalSpin). For a modular category with N objects it is Sqrt[N] Exp[2 Pi I c / 8], with c the chiral central charge modulo 8 (the Gauss-Milgram formula; Eq. (2) of arXiv:2601.04318). For ChernSimonsAnyons[k] it is Sqrt[k] Exp[2 Pi I / 8] at an even level, and 0 at an odd level, where the line k is a transparent fermion.";
+
 ChernSimonsSpinSplitQ::usage = "ChernSimonsSpinSplitQ[k] gives True if k is odd and ChernSimonsAnyons[k] is the product of the modular category ZNAnyons[k, 4] and SuperVec[]: writing the charge as j = 2 l + k e with l modulo k and e = 0 or 1, the spin of j is the spin of l in ZNAnyons[k, 4] plus e / 2, and the double braiding of two charges is that of their l. Spins and double braidings determine a pointed braided category.";
 
 ChernSimonsFermionCondensationQ::usage = "ChernSimonsFermionCondensationQ[k] gives True if k is odd and ChernSimonsAnyons[k] is the centralizer of the fermion in ChernSimonsAnyons[4 k]: the line 2 k of the level 4 k theory has spin 1/2, the lines with trivial double braiding with it are the even ones, and the line 2 i has the spin and the double braidings of the line i at level k.";
@@ -352,6 +354,9 @@ ChernSimonsFermionCondensationQ[k_Integer?Positive] :=
           ]
         ]
     ];
+
+GaussMilgramSum[cat_] :=
+  Total[Map[Function[obj, Exp[2 Pi I * TopologicalSpin[cat, obj]]], CategoryObjects[cat]]];
 
 End[];
 

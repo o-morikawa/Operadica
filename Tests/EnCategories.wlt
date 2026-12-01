@@ -315,3 +315,20 @@ VerificationTest[
   },
   TestID -> "EnCategories-Chern-Simons-odd-level"
 ]
+
+(* the Gauss-Milgram sum (reference/xuchen_reference.py; Eq. (2) of
+   arXiv:2601.04318): Sqrt[k] Exp[2 Pi I / 8] at the even levels, 0 at the odd
+   levels *)
+
+VerificationTest[
+  {
+    Map[
+      Function[k, Abs[N[GaussMilgramSum[ChernSimonsAnyons[k]]] - Sqrt[k] * Exp[2 Pi I / 8]] < 10^-12],
+      {2, 4, 6, 8, 12}
+    ],
+    Map[Function[k, Abs[N[GaussMilgramSum[ChernSimonsAnyons[k]]]] < 10^-12], {1, 3, 5, 7}],
+    GaussMilgramSum[ChernSimonsAnyons[2]]
+  },
+  {{True, True, True, True, True}, {True, True, True, True}, 1 + I},
+  TestID -> "EnCategories-Gauss-Milgram"
+]

@@ -1,6 +1,6 @@
 # Operadica 設計文書
 
-最終更新: 2026-12-01(v0.40.0)
+最終更新: 2026-12-01(v0.41.0)
 
 ## 1. 目的
 
@@ -1257,6 +1257,23 @@ N の Chern 数(2 を法として)を flux に持つ `THooftFluxCochain` を n�
 
 補正項の探索は 3.8 節にある。
 
+**Xu–Chen の格子 Chern–Simons–Maxwell 理論との照合(その 1)**(`CoboundaryPseudoDeterminant`、`TorusReidemeisterTorsion`、6 節の層の `GaussMilgramSum`。`reference/xuchen_reference.py` で確認)
+
+非可換ゲージ群の Villain 化(7 節の大きな目標)の手前の段階として、U(1) の側で、Xu–Chen(arXiv:2410.11034、arXiv:2601.04318)の式を、ここにある関数のテストにする。
+今回は、力学を使わずに確かめられる 2 つである。
+
+- **(5.12) の Reidemeister torsion**(arXiv:2410.11034):3 次元のトーラスで `R = det′(d₂) det′(d₀)/det′(d₁) = 1`、`det′(d₂) = det′(d₀ᵀ)`(det′ は 0 でない固有値の積)。
+  ここでは、d 方向の周期的な格子で `det′(d_kᵀ d_k) = (Vτ)^binom(d−1, k)`(V は site の数、τ は全域木の数。k = 0 は行列木定理)なので、
+  `det′(d_k)` の交代積は `(Vτ)^(Σ(−1)^k binom(d−1, k)/2)` で、d ≥ 2 なら指数が 0 になる。`binom(2, 2) = binom(2, 0)` が `det′(d₂) = det′(d₀)` にあたる。
+  2×2×2 では `det′(d_kᵀ d_k)` = 393216、154618822656、393216。同論文は「トーラスの cohomology に torsion がないので R = 1」と説明しており、ここでの値と合う。
+- **Gauss–Milgram の和**(arXiv:2601.04318 の (2)):`Σ e^{2πi h} = √N e^{2πi c/8}`。U(1) の偶数 level k では、線 j の spin が j²/2k で、和は `√k e^{2πi/8}`(c = 1 mod 8)。
+  同論文が格子で得る位相 2π/12 のうち、2π/8 の部分がこの和から来る(残りの 2π/24 は力学の側で、まだ扱っていない。位相の符号の規約は照合していない)。
+  奇数 level では、線は 2k 本あり、和は 0 になる(線 k が透明な fermion であるため。spin 構造が要ることと合う)。
+
+まだ照合していないもの:T³ の分配関数と基底状態の縮退 |k|(arXiv:2410.11034 の 5 節。Chern–Simons 項を Gauss 積分の核に入れる拡張が要る)、framing anomaly の 2π/24、
+奇数 level の Majorana の符号(出典の arXiv:1902.06756 が未入手)、cup 積の規約を回す構成(同 7.2 節)、
+Chen–Tata(arXiv:2106.05274)の Grassmann 積分の順序と `GuWenGrassmannSign` が関数として一致すること。
+
 ## 4. 自動検証の4つの強さ
 
 検証結果には、どの強さで通ったかを `"Strength"` に残す。
@@ -1637,6 +1654,7 @@ c(a, b) とする。これは平面の向きの選び方で、逆に取ると `c
   Pin⁺(r) → O(r)、SU(2) → SO(3)、SU(N) → PSU(N)。行列の計算だけで済み、出てくるのは Z_N の 2-cochain なので、6 節と 3.9 節の層につながる)、
   (3) SU(N) の π₃(立方体ごとの U(1) と超立方体ごとの整数。鞍点に WZW 型の数値積分が要る)。
   先に、U(1) の側で Xu–Chen の格子 Chern–Simons–Maxwell 理論(arXiv:2410.11034、arXiv:2601.04318)の式との照合を、テストとして実行する
+  (その 1:Reidemeister torsion と Gauss–Milgram の和は、3.9 節の最後にある)
 - 非可逆な対称性:fusion 圏の F・R 記号を厳密に扱う層
 
 operad の側の候補:
@@ -1747,6 +1765,8 @@ operad の側の候補:
   単独の層のロードと、17 層すべてのロードも確認済み。`VillainThetaFactor`、`VillainThetaDualCoupling`、`VillainThetaExpectation` を含む。
 - v0.40.0:`wolframscript -file Scripts/RunTests.wls` で 395/395 が通過(2026-12-01、Wolfram Language 15.0.1、利用者の環境)。
   単独の層のロードと、17 層すべてのロードも確認済み。`VillainWittenSurface`、`VillainDyonExpectation` を含む。
+- v0.41.0:`wolframscript -file Scripts/RunTests.wls` で 397/397 が通過(2026-12-01、Wolfram Language 15.0.1、利用者の環境)。
+  単独の層のロードと、17 層すべてのロードも確認済み。`CoboundaryPseudoDeterminant`、`TorusReidemeisterTorsion`、`GaussMilgramSum` を含む。
 
 ### Python 参照実装(整数・有理数の厳密計算)
 
@@ -1859,3 +1879,5 @@ operad の側の候補:
   `Z(τ)(Im τ)^(3V/2)` の SL(2, ℤ) 不変性(5 つの格子、100 例)、対の和の 2 つの形(Witten 効果)。実行に 1 分ほどかかる
 - `dyon_reference.py`:`Σ(u∪v + v∪u) = 2⟨u, B v⟩` と B の性質、θ 項のもとでの Wilson 演算子と 't Hooft 演算子の期待値が定義からの計算と一致すること
   (2⁴ と 2×2×2×3)、θ = 0 と n₀ = 0 の極限、θ → θ + 2π の関係、4⁴ の値。実行に 30 秒ほどかかる
+- `xuchen_reference.py`:`det′(d_kᵀ d_k) = (Vτ)^binom(d−1, k)` と、その交代積(arXiv:2410.11034 の (5.12) の Reidemeister torsion)が 1 であること(1〜4 次元の 10 通りの格子。厳密)、
+  U(1) の level 1〜12 の Gauss–Milgram の和

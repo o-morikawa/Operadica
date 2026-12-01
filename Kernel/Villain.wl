@@ -355,6 +355,10 @@ VillainWittenSurface::usage = "VillainWittenSurface[n, dims] gives, for a 2-coch
 
 VillainDyonExpectation::usage = "VillainDyonExpectation[beta, theta, s, n, dims] gives the expectation value of the Wilson operator Exp[I <s, F>] together with the 't Hooft operator of the integer 2-cochain n, in the modified Villain gauge theory with the theta term on the periodic lattice with four directions, divided by the partition function with the theta term. VillainDyonExpectation[beta, theta, n, dims] gives the 't Hooft operator alone. The value is Exp[-G(s - (theta / (2 Pi)) B n) / (2 beta) - 2 Pi^2 beta E(n) - 2 Pi I Phi(s, n)] times the ratio of the sums over the flux sectors, with G = VillainSelfEnergy, E = VillainMonopoleEnergy, Phi = VillainMonopoleFlux and B n = VillainWittenSurface[n, dims]; it is computed with machine numbers by Fourier transformation. At theta = 0 it is VillainTHooftExpectation[beta, s, n, dims]. Under theta -> theta + 2 Pi the value at (s, n) becomes (-1)^(the sum of Cup[n, n]) times the value at (s - B n, n): the monopoles take up one unit of electric charge.";
 
+CoboundaryPseudoDeterminant::usage = "CoboundaryPseudoDeterminant[k, dims] gives the product of the nonzero eigenvalues of d^T d on the k-cochains of the periodic lattice with side lengths dims, where d is the coboundary and k runs from 0 to the number of directions minus 1: (V tau)^Binomial[d - 1, k], with d the number of directions, V the number of sites and tau = TorusSpanningTreeCount[dims]. For k = 0 this is the matrix-tree theorem.";
+
+TorusReidemeisterTorsion::usage = "TorusReidemeisterTorsion[dims] gives the alternating product of det'(d_k), k from 0 to the number of directions minus 1, for the coboundaries d_k of the periodic lattice with side lengths dims, where det'(d_k) is the product of the nonzero singular values, the square root of CoboundaryPseudoDeterminant[k, dims]. With three directions it is R = det'(d_2) det'(d_0) / det'(d_1) of Eq. (5.12) of arXiv:2410.11034. It is 1 for two or more directions, where the exponent of V tau, half the alternating sum of Binomial[d - 1, k], is 0; this is what is expected for a torus, whose cohomology has no torsion.";
+
 VillainChernSimonsPhase::usage = "VillainChernSimonsPhase[k, {L1, L2, L3}, {h1, h2, h3}][A] gives, modulo 1, the phase of the Chern-Simons weight at level k of the flat Villain field A = VillainField[a, n] on the periodic lattice: the sum of VillainChernSimons[k] / (2 Pi), plus 1/2 if k is odd and GuWenGrassmannSign[dims, {h1, h2, h3}][n] is -1 (h_rho is 1 for periodic and -1 for antiperiodic fermions in the direction rho). It does not change under VillainGaugeTransform and VillainLargeGaugeTransform, so for A = VillainFromLinks[theta, dims] with admissible theta it is a function of the link variables, and it does not change when (2 Pi / k) w is added to the angles, for a closed integer 1-cochain w. VillainChernSimonsPhase[k, dims][A] for even k needs no boundary conditions. The result is $Failed if the flux of A is not closed.";
 
 StaggeredMomentumCount::usage = "StaggeredMomentumCount[{L1, ..., Ld}] gives the number of momenta p on the periodic lattice with sides L1, ..., Ld whose components add up to Pi modulo 2 Pi: L1 ... Ld / lcm(L1, ..., Ld) if the lcm is even, and 0 if all sides are odd.";
@@ -2576,6 +2580,24 @@ VillainDyonExpectation[beta_, theta_, s_, n_, dims : {__Integer?Positive}] /; Le
   If[vfDegree[s, dims, 1] =!= 2 || vfDegree[n, dims, 1] =!= 2,
     $Failed,
     vqDyon[beta, theta, vfArrays[s, dims], vfArrays[n, dims], vfArrays[VillainWittenSurface[n, dims], dims], dims]
+  ];
+
+(* ---------------------------------------------------------------------- *)
+(* the nonzero eigenvalues of the coboundaries, and the torsion           *)
+(* (checked in reference/monopole_reference.py and xuchen_reference.py)   *)
+(* ---------------------------------------------------------------------- *)
+
+CoboundaryPseudoDeterminant[k_Integer, dims : {__Integer?Positive}] :=
+  If[k < 0 || k > Length[dims] - 1,
+    $Failed,
+    (Apply[Times, dims] * TorusSpanningTreeCount[dims])^Binomial[Length[dims] - 1, k]
+  ];
+
+TorusReidemeisterTorsion[dims : {__Integer?Positive}] :=
+  With[{len = Length[dims]},
+    (Apply[Times, dims] * TorusSpanningTreeCount[dims])^(
+      Total[Table[(-1)^k * Binomial[len - 1, k], {k, 0, len - 1}]] / 2
+    )
   ];
 
 End[];

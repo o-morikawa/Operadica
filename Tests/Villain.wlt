@@ -3938,6 +3938,58 @@ VerificationTest[
   TestID -> "Villain-dyon-expectation"
 ]
 
+(* the nonzero eigenvalues of d^T d and the Reidemeister torsion of
+   Eq. (5.12) of arXiv:2410.11034 (reference/xuchen_reference.py): the
+   product of the nonzero eigenvalues from the characteristic polynomial of
+   the matrix of the coboundary, on 2 x 3 and 2 x 2 x 2, against
+   (V tau)^Binomial[d - 1, k]; det'(d_2) = det'(d_0) with three directions;
+   the torsion is 1 for two or more directions *)
+
+VerificationTest[
+  With[{
+      direct = Function[{k, dims},
+        With[{cells = LCells[dims, k], faces = LCells[dims, k + 1]},
+          With[{
+              matrix = Transpose[
+                Map[
+                  Function[cell,
+                    With[{db = Coboundary[PeriodicCochain[k, dims, <|{cell[[1]], cell[[2]]} -> 1|>]]},
+                      Map[Function[face, CochainValue[db, face[[1]], face[[2]]]], faces]
+                    ]
+                  ],
+                  cells
+                ]
+              ]
+            },
+            Abs[First[DeleteCases[CoefficientList[CharacteristicPolynomial[Transpose[matrix] . matrix, t], t], 0]]]
+          ]
+        ]
+      ]
+    },
+    {
+      Map[Function[k, direct[k, {2, 3}]], {0, 1}],
+      Map[Function[k, direct[k, {2, 2, 2}]], {0, 1, 2}],
+      Map[Function[k, CoboundaryPseudoDeterminant[k, {2, 3}]], {0, 1}],
+      Map[Function[k, CoboundaryPseudoDeterminant[k, {2, 2, 2}]], {0, 1, 2}],
+      Map[Function[k, CoboundaryPseudoDeterminant[k, {2, 2, 3}]], {0, 1, 2}],
+      CoboundaryPseudoDeterminant[0, {2, 2, 2}] === 8 * TorusSpanningTreeCount[{2, 2, 2}],
+      Map[TorusReidemeisterTorsion, {{2, 2, 2}, {2, 2, 3}, {3, 4, 5}, {2, 3}, {2, 2, 2, 2}, {5}}],
+      CoboundaryPseudoDeterminant[3, {2, 2, 2}]
+    }
+  ],
+  {
+    {1764, 1764},
+    {393216, 154618822656, 393216},
+    {1764, 1764},
+    {393216, 154618822656, 393216},
+    {334680192, 112010830917156864, 334680192},
+    True,
+    {1, 1, 1, 1, 1, 5},
+    $Failed
+  },
+  TestID -> "Villain-reidemeister-torsion"
+]
+
 (* ---------------------------------------------------------------------- *)
 (* background fields of the 1-form symmetry                               *)
 (* ---------------------------------------------------------------------- *)
