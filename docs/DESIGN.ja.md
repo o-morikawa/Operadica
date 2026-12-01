@@ -1,6 +1,6 @@
 # Operadica 設計文書
 
-最終更新: 2026-12-01(v0.55.0)
+最終更新: 2026-12-02(v0.56.0)
 
 ## 1. 目的
 
@@ -2002,6 +2002,8 @@ operad の側の候補:
   単独の層のロードと、17 層すべてのロードも確認済み。`PinLift`、`StiefelWhitneyFlux` を含む。
 - v0.55.0:`wolframscript -file Scripts/RunTests.wls` で 413/413 が通過(2026-12-01、Wolfram Language 15.0.1、利用者の環境)。
   単独の層のロードと、18 層すべてのロードも確認済み。非可換の関数 5 つとテスト 3 件を、新しい層 ``Operadica`NonAbelian` `` に移した。
+- v0.56.0:`wolframscript -file Scripts/RunTests.wls` で 413/413 が通過(2026-12-02、Wolfram Language 15.0.1、利用者の環境)。
+  `Templates/` の 5 つのノートブックを `Scripts/RunExamples.wls` で実行した(01-LatticeAction 15/16、02-BackgroundAnomaly 12/13、03-ExactExpectation 11/12、04-LinkConfiguration 10/11、05-PaperCrosscheck 7/8、どれも 1 skipped)。`Scripts/ExtractTemplates.wls check` で .nb と .wl に差はない。
 
 ### Python 参照実装(整数・有理数の厳密計算)
 
@@ -2121,6 +2123,7 @@ operad の側の候補:
 - `cswilson_reference.py`:Chern–Simons–Maxwell 理論の Wilson loop。運動量空間と位置空間の一致、20³ と 32³ での絡みの位相、Chern–Simons 核の零点。実行に 25 秒ほどかかる
 - `csspin_reference.py`:1 本の Wilson loop の位相。ずらした曲線との絡み数(cup 積との一致、8 つの向き)、spin 1/(2k)、framing の重みが β/k で変わること。実行に 50 秒ほどかかる
 - `cscup_reference.py`:cup 積をほかの対角方向にずらした Chern–Simons–Maxwell 理論。核の恒等式、鏡映との関係、4 つの cup 積での 1 本の loop の位相。実行に 25 秒ほどかかる
+- `templates_reference.py`:`Templates/` のノートブックで使う恒等式のうち、テストにないものの確認(立方格子と単体の上)
 - `pinflux_reference.py`:O(r) → Pin⁺(r) の持ち上げ(対数を使わない作り方)と、O(r) の格子ゲージ場の s と z。r = 3 での一致、直線束の和と Whitney の和の式
 - `sunflux_reference.py`:PSU(N) の格子ゲージ場の Z_N の 2-cochain。持ち上げ、N = 2 での `so3flux_reference.py` との一致、ゲージ変換、一様な flux、Z₃ monopole
 - `so3flux_reference.py`:SO(3) の格子ゲージ場の Z₂ の 2-cochain。SU(2) への持ち上げ、U(1) の整数 mod 2 との一致、ゲージ変換、一様な flux、Z₂ monopole

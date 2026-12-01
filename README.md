@@ -31,6 +31,15 @@ the cup and higher cup products as cell pictures, gauge variations, 't Hooft
 flux). [Examples/ZnAnyons.nb](Examples/ZnAnyons.nb) is a minimal example: for
 which `n` and `p` the anyons `Z_n^(p)` satisfy the hexagon equations.
 
+## Templates
+
+`Templates/` has five notebooks to start from: a lattice action and its gauge
+variation, a background field and its anomaly, exact expectation values, link
+configurations, and the comparison with a paper. Each has a plain `.wl` copy;
+see `Templates/README.md`. `Scripts/ExtractTemplates.wls` writes the `.wl`
+files from the notebooks, and `Scripts/RunExamples.wls` runs the notebooks of
+`Examples/` and `Templates/`.
+
 ## Layers
 
 Each layer is its own context and can be loaded alone. Dependencies are loaded

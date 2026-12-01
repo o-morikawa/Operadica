@@ -1,8 +1,8 @@
 #!/usr/bin/env wolframscript
 (* ::Package:: *)
 
-(* Evaluate the input cells of the notebooks in Examples/ in a plain kernel,
-   in order, and report the cells that produce messages.
+(* Evaluate the input cells of the notebooks in Examples/ and Templates/ in a
+   plain kernel, in order, and report the cells that produce messages.
 
      wolframscript -file Scripts/RunExamples.wls                   all notebooks
      wolframscript -file Scripts/RunExamples.wls Operadica-Tour    only that one
@@ -39,9 +39,31 @@ If[! MemberQ[$Packages, "Operadica`"],
   Exit[2]
 ];
 
+(* the text of the content of a cell.  A cell holds a string (the notebooks
+   as they were first written) or boxes (after the front end has saved the
+   notebook).  RowBox joins what was typed; boxes with a two-dimensional
+   layout are read by the parser and written in InputForm.  The same
+   definitions are in Scripts/ExtractTemplates.wls *)
+boxText[s_String] := s;
+boxText[list_List] := StringJoin[Map[boxText, list]];
+boxText[(BoxData | TextData | RowBox)[b_]] := boxText[b];
+boxText[(StyleBox | FormBox | TagBox | InterpretationBox | ButtonBox | Cell)[b_, ___]] := boxText[b];
+boxText[boxes_] :=
+  Quiet[
+    Check[
+      ToExpression[boxes, StandardForm, Function[e, ToString[Unevaluated[e], InputForm], HoldAll]],
+      "(* boxes that could not be read *)"
+    ]
+  ];
+
 (* the input cells of a notebook file, as strings *)
 inputCells[file_String] :=
-  Cases[Get[file], Cell[code_String, "Input", ___] :> code, Infinity];
+  Cases[
+    Get[file],
+    Cell[content_, "Input" | "Code", ___] :>
+      StringReplace[boxText[content], {"\[IndentingNewLine]" -> "\n", "\r\n" -> "\n", "\r" -> "\n"}],
+    Infinity
+  ];
 
 (* evaluate the expressions of one cell, one after the other.  The result is
    {status, messages, seconds}; status is "ok", "skipped", "messages",
@@ -77,7 +99,10 @@ runCell[code_String] :=
     ]
   ];
 
-files = Sort[FileNames["*.nb", FileNameJoin[{root, "Examples"}]]];
+files = Join[
+  Sort[FileNames["*.nb", FileNameJoin[{root, "Examples"}]]],
+  Sort[FileNames["*.nb", FileNameJoin[{root, "Templates"}]]]
+];
 If[selected =!= {},
   files = Select[files, Function[f, MemberQ[selected, FileBaseName[f]]]]
 ];
