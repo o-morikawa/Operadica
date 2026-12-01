@@ -10,15 +10,16 @@
 (*  classes of Shiozaki and Chen (arXiv:2412.18796); the Z_n monopoles,    *)
 (*  the bound on the plaquettes under which there are none, and the       *)
 (*  cochain of the third integral Stiefel-Whitney class; the lift of a    *)
-(*  direct sum and the Whitney sum formula on the level of cochains.      *)
+(*  direct sum and the Whitney sum formula on the level of cochains; the  *)
+(*  same cochains on a simplicial complex with ordered vertices.          *)
 (*                                                                        *)
 (*  This is the extension by a finite center, the second stage on the way  *)
 (*  to the non-abelian Villain constructions of J.-Y. Chen                 *)
 (*  (arXiv:2406.06673).  The cochains are PeriodicCochain objects of       *)
 (*  Operadica`Lattice`.  The expected values of the tests are those of     *)
 (*  reference/so3flux_reference.py, sunflux_reference.py,                  *)
-(*  pinflux_reference.py, swmonopole_reference.py and                      *)
-(*  whitney_reference.py.                                                  *)
+(*  pinflux_reference.py, swmonopole_reference.py, whitney_reference.py    *)
+(*  and simplexflux_reference.py.                                          *)
 (* ====================================================================== *)
 
 BeginPackage["Operadica`NonAbelian`", {"Operadica`Lattice`"}];
@@ -44,6 +45,10 @@ BocksteinCochain::usage = "BocksteinCochain[z, n, {L1, ..., Ld}] gives the integ
 WhitneySumLift::usage = "WhitneySumLift[w, wp] gives the lift u(w) u'(wp) in Pin+(r + rp) of the direct sum of w in O(r) and wp in O(rp), r, rp >= 1, of Shiozaki and Chen (arXiv:2412.18796, Sec. II C), as a matrix in the r + rp gamma matrices of PinLift: u(w) is the lift of PinLift written in the gamma matrices 1, ..., r, with the reflection gamma_1, and u'(wp) is the same in the gamma matrices r + 1, ..., r + rp, with the reflection gamma_(r+1). The two factors commute up to the sign (-1)^(s sp), with s = (1 - Det[w]) / 2 and sp = (1 - Det[wp]) / 2. It is PinLift of the direct sum up to a sign, and it is defined also for Det[wp] = -1, where PinLift of the block-diagonal matrix is not (after the reflection is taken out, that matrix has the eigenvalue -1).";
 
 LiftedFlux::usage = "LiftedFlux[lifts, {L1, ..., Ld}] gives the 2-cochain z with values 0 and 1 of link variables that are already lifted, as a PeriodicCochain: lifts is an association from {x, mu} to a unitary matrix (an element of SU(2), Spin(r) or Pin+(r)), and z is 0 or 1 when the trace of the product u1 u2 u3^-1 u4^-1 around the plaquette is positive or negative. It gives $Failed if the trace vanishes on some plaquette, as it does for elements of Pin+(r) when the number of reflections around the plaquette is odd. LiftedFlux[Map[PinLift, links], dims] is the second part of StiefelWhitneyFlux[links, dims]. Multiplying the lifts by signs (-1)^eta changes z by the coboundary of eta mod 2. For the lifts WhitneySumLift[w1, w2] of two fields with the cochains {s1, z1} and {s2, z2} of StiefelWhitneyFlux, z is z1 + z2 + Cup[s2, s1] mod 2 on every plaquette: the Whitney sum formula of arXiv:2412.18796, Eq. (23), on the cubic lattice. With the two fields in the other order it is z1 + z2 + Cup[s1, s2], and the two differ by the coboundary of HigherCup[1][s1, s2] mod 2.";
+
+SimplexLiftedFlux::usage = "SimplexLiftedFlux[lifts] gives the 2-cochain z with values 0 and 1 of lifted variables on the edges of a simplicial complex with ordered vertices, as a cochain Cochain[2, f] that SimplexValue evaluates on a triangle {v0, v1, v2}, v0 < v1 < v2: lifts is an association from the edges {i, j}, i < j, to unitary matrices, and z is 0 or 1 when the trace of u01 u12 u02^-1 is positive or negative (Eqs. (14), (15) of arXiv:2412.18796). The value is Indeterminate where an edge is missing or the trace vanishes. With the lifts WhitneySumLift[w1, w2] of two fields, z is z1 + z2 + Cup[s2, s1] mod 2 on every triangle (Eq. (23)). On a plaquette of the cubic lattice with the corners 0, 1, 2, 3 = x, x + mu, x + nu, x + mu + nu, cut by the diagonal 03 with + or - the product of the lifts of 01 and 13 on it, the z of LiftedFlux is z on {0, 1, 3} plus z on {0, 2, 3} mod 2.";
+
+SimplexStiefelWhitneyFlux::usage = "SimplexStiefelWhitneyFlux[links] gives the two cochains {s, z} of the first and second Stiefel-Whitney classes of Shiozaki and Chen (arXiv:2412.18796, Eqs. (5) and (13)-(15)) for an O(r) gauge field on a simplicial complex with ordered vertices (a branching structure): links is an association from the edges {i, j}, i < j, to orthogonal matrices, s is 0 or 1 on an edge when the determinant is 1 or -1, and z = SimplexLiftedFlux[Map[PinLift, links]]. Both are evaluated with SimplexValue. Because PinLift of the transpose is the inverse, z does not depend on the order of the vertices: after renaming the vertices, with the transpose on the edges whose order is reversed, z has the same value on the image of every triangle. The 2-cochain of the lifts WhitneySumLift does depend on it: it changes by the sum of s1 s2 over the reversed edges of the triangle mod 2.";
 
 Begin["`Private`"];
 
@@ -409,6 +414,46 @@ LiftedFlux[lifts_Association, dims : {__Integer?Positive}] :=
         If[MemberQ[Map[Last, faces], $Failed], $Failed, PeriodicCochain[2, dims, Association[faces]]]
       ]
     ]
+  ];
+
+(* the same cochains on a simplicial complex with ordered vertices
+   (checked in reference/simplexflux_reference.py) *)
+SimplexLiftedFlux[lifts_Association] :=
+  Cochain[2,
+    Function[verts,
+      With[{
+          ua = Lookup[lifts, Key[{verts[[1]], verts[[2]]}]],
+          ub = Lookup[lifts, Key[{verts[[2]], verts[[3]]}]],
+          uc = Lookup[lifts, Key[{verts[[1]], verts[[3]]}]]
+        },
+        If[!(MatrixQ[ua] && MatrixQ[ub] && MatrixQ[uc]),
+          Indeterminate,
+          With[{t = Re[Tr[ua . ub . ConjugateTranspose[uc]]]},
+            Which[
+              Abs[t] <= Length[ua] / 10^10, Indeterminate,
+              t < 0, 1,
+              True, 0
+            ]
+          ]
+        ]
+      ]
+    ]
+  ];
+
+SimplexStiefelWhitneyFlux[links_Association] :=
+  If[
+    !AllTrue[Values[links], Function[m, MatrixQ[m] && Length[m] >= 2 && Dimensions[m] === {Length[m], Length[m]}]],
+    $Failed,
+    {
+      Cochain[1,
+        Function[verts,
+          With[{link = Lookup[links, Key[{verts[[1]], verts[[2]]}]]},
+            If[MatrixQ[link], If[Det[link] > 0, 0, 1], Indeterminate]
+          ]
+        ]
+      ],
+      SimplexLiftedFlux[Map[PinLift, links]]
+    }
   ];
 
 End[];

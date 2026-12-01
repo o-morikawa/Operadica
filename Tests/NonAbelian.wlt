@@ -3,7 +3,8 @@
    in the center.
    The expected values are those of reference/so3flux_reference.py,
    reference/sunflux_reference.py, reference/pinflux_reference.py,
-   reference/swmonopole_reference.py and reference/whitney_reference.py. *)
+   reference/swmonopole_reference.py, reference/whitney_reference.py and
+   reference/simplexflux_reference.py. *)
 
 (* the Z_2 2-cochain of an SO(3) lattice gauge field
    (reference/so3flux_reference.py): a field on 4 x 4 before and after a
@@ -746,4 +747,189 @@ VerificationTest[
     $Failed
   },
   TestID -> "NonAbelian-whitney-sum"
+]
+
+(* the Stiefel-Whitney cochains on simplices
+   (reference/simplexflux_reference.py; Eqs. (5), (11)-(15), (23) of
+   arXiv:2412.18796): two O(2) fields on the complex with all the simplices
+   on the vertices 0, ..., 4, with reflections at the vertices 1, 4 and 1, 2.
+   On the triangles 012, 013, ..., 234: z1, z2 and the cochain of the lifts
+   WhitneySumLift; it is z1 + z2 + Cup[s2, s1] mod 2, in the other order
+   z1 + z2 + Cup[s1, s2], and the two differ by the coboundary of the cup-1
+   product.  After renaming the vertices as 3, 0, 4, 1, 2: z1 has the same
+   values on the images of the triangles; the cochain of the direct sum
+   changes by the sum of s1 s2 over the reversed edges.  Its coboundary is
+   even on the five tetrahedra *)
+
+VerificationTest[
+  With[{
+      o2 = Function[{t, flip}, RotationMatrix[t] . DiagonalMatrix[{If[flip, -1., 1.], 1.}]],
+      triangles = Subsets[Range[0, 4], {3}],
+      perm = {3, 0, 4, 1, 2}
+    },
+    With[{
+        edgeField = Function[{phase, flips},
+          Association[
+            Map[
+              Function[e,
+                e -> o2[0.5 + 0.9 * e[[1]], MemberQ[flips, e[[1]]]] .
+                  RotationMatrix[0.4 * Sin[1.1 * e[[1]] + 2.3 * e[[2]] + phase]] .
+                  Transpose[o2[0.5 + 0.9 * e[[2]], MemberQ[flips, e[[2]]]]]
+              ],
+              Subsets[Range[0, 4], {2}]
+            ]
+          ]
+        ],
+        renamed = Function[links,
+          Association[
+            KeyValueMap[
+              Function[{e, w},
+                If[perm[[e[[1]] + 1]] < perm[[e[[2]] + 1]],
+                  {perm[[e[[1]] + 1]], perm[[e[[2]] + 1]]} -> w,
+                  {perm[[e[[2]] + 1]], perm[[e[[1]] + 1]]} -> Transpose[w]
+                ]
+              ],
+              links
+            ]
+          ]
+        ],
+        sumLifts = Function[{a, b},
+          Association[KeyValueMap[Function[{e, w}, e -> WhitneySumLift[w, Lookup[b, Key[e]]]], a]]
+        ],
+        onTriangles = Function[c, Map[Function[tri, SimplexValue[c, tri]], triangles]],
+        onImages = Function[c, Map[Function[tri, SimplexValue[c, Sort[perm[[tri + 1]]]]], triangles]]
+      },
+      With[{e1 = edgeField[0., {1, 4}], e2 = edgeField[0.8, {1, 2}]},
+        With[{
+            first = SimplexStiefelWhitneyFlux[e1],
+            second = SimplexStiefelWhitneyFlux[e2],
+            zt = SimplexLiftedFlux[sumLifts[e1, e2]],
+            zo = SimplexLiftedFlux[sumLifts[e2, e1]],
+            zr = SimplexStiefelWhitneyFlux[renamed[e1]],
+            ztr = SimplexLiftedFlux[sumLifts[renamed[e1], renamed[e2]]]
+          },
+          {
+            onTriangles[first[[2]]],
+            onTriangles[second[[2]]],
+            onTriangles[zt],
+            Mod[onTriangles[zt - first[[2]] - second[[2]] - Cup[second[[1]], first[[1]]]], 2],
+            Mod[onTriangles[zo - first[[2]] - second[[2]] - Cup[first[[1]], second[[1]]]], 2],
+            Mod[onTriangles[zt - zo - Coboundary[HigherCup[1][first[[1]], second[[1]]]]], 2],
+            onImages[zr[[2]]],
+            onImages[ztr],
+            Mod[
+              onImages[ztr] - onTriangles[zt] -
+                Map[
+                  Function[tri,
+                    Total[
+                      Map[
+                        Function[e,
+                          If[perm[[e[[1]] + 1]] > perm[[e[[2]] + 1]],
+                            SimplexValue[first[[1]], e] * SimplexValue[second[[1]], e],
+                            0
+                          ]
+                        ],
+                        Subsets[tri, {2}]
+                      ]
+                    ]
+                  ],
+                  triangles
+                ],
+              2
+            ],
+            Map[Function[tet, Mod[SimplexValue[Coboundary[zt], tet], 2]], Subsets[Range[0, 4], {4}]],
+            SimplexValue[SimplexLiftedFlux[<||>], {0, 1, 2}],
+            SimplexStiefelWhitneyFlux[<|{0, 1} -> 1|>]
+          }
+        ]
+      ]
+    ]
+  ],
+  {
+    {1, 1, 1, 0, 0, 0, 0, 0, 0, 0},
+    {0, 1, 0, 1, 0, 1, 0, 0, 0, 0},
+    {0, 1, 1, 1, 1, 1, 0, 0, 1, 1},
+    {0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+    {0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+    {0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+    {1, 1, 1, 0, 0, 0, 0, 0, 0, 0},
+    {1, 0, 0, 1, 0, 1, 0, 1, 1, 0},
+    {0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+    {0, 0, 0, 0, 0},
+    Indeterminate,
+    $Failed
+  },
+  TestID -> "NonAbelian-simplex-flux"
+]
+
+(* a plaquette of the cubic lattice and its two triangles
+   (reference/simplexflux_reference.py): two O(2) fields on 2 x 2 after gauge
+   transformations with reflections, with the lifts WhitneySumLift.  The
+   cochain of LiftedFlux on the four plaquettes; then, for the plaquette at x
+   with the corners 0, 1, 2, 3 = x, x + 1, x + 2, x + 1 + 2 and with
+   (-1)^x1 times the product of the lifts of 01 and 13 on the diagonal 03,
+   the values on the triangles {0, 1, 3} and {0, 2, 3}: their sum is the
+   value on the plaquette mod 2 *)
+
+VerificationTest[
+  With[{
+      o2 = Function[{t, flip}, RotationMatrix[t] . DiagonalMatrix[{If[flip, -1., 1.], 1.}]],
+      pts = Tuples[{{0, 1}, {0, 1}}]
+    },
+    With[{
+        field = Function[{phase, gauge},
+          Association[
+            Flatten[
+              Map[
+                Function[x,
+                  Map[
+                    Function[mu,
+                      {x, mu} -> gauge[x] .
+                        RotationMatrix[0.5 * Sin[1.3 * x[[1]] + 2.1 * x[[2]] + 0.7 * mu + phase]] .
+                        Transpose[gauge[Mod[x + UnitVector[2, mu], {2, 2}]]]
+                    ],
+                    {1, 2}
+                  ]
+                ],
+                pts
+              ]
+            ]
+          ]
+        ]
+      },
+      With[{
+          a = field[0., Function[y, o2[0.3 + 0.1 * y[[1]] - 0.2 * y[[2]], OddQ[y[[2]]]]]],
+          b = field[0.8, Function[y, o2[0.2 + 0.15 * y[[1]] - 0.1 * y[[2]], OddQ[y[[1]] * y[[2]] + y[[2]]]]]]
+        },
+        With[{
+            lifts = Association[KeyValueMap[Function[{key, w}, key -> WhitneySumLift[w, Lookup[b, Key[key]]]], a]]
+          },
+          With[{
+              cut = Function[x,
+                SimplexLiftedFlux[
+                  Association[
+                    {0, 1} -> Lookup[lifts, Key[{x, 1}]],
+                    {1, 3} -> Lookup[lifts, Key[{Mod[x + {1, 0}, {2, 2}], 2}]],
+                    {0, 2} -> Lookup[lifts, Key[{x, 2}]],
+                    {2, 3} -> Lookup[lifts, Key[{Mod[x + {0, 1}, {2, 2}], 1}]],
+                    {0, 3} -> (-1)^x[[1]] *
+                      (Lookup[lifts, Key[{x, 1}]] . Lookup[lifts, Key[{Mod[x + {1, 0}, {2, 2}], 2}]])
+                  ]
+                ]
+              ]
+            },
+            {
+              Map[Function[x, CochainValue[LiftedFlux[lifts, {2, 2}], x, {1, 2}]], pts],
+              Map[Function[x, {SimplexValue[cut[x], {0, 1, 3}], SimplexValue[cut[x], {0, 2, 3}]}], pts]
+            }
+          ]
+        ]
+      ]
+    ]
+  ],
+  {
+    {0, 1, 0, 1},
+    {{0, 0}, {0, 1}, {1, 1}, {1, 0}}
+  },
+  TestID -> "NonAbelian-simplex-plaquette"
 ]

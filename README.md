@@ -803,7 +803,26 @@ cochains differ by the coboundary of `HigherCup[1][s1, s2]`. The paper notes
 that this lift depends on the branching structure (footnote 7); for cochains
 this is the statement that the cup product is commutative only up to the cup-1
 product. The equalities need closed `s1` and `s2`, and no condition on the
-size of the plaquettes. The formula on simplices has not been compared.
+size of the plaquettes.
+
+`SimplexStiefelWhitneyFlux[links]` and `SimplexLiftedFlux[lifts]` give the same
+cochains on a simplicial complex with ordered vertices (a branching structure),
+as in the paper: `links` is an association from the edges `{i, j}`, `i < j`, to
+orthogonal matrices, and the cochains are evaluated with `SimplexValue` of the
+Simplicial layer. Eq. (23) holds there on every triangle, with the cup product
+on simplices. The cochain `z` of one field does not depend on the order of the
+vertices (with the transpose on the edges whose order is reversed), because
+`PinLift` of the transpose is the inverse. The cochain of the lifts
+`WhitneySumLift` does depend on it: it changes by the sum of `s1 s2` over the
+reversed edges of the triangle, mod 2. A plaquette of the cubic lattice, cut by
+a diagonal with the product of the lifts of two of its links on it, has `z`
+equal to the sum of the values on the two triangles. These are checked on the
+complex with all the simplices on five vertices and on single plaquettes. This
+complex is one 4-simplex, so all the classes are trivial there, and there is no
+example on a triangulated closed surface yet. On a tetrahedron there is no Z_2
+monopole when the angles `2 ArcSin[Sqrt[r - Tr[W]] / 2]` of its four faces add
+up to less than `2 Pi`, by the same argument as for the cube; this is checked
+on random fields in the Python reference only.
 
 `ChernSimonsMaxwellWilsonLoop[beta, k, s, dims]` is the expectation value of
 the Wilson loop along the boundary of `s`. For two linked loops, the ratio of
@@ -1514,6 +1533,7 @@ python3 reference/sunflux_reference.py      # PSU(N) lattice gauge fields: the Z
 python3 reference/pinflux_reference.py      # O(r) -> Pin+(r) and the Stiefel-Whitney cochains; the Whitney sum formula
 python3 reference/swmonopole_reference.py   # Z_2 monopoles, the bound on the plaquettes under which there are none, the cochain of W_3 (20 s)
 python3 reference/whitney_reference.py      # the lift of a direct sum and the Whitney sum formula for the cochains; the order of the summands and cup-1
+python3 reference/simplexflux_reference.py  # the same cochains on simplices: Eq. (23), the order of the vertices, a plaquette as two triangles (10 s)
 python3 reference/cswilson_reference.py     # Wilson loops in that theory: the phase of the linking number
 python3 reference/csspin_reference.py       # one Wilson loop: the spin 1 / (2 k) and the framing
 python3 reference/cscup_reference.py        # the same with the cup product displaced along another diagonal
