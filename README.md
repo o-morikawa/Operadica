@@ -722,6 +722,18 @@ phases of such a pair add up to `qx` times the shift for every `T`. Which
 momenta into the bulk occur on the half space, and the overall sign of
 Eq. (6.24) of the paper, are not computed here.
 
+**SO(3) lattice gauge fields.** `SO3CenterFlux[links, dims]` is the first step
+beyond U(1): the 2-cochain `z` with values in Z_2 of an SO(3) lattice gauge
+field, from the discrete second Stiefel-Whitney class of Shiozaki and Chen
+(arXiv:2412.18796) for `r = 3`. Each link is lifted to the element of SU(2)
+with positive trace (`SO3SpinLift`), and `z` is 1 on the plaquettes where the
+product of the lifts has a negative trace. For rotations about one axis it is
+the integer of the Villain form mod 2; a gauge transformation changes it by a
+coboundary; its sum over a two-torus is the 't Hooft flux; and in three
+dimensions the cubes where its coboundary is odd are the Z_2 monopoles. The
+general case O(r), PSU(N), and weights with `z` as a dynamical variable are
+not implemented.
+
 `ChernSimonsMaxwellWilsonLoop[beta, k, s, dims]` is the expectation value of
 the Wilson loop along the boundary of `s`. For two linked loops, the ratio of
 the value for both to the product of the two values has a phase, and this
@@ -1426,6 +1438,7 @@ python3 reference/csbulk_reference.py       # the bulk in momentum space: the pa
 python3 reference/csedge_reference.py       # the chiral edge mode on the half space
 python3 reference/csanomaly_reference.py    # the gravitational anomaly 2 Pi Sign[k] / (24 L) from the edge mode
 python3 reference/csbulkphase_reference.py  # the bulk zeros come in pairs z1, 1 / Conjugate[z1] and do not contribute
+python3 reference/so3flux_reference.py      # SO(3) lattice gauge fields: the Z_2 2-cochain of Shiozaki and Chen
 python3 reference/cswilson_reference.py     # Wilson loops in that theory: the phase of the linking number
 python3 reference/csspin_reference.py       # one Wilson loop: the spin 1 / (2 k) and the framing
 python3 reference/cscup_reference.py        # the same with the cup product displaced along another diagonal

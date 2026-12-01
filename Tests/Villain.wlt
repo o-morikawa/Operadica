@@ -4573,6 +4573,101 @@ VerificationTest[
   TestID -> "Villain-chern-simons-maxwell-bulk-root"
 ]
 
+(* the Z_2 2-cochain of an SO(3) lattice gauge field
+   (reference/so3flux_reference.py): a field on 4 x 4 before and after a
+   gauge transformation (the parity of the sum does not change), and the
+   uniform flux c = 1, 2, 3 on 5 x 4, whose sum is c mod 2 *)
+
+VerificationTest[
+  With[{
+      pts = Function[dims, Tuples[Map[Function[len, Range[0, len - 1]], dims]]],
+      gauge = Function[x, RotationMatrix[1.1 + 0.7 * x[[1]] - 0.4 * x[[2]], {1., x[[1]] + 1., x[[2]] - 1.5}]]
+    },
+    With[{
+        field = Function[dims,
+          Association[
+            Flatten[
+              Map[
+                Function[x,
+                  Map[
+                    Function[mu,
+                      {x, mu} -> RotationMatrix[
+                        2.5 * Sin[1.3 * x[[1]] + 2.1 * x[[2]] + 0.7 * mu],
+                        {Cos[x[[1]] + mu], Sin[2 * x[[2]] + mu], 0.5}
+                      ]
+                    ],
+                    {1, 2}
+                  ]
+                ],
+                pts[dims]
+              ]
+            ]
+          ]
+        ],
+        uniform = Function[{dims, c},
+          Association[
+            Flatten[
+              Map[
+                Function[x,
+                  {
+                    {x, 1} -> RotationMatrix[N[-2 Pi * c * x[[2]] / (dims[[1]] * dims[[2]])], {0, 0, 1}],
+                    {x, 2} -> RotationMatrix[
+                      N[If[x[[2]] == dims[[2]] - 1, 2 Pi * c * x[[1]] / dims[[1]], 0]],
+                      {0, 0, 1}
+                    ]
+                  }
+                ],
+                pts[dims]
+              ]
+            ]
+          ]
+        ],
+        transformed = Function[{links, dims},
+          Association[
+            KeyValueMap[
+              Function[{key, r},
+                key -> gauge[key[[1]]] . r . Transpose[gauge[Mod[key[[1]] + UnitVector[2, key[[2]]], dims]]]
+              ],
+              links
+            ]
+          ]
+        ],
+        values = Function[{z, dims},
+          Table[CochainValue[z, {i, j}, {1, 2}], {i, 0, dims[[1]] - 1}, {j, 0, dims[[2]] - 1}]
+        ]
+      },
+      {
+        values[SO3CenterFlux[field[{4, 4}], {4, 4}], {4, 4}],
+        values[SO3CenterFlux[transformed[field[{4, 4}], {4, 4}], {4, 4}], {4, 4}],
+        Table[Total[Flatten[values[SO3CenterFlux[uniform[{5, 4}, c], {5, 4}], {5, 4}]]], {c, 1, 3}],
+        Table[
+          Total[Flatten[values[SO3CenterFlux[transformed[uniform[{5, 4}, c], {5, 4}], {5, 4}], {5, 4}]]],
+          {c, 1, 3}
+        ],
+        Max[
+          Abs[
+            Flatten[
+              SO3SpinLift[RotationMatrix[1.2, {1, 2, 2}]] -
+                (Cos[0.6] * {{1, 0}, {0, 1}} -
+                  I * Sin[0.6] * ({{0, 1}, {1, 0}} + 2 * {{0, -I}, {I, 0}} + 2 * {{1, 0}, {0, -1}}) / 3)
+            ]
+          ]
+        ] < 10^-12,
+        SO3CenterFlux[<||>, {4, 4}]
+      }
+    ]
+  ],
+  {
+    {{0, 0, 1, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}, {0, 1, 0, 1}},
+    {{0, 0, 1, 0}, {0, 0, 0, 0}, {0, 0, 0, 1}, {0, 1, 0, 0}},
+    {1, 2, 3},
+    {1, 2, 5},
+    True,
+    $Failed
+  },
+  TestID -> "Villain-so3-center-flux"
+]
+
 (* ---------------------------------------------------------------------- *)
 (* background fields of the 1-form symmetry                               *)
 (* ---------------------------------------------------------------------- *)

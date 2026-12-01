@@ -1,6 +1,6 @@
 # Operadica 設計文書
 
-最終更新: 2026-12-01(v0.51.0)
+最終更新: 2026-12-01(v0.52.0)
 
 ## 1. 目的
 
@@ -1431,6 +1431,28 @@ Wolfram Language のテストでは、3×3×3、3×3×4、4×4×4 の、8 つの
 まだ照合していないもの:d が偶数の場合の (52)、同論文の ∪ᵢ の式とここでの ∪ᵢ の規約の項ごとの対応(ここでは、(48) が `∪₁` で成り立つことだけを見た)、
 winding による定義(同論文 VI B 1 節)との一致。
 
+**非可換ゲージ群へ:SO(3) の格子ゲージ場の Z₂ の 2-cochain**(v0.52.0。`SO3SpinLift`、`SO3CenterFlux`。`reference/so3flux_reference.py` で確認)
+
+7 節の「大きな目標」の段階 2 の最初で、Shiozaki–Chen(arXiv:2412.18796)の離散的な w₂ の式 (13)〜(15) の、r = 3・向きづけ可能な場合を、
+周期的な立方格子の上に置いたものである(同論文は三角形分割で書いているが、立方格子でも同じように定義できると述べている)。
+
+- **持ち上げ**:link の変数 R ∈ SO(3)(回転角は π 未満)を、その上にある SU(2) の元のうち trace が正のもの u(R) に移す
+  (同論文の、角を (−π, π) に取った対数による持ち上げ。`u(Rᵀ) = u(R)⁻¹`)。
+- **面の変数**:plaquette のまわりの link を 1、2、3、4 として `W̃ = u(R₁) u(R₂) u(R₃)⁻¹ u(R₄)⁻¹`。Re tr W̃ が正なら z = 0、負なら z = 1。
+  W̃ は、SO(3) の plaquette W の持ち上げ u(W) の ±1 倍で、z はその符号である。U(1) の Villain 形式の整数 n にあたる、Z₂ に値を取る 2-cochain である。
+- 確かめたこと:
+  - 1 つの軸のまわりの回転だけなら、z は U(1) の場の整数 n の mod 2 に等しい(4 つの角の和 = plaquette の角 + 2πn。6×6 の乱数の場の 36 面すべて)。
+  - ゲージ変換 `R(x, μ) → g(x) R(x, μ) g(x+μ)ᵀ` で、z は coboundary δη だけ変わる(mod 2。η は link ごとに `u(g R g′ᵀ)` と `u(g) u(R) u(g′)⁻¹` の符号の違い。同論文の (19))。
+    したがって閉じた面の上の和 Σz mod 2 は変わらない。SO(3) の束の w₂、つまり 't Hooft の flux である。
+  - 二次元トーラスの上の一様な flux c(1 つの軸のまわりの回転で作る 't Hooft のねじれ。5×4)で、Σz は c mod 2(c = 1、2、3。乱数のゲージ変換の後も同じ)。
+  - 三次元(4³)で、なめらかな場(小さい回転に乱数のゲージ変換を掛けたもの)では、どの立方体でも δz = 0。乱数の link では δz = 1 の立方体が 36 個あり、
+    その数は偶数である。**SO(3) の格子ゲージ理論の Z₂ monopole** にあたる。
+- 成り立つ条件:link と plaquette の回転角が π でないこと(π では持ち上げと符号が決まらない。π に近いと桁が落ちる)。
+  同論文は「格子が十分細かく、W が単位行列に近い」ことを仮定している。ここでは z を、その仮定なしに trace の符号で定義している。
+  そのとき δz ≠ 0 の立方体が現れうる、というのが上の monopole である。
+- まだないもの:O(r) → Pin⁺(r)(一般の r と向きづけ不可能な場合。Clifford 代数が要る。バンド理論の w₂ の例)、Whitney の和の式、W₃ = δz/2、
+  PSU(N) → SU(N)(Z_N の 2-cochain)、z を力学変数にした重み(Chen の構成の意味での Villain 化)、同論文の IV 節(格子場の理論との関係。未読)との照合。
+
 ## 4. 自動検証の4つの強さ
 
 検証結果には、どの強さで通ったかを `"Strength"` に残す。
@@ -1808,7 +1830,8 @@ c(a, b) とする。これは平面の向きの選び方で、逆に取ると `c
   Chern–Simons 項、instanton 密度、Yang monopole を定める J.-Y. Chen の構成(arXiv:2406.06673。multiplicative bundle gerbe を使う)と、
   その SU(2) での具体的な構成(Zhang–Chen, arXiv:2411.07195。Lüscher の幾何的な構成が、その鞍点近似にあたる)を、この上で計算できるようにすること。
   段階は 3 つに分けられる:(1) ℝ → U(1)(3.9 節。実装済み)、(2) 有限の中心による拡大(Shiozaki–Chen, arXiv:2412.18796 の、離散的な w₂ の式。
-  Pin⁺(r) → O(r)、SU(2) → SO(3)、SU(N) → PSU(N)。行列の計算だけで済み、出てくるのは Z_N の 2-cochain なので、6 節と 3.9 節の層につながる)、
+  Pin⁺(r) → O(r)、SU(2) → SO(3)、SU(N) → PSU(N)。行列の計算だけで済み、出てくるのは Z_N の 2-cochain なので、6 節と 3.9 節の層につながる。
+  このうち SU(2) → SO(3) は v0.52.0 で入れた。3.9 節の最後の小節)、
   (3) SU(N) の π₃(立方体ごとの U(1) と超立方体ごとの整数。鞍点に WZW 型の数値積分が要る)。
   先に、U(1) の側で Xu–Chen の格子 Chern–Simons–Maxwell 理論(arXiv:2410.11034、arXiv:2601.04318)の式との照合を、テストとして実行する
   (Reidemeister torsion、Gauss–Milgram の和、作用とゲージ変換、T³ の分配関数と基底状態の縮退 |k|、Chen–Tata(arXiv:2106.05274)の Grassmann 積分との一致は、3.9 節の最後にある)
@@ -1947,6 +1970,8 @@ operad の側の候補:
   単独の層のロードと、17 層すべてのロードも確認済み。`ChernSimonsMaxwellEdgePhase` を含む。
 - v0.51.0:`wolframscript -file Scripts/RunTests.wls` で 410/410 が通過(2026-12-01、Wolfram Language 15.0.1、利用者の環境)。
   単独の層のロードと、17 層すべてのロードも確認済み。`ChernSimonsMaxwellBulkRoot` を含む。
+- v0.52.0:`wolframscript -file Scripts/RunTests.wls` で 411/411 が通過(2026-12-01、Wolfram Language 15.0.1、利用者の環境)。
+  単独の層のロードと、17 層すべてのロードも確認済み。`SO3SpinLift`、`SO3CenterFlux` を含む。
 
 ### Python 参照実装(整数・有理数の厳密計算)
 
@@ -2066,6 +2091,7 @@ operad の側の候補:
 - `cswilson_reference.py`:Chern–Simons–Maxwell 理論の Wilson loop。運動量空間と位置空間の一致、20³ と 32³ での絡みの位相、Chern–Simons 核の零点。実行に 25 秒ほどかかる
 - `csspin_reference.py`:1 本の Wilson loop の位相。ずらした曲線との絡み数(cup 積との一致、8 つの向き)、spin 1/(2k)、framing の重みが β/k で変わること。実行に 50 秒ほどかかる
 - `cscup_reference.py`:cup 積をほかの対角方向にずらした Chern–Simons–Maxwell 理論。核の恒等式、鏡映との関係、4 つの cup 積での 1 本の loop の位相。実行に 25 秒ほどかかる
+- `so3flux_reference.py`:SO(3) の格子ゲージ場の Z₂ の 2-cochain。SU(2) への持ち上げ、U(1) の整数 mod 2 との一致、ゲージ変換、一様な flux、Z₂ monopole
 - `csbulkphase_reference.py`:ねじりのもとでの bulk のモード。G の z についての 2 つの零点 z₁ と 1/z̄₁、gap、対の位相が厳密に q_xδx であること
 - `csanomaly_reference.py`:エッジのモードからの重力アノマリー。位相 φ_T(q) と同論文の (6.23)、和から積分を引いた普遍的な項が sgn(k)/12 になること
 - `csedge_reference.py`:Chern–Simons–Maxwell 理論のカイラルなエッジのモード。解析接続した核、`M(q)(0,0,1)ᵀ = 0` の解、同論文の (6.20)〜(6.22) との一致、k の符号と進む向き
