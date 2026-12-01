@@ -730,9 +730,13 @@ with positive trace (`SO3SpinLift`), and `z` is 1 on the plaquettes where the
 product of the lifts has a negative trace. For rotations about one axis it is
 the integer of the Villain form mod 2; a gauge transformation changes it by a
 coboundary; its sum over a two-torus is the 't Hooft flux; and in three
-dimensions the cubes where its coboundary is odd are the Z_2 monopoles. The
-general case O(r), PSU(N), and weights with `z` as a dynamical variable are
-not implemented.
+dimensions the cubes where its coboundary is odd are the Z_2 monopoles.
+`SUNCenterFlux[links, n, dims]` is the same for PSU(n) = SU(n) / Z_n, with
+values in Z_n: the links are lifted to the elements of SU(n) whose traces have
+their arguments between `-Pi / n` and `Pi / n`, and `z` is the sector of the
+trace of the product around the plaquette. For `n = 2` it agrees with
+`SO3CenterFlux`. The general case O(r) and weights with `z` as a dynamical
+variable are not implemented.
 
 `ChernSimonsMaxwellWilsonLoop[beta, k, s, dims]` is the expectation value of
 the Wilson loop along the boundary of `s`. For two linked loops, the ratio of
@@ -1439,6 +1443,7 @@ python3 reference/csedge_reference.py       # the chiral edge mode on the half s
 python3 reference/csanomaly_reference.py    # the gravitational anomaly 2 Pi Sign[k] / (24 L) from the edge mode
 python3 reference/csbulkphase_reference.py  # the bulk zeros come in pairs z1, 1 / Conjugate[z1] and do not contribute
 python3 reference/so3flux_reference.py      # SO(3) lattice gauge fields: the Z_2 2-cochain of Shiozaki and Chen
+python3 reference/sunflux_reference.py      # PSU(N) lattice gauge fields: the Z_N 2-cochain
 python3 reference/cswilson_reference.py     # Wilson loops in that theory: the phase of the linking number
 python3 reference/csspin_reference.py       # one Wilson loop: the spin 1 / (2 k) and the framing
 python3 reference/cscup_reference.py        # the same with the cup product displaced along another diagonal

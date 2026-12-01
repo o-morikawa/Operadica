@@ -1,6 +1,6 @@
 # Operadica 設計文書
 
-最終更新: 2026-12-01(v0.52.0)
+最終更新: 2026-12-01(v0.53.0)
 
 ## 1. 目的
 
@@ -1450,8 +1450,16 @@ winding による定義(同論文 VI B 1 節)との一致。
 - 成り立つ条件:link と plaquette の回転角が π でないこと(π では持ち上げと符号が決まらない。π に近いと桁が落ちる)。
   同論文は「格子が十分細かく、W が単位行列に近い」ことを仮定している。ここでは z を、その仮定なしに trace の符号で定義している。
   そのとき δz ≠ 0 の立方体が現れうる、というのが上の monopole である。
+- 同論文の IV 節との関係(v0.53.0 で読んだ):同論文は、この式を、O(r) の link 変数と面の変数 z を力学変数とする模型(spinon への分解と Villain 化)の鞍点として説明している。
+  `(−1)^z W̃` が 1 に近い方が確からしい、という重みのもとで最も確からしい z が、上の「trace の符号」である。
+- **PSU(N) = SU(N)/Z_N への拡張**(v0.53.0。`SUNCenterFlux`。`reference/sunflux_reference.py` で確認。Mack–Petkova の center flux にあたる):
+  link の上の元を、trace の偏角が (−π/N, π/N) に入る SU(N) の元に持ち上げ(行列式の N 乗根で割り、中心の元を掛ける。どの代表の行列から始めても同じ)、
+  面ごとに、持ち上げた link の積の trace がどの扇形にあるかで z ∈ {0, …, N−1} を決める。N = 2 では上の `SO3CenterFlux` と一致する(6×6 の乱数の場)。
+  N = 3 で確かめたこと:ゲージ変換で z は coboundary だけ変わる(mod 3)。方向 T = diag(1, 1, −2)/3(`e^{2πiT}` が中心の元 `e^{2πi/3}`)の一様な flux c で Σz = −c mod 3
+  (符号は、4 つの角の和 = plaquette の角 + 2πn と置いた Villain の整数 n の符号で、z = n mod N)。4³ の乱数の link では Z₃ monopole が 43 個あり、charge の和は 0 mod 3。
+  成り立つ条件:link と plaquette の trace が、扇形の境目(と 0)から離れていること。N ≥ 3 では、この持ち上げは 1 つの選び方であり、対数の主値による持ち上げとは違う。
 - まだないもの:O(r) → Pin⁺(r)(一般の r と向きづけ不可能な場合。Clifford 代数が要る。バンド理論の w₂ の例)、Whitney の和の式、W₃ = δz/2、
-  PSU(N) → SU(N)(Z_N の 2-cochain)、z を力学変数にした重み(Chen の構成の意味での Villain 化)、同論文の IV 節(格子場の理論との関係。未読)との照合。
+  z を力学変数にした重み(Chen の構成の意味での Villain 化。分配関数には群の上の積分が要る)。
 
 ## 4. 自動検証の4つの強さ
 
@@ -1972,6 +1980,8 @@ operad の側の候補:
   単独の層のロードと、17 層すべてのロードも確認済み。`ChernSimonsMaxwellBulkRoot` を含む。
 - v0.52.0:`wolframscript -file Scripts/RunTests.wls` で 411/411 が通過(2026-12-01、Wolfram Language 15.0.1、利用者の環境)。
   単独の層のロードと、17 層すべてのロードも確認済み。`SO3SpinLift`、`SO3CenterFlux` を含む。
+- v0.53.0:`wolframscript -file Scripts/RunTests.wls` で 412/412 が通過(2026-12-01、Wolfram Language 15.0.1、利用者の環境)。
+  単独の層のロードと、17 層すべてのロードも確認済み。`SUNCenterFlux` を含む。
 
 ### Python 参照実装(整数・有理数の厳密計算)
 
@@ -2091,6 +2101,7 @@ operad の側の候補:
 - `cswilson_reference.py`:Chern–Simons–Maxwell 理論の Wilson loop。運動量空間と位置空間の一致、20³ と 32³ での絡みの位相、Chern–Simons 核の零点。実行に 25 秒ほどかかる
 - `csspin_reference.py`:1 本の Wilson loop の位相。ずらした曲線との絡み数(cup 積との一致、8 つの向き)、spin 1/(2k)、framing の重みが β/k で変わること。実行に 50 秒ほどかかる
 - `cscup_reference.py`:cup 積をほかの対角方向にずらした Chern–Simons–Maxwell 理論。核の恒等式、鏡映との関係、4 つの cup 積での 1 本の loop の位相。実行に 25 秒ほどかかる
+- `sunflux_reference.py`:PSU(N) の格子ゲージ場の Z_N の 2-cochain。持ち上げ、N = 2 での `so3flux_reference.py` との一致、ゲージ変換、一様な flux、Z₃ monopole
 - `so3flux_reference.py`:SO(3) の格子ゲージ場の Z₂ の 2-cochain。SU(2) への持ち上げ、U(1) の整数 mod 2 との一致、ゲージ変換、一様な flux、Z₂ monopole
 - `csbulkphase_reference.py`:ねじりのもとでの bulk のモード。G の z についての 2 つの零点 z₁ と 1/z̄₁、gap、対の位相が厳密に q_xδx であること
 - `csanomaly_reference.py`:エッジのモードからの重力アノマリー。位相 φ_T(q) と同論文の (6.23)、和から積分を引いた普遍的な項が sgn(k)/12 になること

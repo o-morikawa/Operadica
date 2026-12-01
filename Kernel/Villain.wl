@@ -385,6 +385,8 @@ SO3SpinLift::usage = "SO3SpinLift[r] gives the element of SU(2) with positive tr
 
 SO3CenterFlux::usage = "SO3CenterFlux[links, {L1, ..., Ld}] gives the 2-cochain z with values 0 and 1 of an SO(3) lattice gauge field on the periodic lattice, as a PeriodicCochain: links is an association from {x, mu} to the rotation matrix on the link from x in the direction mu. On each plaquette the links are lifted with SO3SpinLift, and z is 0 or 1 when the trace of the product u1 u2 u3^-1 u4^-1 around the plaquette is positive or negative (Eqs. (13)-(15) of arXiv:2412.18796 on the cubic lattice). For rotations about one axis z is the integer of the Villain form of the U(1) field mod 2. A gauge transformation changes z by a coboundary mod 2, so the sum of z over a closed surface mod 2 does not change: it is the second Stiefel-Whitney class of the SO(3) bundle, the 't Hooft flux. In three dimensions the cubes where the coboundary of z is odd are the Z_2 monopoles. It needs rotation angles different from Pi on the links and on the plaquettes.";
 
+SUNCenterFlux::usage = "SUNCenterFlux[links, n, {L1, ..., Ld}] gives the 2-cochain z with values 0, ..., n - 1 of a lattice gauge field with the gauge group PSU(n) = SU(n) / Z_n on the periodic lattice, as a PeriodicCochain: links is an association from {x, mu} to any n x n unitary matrix over the element of PSU(n) on the link. Each link is lifted to V Exp[-2 Pi I m / n] with V = U / Det[U]^(1 / n) and m = Round[n Arg[Tr[V]] / (2 Pi)], the element of SU(n) over it whose trace has its argument between -Pi / n and Pi / n, and z is Round[n Arg[Tr[W]] / (2 Pi)] mod n for the product W = u1 u2 u3^-1 u4^-1 of the lifts around the plaquette. z does not depend on the matrices chosen over the links. For n = 2 it is SO3CenterFlux of the rotations. A gauge transformation changes z by a coboundary mod n, so the sum of z over a closed surface mod n is the 't Hooft flux; the cubes where the coboundary of z is not 0 mod n are the Z_n monopoles. For the uniform flux c in a direction T with Exp[2 Pi I T] = Exp[2 Pi I / n] the sum is -c mod n. It needs traces away from the boundaries between the sectors.";
+
 VillainChernSimonsPhase::usage = "VillainChernSimonsPhase[k, {L1, L2, L3}, {h1, h2, h3}][A] gives, modulo 1, the phase of the Chern-Simons weight at level k of the flat Villain field A = VillainField[a, n] on the periodic lattice: the sum of VillainChernSimons[k] / (2 Pi), plus 1/2 if k is odd and GuWenGrassmannSign[dims, {h1, h2, h3}][n] is -1 (h_rho is 1 for periodic and -1 for antiperiodic fermions in the direction rho). It does not change under VillainGaugeTransform and VillainLargeGaugeTransform, so for A = VillainFromLinks[theta, dims] with admissible theta it is a function of the link variables, and it does not change when (2 Pi / k) w is added to the angles, for a closed integer 1-cochain w. VillainChernSimonsPhase[k, dims][A] for even k needs no boundary conditions. The result is $Failed if the flux of A is not closed.";
 
 StaggeredMomentumCount::usage = "StaggeredMomentumCount[{L1, ..., Ld}] gives the number of momenta p on the periodic lattice with sides L1, ..., Ld whose components add up to Pi modulo 2 Pi: L1 ... Ld / lcm(L1, ..., Ld) if the lcm is even, and 0 if all sides are odd.";
@@ -2959,6 +2961,49 @@ SO3CenterFlux[links_Association, dims : {__Integer?Positive}] :=
                     ]
                   ],
                   Subsets[Range[n], {2}]
+                ]
+              ],
+              Tuples[Map[Function[len, Range[0, len - 1]], dims]]
+            ]
+          ]
+        ]
+      ]
+    ]
+  ];
+
+(* PSU(n) lattice gauge fields (checked in reference/sunflux_reference.py):
+   the sector of a trace, and the lift whose trace is in the sector of 1 *)
+cfSector[value_, n_] := Round[n * Arg[value] / (2 Pi)];
+
+cfLift[u_, n_] :=
+  With[{v = u / Det[u]^(1 / n)},
+    v * Exp[-2 Pi * I * cfSector[Tr[v], n] / n]
+  ];
+
+SUNCenterFlux[links_Association, n_Integer /; n >= 2, dims : {__Integer?Positive}] :=
+  If[
+    Length[links] =!= Length[dims] * Apply[Times, dims] ||
+      !AllTrue[Keys[links], Function[key, MatchQ[key, {{__Integer}, _Integer}]]] ||
+      !AllTrue[Values[links], Function[u, MatrixQ[u] && Dimensions[u] === {n, n}]],
+    $Failed,
+    With[{lifts = Map[Function[u, cfLift[N[u], n]], links], d = Length[dims]},
+      PeriodicCochain[2, dims,
+        Association[
+          Flatten[
+            Map[
+              Function[x,
+                Map[
+                  Function[dirs,
+                    With[{
+                        loop = Lookup[lifts, Key[{x, dirs[[1]]}]] .
+                          Lookup[lifts, Key[{Mod[x + UnitVector[d, dirs[[1]]], dims], dirs[[2]]}]] .
+                          ConjugateTranspose[Lookup[lifts, Key[{Mod[x + UnitVector[d, dirs[[2]]], dims], dirs[[1]]}]]] .
+                          ConjugateTranspose[Lookup[lifts, Key[{x, dirs[[2]]}]]]
+                      },
+                      {x, dirs} -> Mod[cfSector[Tr[loop], n], n]
+                    ]
+                  ],
+                  Subsets[Range[d], {2}]
                 ]
               ],
               Tuples[Map[Function[len, Range[0, len - 1]], dims]]
