@@ -842,6 +842,36 @@ itself vanishes. For rotations by the angles `t` in SO(2), `z` on a triangle is
 the lattice field mod 2. The bundles in these checks are sums of line bundles
 and SO(2) fields only; there are no new functions for them.
 
+`BandLinks[h, r, dims]` gives the O(r) lattice gauge field of the `r` lowest
+bands of a band model on the mesh `k = 2 Pi x / dims` of the Brillouin zone
+torus (Sec. III of the paper). Here `h[k]` is a real symmetric matrix. The
+frames of the lowest eigenvectors at neighboring points have the overlap
+`Transpose[phi1] . phi2`, and `OverlapLink[phi1, phi2]` normalizes it to an
+orthogonal matrix with the singular value decomposition (Eq. (4)); this is the
+element `w` of O(r) with the largest `Tr[Transpose[w] . overlap]`. The frames
+are `OccupiedFrame[h[k], r, trial]`, fixed by trial vectors, so that the
+cochains do not depend on the choice of the eigenvectors that `Eigensystem`
+makes; other trial vectors are a gauge transformation. The sum of `z` over the
+plaquettes mod 2 is the second Stiefel-Whitney number of the bands:
+
+```wolfram
+sx = KroneckerProduct[PauliMatrix[1], IdentityMatrix[2]];
+sy = KroneckerProduct[PauliMatrix[2], PauliMatrix[2]];
+sz = KroneckerProduct[PauliMatrix[3], IdentityMatrix[2]];
+h[m_] := Function[k, Sin[k[[1]]] sx + Sin[k[[2]]] sy + (m - Cos[k[[1]]] - Cos[k[[2]]]) sz];
+{s, z} = StiefelWhitneyFlux[BandLinks[h[1.], 2, {6, 6}], {6, 6}];
+Mod[Total[Flatten[Table[CochainValue[z, {i, j}, {1, 2}], {i, 0, 5}, {j, 0, 5}]]], 2]     (* 1 *)
+```
+
+The numbers of Eqs. (28) and (31) of the paper are reproduced on the meshes
+from 4 x 4 to 12 x 12: 1 for `0 < |m| < 2` in the model above (Eq. (27)), and
+the product of the two first classes for the direct sum of two models with a
+Moebius band (the Whitney sum formula). For the model above the number is also
+the Chern number of a two-band model mod 2, which the Python reference computes
+from U(1) links without a lift. On the 3 x 3 mesh some values of `m` give
+another number or none. The paper does not say how fine the mesh has to be, and
+a condition for the right value is not known here.
+
 `ChernSimonsMaxwellWilsonLoop[beta, k, s, dims]` is the expectation value of
 the Wilson loop along the boundary of `s`. For two linked loops, the ratio of
 the value for both to the product of the two values has a phase, and this
@@ -1552,6 +1582,7 @@ python3 reference/pinflux_reference.py      # O(r) -> Pin+(r) and the Stiefel-Wh
 python3 reference/swmonopole_reference.py   # Z_2 monopoles, the bound on the plaquettes under which there are none, the cochain of W_3 (20 s)
 python3 reference/whitney_reference.py      # the lift of a direct sum and the Whitney sum formula for the cochains; the order of the summands and cup-1
 python3 reference/simplexflux_reference.py  # the same cochains on simplices: Eq. (23), the order of the vertices, a plaquette as two triangles (10 s)
+python3 reference/band_reference.py         # the second Stiefel-Whitney number of band models: Eqs. (27)-(31) of the paper, the Chern number mod 2, the size of the mesh (20 s)
 python3 reference/surface_reference.py      # w1 and w2 on triangulated closed surfaces: sums of line bundles on RP^2 and T^2, SO(2) fields and the Chern number (20 s)
 python3 reference/cswilson_reference.py     # Wilson loops in that theory: the phase of the linking number
 python3 reference/csspin_reference.py       # one Wilson loop: the spin 1 / (2 k) and the framing

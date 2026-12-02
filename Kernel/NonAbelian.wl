@@ -11,15 +11,16 @@
 (*  the bound on the plaquettes under which there are none, and the       *)
 (*  cochain of the third integral Stiefel-Whitney class; the lift of a    *)
 (*  direct sum and the Whitney sum formula on the level of cochains; the  *)
-(*  same cochains on a simplicial complex with ordered vertices.          *)
+(*  same cochains on a simplicial complex with ordered vertices; the      *)
+(*  O(r) links of the lowest bands of a band model.                       *)
 (*                                                                        *)
 (*  This is the extension by a finite center, the second stage on the way  *)
 (*  to the non-abelian Villain constructions of J.-Y. Chen                 *)
 (*  (arXiv:2406.06673).  The cochains are PeriodicCochain objects of       *)
 (*  Operadica`Lattice`.  The expected values of the tests are those of     *)
 (*  reference/so3flux_reference.py, sunflux_reference.py,                  *)
-(*  pinflux_reference.py, swmonopole_reference.py, whitney_reference.py    *)
-(*  and simplexflux_reference.py.                                          *)
+(*  pinflux_reference.py, swmonopole_reference.py, whitney_reference.py,   *)
+(*  simplexflux_reference.py and band_reference.py.                        *)
 (* ====================================================================== *)
 
 BeginPackage["Operadica`NonAbelian`", {"Operadica`Lattice`"}];
@@ -49,6 +50,12 @@ LiftedFlux::usage = "LiftedFlux[lifts, {L1, ..., Ld}] gives the 2-cochain z with
 SimplexLiftedFlux::usage = "SimplexLiftedFlux[lifts] gives the 2-cochain z with values 0 and 1 of lifted variables on the edges of a simplicial complex with ordered vertices, as a cochain Cochain[2, f] that SimplexValue evaluates on a triangle {v0, v1, v2}, v0 < v1 < v2: lifts is an association from the edges {i, j}, i < j, to unitary matrices, and z is 0 or 1 when the trace of u01 u12 u02^-1 is positive or negative (Eqs. (14), (15) of arXiv:2412.18796). The value is Indeterminate where an edge is missing or the trace vanishes. With the lifts WhitneySumLift[w1, w2] of two fields, z is z1 + z2 + Cup[s2, s1] mod 2 on every triangle (Eq. (23)). On a plaquette of the cubic lattice with the corners 0, 1, 2, 3 = x, x + mu, x + nu, x + mu + nu, cut by the diagonal 03 with + or - the product of the lifts of 01 and 13 on it, the z of LiftedFlux is z on {0, 1, 3} plus z on {0, 2, 3} mod 2.";
 
 SimplexStiefelWhitneyFlux::usage = "SimplexStiefelWhitneyFlux[links] gives the two cochains {s, z} of the first and second Stiefel-Whitney classes of Shiozaki and Chen (arXiv:2412.18796, Eqs. (5) and (13)-(15)) for an O(r) gauge field on a simplicial complex with ordered vertices (a branching structure): links is an association from the edges {i, j}, i < j, to orthogonal matrices, s is 0 or 1 on an edge when the determinant is 1 or -1, and z = SimplexLiftedFlux[Map[PinLift, links]]. Both are evaluated with SimplexValue. Because PinLift of the transpose is the inverse, z does not depend on the order of the vertices: after renaming the vertices, with the transpose on the edges whose order is reversed, z has the same value on the image of every triangle. The 2-cochain of the lifts WhitneySumLift does depend on it: it changes by the sum of s1 s2 over the reversed edges of the triangle mod 2.";
+
+OccupiedFrame::usage = "OccupiedFrame[h, r] gives, for a real symmetric matrix h, the N x r matrix whose columns are orthonormal eigenvectors of the r lowest eigenvalues (the frame of the occupied bands of Sec. III of arXiv:2412.18796). The choice of the eigenvectors is that of Eigensystem; any other choice differs by an O(r) matrix from the right. OccupiedFrame[h, r, trial] gives the frame of the same space fixed by the N x r matrix trial: phi . p with p the orthogonal polar factor of Transpose[phi] . trial, which is P . trial . (Transpose[trial] . P . trial)^(-1/2) with the projector P and does not depend on the choice of the eigenvectors. The result is $Failed when h is not real symmetric, when there is no gap between the r-th and the (r+1)-th eigenvalue, or when Transpose[phi] . trial is singular.";
+
+OverlapLink::usage = "OverlapLink[phi1, phi2] gives the orthogonal matrix u . Transpose[v] of the singular value decomposition u . s . Transpose[v] of the overlap Transpose[phi1] . phi2 of two frames (Eq. (4) of arXiv:2412.18796). It is the element w of O(r) with the largest Tr[Transpose[w] . overlap], and Transpose[w] . overlap is symmetric and positive. For complex frames the conjugate transposes are taken and the result is unitary. The result is $Failed when the overlap is singular.";
+
+BandLinks::usage = "BandLinks[h, r, dims] gives the O(r) lattice gauge field of the r lowest bands of a band model on the mesh k = 2 Pi x / dims of the Brillouin zone torus, as an association from {x, mu} to OverlapLink of the frames at x and x + mu: h[k] is the real symmetric Hamiltonian at the momentum k (a list), and the frames are OccupiedFrame[h[k], r, trial] with one fixed matrix trial, so that the links do not depend on the choice of the eigenvectors. BandLinks[h, r, dims, trial] takes the trial vectors trial[x] at the site x; a change of trial is a gauge transformation. StiefelWhitneyFlux[BandLinks[h, r, dims], dims] gives the cochains s and z of the bands, and the sum of z over the plaquettes of a two-dimensional mesh mod 2 is the second Stiefel-Whitney number (Sec. III of arXiv:2412.18796). The result is $Failed when a frame or a link cannot be made: a closed gap, or frames at neighboring points that are orthogonal in some direction (a mesh that is too coarse).";
 
 Begin["`Private`"];
 
@@ -454,6 +461,97 @@ SimplexStiefelWhitneyFlux[links_Association] :=
       ],
       SimplexLiftedFlux[Map[PinLift, links]]
     }
+  ];
+
+(* band models: the frames of the lowest eigenvectors and the links between
+   them (Sec. III and Eq. (4) of arXiv:2412.18796; checked in
+   reference/band_reference.py) *)
+naPolar[m_, scale_] :=
+  With[{svd = SingularValueDecomposition[m]},
+    If[Min[Diagonal[svd[[2]]]] <= scale / 10^10, $Failed, svd[[1]] . ConjugateTranspose[svd[[3]]]]
+  ];
+
+naTrial[n_, r_] := Table[Sin[1. + 2.3 * i + 1.3 * j + 2.23 * i * j], {i, 1, n}, {j, 1, r}];
+
+OccupiedFrame[h_?MatrixQ, r_Integer?Positive] /;
+    Dimensions[h] === {Length[h], Length[h]} && r < Length[h] && MatrixQ[N[h], Function[t, Head[t] === Real]] :=
+  With[{hn = N[h]},
+    If[Max[Abs[Flatten[hn - Transpose[hn]]]] > Max[1, Max[Abs[Flatten[hn]]]] / 10^10,
+      $Failed,
+      With[{es = Eigensystem[(hn + Transpose[hn]) / 2]},
+        With[{order = Ordering[es[[1]]]},
+          If[es[[1]][[order[[r + 1]]]] - es[[1]][[order[[r]]]] <= Max[1, Max[Abs[es[[1]]]]] / 10^10,
+            $Failed,
+            Transpose[Orthogonalize[es[[2]][[Take[order, r]]]]]
+          ]
+        ]
+      ]
+    ]
+  ];
+
+OccupiedFrame[h_, r_, trial_?MatrixQ] /; MatrixQ[N[trial], Function[t, Head[t] === Real]] :=
+  With[{phi = OccupiedFrame[h, r]},
+    If[!MatrixQ[phi] || Dimensions[trial] =!= Dimensions[phi],
+      $Failed,
+      With[{p = naPolar[Transpose[phi] . N[trial], Norm[N[trial]]]},
+        If[p === $Failed, $Failed, phi . p]
+      ]
+    ]
+  ];
+
+OccupiedFrame[_, _] := $Failed;
+
+OccupiedFrame[_, _, _] := $Failed;
+
+OverlapLink[phi1_?MatrixQ, phi2_?MatrixQ] /;
+    Dimensions[phi1] === Dimensions[phi2] && MatrixQ[N[phi1], NumberQ] && MatrixQ[N[phi2], NumberQ] :=
+  naPolar[ConjugateTranspose[N[phi1]] . N[phi2], 1];
+
+OverlapLink[_, _] := $Failed;
+
+BandLinks[h_, r_Integer?Positive, dims : {__Integer?Positive}] :=
+  With[{origin = h[ConstantArray[0., Length[dims]]]},
+    If[!MatrixQ[origin],
+      $Failed,
+      With[{fixed = naTrial[Length[origin], r]},
+        BandLinks[h, r, dims, Function[pt, fixed]]
+      ]
+    ]
+  ];
+
+BandLinks[h_, r_Integer?Positive, dims : {__Integer?Positive}, trial_] :=
+  With[{pts = Tuples[Map[Function[len, Range[0, len - 1]], dims]], d = Length[dims]},
+    With[{
+        frames = Association[
+          Map[Function[pt, pt -> OccupiedFrame[h[2. * Pi * pt / dims], r, trial[pt]]], pts]
+        ]
+      },
+      If[!AllTrue[Values[frames], MatrixQ],
+        $Failed,
+        With[{
+            links = Association[
+              Flatten[
+                Map[
+                  Function[pt,
+                    Map[
+                      Function[mu,
+                        {pt, mu} -> OverlapLink[
+                          Lookup[frames, Key[pt]],
+                          Lookup[frames, Key[Mod[pt + UnitVector[d, mu], dims]]]
+                        ]
+                      ],
+                      Range[d]
+                    ]
+                  ],
+                  pts
+                ]
+              ]
+            ]
+          },
+          If[AllTrue[Values[links], MatrixQ], links, $Failed]
+        ]
+      ]
+    ]
   ];
 
 End[];

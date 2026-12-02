@@ -4,7 +4,8 @@
    The expected values are those of reference/so3flux_reference.py,
    reference/sunflux_reference.py, reference/pinflux_reference.py,
    reference/swmonopole_reference.py, reference/whitney_reference.py,
-   reference/simplexflux_reference.py and reference/surface_reference.py. *)
+   reference/simplexflux_reference.py, reference/surface_reference.py and
+   reference/band_reference.py. *)
 
 (* the Z_2 2-cochain of an SO(3) lattice gauge field
    (reference/so3flux_reference.py): a field on 4 x 4 before and after a
@@ -1124,4 +1125,223 @@ VerificationTest[
     }
   },
   TestID -> "NonAbelian-surface-torus"
+]
+
+(* frames of the lowest bands and the links between them
+   (reference/band_reference.py; Sec. III and Eq. (4) of arXiv:2412.18796):
+   the model of Eq. (27) with m = 1 at k = (0.7, 1.9).  The frame of the two
+   lowest eigenvectors is orthonormal and spans the image of the projector
+   (1 - H / E) / 2.  The frame fixed by trial vectors is
+   P T (T^T P T)^(-1/2), with the numbers of the reference.  The link to the
+   frame at k = (1.2, 2.4): the numbers of the reference; it is orthogonal,
+   its transpose times the overlap is symmetric, with the sum of the
+   singular values of the overlap as its trace (the maximum over O(2)).
+   Then a link of two frames of rank 1, and the cases without a result: no
+   gap, a matrix that is not symmetric, orthogonal frames *)
+
+VerificationTest[
+  With[{
+      sxs0 = KroneckerProduct[PauliMatrix[1], IdentityMatrix[2]],
+      sysy = KroneckerProduct[PauliMatrix[2], PauliMatrix[2]],
+      szs0 = KroneckerProduct[PauliMatrix[3], IdentityMatrix[2]],
+      trial = Table[Sin[0.3 + 1.1 * i + 1.7 * j + 0.4 * i * j], {i, 1, 4}, {j, 1, 2}]
+    },
+    With[{
+        model = Function[k, Sin[k[[1]]] * sxs0 + Sin[k[[2]]] * sysy + (1. - Cos[k[[1]]] - Cos[k[[2]]]) * szs0],
+        energy = Function[k, Sqrt[Sin[k[[1]]]^2 + Sin[k[[2]]]^2 + (1. - Cos[k[[1]]] - Cos[k[[2]]])^2]]
+      },
+      With[{
+          ha = model[{0.7, 1.9}],
+          projector = (IdentityMatrix[4] - model[{0.7, 1.9}] / energy[{0.7, 1.9}]) / 2
+        },
+        With[{
+            free = OccupiedFrame[ha, 2],
+            first = OccupiedFrame[ha, 2, trial],
+            second = OccupiedFrame[model[{1.2, 2.4}], 2, trial]
+          },
+          With[{link = OverlapLink[first, second], overlap = Transpose[first] . second},
+            {
+              Dimensions[free],
+              Max[Abs[Flatten[Transpose[free] . free - IdentityMatrix[2]]]] < 10^-12,
+              Max[Abs[Flatten[free . Transpose[free] - projector]]] < 10^-12,
+              Max[
+                Abs[
+                  Flatten[
+                    first - projector . trial . MatrixPower[Transpose[trial] . projector . trial, -1/2]
+                  ]
+                ]
+              ] < 10^-10,
+              Max[
+                Abs[
+                  Flatten[
+                    first - {{-0.127022398, -0.5144378826}, {-0.5144378826, 0.127022398},
+                      {0.7950008466, 0.2952839806}, {0.2952839806, -0.7950008466}}
+                  ]
+                ]
+              ] < 10^-8,
+              Max[Abs[Flatten[link - {{0.9887606599, 0.1495070484}, {-0.1495070484, 0.9887606599}}]]] < 10^-8,
+              Max[Abs[Flatten[Transpose[link] . link - IdentityMatrix[2]]]] < 10^-12,
+              Max[Abs[Flatten[Transpose[link] . overlap - Transpose[Transpose[link] . overlap]]]] < 10^-12,
+              Abs[Tr[Transpose[link] . overlap] - Total[SingularValueList[overlap]]] < 10^-12,
+              OverlapLink[{{1.}, {0.}}, {{-0.6}, {0.8}}],
+              OccupiedFrame[DiagonalMatrix[{1., 1., 2.}], 1],
+              OccupiedFrame[{{0., 1.}, {0., 0.}}, 1],
+              OverlapLink[{{1.}, {0.}}, {{0.}, {1.}}]
+            }
+          ]
+        ]
+      ]
+    ]
+  ],
+  {{4, 2}, True, True, True, True, True, True, True, True, {{-1.}}, $Failed, $Failed, $Failed},
+  TestID -> "NonAbelian-band-frames"
+]
+
+(* the second Stiefel-Whitney number of a band model
+   (reference/band_reference.py; Eqs. (27), (28) of arXiv:2412.18796):
+   H = sin kx sx.s0 + sin ky sy.sy + (m - cos kx - cos ky) sz.s0 with the two
+   lowest bands, on the 6 x 6 mesh.  For m = -3, -1, 1, 3: the sum of z over
+   the plaquettes and the sums of s along the two cycles, all mod 2; the first
+   is 1 for 0 < |m| < 2.  The same for m = 1 with trial vectors that depend on
+   the site (another gauge).  At m = 2 the gap closes at k = 0 and there is
+   no result.  Then z for m = 1 on the 16 plaquettes of the 4 x 4 mesh, and
+   the 8 x 8 model H + sz.s0 with a fixed symmetric perturbation and the four
+   lowest bands, for m = 1 and 3 *)
+
+VerificationTest[
+  With[{
+      sxs0 = KroneckerProduct[PauliMatrix[1], IdentityMatrix[2]],
+      sysy = KroneckerProduct[PauliMatrix[2], PauliMatrix[2]],
+      szs0 = KroneckerProduct[PauliMatrix[3], IdentityMatrix[2]],
+      extra = Table[
+        (Sin[1.7 * i + 2.3 * j + 0.5 * i * j] + Sin[1.7 * j + 2.3 * i + 0.5 * i * j]) / 2,
+        {i, 1, 8}, {j, 1, 8}
+      ]
+    },
+    With[{
+        model = Function[m,
+          Function[k, Sin[k[[1]]] * sxs0 + Sin[k[[2]]] * sysy + (m - Cos[k[[1]]] - Cos[k[[2]]]) * szs0]
+        ],
+        summary = Function[{links, size},
+          With[{sz = StiefelWhitneyFlux[links, size]},
+            {
+              Mod[
+                Total[
+                  Map[
+                    Function[x, CochainValue[sz[[2]], x, {1, 2}]],
+                    Tuples[Map[Function[len, Range[0, len - 1]], size]]
+                  ]
+                ],
+                2
+              ],
+              Mod[Total[Map[Function[step, CochainValue[sz[[1]], {step, 0}, {1}]], Range[0, size[[1]] - 1]]], 2],
+              Mod[Total[Map[Function[step, CochainValue[sz[[1]], {0, step}, {2}]], Range[0, size[[2]] - 1]]], 2]
+            }
+          ]
+        ]
+      },
+      With[{
+          large = Function[mass,
+            Function[momentum, ArrayFlatten[{{model[mass][momentum], 0}, {0, szs0}}] + 0.2 * extra]
+          ]
+        },
+        {
+          Map[Function[m, summary[BandLinks[model[m], 2, {6, 6}], {6, 6}]], {-3., -1., 1., 3.}],
+          summary[
+            BandLinks[model[1.], 2, {6, 6},
+              Function[x,
+                Table[
+                  Sin[1. + 2.3 * i + 1.3 * j + 2.23 * i * j + 1.1 * x[[1]] + 0.4 * x[[2]]],
+                  {i, 1, 4}, {j, 1, 2}
+                ]
+              ]
+            ],
+            {6, 6}
+          ],
+          BandLinks[model[2.], 2, {6, 6}],
+          Map[
+            Function[x, CochainValue[StiefelWhitneyFlux[BandLinks[model[1.], 2, {4, 4}], {4, 4}][[2]], x, {1, 2}]],
+            Tuples[{Range[0, 3], Range[0, 3]}]
+          ],
+          Map[Function[m, summary[BandLinks[large[m], 4, {6, 6}], {6, 6}]], {1., 3.}]
+        }
+      ]
+    ]
+  ],
+  {
+    {{0, 0, 0}, {1, 0, 0}, {1, 0, 0}, {0, 0, 0}},
+    {1, 0, 0},
+    $Failed,
+    {1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+    {{1, 0, 0}, {0, 0, 0}}
+  },
+  TestID -> "NonAbelian-band-model"
+]
+
+(* the Whitney sum formula for band models (reference/band_reference.py;
+   Eqs. (29)-(31) of arXiv:2412.18796): the direct sum of
+   sin kx sx + (mx - cos kx) sz and sin ky sx + (my - cos ky) sz, with the
+   two lowest bands on the 6 x 6 mesh.  For (mx, my) = (0.5, 0.5),
+   (0.5, 1.5), (1.5, 0.5), (1.5, 1.5), (-0.5, 0.5): the sum of z and the sums
+   of s along the kx and the ky cycle; the sum of s is 1 along kx for
+   |mx| < 1 and along ky for |my| < 1, and the sum of z is their product.
+   Then z for (0.5, 0.5) on the 4 x 4 mesh, and the lowest band of one
+   summand alone, where the links are signs: the number of negative links
+   along the kx cycle mod 2, for m = 0.5 and 1.5 *)
+
+VerificationTest[
+  With[{
+      block = Function[{m, t}, Sin[t] * PauliMatrix[1] + (m - Cos[t]) * PauliMatrix[3]],
+      summary = Function[{links, size},
+        With[{sz = StiefelWhitneyFlux[links, size]},
+          {
+            Mod[
+              Total[
+                Map[
+                  Function[x, CochainValue[sz[[2]], x, {1, 2}]],
+                  Tuples[Map[Function[len, Range[0, len - 1]], size]]
+                ]
+              ],
+              2
+            ],
+            Mod[Total[Map[Function[step, CochainValue[sz[[1]], {step, 0}, {1}]], Range[0, size[[1]] - 1]]], 2],
+            Mod[Total[Map[Function[step, CochainValue[sz[[1]], {0, step}, {2}]], Range[0, size[[2]] - 1]]], 2]
+          }
+        ]
+      ]
+    },
+    With[{
+        model = Function[{mx, my},
+          Function[k, ArrayFlatten[{{block[mx, k[[1]]], 0}, {0, block[my, k[[2]]]}}]]
+        ]
+      },
+      {
+        Map[
+          Function[pair, summary[BandLinks[model[pair[[1]], pair[[2]]], 2, {6, 6}], {6, 6}]],
+          {{0.5, 0.5}, {0.5, 1.5}, {1.5, 0.5}, {1.5, 1.5}, {-0.5, 0.5}}
+        ],
+        Map[
+          Function[x, CochainValue[StiefelWhitneyFlux[BandLinks[model[0.5, 0.5], 2, {4, 4}], {4, 4}][[2]], x, {1, 2}]],
+          Tuples[{Range[0, 3], Range[0, 3]}]
+        ],
+        Map[
+          Function[m,
+            With[{signs = BandLinks[Function[k, block[m, k[[1]]]], 1, {6, 6}]},
+              Mod[
+                Total[Map[Function[step, If[Lookup[signs, Key[{{step, 0}, 1}]][[1, 1]] > 0, 0, 1]], Range[0, 5]]],
+                2
+              ]
+            ]
+          ],
+          {0.5, 1.5}
+        ]
+      }
+    ]
+  ],
+  {
+    {{1, 1, 1}, {0, 1, 0}, {0, 0, 1}, {0, 0, 0}, {1, 1, 1}},
+    {1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+    {1, 0}
+  },
+  TestID -> "NonAbelian-band-whitney"
 ]

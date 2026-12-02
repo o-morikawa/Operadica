@@ -332,7 +332,7 @@ def main():
             assert table[((1, 1), (1, 1))] == 0
 
     # 3., 4. sums of line bundles
-    print("3. sums of line bundles (classes of the summands; w1 = class of s; predicted w2; sum of z; samples;")
+    print("3., 4. sums of line bundles (classes of the summands; w1 = class of s; predicted w2; sum of z; samples;")
     print("   smallest |Re tr| / dim on the triangles, and of the lifts on the edges):")
     total = 0
     for name, tris in SURFACES.items():
