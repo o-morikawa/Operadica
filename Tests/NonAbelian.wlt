@@ -4,8 +4,8 @@
    The expected values are those of reference/so3flux_reference.py,
    reference/sunflux_reference.py, reference/pinflux_reference.py,
    reference/swmonopole_reference.py, reference/whitney_reference.py,
-   reference/simplexflux_reference.py, reference/surface_reference.py and
-   reference/band_reference.py. *)
+   reference/simplexflux_reference.py, reference/surface_reference.py,
+   reference/band_reference.py and reference/tangent_reference.py. *)
 
 (* the Z_2 2-cochain of an SO(3) lattice gauge field
    (reference/so3flux_reference.py): a field on 4 x 4 before and after a
@@ -1344,4 +1344,198 @@ VerificationTest[
     {1, 0}
   },
   TestID -> "NonAbelian-band-whitney"
+]
+
+(* bundles from projectors on the icosahedron, a triangulation of the sphere
+   with 12 vertices (reference/tangent_reference.py): frames of the image
+   of a projector at the vertices, fixed by trial vectors, and the links
+   OverlapLink of the 30 edges.  The tangent bundle, the planes orthogonal to
+   the position vector: z on the 20 triangles and its sum, 0.  The bundle of
+   the spin-1/2 states, the image of (1 + p.sigma) / 2 in C^2 = R^4: z and
+   its sum, 1 (the Chern number mod 2).  The same with a trivial line added
+   and a rotation at every vertex, an SO(3) field: the sum of z is 1 *)
+
+VerificationTest[
+  With[{golden = N[GoldenRatio]},
+    With[{
+        raw = Join[
+          Flatten[Table[{0., s1, s2 * golden}, {s1, {1, -1}}, {s2, {1, -1}}], 1],
+          Flatten[Table[{s1, s2 * golden, 0.}, {s1, {1, -1}}, {s2, {1, -1}}], 1],
+          Flatten[Table[{s2 * golden, 0., s1}, {s1, {1, -1}}, {s2, {1, -1}}], 1]
+        ],
+        trial = Function[{n, r}, Table[Sin[0.4 + 0.4 * i + 0.7 * j + 1.7 * i * j], {i, 1, n}, {j, 1, r}]]
+      },
+      With[{
+          pts = Map[Normalize, raw],
+          faces = Select[Subsets[Range[12], {3}],
+            Function[tri, AllTrue[Subsets[tri, {2}], Function[e, Abs[Norm[raw[[e[[1]]]] - raw[[e[[2]]]]] - 2] < 10^-9]]]
+          ]
+        },
+        With[{
+            edgeList = Union[Flatten[Map[Function[tri, Subsets[tri, {2}]], faces], 1]],
+            spin = Function[q,
+              With[{pc = (IdentityMatrix[2] + q[[1]] * PauliMatrix[1] + q[[2]] * PauliMatrix[2] + q[[3]] * PauliMatrix[3]) / 2},
+                ArrayFlatten[{{Re[pc], -Im[pc]}, {Im[pc], Re[pc]}}]
+              ]
+            ]
+          },
+          With[{
+              linksOf = Function[frames,
+                Association[Map[Function[e, e -> OverlapLink[frames[[e[[1]]]], frames[[e[[2]]]]]], edgeList]]
+              ],
+              onFaces = Function[c, Map[Function[tri, SimplexValue[c, tri]], faces]]
+            },
+            With[{
+                tangent = linksOf[
+                  Map[Function[p, OccupiedFrame[Outer[Times, p, p] - IdentityMatrix[3], 2, trial[3, 2]]], pts]
+                ],
+                spinor = linksOf[Map[Function[p, OccupiedFrame[-spin[p], 2, trial[4, 2]]], pts]]
+              },
+              With[{
+                  wide = Association[
+                    KeyValueMap[
+                      Function[{e, w},
+                        e -> RotationMatrix[0.7 + 0.8 * e[[1]], {1., 0.4 * e[[1]] + 1., e[[1]] - 1.2}] .
+                          ArrayFlatten[{{w, 0}, {0, {{1}}}}] .
+                          Transpose[RotationMatrix[0.7 + 0.8 * e[[2]], {1., 0.4 * e[[2]] + 1., e[[2]] - 1.2}]]
+                      ],
+                      spinor
+                    ]
+                  ]
+                },
+                {
+                  Length[faces],
+                  Length[edgeList],
+                  onFaces[SimplexStiefelWhitneyFlux[tangent][[2]]],
+                  Mod[Total[onFaces[SimplexStiefelWhitneyFlux[tangent][[2]]]], 2],
+                  onFaces[SimplexStiefelWhitneyFlux[spinor][[2]]],
+                  Mod[Total[onFaces[SimplexStiefelWhitneyFlux[spinor][[2]]]], 2],
+                  Mod[Total[onFaces[SimplexStiefelWhitneyFlux[wide][[2]]]], 2]
+                }
+              ]
+            ]
+          ]
+        ]
+      ]
+    ]
+  ],
+  {
+    20,
+    30,
+    {0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0},
+    0,
+    {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0},
+    1,
+    1
+  },
+  TestID -> "NonAbelian-projector-sphere"
+]
+
+(* bundles from projectors on the projective plane with 6 vertices, the
+   icosahedron with opposite points identified
+   (reference/tangent_reference.py): at every vertex a line through the
+   origin of R^3.  L is the bundle of the lines and E that of the planes
+   orthogonal to them; the loop 0, 1, 2 is not a triangle.  The number of
+   negative links of L on the loop mod 2 (w1 of L); for E: z on the ten
+   triangles, its sum and the sum of s on the loop (w(E) = 1 + a + a^2, so
+   that E is not a sum of line bundles); the tangent bundle, the links of E
+   times the signs of L: the sum of z, the Euler number 1 mod 2; E + L with
+   the lifts WhitneySumLift: the cochain, Cup[s of L, s of E], and z of E
+   plus this cup product, which is the cochain of the lifts on every
+   triangle; and the frames of R^3, a pure gauge: the sum of z *)
+
+VerificationTest[
+  With[{
+      golden = N[GoldenRatio],
+      triangles = {{0, 1, 4}, {0, 1, 5}, {0, 2, 3}, {0, 2, 4}, {0, 3, 5}, {1, 2, 3}, {1, 2, 5}, {1, 3, 4}, {2, 4, 5}, {3, 4, 5}},
+      trial = Function[{n, r}, Table[Sin[0.4 + 0.4 * i + 0.7 * j + 1.7 * i * j], {i, 1, n}, {j, 1, r}]]
+    },
+    With[{
+        lines = Map[Normalize,
+          {{0., 1., golden}, {0., 1., -golden}, {1., golden, 0.}, {1., -golden, 0.}, {golden, 0., 1.}, {-golden, 0., 1.}}
+        ],
+        edgeList = Union[Flatten[Map[Function[tri, Subsets[tri, {2}]], triangles], 1]],
+        onTriangles = Function[c, Map[Function[tri, SimplexValue[c, tri]], triangles]]
+      },
+      With[{
+          lineFrames = Map[Function[p, OccupiedFrame[-Outer[Times, p, p], 1, trial[3, 1]]], lines],
+          planeFrames = Map[Function[p, OccupiedFrame[Outer[Times, p, p], 2, trial[3, 2]]], lines]
+        },
+        With[{
+            lineLinks = Association[
+              Map[Function[e, e -> OverlapLink[lineFrames[[e[[1]] + 1]], lineFrames[[e[[2]] + 1]]]], edgeList]
+            ],
+            planeLinks = Association[
+              Map[Function[e, e -> OverlapLink[planeFrames[[e[[1]] + 1]], planeFrames[[e[[2]] + 1]]]], edgeList]
+            ]
+          },
+          With[{
+              sLine = Cochain[1, Function[verts, If[Lookup[lineLinks, Key[verts]][[1, 1]] > 0, 0, 1]]],
+              plane = SimplexStiefelWhitneyFlux[planeLinks],
+              onLoop = Function[c, Mod[SimplexValue[c, {0, 1}] + SimplexValue[c, {1, 2}] + SimplexValue[c, {0, 2}], 2]]
+            },
+            {
+              Length[edgeList],
+              onLoop[sLine],
+              onTriangles[plane[[2]]],
+              Mod[Total[onTriangles[plane[[2]]]], 2],
+              onLoop[plane[[1]]],
+              Mod[
+                Total[
+                  onTriangles[
+                    SimplexStiefelWhitneyFlux[
+                      Association[
+                        KeyValueMap[Function[{e, w}, e -> Lookup[lineLinks, Key[e]][[1, 1]] * w], planeLinks]
+                      ]
+                    ][[2]]
+                  ]
+                ],
+                2
+              ],
+              onTriangles[
+                SimplexLiftedFlux[
+                  Association[
+                    KeyValueMap[Function[{e, w}, e -> WhitneySumLift[w, Lookup[lineLinks, Key[e]]]], planeLinks]
+                  ]
+                ]
+              ],
+              Mod[onTriangles[Cup[sLine, plane[[1]]]], 2],
+              Mod[onTriangles[plane[[2]] + Cup[sLine, plane[[1]]]], 2],
+              Mod[
+                Total[
+                  onTriangles[
+                    SimplexStiefelWhitneyFlux[
+                      Association[
+                        Map[
+                          Function[e,
+                            e -> Transpose[Join[planeFrames[[e[[1]] + 1]], lineFrames[[e[[1]] + 1]], 2]] .
+                              Join[planeFrames[[e[[2]] + 1]], lineFrames[[e[[2]] + 1]], 2]
+                          ],
+                          edgeList
+                        ]
+                      ]
+                    ][[2]]
+                  ]
+                ],
+                2
+              ]
+            }
+          ]
+        ]
+      ]
+    ]
+  ],
+  {
+    15,
+    1,
+    {0, 0, 0, 0, 1, 0, 0, 0, 0, 0},
+    1,
+    1,
+    1,
+    {0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+    {0, 0, 0, 0, 1, 0, 0, 0, 0, 0},
+    {0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+    0
+  },
+  TestID -> "NonAbelian-projector-projective-plane"
 ]

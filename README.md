@@ -872,6 +872,29 @@ from U(1) links without a lift. On the 3 x 3 mesh some values of `m` give
 another number or none. The paper does not say how fine the mesh has to be, and
 a condition for the right value is not known here.
 
+The same functions give the cochains of a bundle that is the image of a
+projector `p` at every vertex of a triangulated surface: the frames are
+`OccupiedFrame[-p, r, trial]`, the links are `OverlapLink` of the frames on the
+edges, and `SimplexStiefelWhitneyFlux` gives `s` and `z`. Such bundles do not
+have to be sums of line bundles. On the icosahedron, the tangent bundle of the
+sphere (the planes orthogonal to the position vector) has the sum of `z` equal
+to 0; after the frames are oriented the links are rotations, and their field
+strengths on the triangles add up to `2 Pi` times 2, the Euler number, up to
+the sign of the orientation. The image of `(1 + p.sigma) / 2`, the spin-1/2
+states as a real bundle of rank 2, has the sum 1, which is its Chern number
+mod 2, and with a trivial line added it is the SO(3) bundle on the sphere that
+is not trivial. On the projective plane with 6 vertices, the planes `E`
+orthogonal to the lines of the tautological bundle `L` have `w1 != 0` and the
+sum of `z` equal to 1; the total class `1 + a + a^2` of `E` is not a product
+of the classes of two line bundles. The tangent bundle, the tensor product of
+`L` and `E`, has the sum 1, the Euler number mod 2. For `E + L`, which is
+trivial, the lifts of the direct sum give `z` of `E` plus `Cup[s of L, s of E]`
+on every triangle, with the sum 0. The triangulation has to be fine enough: on
+the tetrahedron `s` of the tangent bundle is not closed, and on the octahedron
+there are no links, because two neighboring planes are orthogonal in one
+direction. A general condition is not known here. There are no new functions
+for these checks.
+
 `ChernSimonsMaxwellWilsonLoop[beta, k, s, dims]` is the expectation value of
 the Wilson loop along the boundary of `s`. For two linked loops, the ratio of
 the value for both to the product of the two values has a phase, and this
@@ -1620,6 +1643,7 @@ python3 reference/whitney_reference.py      # the lift of a direct sum and the W
 python3 reference/simplexflux_reference.py  # the same cochains on simplices: Eq. (23), the order of the vertices, a plaquette as two triangles (10 s)
 python3 reference/band_reference.py         # the second Stiefel-Whitney number of band models: Eqs. (27)-(31) of the paper, the Chern number mod 2, the size of the mesh (20 s)
 python3 reference/surface_reference.py      # w1 and w2 on triangulated closed surfaces: sums of line bundles on RP^2 and T^2, SO(2) fields and the Chern number (20 s)
+python3 reference/tangent_reference.py      # bundles that are not sums of line bundles: the tangent bundle and the spin-1/2 bundle on the sphere, the planes orthogonal to the lines of RP^2
 python3 reference/cswilson_reference.py     # Wilson loops in that theory: the phase of the linking number
 python3 reference/csspin_reference.py       # one Wilson loop: the spin 1 / (2 k) and the framing
 python3 reference/cupconvention_reference.py  # cup products with other conventions, the homotopies between them, a cup product that changes from place to place; Fig. 21b of arXiv:2410.11034
