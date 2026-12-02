@@ -908,3 +908,262 @@ VerificationTest[
   },
   TestID -> "Lattice-array-cochain-q"
 ]
+
+(* ---------------------------------------------------------------------- *)
+(* cup products with other conventions                                    *)
+(* (reference/cupconvention_reference.py; Sec. 7.2 and Fig. 21 of         *)
+(* arXiv:2410.11034)                                                      *)
+(* ---------------------------------------------------------------------- *)
+
+(* the cup product with the plaquette displaced from the link by
+   (-1, 1, 1) / 2, on a cube (Fig. 21a of the paper); the convention with all
+   signs 1 is Cup, and with all signs -1 it is (-1)^(p q) times the cup
+   product in the other order; the Leibniz rule for the eight conventions *)
+
+VerificationTest[
+  With[{a0 = Cochain[0, ff], a1 = Cochain[1, aa], a2 = Cochain[2, bb], b1 = Cochain[1, gg]},
+    {
+      CochainValue[DisplacedCup[{-1, 1, 1}][a1, a2], {x1, x2, x3}, {1, 2, 3}],
+      CochainEqualQ[DisplacedCup[{1, 1, 1}][a1, a2], Cup[a1, a2], 3],
+      CochainEqualQ[DisplacedCup[{-1, -1, -1}][a1, a2], Cup[a2, a1], 3],
+      CochainEqualQ[DisplacedCup[{-1, -1, -1}][a1, b1], -Cup[b1, a1], 3],
+      AllTrue[Tuples[{1, -1}, 3],
+        Function[eps,
+          AllTrue[{{a0, a1}, {a1, b1}, {a0, a2}, {a2, a0}},
+            Function[pair,
+              CochainEqualQ[
+                Coboundary[DisplacedCup[eps][pair[[1]], pair[[2]]]],
+                DisplacedCup[eps][Coboundary[pair[[1]]], pair[[2]]] +
+                  (-1)^CochainDegree[pair[[1]]] * DisplacedCup[eps][pair[[1]], Coboundary[pair[[2]]]],
+                3
+              ]
+            ]
+          ]
+        ]
+      ],
+      AllTrue[{{-1, 1, 1, 1}, {1, -1, 1, -1}},
+        Function[eps,
+          CochainEqualQ[
+            Coboundary[DisplacedCup[eps][a1, a2]],
+            DisplacedCup[eps][Coboundary[a1], a2] - DisplacedCup[eps][a1, Coboundary[a2]],
+            4
+          ]
+        ]
+      ]
+    }
+  ],
+  {
+    aa[{x1, x2, x3}, {1}] * bb[{x1, x2, x3}, {2, 3}] -
+      aa[{1 + x1, x2, x3}, {2}] * bb[{x1, 1 + x2, x3}, {1, 3}] +
+      aa[{1 + x1, x2, x3}, {3}] * bb[{x1, x2, 1 + x3}, {1, 2}],
+    True,
+    True,
+    True,
+    True,
+    True
+  },
+  TestID -> "Lattice-displaced-cup"
+]
+
+(* the homotopy between two conventions that differ in one direction: its
+   value on a plaquette; m2(a, b) - m(a, b) = d H(a, b) + H(da, b) +
+   (-1)^p H(a, db) for all conventions and directions; and the sum of the
+   three homotopies from (1, 1, 1) to (-1, -1, -1), changing the directions
+   3, 2, 1 in this order, is (-1)^(p + q) times the cup-1 product *)
+
+VerificationTest[
+  With[{a1 = Cochain[1, aa], a2 = Cochain[2, bb], b1 = Cochain[1, gg], b2 = Cochain[2, hh]},
+    {
+      CochainValue[CupHomotopy[{1, 1, 1}, 1][a1, a2], {x1, x2, x3}, {1, 2}],
+      CochainValue[CupHomotopy[{1, 1, 1}, 1][a1, a2], {x1, x2, x3}, {2, 3}],
+      CochainValue[CupHomotopy[{1, 1, -1}, 2][a2, b1], {x1, x2, x3}, {2, 3}],
+      AllTrue[Tuples[{1, -1}, 3],
+        Function[eps,
+          AllTrue[{1, 2, 3},
+            Function[mu,
+              AllTrue[{{a1, b1}, {a1, a2}, {a2, a1}},
+                Function[pair,
+                  CochainEqualQ[
+                    DisplacedCup[ReplacePart[eps, mu -> -eps[[mu]]]][pair[[1]], pair[[2]]] -
+                      DisplacedCup[eps][pair[[1]], pair[[2]]],
+                    Coboundary[CupHomotopy[eps, mu][pair[[1]], pair[[2]]]] +
+                      CupHomotopy[eps, mu][Coboundary[pair[[1]]], pair[[2]]] +
+                      (-1)^CochainDegree[pair[[1]]] * CupHomotopy[eps, mu][pair[[1]], Coboundary[pair[[2]]]],
+                    3
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ]
+      ],
+      AllTrue[{{a1, b1}, {a1, a2}, {a2, a1}, {a2, b2}},
+        Function[pair,
+          CochainEqualQ[
+            CupHomotopy[{1, 1, 1}, 3][pair[[1]], pair[[2]]] +
+              CupHomotopy[{1, 1, -1}, 2][pair[[1]], pair[[2]]] +
+              CupHomotopy[{1, -1, -1}, 1][pair[[1]], pair[[2]]],
+            (-1)^(CochainDegree[pair[[1]]] + CochainDegree[pair[[2]]]) * HigherCup[1][pair[[1]], pair[[2]]],
+            3
+          ]
+        ]
+      ]
+    }
+  ],
+  {
+    aa[{x1, x2, x3}, {1}] * bb[{x1, x2, x3}, {1, 2}],
+    0,
+    -bb[{x1, x2, x3}, {2, 3}] * gg[{x1, x2, x3}, {2}],
+    True,
+    True
+  },
+  TestID -> "Lattice-cup-homotopy"
+]
+
+(* the cup product that changes from place to place: the Leibniz rule for a
+   generic 0-cochain chi (three conventions in three dimensions, one in
+   four); the form m(a, b) + d(chi H(a, b)) + chi H(da, b) - chi H(a, db) for
+   a 1-cochain a.  Then chi = 0 for x3 <= 0 and 1 for x3 >= 1: on a cube
+   below the layer the product is Cup, on a cube of the layer it is Cup plus
+   a(o + e3; 1) b(o + e3; 1 2), and above the layer it is the convention
+   (-1, 1, 1).  The last entry compares with the rule of Fig. 21b of
+   arXiv:2410.11034 on a cube of the layer, as read from the figure with the
+   signs that keep the gauge invariance: it is this product plus
+   da(o; 1 3) b(o + e3; 1 2) plus g(o) - g(o + e1) with
+   g(v) = a(v; 3) b(v - e1 + e3; 1 2) *)
+
+VerificationTest[
+  With[{
+      chi = Cochain[0, ww], a0 = Cochain[0, ff], a1 = Cochain[1, aa], a2 = Cochain[2, bb], b1 = Cochain[1, gg],
+      step = Cochain[0, Function[{x, s}, If[x[[3]] >= 1, 1, 0]]],
+      corner = {x1, x2, 0}
+    },
+    {
+      AllTrue[{{{1, 1, 1}, 1}, {{-1, 1, 1}, 2}, {{1, -1, 1}, 3}},
+        Function[conv,
+          AllTrue[{{a0, a1}, {a1, b1}, {a0, a2}, {a2, a0}},
+            Function[pair,
+              With[{m = InterpolatedCup[chi, conv[[1]], conv[[2]]]},
+                CochainEqualQ[
+                  Coboundary[m[pair[[1]], pair[[2]]]],
+                  m[Coboundary[pair[[1]]], pair[[2]]] +
+                    (-1)^CochainDegree[pair[[1]]] * m[pair[[1]], Coboundary[pair[[2]]]],
+                  3
+                ]
+              ]
+            ]
+          ]
+        ]
+      ],
+      With[{m = InterpolatedCup[chi, {1, 1, 1, 1}, 2]},
+        CochainEqualQ[Coboundary[m[a1, a2]], m[Coboundary[a1], a2] - m[a1, Coboundary[a2]], 4]
+      ],
+      CochainEqualQ[
+        InterpolatedCup[chi, {1, 1, 1}, 1][a1, a2],
+        Cup[a1, a2] + Coboundary[Cup[chi, CupHomotopy[{1, 1, 1}, 1][a1, a2]]] +
+          Cup[chi, CupHomotopy[{1, 1, 1}, 1][Coboundary[a1], a2]] -
+          Cup[chi, CupHomotopy[{1, 1, 1}, 1][a1, Coboundary[a2]]],
+        3
+      ],
+      Expand[
+        CochainValue[InterpolatedCup[step, {1, 1, 1}, 1][a1, a2], {x1, x2, -1}, {1, 2, 3}] -
+          CochainValue[Cup[a1, a2], {x1, x2, -1}, {1, 2, 3}]
+      ],
+      Expand[
+        CochainValue[InterpolatedCup[step, {1, 1, 1}, 1][a1, a2], corner, {1, 2, 3}] -
+          CochainValue[Cup[a1, a2], corner, {1, 2, 3}]
+      ],
+      Expand[
+        CochainValue[InterpolatedCup[step, {1, 1, 1}, 1][a1, a2], {x1, x2, 1}, {1, 2, 3}] -
+          CochainValue[DisplacedCup[{-1, 1, 1}][a1, a2], {x1, x2, 1}, {1, 2, 3}]
+      ],
+      Expand[
+        (
+          aa[corner, {1}] * bb[corner + {1, 0, 0}, {2, 3}] -
+            aa[corner, {2}] * bb[corner + {0, 1, 0}, {1, 3}] +
+            aa[corner, {3}] * bb[corner + {-1, 0, 1}, {1, 2}] +
+            aa[corner, {1}] * bb[corner + {0, 0, 1}, {1, 2}]
+        ) -
+          CochainValue[InterpolatedCup[step, {1, 1, 1}, 1][a1, a2], corner, {1, 2, 3}] -
+          CochainValue[Coboundary[a1], corner, {1, 3}] * bb[corner + {0, 0, 1}, {1, 2}] -
+          (
+            aa[corner, {3}] * bb[corner + {-1, 0, 1}, {1, 2}] -
+              aa[corner + {1, 0, 0}, {3}] * bb[corner + {0, 0, 1}, {1, 2}]
+          )
+      ]
+    }
+  ],
+  {
+    True,
+    True,
+    True,
+    0,
+    aa[{x1, x2, 1}, {1}] * bb[{x1, x2, 1}, {1, 2}],
+    0,
+    0
+  },
+  TestID -> "Lattice-interpolated-cup"
+]
+
+(* the action sum of F(A, dA) over the cubes of the 4 x 4 x 4 lattice, with
+   chi = 1 on the vertices with x3 = 1, 2 (reference/cupconvention_reference.py):
+   for the convention (1, 1, 1) changed in the direction 1, and for
+   (-1, 1, 1) changed in the direction 2: the action, the action after
+   A -> A + d phi, the action with chi = 0, and the sum of chi H(dA, dA),
+   which is the difference *)
+
+VerificationTest[
+  With[{dims = {4, 4, 4}},
+    With[{
+        gauge = PeriodicCochain[1, dims,
+          Association[
+            Map[
+              Function[cell,
+                {cell[[1]], cell[[2]]} ->
+                  Mod[
+                    3 * cell[[1, 1]] + 5 * cell[[1, 2]] + 7 * cell[[1, 3]] + 2 * cell[[2, 1]] +
+                      cell[[1, 1]] * cell[[1, 2]] * cell[[2, 1]],
+                    7
+                  ] - 3
+              ],
+              LCells[dims, 1]
+            ]
+          ]
+        ],
+        phi = PeriodicCochain[0, dims,
+          Association[
+            Map[
+              Function[cell,
+                {cell[[1]], cell[[2]]} -> Mod[2 * cell[[1, 1]] + 3 * cell[[1, 2]] * cell[[1, 3]] + cell[[1, 3]], 5] - 2
+              ],
+              LCells[dims, 0]
+            ]
+          ]
+        ],
+        slab = PeriodicCochain[0, dims,
+          Association[
+            Map[Function[cell, {cell[[1]], cell[[2]]} -> If[1 <= cell[[1, 3]] <= 2, 1, 0]], LCells[dims, 0]]
+          ]
+        ]
+      },
+      With[{
+          action = Function[{field, eps, mu},
+            CochainIntegrate[InterpolatedCup[slab, eps, mu][field, Coboundary[field]], dims]
+          ]
+        },
+        {
+          action[gauge, {1, 1, 1}, 1],
+          action[gauge + Coboundary[phi], {1, 1, 1}, 1],
+          CochainIntegrate[Cup[gauge, Coboundary[gauge]], dims],
+          CochainIntegrate[Cup[slab, CupHomotopy[{1, 1, 1}, 1][Coboundary[gauge], Coboundary[gauge]]], dims],
+          action[gauge, {-1, 1, 1}, 2],
+          action[gauge + Coboundary[phi], {-1, 1, 1}, 2],
+          CochainIntegrate[DisplacedCup[{-1, 1, 1}][gauge, Coboundary[gauge]], dims],
+          CochainIntegrate[Cup[slab, CupHomotopy[{-1, 1, 1}, 2][Coboundary[gauge], Coboundary[gauge]]], dims]
+        }
+      ]
+    ]
+  ],
+  {-70, -70, -68, -2, -70, -70, -72, 2},
+  TestID -> "Lattice-interpolated-cup-action"
+]

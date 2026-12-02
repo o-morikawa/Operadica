@@ -11,6 +11,9 @@
 (*      Coboundary[c]          lattice exterior derivative                *)
 (*      Cup[a, b]              cup product (System`Cup, typed a \[Cup] b) *)
 (*      HigherCup[i][a, b]     higher cup product                         *)
+(*      DisplacedCup[eps][a, b], CupHomotopy[eps, mu][a, b],              *)
+(*      InterpolatedCup[chi, eps, mu][a, b]                               *)
+(*                             cup products with other conventions        *)
 (*      sums and scalar multiples                                         *)
 (*  and stays symbolic until CochainValue evaluates it on a cell.         *)
 (*  On a periodic lattice CochainArray evaluates it on all cells at once, *)
@@ -78,6 +81,12 @@ PontryaginSquare::usage = "PontryaginSquare[b] gives Cup[b, b] - HigherCup[1][b,
 SteenrodSquare::usage = "SteenrodSquare[k][a] gives HigherCup[p - k][a, a] for a cochain expression a of degree p and 0 <= k <= p, and 0 for other k. If the coboundary of the integer cochain a is even, then SteenrodSquare[k][a] is a cocycle modulo 2 of degree p + k, and it represents the Steenrod square Sq^k of the class of a modulo 2. SteenrodSquare[p][a] is Cup[a, a], and the values of SteenrodSquare[0][a] are the squares of the values of a. The coboundary of SteenrodSquare[k][a] is (-1)^(p - k) (1 + (-1)^k) SteenrodSquare[k + 1][a] plus terms with the coboundary of a: for even k, SteenrodSquare[k + 1] is the Bockstein of SteenrodSquare[k]. The expression can be evaluated on cubes (CochainValue) and on simplices (SimplexValue).";
 
 SteenrodCupSign::usage = "SteenrodCupSign[p, q, i] gives the sign (-1)^(i (p + q + 1)) relating the two conventions for higher cup products: Steenrod's cup-i of a p-cochain and a q-cochain equals SteenrodCupSign[p, q, i] times HigherCup[i].";
+
+DisplacedCup::usage = "DisplacedCup[eps][a, b] is the cup product of a p-cochain a and a q-cochain b with the convention eps, a list of signs 1 and -1, one for each direction of the lattice: in every term the cell of b is displaced from the cell of a by (eps_1, ..., eps_d) / 2. On a cell with the directions s it is the sum, over the p-subsets A of s with B the rest, of sign(A, B) a(x + e_B-; A) b(x + e_A+; B), where B- are the directions of B with eps = -1 and A+ those of A with eps = 1. DisplacedCup[{1, ..., 1}][a, b] is Cup[a, b], and DisplacedCup[{-1, ..., -1}][a, b] is (-1)^(p q) Cup[b, a]. Every DisplacedCup[eps] satisfies the Leibniz rule. The result is a cochain Cochain[p + q, f].";
+
+CupHomotopy::usage = "CupHomotopy[eps, mu][a, b] is the cochain H(a, b) of degree p + q - 1 with DisplacedCup[eps2][a, b] - DisplacedCup[eps][a, b] = d H(a, b) + H(da, b) + (-1)^p H(a, db), where eps2 is eps with the sign of the direction mu changed. On a cell both a and b extend in the direction mu, and the other directions are divided between them as in DisplacedCup[eps]. Starting from {1, ..., 1} and changing the signs in the order d, d - 1, ..., 1, the sum of the d homotopies is (-1)^(p + q) HigherCup[1][a, b].";
+
+InterpolatedCup::usage = "InterpolatedCup[chi, eps, mu][a, b] is the cochain expression (1 - chi) m(a, b) + chi m2(a, b) + Cup[Coboundary[chi], H(a, b)] for a 0-cochain chi, with m = DisplacedCup[eps], m2 = DisplacedCup[eps2] for eps2 = eps with the sign of the direction mu changed, and H = CupHomotopy[eps, mu]. It is the product m where chi is 0 and m2 where chi is 1, and it satisfies the Leibniz rule for every chi, because it is m(a, b) + d(chi H(a, b)) + chi H(da, b) + (-1)^p chi H(a, db). With chi the step function of one direction, this changes the convention of the cup product across a layer of cells, as in Sec. 7.2 and Fig. 21 of arXiv:2410.11034; on the layer the rule is not the same as that of the figure, see the documentation.";
 
 Begin["`Private`"];
 
@@ -629,6 +638,90 @@ SteenrodSquare[k_Integer][a_] :=
   ];
 
 SteenrodCupSign[p_Integer, q_Integer, i_Integer] := (-1)^(i (p + q + 1));
+
+(* ---------------------------------------------------------------------- *)
+(* cup products with other conventions                                    *)
+(*                                                                        *)
+(* The cochains of the lattice are a tensor product over the directions.  *)
+(* In one direction there are two products, and the product of two        *)
+(* 1-cochains on the same link is a homotopy between them.  A list eps of *)
+(* signs chooses the product in every direction.                          *)
+(* (checked in reference/cupconvention_reference.py)                      *)
+(* ---------------------------------------------------------------------- *)
+
+dcSign[eps_List, nu_Integer] := If[1 <= nu <= Length[eps], eps[[nu]], 1];
+
+dcShift[x_List, dirs_List, eps_List, which_Integer] :=
+  latShift[x, Select[dirs, Function[nu, dcSign[eps, nu] === which]]];
+
+(* the sign of the tensor product: the directions of b carried past those of
+   a, and the operation of degree -1 in the direction mu carried past the
+   directions before mu *)
+dcHomotopySign[sa_List, sb_List, mu_Integer] :=
+  (-1)^(
+    Total[Flatten[Outer[Function[{i, j}, If[i > j, 1, 0]], sa, sb]]] +
+      Count[sa, _?(Function[i, i < mu])] + Count[sb, _?(Function[j, j < mu])]
+  );
+
+DisplacedCup[eps : {(1 | -1) ...}][a_, b_] :=
+  With[{p = CochainDegree[a], q = CochainDegree[b]},
+    If[! (IntegerQ[p] && IntegerQ[q]),
+      $Failed,
+      Cochain[p + q,
+        Function[{x, s},
+          Total[
+            Map[
+              Function[front,
+                With[{rest = Complement[s, front]},
+                  Signature[Join[front, rest]] *
+                    cv[a, dcShift[x, rest, eps, -1], front] *
+                    cv[b, dcShift[x, front, eps, 1], rest]
+                ]
+              ],
+              Subsets[s, {p}]
+            ]
+          ]
+        ]
+      ]
+    ]
+  ];
+
+CupHomotopy[eps : {(1 | -1) ...}, mu_Integer?Positive][a_, b_] :=
+  With[{p = CochainDegree[a], q = CochainDegree[b]},
+    If[! (IntegerQ[p] && IntegerQ[q]),
+      $Failed,
+      Cochain[p + q - 1,
+        Function[{x, s},
+          If[! MemberQ[s, mu] || p < 1 || q < 1,
+            0,
+            dcSign[eps, mu] *
+              Total[
+                Map[
+                  Function[part,
+                    With[{
+                        sa = Sort[Append[part, mu]],
+                        sb = Sort[Append[Complement[s, part, {mu}], mu]]
+                      },
+                      dcHomotopySign[sa, sb, mu] *
+                        cv[a, dcShift[x, DeleteCases[sb, mu], eps, -1], sa] *
+                        cv[b, dcShift[x, DeleteCases[sa, mu], eps, 1], sb]
+                    ]
+                  ],
+                  Subsets[DeleteCases[s, mu], {p - 1}]
+                ]
+              ]
+          ]
+        ]
+      ]
+    ]
+  ];
+
+InterpolatedCup[chi_, eps : {(1 | -1) ...}, mu_Integer?Positive][a_, b_] /; mu <= Length[eps] :=
+  With[{other = ReplacePart[eps, mu -> -eps[[mu]]]},
+    DisplacedCup[eps][a, b] +
+      Cup[chi, DisplacedCup[other][a, b] - DisplacedCup[eps][a, b]] +
+      Cup[Coboundary[chi], CupHomotopy[eps, mu][a, b]]
+  ];
 
 End[];
 

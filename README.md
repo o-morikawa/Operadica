@@ -907,7 +907,43 @@ the cup product. The difference grows when `beta / k` decreases (0.26 at 0.1,
 0.61 at 0.03) towards `Pi / k`, which is `2 Pi` times the spin; the limit itself
 is not computed. A curve whose self-linking number is the same for all
 displacements has the same phase for the four. The cup product that changes
-from place to place (Fig. 21 of arXiv:2410.11034) is not implemented.
+from place to place (Fig. 21 of arXiv:2410.11034) is `InterpolatedCup`, see
+below; the Wilson loop with such a product is not computed.
+
+`DisplacedCup[eps][a, b]` is the cup product with another convention: `eps` is
+a list of signs 1 and -1, one for each direction, and in every term the cell of
+`b` is displaced from the cell of `a` by `eps / 2`. `{1, ..., 1}` is `Cup`, and
+`{-1, ..., -1}` is the product in the other order. All of them satisfy the
+Leibniz rule. Two conventions that differ in one direction `mu` are related by
+the homotopy `H = CupHomotopy[eps, mu]`,
+
+    m2(a, b) - m(a, b) = d H(a, b) + H(da, b) + (-1)^p H(a, db),
+
+and the sum of these homotopies from `{1, ..., 1}` to `{-1, ..., -1}`, changing
+the last direction first, is `(-1)^(p + q) HigherCup[1][a, b]`. For a 0-cochain
+`chi`, `InterpolatedCup[chi, eps, mu][a, b]` is
+
+    (1 - chi) m(a, b) + chi m2(a, b) + Cup[Coboundary[chi], H(a, b)],
+
+the product `m` where `chi` is 0 and `m2` where `chi` is 1. It satisfies the
+Leibniz rule for every `chi`, because it is `m(a, b)` plus
+`d(chi H(a, b)) + chi H(da, b) + (-1)^p chi H(a, db)`:
+
+```wolfram
+chi = Cochain[0, w]; a = Cochain[1, u]; b = Cochain[1, v];
+m = InterpolatedCup[chi, {1, 1, 1}, 1];
+CochainEqualQ[Coboundary[m[a, b]], m[Coboundary[a], b] - m[a, Coboundary[b]], 3]     (* True *)
+```
+
+With `chi` the step function of the time direction this changes the convention
+across a layer of cubes, which Sec. 7.2 of arXiv:2410.11034 does to rotate the
+framing of a Wilson line. On a cube of the layer the rule obtained here is the
+product `m` plus `a(o + t; x) b(o + t; x y)`. It is not the rule of Fig. 21b of
+that paper: read from the figure, with the signs fixed by gauge invariance,
+that rule gives an action that differs from this one by the sum of
+`dA(o; x t) dA(o + t; x y)` over the layer, a local term of the field strength.
+Both keep the Leibniz rule. The reading of the figure has not been confirmed
+with the authors.
 
 `ChenTataGrassmannSign[dims][n]` is the Grassmann integral of Chen and Tata
 (Eqs. (51), (52) of arXiv:2106.05274, three dimensions), coded from their
@@ -1586,6 +1622,7 @@ python3 reference/band_reference.py         # the second Stiefel-Whitney number 
 python3 reference/surface_reference.py      # w1 and w2 on triangulated closed surfaces: sums of line bundles on RP^2 and T^2, SO(2) fields and the Chern number (20 s)
 python3 reference/cswilson_reference.py     # Wilson loops in that theory: the phase of the linking number
 python3 reference/csspin_reference.py       # one Wilson loop: the spin 1 / (2 k) and the framing
+python3 reference/cupconvention_reference.py  # cup products with other conventions, the homotopies between them, a cup product that changes from place to place; Fig. 21b of arXiv:2410.11034
 python3 reference/cscup_reference.py        # the same with the cup product displaced along another diagonal
 ```
 
