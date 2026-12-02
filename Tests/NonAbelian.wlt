@@ -3,8 +3,8 @@
    in the center.
    The expected values are those of reference/so3flux_reference.py,
    reference/sunflux_reference.py, reference/pinflux_reference.py,
-   reference/swmonopole_reference.py, reference/whitney_reference.py and
-   reference/simplexflux_reference.py. *)
+   reference/swmonopole_reference.py, reference/whitney_reference.py,
+   reference/simplexflux_reference.py and reference/surface_reference.py. *)
 
 (* the Z_2 2-cochain of an SO(3) lattice gauge field
    (reference/so3flux_reference.py): a field on 4 x 4 before and after a
@@ -932,4 +932,196 @@ VerificationTest[
     {{0, 0}, {0, 1}, {1, 1}, {1, 0}}
   },
   TestID -> "NonAbelian-simplex-plaquette"
+]
+
+(* w1 and w2 on a closed surface (reference/surface_reference.py; Sec. II B
+   to II D of arXiv:2412.18796): the projective plane with 6 vertices and 10
+   triangles.  The cocycle that is 1 on the five edges below is not a
+   coboundary, and L is its line bundle.  For sums of copies of L and of the
+   trivial line bundle, after a gauge transformation with reflections, the
+   sum of z over all the triangles (the value of w2) and the sum of s along
+   the loop 0, 1, 2, which is not contractible (the value of w1): for
+   1 + 1, L + 1, L + L in O(2) and L + 1 + 1, L + L + 1, L + L + L in O(3).
+   The bundle L + L has w1 = 0 and w2 = 1.  Then z of L + L on the ten
+   triangles, the same on their images after renaming the vertices, z of
+   L + L + L, and the sum of the cup product of the cocycle with itself *)
+
+VerificationTest[
+  With[{
+      triangles = {{0, 1, 3}, {0, 1, 5}, {0, 2, 3}, {0, 2, 4}, {0, 4, 5}, {1, 2, 4}, {1, 2, 5}, {1, 3, 4}, {2, 3, 5}, {3, 4, 5}},
+      twisted = {{0, 1}, {0, 3}, {1, 5}, {2, 3}, {2, 5}},
+      perm = {4, 2, 5, 0, 3, 1}
+    },
+    With[{
+        edgeList = Union[Flatten[Map[Function[tri, Subsets[tri, {2}]], triangles], 1]],
+        gauge2 = Function[i, RotationMatrix[0.5 + 1.3 * i] . DiagonalMatrix[{If[MemberQ[{1, 4}, i], -1., 1.], 1.}]],
+        gauge3 = Function[i,
+          RotationMatrix[0.7 + i, {1., 0.4 * i + 1., i - 1.2}] . DiagonalMatrix[{If[MemberQ[{1, 4}, i], -1., 1.], 1., 1.}]
+        ],
+        cocycle = Cochain[1, Function[verts, If[MemberQ[twisted, verts], 1, 0]]],
+        onTriangles = Function[c, Map[Function[tri, SimplexValue[c, tri]], triangles]],
+        renamed = Function[links,
+          Association[
+            KeyValueMap[
+              Function[{e, w},
+                If[perm[[e[[1]] + 1]] < perm[[e[[2]] + 1]],
+                  {perm[[e[[1]] + 1]], perm[[e[[2]] + 1]]} -> w,
+                  {perm[[e[[2]] + 1]], perm[[e[[1]] + 1]]} -> Transpose[w]
+                ]
+              ],
+              links
+            ]
+          ]
+        ]
+      },
+      With[{
+          bundle = Function[{gauge, mask},
+            Association[
+              Map[
+                Function[e,
+                  e -> gauge[e[[1]]] .
+                    DiagonalMatrix[(-1)^(mask * If[MemberQ[twisted, e], 1, 0])] .
+                    Transpose[gauge[e[[2]]]]
+                ],
+                edgeList
+              ]
+            ]
+          ],
+          classes = Function[links,
+            With[{sz = SimplexStiefelWhitneyFlux[links]},
+              {
+                Mod[Total[onTriangles[sz[[2]]]], 2],
+                Mod[SimplexValue[sz[[1]], {0, 1}] + SimplexValue[sz[[1]], {1, 2}] + SimplexValue[sz[[1]], {0, 2}], 2]
+              }
+            ]
+          ]
+        },
+        {
+          Length[edgeList],
+          Map[Function[mask, classes[bundle[gauge2, mask]]], {{0, 0}, {1, 0}, {1, 1}}],
+          Map[Function[mask, classes[bundle[gauge3, mask]]], {{1, 0, 0}, {1, 1, 0}, {1, 1, 1}}],
+          onTriangles[SimplexStiefelWhitneyFlux[bundle[gauge2, {1, 1}]][[2]]],
+          Map[
+            Function[tri,
+              SimplexValue[SimplexStiefelWhitneyFlux[renamed[bundle[gauge2, {1, 1}]]][[2]], Sort[perm[[tri + 1]]]]
+            ],
+            triangles
+          ],
+          onTriangles[SimplexStiefelWhitneyFlux[bundle[gauge3, {1, 1, 1}]][[2]]],
+          Mod[Total[onTriangles[Cup[cocycle, cocycle]]], 2]
+        }
+      ]
+    ]
+  ],
+  {
+    15,
+    {{0, 0}, {0, 1}, {1, 0}},
+    {{0, 1}, {1, 0}, {1, 1}},
+    {0, 0, 0, 0, 0, 1, 0, 0, 0, 0},
+    {0, 0, 0, 0, 0, 1, 0, 0, 0, 0},
+    {1, 0, 0, 0, 0, 1, 1, 1, 0, 1},
+    1
+  },
+  TestID -> "NonAbelian-surface-rp2"
+]
+
+(* the same on the torus with 7 vertices and 14 triangles
+   (reference/surface_reference.py), with two cocycles a and b whose classes
+   are a basis.  The sum of z for La + Lb, Lb + La, La + La, Lb + Lb and
+   La + 1; the sums of the cup products of a and b.  Then two SO(2) fields,
+   the rotations by the angles t on the edges: for the integers n with
+   t01 + t12 - t02 = F + 2 Pi n and F between -Pi and Pi, z is n mod 2 on
+   every triangle, and with the signs of the triangles of an orientation, the
+   sum of the signs times F is 2 Pi times the first Chern number c of the
+   field, 1 and 2 here; the sum of z is c mod 2.  For each field: z, n, c *)
+
+VerificationTest[
+  With[{
+      triangles = {{0, 1, 3}, {0, 1, 5}, {0, 2, 3}, {0, 2, 6}, {0, 4, 5}, {0, 4, 6}, {1, 2, 4},
+        {1, 2, 6}, {1, 3, 4}, {1, 5, 6}, {2, 3, 5}, {2, 4, 5}, {3, 4, 6}, {3, 5, 6}},
+      signs = {1, -1, -1, 1, 1, -1, 1, -1, -1, 1, 1, -1, 1, -1},
+      first = {{0, 1}, {0, 2}, {0, 3}, {1, 5}, {1, 6}, {2, 6}},
+      second = {{0, 1}, {0, 4}, {0, 5}, {1, 3}, {3, 4}, {4, 6}}
+    },
+    With[{
+        edgeList = Union[Flatten[Map[Function[tri, Subsets[tri, {2}]], triangles], 1]],
+        gauge = Function[i, RotationMatrix[0.4 + 1.3 * i] . DiagonalMatrix[{If[MemberQ[{1, 3, 6}, i], -1., 1.], 1.}]],
+        ca = Cochain[1, Function[verts, If[MemberQ[first, verts], 1, 0]]],
+        cb = Cochain[1, Function[verts, If[MemberQ[second, verts], 1, 0]]],
+        onTriangles = Function[c, Map[Function[tri, SimplexValue[c, tri]], triangles]]
+      },
+      With[{
+          bundle = Function[{ea, eb},
+            Association[
+              Map[
+                Function[e,
+                  e -> gauge[e[[1]]] .
+                    DiagonalMatrix[{If[MemberQ[ea, e], -1, 1], If[MemberQ[eb, e], -1, 1]}] .
+                    Transpose[gauge[e[[2]]]]
+                ],
+                edgeList
+              ]
+            ]
+          ],
+          angleField = Function[{amp, p, q, phase},
+            Association[Map[Function[e, e -> amp * Sin[p * e[[1]] + q * e[[2]] + phase]], edgeList]]
+          ]
+        },
+        {
+          Length[edgeList],
+          Map[
+            Function[pair, Mod[Total[onTriangles[SimplexStiefelWhitneyFlux[bundle[pair[[1]], pair[[2]]]][[2]]]], 2]],
+            {{first, second}, {second, first}, {first, first}, {second, second}, {first, {}}}
+          ],
+          Mod[
+            {
+              {Total[onTriangles[Cup[ca, ca]]], Total[onTriangles[Cup[ca, cb]]]},
+              {Total[onTriangles[Cup[cb, ca]]], Total[onTriangles[Cup[cb, cb]]]}
+            },
+            2
+          ],
+          Map[
+            Function[angles,
+              With[{
+                  raw = Map[
+                    Function[tri,
+                      Lookup[angles, Key[tri[[{1, 2}]]]] + Lookup[angles, Key[tri[[{2, 3}]]]] -
+                        Lookup[angles, Key[tri[[{1, 3}]]]]
+                    ],
+                    triangles
+                  ]
+                },
+                With[{winding = Round[raw / (2 Pi)]},
+                  {
+                    onTriangles[SimplexStiefelWhitneyFlux[Map[RotationMatrix, angles]][[2]]],
+                    winding,
+                    Round[Total[signs * (raw - 2 Pi * winding)] / (2 Pi)]
+                  }
+                ]
+              ]
+            ],
+            {angleField[1.5, 1.7, 0.7, 3.8], angleField[1.8, 2.3, 1.9, 0.1]}
+          ]
+        }
+      ]
+    ]
+  ],
+  {
+    21,
+    {1, 1, 0, 0, 0},
+    {{0, 1}, {1, 0}},
+    {
+      {
+        {0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+        {0, 0, 0, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+        1
+      },
+      {
+        {1, 0, 0, 0, 0, 1, 0, 0, 1, 1, 1, 0, 1, 0},
+        {1, 0, 0, 0, 0, 1, 0, 0, 1, -1, -1, 0, 1, 0},
+        2
+      }
+    }
+  },
+  TestID -> "NonAbelian-surface-torus"
 ]

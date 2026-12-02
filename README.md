@@ -818,11 +818,29 @@ reversed edges of the triangle, mod 2. A plaquette of the cubic lattice, cut by
 a diagonal with the product of the lifts of two of its links on it, has `z`
 equal to the sum of the values on the two triangles. These are checked on the
 complex with all the simplices on five vertices and on single plaquettes. This
-complex is one 4-simplex, so all the classes are trivial there, and there is no
-example on a triangulated closed surface yet. On a tetrahedron there is no Z_2
-monopole when the angles `2 ArcSin[Sqrt[r - Tr[W]] / 2]` of its four faces add
-up to less than `2 Pi`, by the same argument as for the cube; this is checked
-on random fields in the Python reference only.
+complex is one 4-simplex, so all the classes are trivial there. On a
+tetrahedron there is no Z_2 monopole when the angles
+`2 ArcSin[Sqrt[r - Tr[W]] / 2]` of its four faces add up to less than `2 Pi`,
+by the same argument as for the cube; this is checked on random fields in the
+Python reference only.
+
+On a triangulated closed surface the classes of `s` and `z` can be compared
+with the topology of the bundle. Every 2-cochain is closed there, and its class
+with Z_2 coefficients is its sum over all the triangles, mod 2. The tests take
+the projective plane with 6 vertices and the torus with 7 vertices, and sums of
+real line bundles on them: for closed 1-cochains `s1, ..., sr` with the values
+0 and 1, the links are
+`g_i . DiagonalMatrix[(-1)^{s1, ..., sr}] . Transpose[g_j]` with generic `g_i`
+in O(r). The class of `s` is that of `s1 + ... + sr`, and the sum of `z` is the
+sum of `Cup[sk, sl]` over `k < l` and over the triangles, as the Whitney sum
+formula says. With the nontrivial line bundle `L` on the projective plane,
+`L + L` has `w1 = 0` and `w2 != 0`: it can be oriented but is not trivial.
+There is no such example on a torus, where the cup product of a class with
+itself vanishes. For rotations by the angles `t` in SO(2), `z` on a triangle is
+`n` mod 2 for the integer `n` with `t01 + t12 - t02 = F + 2 Pi n` and
+`-Pi < F < Pi`, and on the torus the sum of `z` is the first Chern number of
+the lattice field mod 2. The bundles in these checks are sums of line bundles
+and SO(2) fields only; there are no new functions for them.
 
 `ChernSimonsMaxwellWilsonLoop[beta, k, s, dims]` is the expectation value of
 the Wilson loop along the boundary of `s`. For two linked loops, the ratio of
@@ -1534,6 +1552,7 @@ python3 reference/pinflux_reference.py      # O(r) -> Pin+(r) and the Stiefel-Wh
 python3 reference/swmonopole_reference.py   # Z_2 monopoles, the bound on the plaquettes under which there are none, the cochain of W_3 (20 s)
 python3 reference/whitney_reference.py      # the lift of a direct sum and the Whitney sum formula for the cochains; the order of the summands and cup-1
 python3 reference/simplexflux_reference.py  # the same cochains on simplices: Eq. (23), the order of the vertices, a plaquette as two triangles (10 s)
+python3 reference/surface_reference.py      # w1 and w2 on triangulated closed surfaces: sums of line bundles on RP^2 and T^2, SO(2) fields and the Chern number (20 s)
 python3 reference/cswilson_reference.py     # Wilson loops in that theory: the phase of the linking number
 python3 reference/csspin_reference.py       # one Wilson loop: the spin 1 / (2 k) and the framing
 python3 reference/cscup_reference.py        # the same with the cup product displaced along another diagonal
