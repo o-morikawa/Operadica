@@ -6,7 +6,8 @@
    reference/swmonopole_reference.py, reference/whitney_reference.py,
    reference/simplexflux_reference.py, reference/surface_reference.py,
    reference/band_reference.py, reference/tangent_reference.py,
-   reference/geodesic_reference.py and reference/meshcondition_reference.py. *)
+   reference/geodesic_reference.py, reference/meshcondition_reference.py and
+   reference/fhs_reference.py. *)
 
 (* the Z_2 2-cochain of an SO(3) lattice gauge field
    (reference/so3flux_reference.py): a field on 4 x 4 before and after a
@@ -1768,4 +1769,66 @@ VerificationTest[
     {0, 1, 1}
   },
   TestID -> "NonAbelian-band-mesh"
+]
+
+(* the mesh and the points where the gap closes (reference/fhs_reference.py):
+   the model of Eq. (27) of arXiv:2412.18796, where the sum of z is 1 for
+   0 < |m| < 2 on a fine mesh.  The point k = (Pi, Pi), where the gap closes
+   at m = -2, is not a point of the mesh L = 5: at m = -2 there are links,
+   the sum of z is 0, and the largest angle of a plaquette is 0.496 Pi.  On
+   the mesh L = 6 there is no result at m = -2.  A mesh shifted by half a
+   plaquette, k = 2 Pi (x + 1/2) / L, with L even contains no point where the
+   gap can close, and the sum of z is 0 for 2 Cos[Pi / L] < |m| < 2: L = 6
+   (2 Cos[Pi / 6] = 1.732) for m = 1.77, 1.17, -1.69, -1.76.  With L odd the
+   shifted mesh contains (Pi, Pi) and not (0, 0), and the sum is 0 for
+   2 Cos[Pi / L] < m < 2: L = 5 (2 Cos[Pi / 5] = 1.618) for
+   m = 1.67, 1.26, -1.95 *)
+
+VerificationTest[
+  With[{
+      sxs0 = KroneckerProduct[PauliMatrix[1], IdentityMatrix[2]],
+      sysy = KroneckerProduct[PauliMatrix[2], PauliMatrix[2]],
+      szs0 = KroneckerProduct[PauliMatrix[3], IdentityMatrix[2]]
+    },
+    With[{
+        model = Function[{m, shift},
+          Function[k,
+            Sin[k[[1]] + shift] * sxs0 + Sin[k[[2]] + shift] * sysy +
+              (m - Cos[k[[1]] + shift] - Cos[k[[2]] + shift]) * szs0
+          ]
+        ],
+        number = Function[{links, side},
+          With[{sz = StiefelWhitneyFlux[links, {side, side}]},
+            Mod[
+              Total[
+                Map[
+                  Function[x, CochainValue[sz[[2]], x, {1, 2}]],
+                  Tuples[{Range[0, side - 1], Range[0, side - 1]}]
+                ]
+              ],
+              2
+            ]
+          ]
+        ]
+      },
+      With[{critical = BandLinks[model[-2., 0.], 2, {5, 5}]},
+        With[{angles = PlaquetteAngle[critical, {5, 5}]},
+          {
+            number[critical, 5],
+            Round[
+              1000 * Max[Map[Function[x, CochainValue[angles, x, {1, 2}]], Tuples[{Range[0, 4], Range[0, 4]}]]] / Pi
+            ],
+            BandLinks[model[-2., 0.], 2, {6, 6}],
+            Map[
+              Function[mass, number[BandLinks[model[mass, Pi / 6.], 2, {6, 6}], 6]],
+              {1.77, 1.17, -1.69, -1.76}
+            ],
+            Map[Function[mass, number[BandLinks[model[mass, Pi / 5.], 2, {5, 5}], 5]], {1.67, 1.26, -1.95}]
+          }
+        ]
+      ]
+    ]
+  ],
+  {0, 496, $Failed, {0, 1, 1, 0}, {0, 1, 1}},
+  TestID -> "NonAbelian-band-shifted-mesh"
 ]

@@ -906,10 +906,12 @@ transport of the Berry connection for every angle below `Pi`. So the angle of
 the rotation `w01 . w12 . Inverse[w02]` of a triangle is its solid angle for
 the tangent bundle and half of it for the spin-1/2 states, and the sums over a
 triangulated sphere are `4 Pi` and `2 Pi`: the Euler number 2 and the Chern
-number 1. These are known facts; the tests check them on four points and on an
-icosahedron with moved vertices, and the Python reference on the convex hulls
-of random points. Among those, all 310 hulls of 6 to 12 points and 15 of the 20
-hulls of 30 points have an edge above `Pi / 2`.
+number 1. These are known facts, and for the spin-1/2 states Sec. IV of the
+paper describes the link as the geodesic interpolation on the sphere. The
+tests check them on four points and on an icosahedron with moved vertices, and
+the Python reference on the convex hulls of random points. Among those, all
+310 hulls of 6 to 12 points and 15 of the 20 hulls of 30 points have an edge
+above `Pi / 2`.
 
 For the model of Eq. (27) the other values on a coarse mesh can be explained.
 On the eigenspaces of `1 x sy` it is a two-band model `d . sigma`, the links
@@ -927,10 +929,31 @@ for every `m` with a gap. In the same way the sum of `s` along the cycle of
 `sin k sx + (m - cos k) sz` (Eq. (29)) is 0 in place of 1 for `-1 < m < -c`
 when `L` is odd. For a two-band model it is sufficient that the image of every
 plaquette on the Bloch sphere lies in an open hemisphere; for Eq. (27) this
-failed only where the number was wrong. The formulas were derived here and have
-not been compared with the literature. The Chern number from U(1) links is that
-of Fukui, Hatsugai and Suzuki (J. Phys. Soc. Jpn. 74 (2005) 1674). There are no
-new functions for these checks.
+failed only where the number was wrong. The formulas were derived here. The
+Chern number from U(1) links is that of Fukui, Hatsugai and Suzuki (J. Phys.
+Soc. Jpn. 74 (2005) 1674, arXiv:cond-mat/0503172). There are no new functions
+for these checks.
+
+These statements were compared with the paper of Fukui, Hatsugai and Suzuki
+and with its sequel (arXiv:cond-mat/0507466). The two papers say that the
+number can change only where the field strength of a plaquette is `Pi`, and
+that a link that is not defined can be avoided by a small shift of the mesh.
+The places of the changes and the sufficient condition above are not in these
+two papers; other literature has not been searched. Their numbers are
+reproduced: -2 for the middle band of their 3 x 3 Hamiltonian with the flux
+1/3, and with the next nearest neighbor hopping `t'` on the 15 x 45 mesh, -2 at
+`t' = 0.267` and 1 at `t' = 0.268`. In that model the gap closes at
+`t' = 2 - Sqrt[3]` (found numerically) at three momenta that belong to every
+mesh of the papers, and the number changes exactly there for every mesh size.
+On a mesh shifted by half a plaquette it changes at two other values, with -1
+in between (from 0.259 to 0.279 for the 9 x 27 mesh). In the same way the model
+of Eq. (27) on a shifted mesh with `L` even gives 0 in place of 1 for
+`2 Cos[Pi / L] < |m| < 2`: what matters is whether the mesh contains the
+momenta where the gap closes. Where the gap closes at a momentum that is not on
+the mesh, the mesh still has links, and all its field strengths are below `Pi`.
+In Operadica the number is minus the flux of `VillainFromLinks` of the link
+angles, `-THooftFlux[VillainFlux[A], dims][[1, 2]]`, and for real frames the
+link of Eq. (16) of the first paper is `(-1)^s`.
 
 `ChernSimonsMaxwellWilsonLoop[beta, k, s, dims]` is the expectation value of
 the Wilson loop along the boundary of `s`. For two linked loops, the ratio of
@@ -1680,6 +1703,7 @@ python3 reference/whitney_reference.py      # the lift of a direct sum and the W
 python3 reference/simplexflux_reference.py  # the same cochains on simplices: Eq. (23), the order of the vertices, a plaquette as two triangles (10 s)
 python3 reference/band_reference.py         # the second Stiefel-Whitney number of band models: Eqs. (27)-(31) of the paper, the Chern number mod 2, the size of the mesh (20 s)
 python3 reference/surface_reference.py      # w1 and w2 on triangulated closed surfaces: sums of line bundles on RP^2 and T^2, SO(2) fields and the Chern number (20 s)
+python3 reference/fhs_reference.py          # comparison with the lattice Chern number of Fukui, Hatsugai and Suzuki: their numbers, shifted meshes, VillainFromLinks
 python3 reference/meshcondition_reference.py  # when the mesh of a band model is fine enough: where the Chern number of the mesh changes, and a sufficient condition (7 s)
 python3 reference/geodesic_reference.py     # the links as parallel transport and the angle of a triangle as its solid angle; when a triangulation of the sphere is fine enough
 python3 reference/tangent_reference.py      # bundles that are not sums of line bundles: the tangent bundle and the spin-1/2 bundle on the sphere, the planes orthogonal to the lines of RP^2

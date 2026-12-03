@@ -1,6 +1,7 @@
 (* Villain: U(1) gauge fields in the modified Villain form and their
    Deligne-Beilinson product.
-   The expected values are those of reference/villain_reference.py. *)
+   The expected values are those of reference/villain_reference.py and,
+   for the last test, of reference/fhs_reference.py. *)
 
 (* ---------------------------------------------------------------------- *)
 (* fields, curvature, gauge transformations                               *)
@@ -4626,4 +4627,110 @@ VerificationTest[
   ],
   {{True, True}, True, True, True, True, True},
   TestID -> "Villain-background-field"
+]
+
+(* ---------------------------------------------------------------------- *)
+(* the Chern number of a band on a mesh of the Brillouin zone              *)
+(* ---------------------------------------------------------------------- *)
+
+(* the lattice Chern number of Fukui, Hatsugai and Suzuki
+   (arXiv:cond-mat/0503172, Eqs. (7)-(9); reference/fhs_reference.py): the
+   link angles are the phases of the overlaps of the states of a band at
+   neighboring points of the mesh, and the Chern number is minus the flux of
+   VillainFromLinks (Eq. (12) of that paper, with the other sign of the
+   integers).  First the lower band of d.sigma with
+   d = (sin kx, sin ky, m - cos kx - cos ky) for m = -1.94, -1.5, 0.1, 1 on
+   the meshes L = 5 and 6.  The Chern number of the band is -1, -1, 1, 1; the
+   mesh L = 5 gives other numbers for the first and the third m
+   (reference/meshcondition_reference.py).  The curvature is below Pi on every
+   plaquette in all eight cases (Eq. (14) of that paper).  Then the middle
+   band of the 3 x 3 Hamiltonian of that paper with the flux 1/3: -2 on the
+   3 x 9 mesh; and with the next nearest neighbor hopping t' of
+   arXiv:cond-mat/0507466 on the 15 x 45 mesh, -2 at t' = 0.267 and 1 at
+   t' = 0.268 *)
+
+VerificationTest[
+  With[{
+      number = Function[{state, dims},
+        With[{
+            table = Association[
+              Map[Function[x, x -> state[x]], Tuples[Map[Function[len, Range[0, len - 1]], dims]]]
+            ]
+          },
+          With[{
+              aa = VillainFromLinks[
+                PeriodicCochain[1, dims,
+                  Association[
+                    Map[
+                      Function[c,
+                        {c[[1]], c[[2]]} -> Arg[
+                          Conjugate[Lookup[table, Key[c[[1]]]]] .
+                            Lookup[table, Key[Mod[c[[1]] + UnitVector[2, c[[2, 1]]], dims]]]
+                        ]
+                      ],
+                      LCells[dims, 1]
+                    ]
+                  ]
+                ],
+                dims
+              ]
+            },
+            {-THooftFlux[VillainFlux[aa], dims][[1, 2]], VillainAdmissibleQ[aa, dims, Pi]}
+          ]
+        ]
+      ],
+      lower = Function[{m, mesh},
+        Function[x,
+          With[{k = 2. * Pi * x / mesh},
+            With[{d = {Sin[k[[1]]], Sin[k[[2]]], m - Cos[k[[1]]] - Cos[k[[2]]]}},
+              Normalize[
+                (IdentityMatrix[2] -
+                    (d[[1]] * PauliMatrix[1] + d[[2]] * PauliMatrix[2] + d[[3]] * PauliMatrix[3]) / Norm[d]) .
+                  {1., 0.4 + 0.3 * I}
+              ]
+            ]
+          ]
+        ]
+      ],
+      middle = Function[{hopping, cells},
+        Function[x,
+          With[{kx = 2. * Pi * x[[1]] / (3 * cells), ky = 2. * Pi * x[[2]] / (3 * cells)},
+            With[{
+                b = Table[1 + 2 * hopping * Cos[ky - 2. * Pi * (j + 1 / 2) / 3], {j, 1, 3}],
+                onsite = Table[-2 * Cos[ky - 2. * Pi * j / 3], {j, 1, 3}]
+              },
+              With[{
+                  es = Eigensystem[
+                    {
+                      {onsite[[1]], -b[[1]], -b[[3]] * Exp[-3 * I * kx]},
+                      {-b[[1]], onsite[[2]], -b[[2]]},
+                      {-b[[3]] * Exp[3 * I * kx], -b[[2]], onsite[[3]]}
+                    }
+                  ]
+                },
+                es[[2]][[Ordering[Re[es[[1]]]][[2]]]]
+              ]
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      Map[
+        Function[size, Map[Function[mass, number[lower[mass, size], {size, size}]], {-1.94, -1.5, 0.1, 1.}]],
+        {5, 6}
+      ],
+      number[middle[0., 3], {3, 9}][[1]],
+      Map[Function[amplitude, number[middle[amplitude, 15], {15, 45}][[1]]], {0.267, 0.268}]
+    }
+  ],
+  {
+    {
+      {{0, True}, {-1, True}, {-1, True}, {1, True}},
+      {{-1, True}, {-1, True}, {1, True}, {1, True}}
+    },
+    -2,
+    {-2, 1}
+  },
+  TestID -> "Villain-band-chern-number"
 ]
