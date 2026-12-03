@@ -1167,3 +1167,43 @@ VerificationTest[
   {-70, -70, -68, -2, -70, -70, -72, 2},
   TestID -> "Lattice-interpolated-cup-action"
 ]
+
+(* the homotopy on two 2-cochains (reference/csquadrant_reference.py): its
+   value on a cube for the convention (1, 1, 1) changed in the direction 1,
+   and for (-1, 1, 1) changed in the direction 2.  For a 1-cochain a, a
+   generic 0-cochain chi, all conventions and all directions the product of
+   a and da that changes from place to place is the product with one
+   convention plus d(chi H(a, da)) plus chi H(da, da): changing the
+   convention in a region adds a term of the field strength in the region *)
+
+VerificationTest[
+  With[{chi = Cochain[0, ww], a1 = Cochain[1, aa], f2 = Cochain[2, ff], g2 = Cochain[2, gg]},
+    {
+      CochainValue[CupHomotopy[{1, 1, 1}, 1][f2, g2], {x1, x2, x3}, {1, 2, 3}],
+      CochainValue[CupHomotopy[{-1, 1, 1}, 2][f2, g2], {x1, x2, x3}, {1, 2, 3}],
+      AllTrue[Tuples[{1, -1}, 3],
+        Function[eps,
+          AllTrue[{1, 2, 3},
+            Function[mu,
+              CochainEqualQ[
+                InterpolatedCup[chi, eps, mu][a1, Coboundary[a1]],
+                DisplacedCup[eps][a1, Coboundary[a1]] +
+                  Coboundary[Cup[chi, CupHomotopy[eps, mu][a1, Coboundary[a1]]]] +
+                  Cup[chi, CupHomotopy[eps, mu][Coboundary[a1], Coboundary[a1]]],
+                3
+              ]
+            ]
+          ]
+        ]
+      ]
+    }
+  ],
+  {
+    ff[{x1, x2, x3}, {1, 3}] * gg[{x1, x2, x3 + 1}, {1, 2}] -
+      ff[{x1, x2, x3}, {1, 2}] * gg[{x1, x2 + 1, x3}, {1, 3}],
+    ff[{x1 + 1, x2, x3}, {2, 3}] * gg[{x1, x2, x3 + 1}, {1, 2}] -
+      ff[{x1, x2, x3}, {1, 2}] * gg[{x1, x2, x3}, {2, 3}],
+    True
+  },
+  TestID -> "Lattice-cup-homotopy-field-strength"
+]

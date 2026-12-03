@@ -978,7 +978,15 @@ depend on `beta / k`. For a curve with the numbers 0, 0, -1, -1 the phase times
 `k / Pi` is 0.17 at `beta / k = 0.03` and 0.42 at `beta / k = 0.16`; it would be
 0 for the displacement of the cup product alone and 0.5 for the writhe. This is
 the interpolation between the two framings of Section 7.1 of arXiv:2410.11034.
-The weights are read from the numbers and are not derived.
+The weights are read from the numbers and are not derived. They agree with a
+flux: divided into the four quadrants around a static line, the flux of the
+line is 0.3162 in each of the two quadrants of the diagonal and 0.1838 in each
+of the two others at `beta / k = 0.1` (in units of the total flux). The flux in
+the two quadrants off the diagonal is 0.3676, and the phase of the curve with
+the numbers 0, 0, -1, -1 times `k / Pi` is 0.3680 on the 28^3 lattice. The two
+agree to three digits for `beta / k` up to 0.1; this is not derived either. At
+`beta / k = 0.25` the flux is 0.457: the value 0.5 of the writhe is approached
+only slowly when `beta / k` grows.
 
 `ChernSimonsMaxwellWilsonLoop[beta, k, s, sigma, dims]` uses the cup product
 displaced along `sigma` in the Chern-Simons term (`{1, 1, 1}` is the cup
@@ -1048,6 +1056,27 @@ the rotation of the flux profile and a change of the linking number by 1, and
 no phases, so that this is not treated as a discrepancy. It has not been
 discussed with the authors, and the numbers on larger lattices come from an
 exploratory program that is not in the repository.
+
+With the homotopy `H` between the two products, the action with a product that
+changes with the place is the action with one product plus the sum of
+`chi H(dA, dA)`, for every `chi`; for the first change `H(F, G)(o)` is
+`F(o; x t) G(o + t; x y) - F(o; x y) G(o + y; x t)`. So changing the convention
+in a region adds a gauge invariant term of the field strength in that region,
+and nothing at its boundary. The rule read from Fig. 21b has the first of the
+two terms of `H` on one more layer of cubes. The phases above are the response
+to such a term, so that they need not be topological. What is fixed is the
+difference `e`, a number of the theory with one convention: computed there as
+the flux by quadrants it is 0.264839 at `beta / k = 0.1`, and the difference of
+the two phases across a layer is 0.264835 and 0.264826 times `Pi / k` for the
+two rules (on a 16 x 16 x 24 lattice). How the flux divides between the two
+planes through the line is not fixed. When the mass `m = k / (2 Pi beta)` is
+small, the sum of the two phases is about `0.075 m^2` times `Pi / k` for both
+rules, and `e` is larger by a logarithm, about
+`m^2 (Log[1 / m] + 0.8) / (2 Pi)`: the flux leaves the diagonal through the two
+planes in nearly equal parts, and the sum becomes small compared with the
+difference (0.18 of it at `beta / k = 1`). The numbers for small mass are read
+from four values of `beta / k` computed with the exploratory program, and they
+are not derived.
 
 `ChenTataGrassmannSign[dims][n]` is the Grassmann integral of Chen and Tata
 (Eqs. (51), (52) of arXiv:2106.05274, three dimensions), coded from their
@@ -1731,6 +1760,7 @@ python3 reference/tangent_reference.py      # bundles that are not sums of line 
 python3 reference/cswilson_reference.py     # Wilson loops in that theory: the phase of the linking number
 python3 reference/csspin_reference.py       # one Wilson loop: the spin 1 / (2 k) and the framing
 python3 reference/cslayer_reference.py      # Chern-Simons-Maxwell with a cup product that changes with tau: the flux and Wilson loops across the layer (Fig. 22 of arXiv:2410.11034)
+python3 reference/csquadrant_reference.py   # what is fixed when the cup product changes with the place: the term of the field strength, the flux of a static line by quadrants, the framing weights (15 s)
 python3 reference/cupconvention_reference.py  # cup products with other conventions, the homotopies between them, a cup product that changes from place to place; Fig. 21b of arXiv:2410.11034
 python3 reference/cscup_reference.py        # the same with the cup product displaced along another diagonal
 ```

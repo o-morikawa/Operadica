@@ -4734,3 +4734,57 @@ VerificationTest[
   },
   TestID -> "Villain-band-chern-number"
 ]
+
+(* the flux of a static line by quadrants (reference/csquadrant_reference.py),
+   24 x 24 x 4 at beta / k = 0.1: two lines at (6, 6) and (18, 6), and the
+   flux of the first through the 6 x 6 plaquettes of each quadrant, in units
+   of 2 Pi / k, from the phase of the Wilson loop of the lines together with
+   the boundary of the quadrant.  The two quadrants of the diagonal carry the
+   same flux, and so do the two others; the four add up to 1; with the
+   convention (-1, 1, 1) the two kinds are exchanged.  The flux in the two
+   quadrants off the diagonal is the weight in the phase of the curve with
+   the self-linking numbers 0, 0, -1, -1: the last entry compares it with the
+   number of the test Villain-chern-simons-maxwell-spin (28^3) *)
+
+VerificationTest[
+  With[{dims = {24, 24, 4}},
+    With[{
+        strip = Flatten[Table[{{i, 6, z}, {1, 3}} -> 1, {i, 6, 17}, {z, 0, 3}]],
+        region = Function[{ax, ay},
+          Flatten[
+            Table[
+              {{i, j, 0}, {1, 2}} -> 1,
+              {i, If[ax > 0, 6, 0], If[ax > 0, 11, 5]}, {j, If[ay > 0, 6, 0], If[ay > 0, 11, 5]}
+            ]
+          ]
+        ],
+        logw = Function[{rules, conv},
+          Log[ChernSimonsMaxwellWilsonLoop[0.2, 2, PeriodicCochain[2, dims, Association[rules]], conv, dims]]
+        ]
+      },
+      With[{
+          flux = Function[{sx, sy, sg},
+            Im[logw[Join[strip, region[sx, sy]], sg] - logw[strip, sg] - logw[region[sx, sy], sg]] / Pi
+          ]
+        },
+        With[{
+            pp = flux[1, 1, {1, 1, 1}], pm = flux[1, -1, {1, 1, 1}],
+            mp = flux[-1, 1, {1, 1, 1}], mm = flux[-1, -1, {1, 1, 1}],
+            turned = flux[1, 1, {-1, 1, 1}]
+          },
+          {
+            Abs[pp - 0.316208865563353] < 10^-8,
+            Abs[pm - 0.1837898011134098] < 10^-8,
+            Abs[mp - pm] < 10^-9,
+            Abs[mm - pp] < 10^-9,
+            Abs[pp + pm + mp + mm - 1] < 10^-4,
+            Abs[turned - mp] < 10^-9,
+            Abs[pm + mp - 0.5781141475488848 * 2 / Pi] < 10^-3
+          }
+        ]
+      ]
+    ]
+  ],
+  {True, True, True, True, True, True, True},
+  TestID -> "Villain-chern-simons-maxwell-quadrants"
+]

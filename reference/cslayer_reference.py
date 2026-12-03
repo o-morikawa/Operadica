@@ -45,7 +45,7 @@ repository) and are reproduced here on small lattices.
    the phases have the other sign (and the two kinds of rectangles are exchanged).  It is
    not the phase of a full twist of the framing, which would be 2 e or -2 e.
 
-Run:  python3 reference/cslayer_reference.py      (about one minute)
+Run:  python3 reference/cslayer_reference.py      (a few seconds)
 Only the standard library is used.
 """
 
