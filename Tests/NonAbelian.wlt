@@ -5,8 +5,8 @@
    reference/sunflux_reference.py, reference/pinflux_reference.py,
    reference/swmonopole_reference.py, reference/whitney_reference.py,
    reference/simplexflux_reference.py, reference/surface_reference.py,
-   reference/band_reference.py, reference/tangent_reference.py and
-   reference/geodesic_reference.py. *)
+   reference/band_reference.py, reference/tangent_reference.py,
+   reference/geodesic_reference.py and reference/meshcondition_reference.py. *)
 
 (* the Z_2 2-cochain of an SO(3) lattice gauge field
    (reference/so3flux_reference.py): a field on 4 x 4 before and after a
@@ -1678,4 +1678,94 @@ VerificationTest[
   ],
   {20, True, True, True, True, True, 473, 832},
   TestID -> "NonAbelian-geodesic-area"
+]
+
+(* how fine the mesh of a band model has to be
+   (reference/meshcondition_reference.py): the model of Eq. (27) of
+   arXiv:2412.18796 with the two lowest bands, where the sum of z is 1 for
+   0 < |m| < 2 on a fine mesh.  On a mesh with L odd it is 0 for
+   -2 < m < -2 Cos[Pi / L]: the plaquette around k = (Pi, Pi) has the angle
+   Pi at m = -2 Cos[Pi / L] and not at m = -2.  A mesh with L even contains
+   the point (Pi, Pi).  For m = -1.94, -1.66, -1.58, 1.9: the sum of z on
+   the meshes L = 5, 6, 7 (-2 Cos[Pi / 5] = -1.618, -2 Cos[Pi / 7] = -1.802).
+   At m = 1 - Cos[Pi / 5] the frames at the two neighbors of k = (Pi, 0) are
+   orthogonal and there are no links.  At m = -2 Cos[Pi / 5] the plaquette
+   around (Pi, Pi) of the mesh L = 5 has the angle Pi, and the others are
+   below Pi / 2.  Then the lowest band of sin kx sx + (m - cos kx) sz
+   (Eq. (29)), where the number of negative links along the kx cycle is odd
+   for |m| < 1 on a fine mesh: on a mesh with L odd it is even for
+   -1 < m < -Cos[Pi / L]; (L, m) = (5, -0.9), (5, -0.7), (6, -0.9), with
+   -Cos[Pi / 5] = -0.809 *)
+
+VerificationTest[
+  With[{
+      sxs0 = KroneckerProduct[PauliMatrix[1], IdentityMatrix[2]],
+      sysy = KroneckerProduct[PauliMatrix[2], PauliMatrix[2]],
+      szs0 = KroneckerProduct[PauliMatrix[3], IdentityMatrix[2]]
+    },
+    With[{
+        model = Function[m,
+          Function[k, Sin[k[[1]]] * sxs0 + Sin[k[[2]]] * sysy + (m - Cos[k[[1]]] - Cos[k[[2]]]) * szs0]
+        ],
+        block = Function[{m, t}, Sin[t] * PauliMatrix[1] + (m - Cos[t]) * PauliMatrix[3]],
+        number = Function[{links, side},
+          With[{sz = StiefelWhitneyFlux[links, {side, side}]},
+            Mod[
+              Total[
+                Map[
+                  Function[x, CochainValue[sz[[2]], x, {1, 2}]],
+                  Tuples[{Range[0, side - 1], Range[0, side - 1]}]
+                ]
+              ],
+              2
+            ]
+          ]
+        ]
+      },
+      With[{
+          angles = PlaquetteAngle[BandLinks[model[-2 * Cos[Pi / 5.]], 2, {5, 5}], {5, 5}]
+        },
+        {
+          Map[
+            Function[mass,
+              Map[Function[size, number[BandLinks[model[mass], 2, {size, size}], size]], {5, 6, 7}]
+            ],
+            {-1.94, -1.66, -1.58, 1.9}
+          ],
+          BandLinks[model[1 - Cos[Pi / 5.]], 2, {5, 5}],
+          Abs[CochainValue[angles, {2, 2}, {1, 2}] - Pi] < 10^-6,
+          Max[
+            Map[
+              Function[x, CochainValue[angles, x, {1, 2}]],
+              DeleteCases[Tuples[{Range[0, 4], Range[0, 4]}], {2, 2}]
+            ]
+          ] < Pi / 2,
+          Map[
+            Function[pair,
+              With[{signs = BandLinks[Function[k, block[pair[[2]], k[[1]]]], 1, {pair[[1]], pair[[1]]}]},
+                Mod[
+                  Total[
+                    Map[
+                      Function[step, If[Lookup[signs, Key[{{step, 0}, 1}]][[1, 1]] > 0, 0, 1]],
+                      Range[0, pair[[1]] - 1]
+                    ]
+                  ],
+                  2
+                ]
+              ]
+            ],
+            {{5, -0.9}, {5, -0.7}, {6, -0.9}}
+          ]
+        }
+      ]
+    ]
+  ],
+  {
+    {{0, 1, 0}, {0, 1, 1}, {1, 1, 1}, {1, 1, 1}},
+    $Failed,
+    True,
+    True,
+    {0, 1, 1}
+  },
+  TestID -> "NonAbelian-band-mesh"
 ]

@@ -864,13 +864,14 @@ Mod[Total[Flatten[Table[CochainValue[z, {i, j}, {1, 2}], {i, 0, 5}, {j, 0, 5}]]]
 ```
 
 The numbers of Eqs. (28) and (31) of the paper are reproduced on the meshes
-from 4 x 4 to 12 x 12: 1 for `0 < |m| < 2` in the model above (Eq. (27)), and
+4 x 4, 6 x 6, 8 x 8 and 12 x 12: 1 for `0 < |m| < 2` in the model above
+(Eq. (27)), and
 the product of the two first classes for the direct sum of two models with a
 Moebius band (the Whitney sum formula). For the model above the number is also
 the Chern number of a two-band model mod 2, which the Python reference computes
 from U(1) links without a lift. On the 3 x 3 mesh some values of `m` give
-another number or none. The paper does not say how fine the mesh has to be, and
-a condition for the right value is not known here.
+another number or none. The paper does not say how fine the mesh has to be; for
+its models the condition is given below.
 
 The same functions give the cochains of a bundle that is the image of a
 projector `p` at every vertex of a triangulated surface: the frames are
@@ -909,6 +910,27 @@ number 1. These are known facts; the tests check them on four points and on an
 icosahedron with moved vertices, and the Python reference on the convex hulls
 of random points. Among those, all 310 hulls of 6 to 12 points and 15 of the 20
 hulls of 30 points have an edge above `Pi / 2`.
+
+For the model of Eq. (27) the other values on a coarse mesh can be explained.
+On the eigenspaces of `1 x sy` it is a two-band model `d . sigma`, the links
+are parallel transports on the Bloch sphere, and the phase of a plaquette of
+U(1) links is half the solid angle of the geodesic quadrilateral of its four
+corners. The Chern number of the mesh, whose parity is the sum of `z`, can
+change only where the gap closes at a point of the mesh, where the states at
+two neighboring points are orthogonal, or where the phase of a plaquette is
+`Pi`. With `c = Cos[Pi / L]` and `L` odd this happens at `m = -2 c`, `1 - c`
+and `2` and nowhere else, so that the sum of `z` is 0 in place of 1 for
+`-2 < m < -2 c`, which is `-2 < m < -1` on the 3 x 3 mesh and
+`-2 < m < -1.618` on the 5 x 5 mesh. A mesh with `L` even and at least 4
+contains the four points where the gap can close, and it gives the right value
+for every `m` with a gap. In the same way the sum of `s` along the cycle of
+`sin k sx + (m - cos k) sz` (Eq. (29)) is 0 in place of 1 for `-1 < m < -c`
+when `L` is odd. For a two-band model it is sufficient that the image of every
+plaquette on the Bloch sphere lies in an open hemisphere; for Eq. (27) this
+failed only where the number was wrong. The formulas were derived here and have
+not been compared with the literature. The Chern number from U(1) links is that
+of Fukui, Hatsugai and Suzuki (J. Phys. Soc. Jpn. 74 (2005) 1674). There are no
+new functions for these checks.
 
 `ChernSimonsMaxwellWilsonLoop[beta, k, s, dims]` is the expectation value of
 the Wilson loop along the boundary of `s`. For two linked loops, the ratio of
@@ -1658,6 +1680,7 @@ python3 reference/whitney_reference.py      # the lift of a direct sum and the W
 python3 reference/simplexflux_reference.py  # the same cochains on simplices: Eq. (23), the order of the vertices, a plaquette as two triangles (10 s)
 python3 reference/band_reference.py         # the second Stiefel-Whitney number of band models: Eqs. (27)-(31) of the paper, the Chern number mod 2, the size of the mesh (20 s)
 python3 reference/surface_reference.py      # w1 and w2 on triangulated closed surfaces: sums of line bundles on RP^2 and T^2, SO(2) fields and the Chern number (20 s)
+python3 reference/meshcondition_reference.py  # when the mesh of a band model is fine enough: where the Chern number of the mesh changes, and a sufficient condition (7 s)
 python3 reference/geodesic_reference.py     # the links as parallel transport and the angle of a triangle as its solid angle; when a triangulation of the sphere is fine enough
 python3 reference/tangent_reference.py      # bundles that are not sums of line bundles: the tangent bundle and the spin-1/2 bundle on the sphere, the planes orthogonal to the lines of RP^2
 python3 reference/cswilson_reference.py     # Wilson loops in that theory: the phase of the linking number
