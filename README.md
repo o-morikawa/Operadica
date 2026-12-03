@@ -1028,6 +1028,27 @@ that rule gives an action that differs from this one by the sum of
 Both keep the Leibniz rule. The reading of the figure has not been confirmed
 with the authors.
 
+The Gaussian integral with such a product is done in the Python reference only
+(`reference/cslayer_reference.py`; there is no function and no test for it
+yet), for the rule obtained here and for the rule read from Fig. 21b. Far below
+the layer the flux attached to a static line sits on the diagonal next to the
+line and far above on the antidiagonal, with the same values, as the paper says
+(its Fig. 22). For a rectangular Wilson loop whose two sides along `t` cross the
+layer, the phase of the loop in the `(x, t)` plane minus that of the loop in
+the `(y, t)` plane is `Pi / k` times `e`, the flux of a static line in the two
+quadrants of the diagonal minus the flux in the two other quadrants. This is
+the conservation of flux, and it does not depend on the rule of the layer. The
+sum of the two phases depends on the rule and on `beta / k`: measured by the
+net flux, the change across the layer is neither a counterclockwise nor a
+clockwise rotation. After four changes that bring the convention back, the
+phase of a loop through the four layers is the sum of the four; it is not the
+phase of one full twist of the framing (`0.30 Pi / k` at `beta / k = 0.1`,
+where a full twist of both sides would give `0.53 Pi / k`). The paper states
+the rotation of the flux profile and a change of the linking number by 1, and
+no phases, so that this is not treated as a discrepancy. It has not been
+discussed with the authors, and the numbers on larger lattices come from an
+exploratory program that is not in the repository.
+
 `ChenTataGrassmannSign[dims][n]` is the Grassmann integral of Chen and Tata
 (Eqs. (51), (52) of arXiv:2106.05274, three dimensions), coded from their
 formula. With the weight 1 for theta-bar theta it equals
@@ -1709,6 +1730,7 @@ python3 reference/geodesic_reference.py     # the links as parallel transport an
 python3 reference/tangent_reference.py      # bundles that are not sums of line bundles: the tangent bundle and the spin-1/2 bundle on the sphere, the planes orthogonal to the lines of RP^2
 python3 reference/cswilson_reference.py     # Wilson loops in that theory: the phase of the linking number
 python3 reference/csspin_reference.py       # one Wilson loop: the spin 1 / (2 k) and the framing
+python3 reference/cslayer_reference.py      # Chern-Simons-Maxwell with a cup product that changes with tau: the flux and Wilson loops across the layer (Fig. 22 of arXiv:2410.11034)
 python3 reference/cupconvention_reference.py  # cup products with other conventions, the homotopies between them, a cup product that changes from place to place; Fig. 21b of arXiv:2410.11034
 python3 reference/cscup_reference.py        # the same with the cup product displaced along another diagonal
 ```
