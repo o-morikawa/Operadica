@@ -895,6 +895,21 @@ there are no links, because two neighboring planes are orthogonal in one
 direction. A general condition is not known here. There are no new functions
 for these checks.
 
+For these two bundles on the sphere the links are parallel transports. Between
+two points at an angle below `Pi / 2`, the link of the tangent bundle is the
+parallel transport of the sphere along the arc of the great circle, written in
+the two frames; above `Pi / 2` it is the transport times a reflection. This is
+why coarse triangulations fail: `s` is closed only if every triangle has an
+even number of such edges. The link of the spin-1/2 states is the parallel
+transport of the Berry connection for every angle below `Pi`. So the angle of
+the rotation `w01 . w12 . Inverse[w02]` of a triangle is its solid angle for
+the tangent bundle and half of it for the spin-1/2 states, and the sums over a
+triangulated sphere are `4 Pi` and `2 Pi`: the Euler number 2 and the Chern
+number 1. These are known facts; the tests check them on four points and on an
+icosahedron with moved vertices, and the Python reference on the convex hulls
+of random points. Among those, all 310 hulls of 6 to 12 points and 15 of the 20
+hulls of 30 points have an edge above `Pi / 2`.
+
 `ChernSimonsMaxwellWilsonLoop[beta, k, s, dims]` is the expectation value of
 the Wilson loop along the boundary of `s`. For two linked loops, the ratio of
 the value for both to the product of the two values has a phase, and this
@@ -1643,6 +1658,7 @@ python3 reference/whitney_reference.py      # the lift of a direct sum and the W
 python3 reference/simplexflux_reference.py  # the same cochains on simplices: Eq. (23), the order of the vertices, a plaquette as two triangles (10 s)
 python3 reference/band_reference.py         # the second Stiefel-Whitney number of band models: Eqs. (27)-(31) of the paper, the Chern number mod 2, the size of the mesh (20 s)
 python3 reference/surface_reference.py      # w1 and w2 on triangulated closed surfaces: sums of line bundles on RP^2 and T^2, SO(2) fields and the Chern number (20 s)
+python3 reference/geodesic_reference.py     # the links as parallel transport and the angle of a triangle as its solid angle; when a triangulation of the sphere is fine enough
 python3 reference/tangent_reference.py      # bundles that are not sums of line bundles: the tangent bundle and the spin-1/2 bundle on the sphere, the planes orthogonal to the lines of RP^2
 python3 reference/cswilson_reference.py     # Wilson loops in that theory: the phase of the linking number
 python3 reference/csspin_reference.py       # one Wilson loop: the spin 1 / (2 k) and the framing

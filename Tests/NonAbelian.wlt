@@ -5,7 +5,8 @@
    reference/sunflux_reference.py, reference/pinflux_reference.py,
    reference/swmonopole_reference.py, reference/whitney_reference.py,
    reference/simplexflux_reference.py, reference/surface_reference.py,
-   reference/band_reference.py and reference/tangent_reference.py. *)
+   reference/band_reference.py, reference/tangent_reference.py and
+   reference/geodesic_reference.py. *)
 
 (* the Z_2 2-cochain of an SO(3) lattice gauge field
    (reference/so3flux_reference.py): a field on 4 x 4 before and after a
@@ -1538,4 +1539,143 @@ VerificationTest[
     0
   },
   TestID -> "NonAbelian-projector-projective-plane"
+]
+
+(* the links as parallel transport, and the angle of a triangle as its area
+   (reference/geodesic_reference.py): four points on the sphere, frames of
+   the tangent planes and of the spin-1/2 states fixed by trial vectors.
+   The link of the points 1 and 2 (at an angle below Pi / 2) is the parallel
+   transport along the arc of the great circle, written in the frames:
+   Transpose[frame 1] . Transpose[rotation of 1 to 2] . frame 2.  For the
+   points 1 and 4 (above Pi / 2) the determinant has the other sign.  For
+   the triangle 1, 2, 3 the angle of the rotation w12 w23 w13^-1 is the
+   solid angle A of the triangle for the tangent bundle, and A / 2 for the
+   spin-1/2 states; 10^6 A rounded *)
+
+VerificationTest[
+  With[{
+      pts = Map[Normalize, {{1., 0.2, 0.1}, {0.3, 1., -0.2}, {0.1, 0.4, 1.}, {-1., 0.3, 0.2}}],
+      trial = Function[{n, r}, Table[Sin[0.4 + 0.4 * i + 0.7 * j + 1.7 * i * j], {i, 1, n}, {j, 1, r}]],
+      spin = Function[q,
+        With[{pc = (IdentityMatrix[2] + q[[1]] * PauliMatrix[1] + q[[2]] * PauliMatrix[2] + q[[3]] * PauliMatrix[3]) / 2},
+          ArrayFlatten[{{Re[pc], -Im[pc]}, {Im[pc], Re[pc]}}]
+        ]
+      ],
+      turn = Function[h, ArcTan[(h[[1, 1]] + h[[2, 2]]) / 2, Abs[h[[2, 1]] - h[[1, 2]]] / 2]]
+    },
+    With[{
+        planes = Map[Function[p, OccupiedFrame[Outer[Times, p, p] - IdentityMatrix[3], 2, trial[3, 2]]], pts],
+        states = Map[Function[p, OccupiedFrame[-spin[p], 2, trial[4, 2]]], pts],
+        area = 2 * ArcTan[
+          1 + pts[[1]] . pts[[2]] + pts[[2]] . pts[[3]] + pts[[3]] . pts[[1]],
+          Abs[pts[[1]] . Cross[pts[[2]], pts[[3]]]]
+        ]
+      },
+      With[{
+          moved = Function[{a, b},
+            Transpose[planes[[a]]] . Transpose[RotationMatrix[{pts[[a]], pts[[b]]}]] . planes[[b]]
+          ],
+          around = Function[frames,
+            turn[
+              OverlapLink[frames[[1]], frames[[2]]] . OverlapLink[frames[[2]], frames[[3]]] .
+                Transpose[OverlapLink[frames[[1]], frames[[3]]]]
+            ]
+          ]
+        },
+        {
+          Max[Abs[Flatten[OverlapLink[planes[[1]], planes[[2]]] - moved[1, 2]]]] < 10^-10,
+          Round[Det[OverlapLink[planes[[1]], planes[[2]]]] * Det[moved[1, 2]]],
+          Round[Det[OverlapLink[planes[[1]], planes[[4]]]] * Det[moved[1, 4]]],
+          Round[10^6 * area],
+          Abs[around[planes] - area] < 10^-10,
+          Abs[2 * around[states] - area] < 10^-10
+        }
+      ]
+    ]
+  ],
+  {True, 1, -1, 856244, True, True},
+  TestID -> "NonAbelian-geodesic-transport"
+]
+
+(* the angles of the triangles are their areas, on a triangulation without
+   symmetry (reference/geodesic_reference.py): the icosahedron with the
+   vertex v moved by 0.2 {Sin[1.3 v + 0.5], Sin[2.1 v + 1.1],
+   Sin[0.7 v + 2.3]} and projected to the sphere; the triangles are those of
+   the icosahedron.  All edges have an angle below Pi / 2.  For the tangent
+   bundle the angle of every triangle is its solid angle, and the sum is
+   4 Pi (the Euler number 2); for the spin-1/2 states it is half the solid
+   angle, and the sum is 2 Pi (the Chern number 1).  The smallest and the
+   largest solid angle times 1000, rounded *)
+
+VerificationTest[
+  With[{golden = N[GoldenRatio]},
+    With[{
+        raw = Join[
+          Flatten[Table[{0., s1, s2 * golden}, {s1, {1, -1}}, {s2, {1, -1}}], 1],
+          Flatten[Table[{s1, s2 * golden, 0.}, {s1, {1, -1}}, {s2, {1, -1}}], 1],
+          Flatten[Table[{s2 * golden, 0., s1}, {s1, {1, -1}}, {s2, {1, -1}}], 1]
+        ],
+        trial = Function[{n, r}, Table[Sin[0.4 + 0.4 * i + 0.7 * j + 1.7 * i * j], {i, 1, n}, {j, 1, r}]],
+        spin = Function[q,
+          With[{pc = (IdentityMatrix[2] + q[[1]] * PauliMatrix[1] + q[[2]] * PauliMatrix[2] + q[[3]] * PauliMatrix[3]) / 2},
+            ArrayFlatten[{{Re[pc], -Im[pc]}, {Im[pc], Re[pc]}}]
+          ]
+        ],
+        turn = Function[h, ArcTan[(h[[1, 1]] + h[[2, 2]]) / 2, Abs[h[[2, 1]] - h[[1, 2]]] / 2]]
+      },
+      With[{
+          pts = Table[
+            Normalize[raw[[v]] + 0.2 * {Sin[1.3 * v + 0.5], Sin[2.1 * v + 1.1], Sin[0.7 * v + 2.3]}],
+            {v, 1, 12}
+          ],
+          faces = Select[Subsets[Range[12], {3}],
+            Function[tri, AllTrue[Subsets[tri, {2}], Function[e, Abs[Norm[raw[[e[[1]]]] - raw[[e[[2]]]]] - 2] < 10^-9]]]
+          ]
+        },
+        With[{
+            planes = Map[Function[p, OccupiedFrame[Outer[Times, p, p] - IdentityMatrix[3], 2, trial[3, 2]]], pts],
+            states = Map[Function[p, OccupiedFrame[-spin[p], 2, trial[4, 2]]], pts],
+            areas = Map[
+              Function[tri,
+                2 * ArcTan[
+                  1 + pts[[tri[[1]]]] . pts[[tri[[2]]]] + pts[[tri[[2]]]] . pts[[tri[[3]]]] + pts[[tri[[3]]]] . pts[[tri[[1]]]],
+                  Abs[pts[[tri[[1]]]] . Cross[pts[[tri[[2]]]], pts[[tri[[3]]]]]]
+                ]
+              ],
+              faces
+            ],
+            around = Function[{frames, corners},
+              turn[
+                OverlapLink[frames[[corners[[1]]]], frames[[corners[[2]]]]] .
+                  OverlapLink[frames[[corners[[2]]]], frames[[corners[[3]]]]] .
+                  Transpose[OverlapLink[frames[[corners[[1]]]], frames[[corners[[3]]]]]]
+              ]
+            ]
+          },
+          With[{
+              flat = Map[Function[tri, around[planes, tri]], faces],
+              half = Map[Function[tri, around[states, tri]], faces]
+            },
+            {
+              Length[faces],
+              Min[
+                Map[
+                  Function[e, pts[[e[[1]]]] . pts[[e[[2]]]]],
+                  Union[Flatten[Map[Function[tri, Subsets[tri, {2}]], faces], 1]]
+                ]
+              ] > 0,
+              Max[Abs[flat - areas]] < 10^-9,
+              Abs[Total[flat] - 4 * Pi] < 10^-9,
+              Max[Abs[2 * half - areas]] < 10^-9,
+              Abs[Total[half] - 2 * Pi] < 10^-9,
+              Round[1000 * Min[areas]],
+              Round[1000 * Max[areas]]
+            }
+          ]
+        ]
+      ]
+    ]
+  ],
+  {20, True, True, True, True, True, 473, 832},
+  TestID -> "NonAbelian-geodesic-area"
 ]
