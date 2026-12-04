@@ -4788,3 +4788,99 @@ VerificationTest[
   {True, True, True, True, True, True, True},
   TestID -> "Villain-chern-simons-maxwell-quadrants"
 ]
+
+(* the weights of the displaced copies in the phase of one loop
+   (reference/csframing_reference.py; Eqs. (7.6), (7.7) of arXiv:2410.11034
+   with the weights in closed form).  4 x 4 x 6 at beta / k = 0.1, a surface
+   of four plaquettes that is not flat: the linking numbers of its boundary
+   displaced by u + (1/2, 1/2, 1/2) with the boundary itself for the 96
+   values of u (the surface translated by -u), and the phase of the Wilson
+   loop as -(Pi / k) times their sum with the weights, for the cup product
+   of the package and for the one displaced along (-1, 1, 1) *)
+
+VerificationTest[
+  With[{dims = {4, 4, 6}},
+    With[{
+        rules = {
+          {{0, 0, 0}, {1, 2}} -> 1, {{1, 0, 0}, {2, 3}} -> 1,
+          {{1, 0, 1}, {1, 2}} -> -1, {{1, 1, 1}, {1, 3}} -> 1
+        },
+        sites = Tuples[{Range[0, 3], Range[0, 3], Range[0, 5]}]
+      },
+      With[{
+          s = PeriodicCochain[2, dims, Association[rules]],
+          moved = Function[shift,
+            PeriodicCochain[
+              2, dims,
+              Association[Map[Function[rule, {Mod[rule[[1, 1]] - shift, dims], rule[[1, 2]]} -> rule[[2]]], rules]]
+            ]
+          ]
+        },
+        With[{
+            numbers = Map[Function[u, DisplacedLinkingNumber[s, moved[u], dims]], sites],
+            phase = Function[sg, Im[Log[ChernSimonsMaxwellWilsonLoop[0.2, 2, s, sg, dims]]]],
+            weights = Function[conv,
+              With[{arr = ChernSimonsMaxwellFramingWeights[0.2, 2, conv, dims]},
+                Map[Function[v, Extract[arr, v + 1]], sites]
+              ]
+            ]
+          },
+          {
+            Union[numbers],
+            Count[numbers, 0],
+            Abs[Total[weights[{1, 1, 1}]] - 1] < 10^-10,
+            Abs[phase[{1, 1, 1}] + 0.89378922898294] < 10^-9,
+            Abs[phase[{1, 1, 1}] + (Pi / 2) * Total[weights[{1, 1, 1}] * numbers]] < 10^-10,
+            Abs[phase[{-1, 1, 1}] + 0.5311354264729] < 10^-9,
+            Abs[phase[{-1, 1, 1}] + (Pi / 2) * Total[weights[{-1, 1, 1}] * numbers]] < 10^-10
+          }
+        ]
+      ]
+    ]
+  ],
+  {{-2, 0, 1, 2}, 86, True, True, True, True, True},
+  TestID -> "Villain-chern-simons-maxwell-framing-identity"
+]
+
+(* the sums of the weights over the octants of the displacement
+   (reference/csframing_reference.py), 24^3 at beta / k = 0.1.  An octant and
+   the opposite one carry the same weight; the pair of the cup product
+   carries (1 + 3 e) / 4 and each of the three others (1 - e) / 4 with the
+   number e of the test Villain-chern-simons-maxwell-quadrants; with the cup
+   product displaced along (-1, 1, 1) the large weight is on that pair.  The
+   sum over the third direction is the flux of a static line by quadrants
+   (the number of that test, which used 6 x 6 plaquettes), and the two pairs
+   off the diagonal of the first two directions carry the phase of the curve
+   of the test Villain-chern-simons-maxwell-spin *)
+
+VerificationTest[
+  With[{
+      wt = ChernSimonsMaxwellFramingWeights[0.2, 2, {24, 24, 24}],
+      other = ChernSimonsMaxwellFramingWeights[0.2, 2, {-1, 1, 1}, {24, 24, 24}],
+      octant = Function[{arr, sg},
+        Total[
+          Flatten[
+            arr[[
+              If[sg[[1]] > 0, 1 ;; 12, 13 ;; 24],
+              If[sg[[2]] > 0, 1 ;; 12, 13 ;; 24],
+              If[sg[[3]] > 0, 1 ;; 12, 13 ;; 24]
+            ]]
+          ]
+        ]
+      ]
+    },
+    With[{pair = Function[{field, dir}, octant[field, dir] + octant[field, -dir]]},
+      {
+        Abs[Total[Flatten[wt]] - 1] < 10^-10,
+        Abs[octant[wt, {1, 1, 1}] - octant[wt, {-1, -1, -1}]] < 10^-10,
+        Abs[pair[wt, {1, 1, 1}] - 0.448629966908657] < 10^-9,
+        Map[Function[way, Abs[pair[wt, way] - 0.183790011030447] < 10^-9], {{1, 1, -1}, {1, -1, 1}, {-1, 1, 1}}],
+        Abs[pair[other, {-1, 1, 1}] - pair[wt, {1, 1, 1}]] < 10^-10,
+        Abs[octant[wt, {1, 1, 1}] + octant[wt, {1, 1, -1}] - 0.316208865563353] < 10^-5,
+        Abs[pair[wt, {1, -1, 1}] + pair[wt, {-1, 1, 1}] - 0.5781141475488848 * 2 / Pi] < 10^-3
+      }
+    ]
+  ],
+  {True, True, True, {True, True, True}, True, True, True},
+  TestID -> "Villain-chern-simons-maxwell-framing-weights"
+]

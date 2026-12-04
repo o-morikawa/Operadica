@@ -42,8 +42,11 @@ repository) and are reproduced here on small lattices.
 6. Four changes (x, y, x, y), after which the convention is the first one again, with rule F:
    the phase of a rectangle through the four layers is the same for the two kinds of
    rectangles, and it is the sum 2 (x + y) of the four layers.  With the order (y, x, y, x)
-   the phases have the other sign (and the two kinds of rectangles are exchanged).  It is
-   not the phase of a full twist of the framing, which would be 2 e or -2 e.
+   the phases have the other sign (and the two kinds of rectangles are exchanged).  In the
+   terms of Eq. (7.7) of the paper, one turn of every flux tube around the two sides of the
+   rectangle would give 2 or -2, and the motion of the excess e alone, by the shortest way,
+   2 e or -2 e; the phase is neither.  (Until v0.69.0 this file called 2 e the phase of a
+   full twist of the framing.)
 
 Run:  python3 reference/cslayer_reference.py      (a few seconds)
 Only the standard library is used.
@@ -357,7 +360,8 @@ def main():
     y, x = table[(0.2, "F")]
     print("6. 12 x 12 x 24, beta / k = 0.2, rule F, changes at the cubes tau = 3, 8, 13, 18; rectangles 5 x 20:")
     print("   order (x, y, x, y): y %+.4f, x %+.4f; order (y, x, y, x): y %+.4f, x %+.4f" % (forward[0], forward[1], backward[0], backward[1]))
-    print("   2 (x + y) of one layer: %+.4f; a full twist of the framing would give 2 e = %.4f or the opposite" % (2 * (x + y), 2 * (x - y)))
+    print("   2 (x + y) of one layer: %+.4f; one turn of every flux tube would give 2, the motion of the excess alone 2 e = %.4f, or the opposite"
+          % (2 * (x + y), 2 * (x - y)))
     assert abs(forward[0] + backward[1]) < 1e-9 and abs(forward[1] + backward[0]) < 1e-9
     assert abs(forward[0] - forward[1]) < 5e-3 and abs(forward[0] - 2 * (x + y)) < 8e-3
     assert abs(forward[0]) < 0.8 * 2 * (x - y)

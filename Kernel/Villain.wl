@@ -369,11 +369,13 @@ ChenFermionSign::usage = "ChenFermionSign[{L1, L2, L3}][n] gives the fermion pat
 
 ChernSimonsMaxwellWilsonLoop::usage = "ChernSimonsMaxwellWilsonLoop[beta, k, s, {L1, L2, L3}] gives the expectation value of Exp[I <s, F>] for an integer 2-cochain s, the Wilson loop along the boundary of s, in the lattice Chern-Simons-Maxwell theory of ChernSimonsMaxwellLogPartitionFunction at the level k != 0: Exp[-(1/2) J^T M^+ J] with J = d^T s, M = beta d^T d - (I k / (4 Pi)) C and M^+ its inverse on the complement of the closed 1-cochains, computed in momentum space with machine numbers. For two loops the ratio of the value for s1 + s2 to the product of the values for s1 and s2 is Exp[-J1^T M^+ J2]. For loops far from each other it is the phase Exp[2 Pi I Lk / k] of their linking number Lk. The corrections depend on beta / k and on the distance, and they are not small in general: for beta / k = 0.25 and the distance 4 the phase is 0.81 (2 Pi / k), and the corrections are smallest near beta / k = 0.1. ChernSimonsMaxwellWilsonLoop[beta, k, s, sigma, {L1, L2, L3}] uses in the Chern-Simons term the cup product displaced along sigma, a list of three signs 1 or -1: the link (x, mu) is paired with the plaquette at x + (sigma - 1) / 2 + e_mu. {1, 1, 1} is the cup product of Cup, and sigma and -sigma give the same theory. The value is the complex conjugate of the value for the curve reflected in the axes with sigma_mu = -1, when their number is odd, with the cup product {1, 1, 1}.";
 
-DisplacedLinkingNumber::usage = "DisplacedLinkingNumber[s, t, {L1, L2, L3}] gives the linking number of the boundary of the integer 2-cochain s, displaced by (1/2, 1/2, 1/2), with the boundary of the integer 2-cochain t on the periodic lattice: the number of times the displaced curve passes through the surface t, with signs. It is the sum of Cup[J, t] for the 1-cochain J of the boundary of s. DisplacedLinkingNumber[s, t, sigma, {L1, L2, L3}] displaces by sigma / 2 for a list sigma of three signs 1 or -1; for {-1, -1, -1} it is the sum of Cup[t, J]. DisplacedLinkingNumber[s, s, sigma, dims] is the self-linking number of the curve with the framing sigma. In the theory of ChernSimonsMaxwellWilsonLoop the phase of two loops far from each other is -(2 Pi / k) times this number. The phase of one loop is -(Pi / k) times its self-linking number, the spin 1 / (2 k) of the line, when that number is the same for all sigma and all parts of the curve are several lattice units long; otherwise it is a mean of the eight numbers with weights that depend on beta / k.";
+DisplacedLinkingNumber::usage = "DisplacedLinkingNumber[s, t, {L1, L2, L3}] gives the linking number of the boundary of the integer 2-cochain s, displaced by (1/2, 1/2, 1/2), with the boundary of the integer 2-cochain t on the periodic lattice: the number of times the displaced curve passes through the surface t, with signs. It is the sum of Cup[J, t] for the 1-cochain J of the boundary of s. DisplacedLinkingNumber[s, t, sigma, {L1, L2, L3}] displaces by sigma / 2 for a list sigma of three signs 1 or -1; for {-1, -1, -1} it is the sum of Cup[t, J]. DisplacedLinkingNumber[s, s, sigma, dims] is the self-linking number of the curve with the framing sigma. In the theory of ChernSimonsMaxwellWilsonLoop the phase of two loops far from each other is -(2 Pi / k) times this number. The phase of one loop is -(Pi / k) times its self-linking number, the spin 1 / (2 k) of the line, when that number is the same for all sigma and all parts of the curve are several lattice units long; otherwise it is a mean of the eight numbers with weights that depend on beta / k, the sums of ChernSimonsMaxwellFramingWeights over the octants.";
 
 ChernSimonsMaxwellInversePropagator::usage = "ChernSimonsMaxwellInversePropagator[beta, k, {q1, q2, q3}] gives G(q) = lam(q) + m^2 (1 + Cos[q1 + q2 + q3]) / 2 with lam(q) the sum of 2 - 2 Cos[q_mu] and m = k / (2 Pi beta), for the lattice Chern-Simons-Maxwell theory of ChernSimonsMaxwellLogPartitionFunction. The product of the two eigenvalues of the kernel M(q) outside the gauge direction is beta^2 lam(q) G(q) (Eqs. (3.6), (3.7) of arXiv:2410.11034 in Euclidean signature), and the logarithm of the partition function on the three-torus is Log[Abs[k]] minus the sum over all momenta, q = 0 included, of Log[2 Pi beta] + Log[G(q)] / 2: every factor is positive, and the factor of q = 0 is k^2. Without the Maxwell term G is proportional to 1 + Cos[q1 + q2 + q3], which vanishes for q1 + q2 + q3 = Pi.";
 
 ChernSimonsMaxwellDecayFactor::usage = "ChernSimonsMaxwellDecayFactor[beta, k] gives rho = (2 - m) / (2 + m) with m = Abs[k] / (2 Pi beta): along one axis of the lattice (q2 = q3 = 0) the Fourier transform of 1 / ChernSimonsMaxwellInversePropagator is exactly rho^Abs[r] / (2 m). For m < 2 it decays without a change of sign, like Exp[-m r] for small m (the correlation length 2 Pi beta / Abs[k] of the continuum theory); for m > 2 the sign alternates from site to site, with the length m / 4 for large m; for m = 2, that is beta / Abs[k] = 1 / (4 Pi), it is 0. The corrections to the phases of ChernSimonsMaxwellWilsonLoop decrease with the distance like powers of rho.";
+
+ChernSimonsMaxwellFramingWeights::usage = "ChernSimonsMaxwellFramingWeights[beta, k, {L1, L2, L3}] gives the weights of the displaced copies of a curve in the phase of ChernSimonsMaxwellWilsonLoop on the periodic lattice: an array with the dimensions {L1, L2, L3} whose entry at the position u + 1 is the weight of the copy displaced by u + (1/2, 1/2, 1/2), with u taken modulo the lattice. The phase of the Wilson loop of the surface s is exactly -(Pi / k) times the sum over u of the weight times the linking number of that copy with the curve itself, which is DisplacedLinkingNumber[s, t, {L1, L2, L3}] for t equal to s translated by -u (Eqs. (7.6), (7.7) of arXiv:2410.11034, with the weights of the flux tubes in closed form). The weights add up to 1. They are (w(u) + w(u + (1, 1, 1))) / 2 with w equal to m^2 times the Fourier transform of 1 / ChernSimonsMaxwellInversePropagator and m = k / (2 Pi beta). For a curve whose parts are long compared with the range of the weights the linking number depends only on the octant of the displacement, and the phase is -(Pi / k) times the sum over the eight octants of the weights in the octant times DisplacedLinkingNumber[s, s, sigma, {L1, L2, L3}]. ChernSimonsMaxwellFramingWeights[beta, k, sigma, {L1, L2, L3}] gives the weights for the cup product displaced along sigma, (w(u + (1 - sigma) / 2) + w(u + (1 + sigma) / 2)) / 2 with Cos[q . sigma] in place of Cos[q1 + q2 + q3]; the linking numbers are still those of the displacement u + (1/2, 1/2, 1/2).";
 
 ChernSimonsMaxwellEdgeMode::usage = "ChernSimonsMaxwellEdgeMode[beta, k, qx] gives {z1, z3} for the edge mode of the lattice Chern-Simons-Maxwell theory on the half space x3 >= 0 with vanishing field strength on the boundary plane (Section 4 and Eqs. (6.20)-(6.22) of arXiv:2410.11034, in Euclidean signature): the mode is A = (0, 0, 1) z1^x1 Exp[I qx x2] z3^x3 with Abs[z3] < 1. z1 is Exp[-2 sign ArcSinh[Sin[qx / 2]]], and z3 is (1 + sign (m / 2) Exp[-I a]) / (1 - sign (m / 2) Exp[I a]) with m = k / (2 Pi beta) and a = qx / 2 + sign I ArcSinh[Sin[qx / 2]]; sign is 1 for qx below -2 ArcCot[m / 2] and -1 above it. The pair of momenta is a zero of ChernSimonsMaxwellInversePropagator, and at qx = 0 z3 is ChernSimonsMaxwellDecayFactor[beta, k]. After the rotation to real time the dispersion is Sin[omega / 2] = Sin[qx / 2] up to a sign, in one direction only, which changes with the sign of k.";
 
@@ -2864,6 +2866,33 @@ ChernSimonsMaxwellInversePropagator[beta_, k_, q_List] /; Length[q] === 3 :=
 
 ChernSimonsMaxwellDecayFactor[beta_, k_] :=
   With[{m = Abs[k] / (2 Pi * beta)}, (2 - m) / (2 + m)];
+
+(* the weights of the displaced copies in the phase of one loop (checked in
+   reference/csframing_reference.py): m^2 times the Fourier transform of
+   1 / G for the cup product displaced along sigma, as the mean of the two
+   arrays shifted by (1 - sigma) / 2 and by (1 + sigma) / 2.  G is even in q,
+   so that the sign of the exponent of the transform does not matter *)
+ChernSimonsMaxwellFramingWeights[beta_, k_Integer, dims : {__Integer?Positive}] /; Length[dims] === 3 && k != 0 :=
+  ChernSimonsMaxwellFramingWeights[beta, k, {1, 1, 1}, dims];
+
+ChernSimonsMaxwellFramingWeights[beta_, k_Integer, sigma : {(1 | -1) ..}, dims : {__Integer?Positive}] /;
+    Length[dims] === 3 && Length[sigma] === 3 && k != 0 :=
+  With[{msq = N[(k / (2 Pi * beta))^2]},
+    With[{
+        w = msq * Re[
+          InverseFourier[
+            Table[
+              With[{q = N[2 Pi * {j1, j2, j3} / dims]},
+                1 / (Total[2 - 2 * Cos[q]] + msq * (1 + Cos[q . sigma]) / 2)
+              ],
+              {j1, 0, dims[[1]] - 1}, {j2, 0, dims[[2]] - 1}, {j3, 0, dims[[3]] - 1}
+            ]
+          ]
+        ] / Sqrt[N[Times @@ dims]]
+      },
+      (RotateLeft[w, (1 - sigma) / 2] + RotateLeft[w, (1 + sigma) / 2]) / 2
+    ]
+  ];
 
 (* the chiral edge mode (checked in reference/csedge_reference.py): for
    Sin[q1 / 2] = sign I Sin[qx / 2], the list of z1 and of the numerator and
