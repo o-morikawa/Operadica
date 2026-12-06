@@ -1077,13 +1077,56 @@ decreases: it is 0.15, 0.41, 0.73, 1.11 and 1.41 times `Pi / k` at
 0.12, 0.28, 0.47, 0.72 and 0.96 for the rule read from Fig. 21b
 (`reference/cstwist_reference.py`). `beta / k = 1/64` is the value of
 Fig. 18(b) of the paper; there the rule read from Fig. 21b is close to a
-quarter turn of every tube, and the other rule is above it. The paper states
-the rotation of the flux profile and a change of the linking number by 1, and
-no phases, so that this is not treated as a discrepancy. It has not been
-discussed with the authors. The numbers for four changes at `beta / k = 0.1`
-and for small mass below were computed with the functions of
-`reference/cslayer_reference.py` on lattices larger than those that the
+quarter turn of every tube, and the other rule is above it. It does not stay
+there: at `beta / k = 1/80`, 1/100 and 1/125 the sums are 1.76, 2.20 and 2.74
+for the rule obtained here and 1.25, 1.64 and 2.14 for the rule read from
+Fig. 21b, about proportional to `k / beta`. The paper states the rotation of
+the flux profile and a change of the linking number by 1, and no phases, so
+that this is not treated as a discrepancy. It has not been discussed with the
+authors. The numbers for four changes at `beta / k = 0.1`, for
+`beta / k <= 1/80` and for small mass below were computed with the functions
+of `reference/cslayer_reference.py` on lattices larger than those that the
 reference files run.
+
+Where the flux goes can be read from the field of a static line at `(x0, y0)`
+(`reference/csflow_reference.py`). In units of `Pi / k` the two phases are
+minus twice the flux that crosses a half plane through the line, summed over
+`t`: the half plane `y = y0`, `x > x0` for the loop in the `(x, t)` plane and
+the half plane `x = x0`, `y > y0` for the loop in the `(y, t)` plane. The flux
+is counted in units of the total flux of the line, and in the sense in which
+the displacement of the cup product turns, from `(1, 1)` to `(-1, 1)`. This was
+checked to four digits. At `beta / k = 1/64` the flux below the layer sits on
+the diagonal with alternating signs, 0.81, -0.55, 0.37, -0.25, ... from the
+line outwards (compare Fig. 18(b) of the paper), and above the layer on the
+antidiagonal, with the same numbers. Of the two arms of the diagonal one ends
+at the layer and one before it, and of the two arms of the antidiagonal one
+starts at the layer and one after it; at the distance `r` from the line the
+arm that ends early does so about `r` planes before the layer, and the arm that
+starts late about `r` planes after it. This agrees with the paper, where the
+rotation takes a time of about `r` for the flux at the distance `r`. The flux
+that crosses the half planes does not follow this picture. If every tube
+carried its flux from the diagonal to the antidiagonal in the sense above, the
+sum of the two phases would be `-Pi / k`. In the computation the flux crosses
+the first half plane next to the line, more than 0.97 of it within two lattice
+spacings, and in the other sense: 0.56 and 0.44 of the total flux for the two
+rules. Across the second half plane the tubes at the distances 2 to 6 carry
+0.2 to 0.35 of their flux in the sense above, and with their alternating signs
+these terms nearly cancel. So the sum of the two phases is positive, and it is
+decided next to the line, where the rule of the layer enters.
+
+The change can also be made slowly (`reference/csramp_reference.py`).
+`InterpolatedCup` keeps the Leibniz rule for every `chi`, and here `chi` rises
+from 0 to 1 over `T` layers of cubes. The difference `e` of the two phases is
+the same for every `T`. The sum for the two rules approaches a common value
+when `T` grows: their difference is 0.026, 0.011, 0.003 and 0.0008 for
+`T = 1`, 2, 4 and 8 at `beta / k = 0.1`, and it falls like `1 / T^2`. So there
+is a number that does not depend on the rule of the layer. It is not
+`Pi / k` either: the common value is 0.16, 0.52, 1.14 and 2.00 times `Pi / k`
+at `beta / k = 0.1`, 0.05, 0.03 and 0.02, larger than the sum for one layer
+with either rule, and still growing (the value 2.00 is not a limit). These
+values are extrapolated in `1 / T^2` from `T = 8` and 16, and from `T = 16`
+and 32 at `beta / k = 0.02`, on 32 x 32 x 64 and 32 x 32 x 96 lattices. A
+formula for them has not been derived.
 
 With the homotopy `H` between the two products, the action with a product that
 changes with the place is the action with one product plus the sum of
@@ -1791,7 +1834,9 @@ python3 reference/cswilson_reference.py     # Wilson loops in that theory: the p
 python3 reference/csspin_reference.py       # one Wilson loop: the spin 1 / (2 k) and the framing
 python3 reference/csframing_reference.py    # the weights of the displaced copies in the phase of one loop (Eq. (7.7) of arXiv:2410.11034 with the weights in closed form)
 python3 reference/cslayer_reference.py      # Chern-Simons-Maxwell with a cup product that changes with tau: the flux and Wilson loops across the layer (Fig. 22 of arXiv:2410.11034)
-python3 reference/cstwist_reference.py      # the phases across the layer in the terms of Eq. (7.7): a quarter turn of every flux tube, and the two rules down to beta / k = 1 / 64 (1 min)
+python3 reference/cstwist_reference.py      # the phases across the layer in the terms of Eq. (7.7): a quarter turn of every flux tube, and the two rules down to beta / k = 1 / 80 (1 min)
+python3 reference/csflow_reference.py       # where the flux of a static line goes across the layer: the phases as the flux through half planes, the arms of the flux in time, rigid tubes for comparison (1 min)
+python3 reference/csramp_reference.py       # a slow change of the cup product over T layers: the two rules of the layer approach a common value (40 s)
 python3 reference/csquadrant_reference.py   # what is fixed when the cup product changes with the place: the term of the field strength, the flux of a static line by quadrants, the framing weights (15 s)
 python3 reference/cupconvention_reference.py  # cup products with other conventions, the homotopies between them, a cup product that changes from place to place; Fig. 21b of arXiv:2410.11034
 python3 reference/cscup_reference.py        # the same with the cup product displaced along another diagonal

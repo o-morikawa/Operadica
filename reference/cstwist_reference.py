@@ -30,7 +30,15 @@ the two others.
        F           0.150   0.407   0.731   1.107   1.415
        F'          0.124   0.282   0.466   0.719   0.959
    At 1 / 64 the rule F' is within 5 percent of a quarter turn of every tube; the rule F is
-   above it.
+   above it.  Below 1 / 64 (v0.71.0, with the functions of this file on 64 x 64 x 128,
+   rectangles 30 x 64; on 48 x 48 x 96 the values differ by less than 4 x 10^-3):
+       beta / k    1/80    1/100   1/125
+       F           1.762   2.196   2.738
+       F'          1.251   1.638   2.141
+   so that the rule F' passes 1 as well: the value at 1 / 64 is a value on the way.  Both
+   rules grow about like k / beta (F is 0.138 to 0.139 times m = k / (2 pi beta) from 1 / 64
+   to 1 / 125; F' is 0.094 to 0.108 times m).  This file reproduces 1 / 80 on 32 x 32 x 64,
+   where the values are 1.766 and 1.255.
 3. The elimination of this file (cswilson_reference.solve) is accurate on lattices that are
    long in tau: flat rectangles with one convention have the phase 0, to rounding.  (The
    numpy version solved the same matrices with numpy.linalg.solve; on lattices longer than
@@ -84,7 +92,8 @@ def main():
     print("2. one layer, x + y (and x - y against e of csframing_reference.py):")
     table = {}
     for ratio, size, length, width, height in ((0.1, 24, 32, 10, 16), (0.05, 24, 48, 10, 24), (0.03, 24, 48, 10, 24),
-                                               (0.02, 32, 64, 14, 32), (1 / 64, 32, 64, 14, 32)):
+                                               (0.02, 32, 64, 14, 32), (1 / 64, 32, 64, 14, 32),
+                                               (1 / 80, 32, 64, 14, 32)):
         values = layer(ratio, size, length, width, height)
         e_here = cf.quadrant_difference(ratio, 128)
         row = []
@@ -95,18 +104,20 @@ def main():
             assert abs(x - y - e_here) < 8e-3
         print("   beta / k = %.5f (%d x %d x %d, rectangles %d x %d): %s; e = %.4f"
               % (ratio, size, size, length, width, height, ", ".join(row), e_here))
-    ratios = (0.1, 0.05, 0.03, 0.02, 1 / 64)
+    ratios = (0.1, 0.05, 0.03, 0.02, 1 / 64, 1 / 80)
     for name in ("F", "F'"):
         sums = [table[(ratio, name)] for ratio in ratios]
         assert all(a < b for a, b in zip(sums, sums[1:])) and sums[0] > 0
     assert all(table[(ratio, "F")] > table[(ratio, "F'")] for ratio in ratios)
     assert table[(0.03, "F")] < 1 < table[(0.02, "F")] and table[(1 / 64, "F")] > 1.3
-    assert 0.94 < table[(1 / 64, "F'")] < 1 and table[(0.02, "F'")] < 0.75
+    assert 0.94 < table[(1 / 64, "F'")] < 1 and table[(0.02, "F'")] < 0.75 and table[(1 / 80, "F'")] > 1.2
     expected = {(0.1, "F"): 0.150, (0.05, "F"): 0.407, (0.03, "F"): 0.731, (0.02, "F"): 1.107, (1 / 64, "F"): 1.415,
-                (0.1, "F'"): 0.124, (0.05, "F'"): 0.282, (0.03, "F'"): 0.466, (0.02, "F'"): 0.719, (1 / 64, "F'"): 0.959}
+                (0.1, "F'"): 0.124, (0.05, "F'"): 0.282, (0.03, "F'"): 0.466, (0.02, "F'"): 0.719, (1 / 64, "F'"): 0.959,
+                (1 / 80, "F"): 1.766, (1 / 80, "F'"): 1.255}
     assert all(abs(table[key] - value) < 6e-3 for key, value in expected.items())
     print("   at beta / k = 1 / 64: F %.3f, F' %.3f; a quarter turn of every tube would give 1"
           % (table[(1 / 64, "F")], table[(1 / 64, "F'")]))
+    print("   at beta / k = 1 / 80: F %.3f, F' %.3f" % (table[(1 / 80, "F")], table[(1 / 80, "F'")]))
     print("ALL CHECKS PASSED")
 
 
