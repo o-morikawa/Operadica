@@ -27,12 +27,13 @@ Section 4 of [DESIGN.ja.md](DESIGN.ja.md).
 
 - Paper: Z.-A. Xu and J.-Y. Chen, "Lattice Chern-Simons-Maxwell Theory and its
   Chirality", arXiv:2410.11034, JHEP 08 (2025) 062.
-- Versions checked: the PDF of arXiv v3 (15 Aug 2025), printed pages 16-19,
-  and the HTML of arXiv v2 (5 Mar 2025). The journal version has not been
-  checked.
+- Versions checked: the journal version (the PDF of the publisher, published
+  on 7 August 2025), the PDF of arXiv v3 (15 Aug 2025), printed pages 16-19,
+  and the HTML of arXiv v2 (5 Mar 2025). The three have the same text at this
+  place.
 - Class: misprint.
-- Status: found on 2026-12-01 and checked against the text of the paper. Not
-  yet reported to the authors.
+- Status: found on 2026-12-01 and checked against the text of the paper; the
+  journal version was checked on 2026-12-06. Not yet reported to the authors.
 
 What is printed. Section 3 defines the momentum as `q_mu = (-omega, q_x, q_y)`.
 The denominator of the propagator in Eq. (3.7) has the term

@@ -4884,3 +4884,131 @@ VerificationTest[
   {True, True, True, {True, True, True}, True, True, True},
   TestID -> "Villain-chern-simons-maxwell-framing-weights"
 ]
+
+(* the Chern-Simons-Maxwell theory in position space, with any product
+   (reference/csposition_reference.py).  ChernSimonsMaxwellKernel finds the
+   matrix from the product itself.  3 x 3 x 4, exact integers: K + K^T is
+   symmetric and vanishes on the coboundary of a 0-cochain and on the three
+   constants, for one cup product and for InterpolatedCup with a chi that
+   depends on all three coordinates; d^T d as well.  Changing the convention
+   where chi is not 0 adds the matrix of chi H(dA, dA) for the homotopy H
+   (the identity of Lattice-cup-homotopy-field-strength, summed over the
+   lattice).  Without the term of H in the product, K + K^T does not vanish
+   on the coboundary.  The sums of the absolute values of the entries are
+   those of the reference *)
+
+VerificationTest[
+  With[{dims = {3, 3, 4}},
+    With[{
+        chi = PeriodicCochain[0, dims,
+          Association[{{{0, 0, 0}, {}} -> 1, {{1, 2, 3}, {}} -> -2, {{2, 1, 1}, {}} -> 3, {{2, 2, 1}, {}} -> 1}]
+        ],
+        gauge = PeriodicCochain[0, dims,
+          Association[{{{0, 1, 0}, {}} -> 2, {{1, 1, 2}, {}} -> -1, {{2, 0, 3}, {}} -> 3, {{1, 2, 1}, {}} -> 1}]
+        ],
+        form = Function[product, Normal[4 Pi I * ChernSimonsMaxwellKernel[0, 1, product, dims]]],
+        constants = Table[Flatten[Table[If[nu === mu, 1, 0], {nu, 1, 3}, {n, 1, 36}]], {mu, 1, 3}]
+      },
+      With[{
+          closed = Prepend[
+            constants,
+            With[{data = CochainArray[Coboundary[gauge], dims][[3]]},
+              Flatten[Map[Function[dir, Lookup[data, Key[{dir}]]], {1, 2, 3}]]
+            ]
+          ],
+          maxwell = Normal[ChernSimonsMaxwellKernel[1, 0, Cup, dims]],
+          plain = form[DisplacedCup[{1, 1, 1}]],
+          first = form[InterpolatedCup[chi, {1, 1, 1}, 1]],
+          second = form[InterpolatedCup[chi, {1, -1, 1}, 3]],
+          broken = form[
+            Function[{a, b},
+              DisplacedCup[{1, 1, 1}][a, b] + Cup[chi, DisplacedCup[{-1, 1, 1}][a, b] - DisplacedCup[{1, 1, 1}][a, b]]
+            ]
+          ]
+        },
+        {
+          Dimensions[plain],
+          form[Cup] === plain,
+          AllTrue[
+            {maxwell, plain, form[DisplacedCup[{-1, 1, 1}]], first, second},
+            Function[mat, mat === Transpose[mat] && AllTrue[closed, Function[v, Union[mat . v] === {0}]]]
+          ],
+          first - plain === form[Function[{a, b}, Cup[chi, CupHomotopy[{1, 1, 1}, 1][Coboundary[a], b]]]],
+          second - form[DisplacedCup[{1, -1, 1}]] ===
+            form[Function[{a, b}, Cup[chi, CupHomotopy[{1, -1, 1}, 3][Coboundary[a], b]]]],
+          Map[Function[mat, Total[Abs[Flatten[mat]]]], {plain, first, second}],
+          Max[Abs[broken . First[closed]]]
+        }
+      ]
+    ]
+  ],
+  {{108, 108}, True, True, True, True, {864, 1112, 1112}, 6},
+  TestID -> "Villain-chern-simons-maxwell-kernel"
+]
+
+(* Wilson loops in position space (reference/csposition_reference.py),
+   beta = 0.2, k = 2.  With one cup product, on 4 x 4 x 6 with the surface of
+   Villain-chern-simons-maxwell-framing-identity, the value is that of the
+   form in momentum space.  On 4 x 4 x 8: with chi = 1 for 4 <= t < 8 (the
+   layers of reference/cslayer_reference.py), rectangles 2 x 4 in the (y, t)
+   and (x, t) planes and the same surface; with chi = 1/2 at t = 4 (a rise
+   over two layers, reference/csramp_reference.py); and with chi = 1 on a
+   box of 2 x 2 x 2 sites and the sign of the direction 3 changed, a chi
+   that depends on all three coordinates.  The numbers are those of the
+   reference, which agrees with the references in momentum space in the
+   first three cases *)
+
+VerificationTest[
+  With[{small = {4, 4, 6}, dims = {4, 4, 8}},
+    With[{
+        twist = Association[
+          {
+            {{0, 0, 0}, {1, 2}} -> 1, {{1, 0, 0}, {2, 3}} -> 1,
+            {{1, 0, 1}, {1, 2}} -> -1, {{1, 1, 1}, {1, 3}} -> 1
+          }
+        ],
+        step = PeriodicCochain[0, dims,
+          Association[Flatten[Table[{{i, j, t}, {}} -> 1, {i, 0, 3}, {j, 0, 3}, {t, 4, 7}]]]
+        ],
+        ramp = PeriodicCochain[0, dims,
+          Association[Flatten[Table[{{i, j, t}, {}} -> If[t === 4, 1 / 2, 1], {i, 0, 3}, {j, 0, 3}, {t, 4, 7}]]]
+        ],
+        box = PeriodicCochain[0, dims,
+          Association[Flatten[Table[{{i, j, t}, {}} -> 1, {i, 1, 2}, {j, 1, 2}, {t, 3, 4}]]]
+        ],
+        ry = PeriodicCochain[2, dims,
+          Association[Flatten[Table[{{1, 1 + i, 2 + j}, {2, 3}} -> 1, {i, 0, 1}, {j, 0, 3}]]]
+        ],
+        rx = PeriodicCochain[2, dims,
+          Association[Flatten[Table[{{1 + i, 1, 2 + j}, {1, 3}} -> 1, {i, 0, 1}, {j, 0, 3}]]]
+        ],
+        logw = Function[{surface, product, lattice},
+          Log[ChernSimonsMaxwellWilsonLoop[0.2, 2, surface, product, lattice]]
+        ],
+        near = Function[{value, re, im}, Abs[value - (re + I * im)] < 10^-9]
+      },
+      {
+        AllTrue[
+          {{1, 1, 1}, {-1, 1, 1}, {1, -1, -1}},
+          Function[sg,
+            Abs[
+              logw[PeriodicCochain[2, small, twist], DisplacedCup[sg], small] -
+                Log[ChernSimonsMaxwellWilsonLoop[0.2, 2, PeriodicCochain[2, small, twist], sg, small]]
+            ] < 10^-10
+          ]
+        ],
+        near[logw[PeriodicCochain[2, small, twist], Cup, small], -5.897167983156, -0.893789228983],
+        near[logw[ry, InterpolatedCup[step, {1, 1, 1}, 1], dims], -5.859206854648, -0.104904090076],
+        near[logw[rx, InterpolatedCup[step, {1, 1, 1}, 1], dims], -5.771080388930, 0.259980185403],
+        near[logw[PeriodicCochain[2, dims, twist], InterpolatedCup[step, {1, 1, 1}, 1], dims], -5.920945914712, -0.521840888267],
+        near[logw[ry, InterpolatedCup[ramp, {1, 1, 1}, 1], dims], -5.900490265260, -0.094351694625],
+        near[logw[rx, InterpolatedCup[ramp, {1, 1, 1}, 1], dims], -5.848532746189, 0.245844849301],
+        near[logw[ry, InterpolatedCup[box, {1, 1, 1}, 3], dims], -5.598826566821, 0.344438773815],
+        near[logw[rx, InterpolatedCup[box, {1, 1, 1}, 3], dims], -5.598826566821, -0.344438773815],
+        near[logw[PeriodicCochain[2, dims, twist], InterpolatedCup[box, {1, 1, 1}, 3], dims], -5.897252303131, -0.893354536057]
+      }
+    ]
+  ],
+  {True, True, True, True, True, True, True, True, True, True},
+  TestID -> "Villain-chern-simons-maxwell-position-space"
+]

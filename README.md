@@ -675,8 +675,9 @@ duality above (arXiv:2201.09468 constructs a theta term that keeps it).
 
 **Comparison with Xu and Chen.** As a first step towards the non-abelian
 constructions of J.-Y. Chen, formulas of the lattice Chern-Simons-Maxwell
-theory of Xu and Chen (arXiv:2410.11034, arXiv:2601.04318) are turned into
-tests. `TorusReidemeisterTorsion[{2, 2, 3}]` is 1 (their Eq. (5.12)), from
+theory of Xu and Chen (arXiv:2410.11034, published as JHEP 08 (2025) 062, and
+arXiv:2601.04318) are turned into tests.
+`TorusReidemeisterTorsion[{2, 2, 3}]` is 1 (their Eq. (5.12)), from
 `CoboundaryPseudoDeterminant[k, dims]`, which is `(V tau)^Binomial[d - 1, k]`.
 `GaussMilgramSum[ChernSimonsAnyons[k]]` is `Sqrt[k] Exp[2 Pi I / 8]` at even
 levels and 0 at odd levels.
@@ -1051,9 +1052,11 @@ that rule gives an action that differs from this one by the sum of
 Both keep the Leibniz rule. The reading of the figure has not been confirmed
 with the authors.
 
-The Gaussian integral with such a product is done in the Python reference only
-(`reference/cslayer_reference.py`; there is no function and no test for it
-yet), for the rule obtained here and for the rule read from Fig. 21b. Far below
+The Gaussian integral with such a product is done on small lattices by
+`ChernSimonsMaxwellWilsonLoop[beta, k, s, product, dims]` (below), and on the
+lattices of the numbers that follow in the Python reference
+(`reference/cslayer_reference.py`), for the rule obtained here and for the rule
+read from Fig. 21b. Far below
 the layer the flux attached to a static line sits on the diagonal next to the
 line and far above on the antidiagonal, with the same values, as the paper says
 (its Fig. 22). For a rectangular Wilson loop whose two sides along `t` cross the
@@ -1151,6 +1154,45 @@ leading order, which agrees with the numbers to 6 x 10^-4 at `m = 0.02`). The
 number 0.075 is read from four values of `beta / k` (lattices up to
 64 x 64 x 96) and is not derived.
 
+`ChernSimonsMaxwellKernel[beta, k, product, dims]` gives the matrix of the
+action in position space for any product, and
+`ChernSimonsMaxwellWilsonLoop[beta, k, s, product, dims]` the Wilson loop, with
+the product in place of the list of signs:
+
+```wolfram
+dims = {4, 4, 8};
+chi = PeriodicCochain[0, dims,                (* 1 for 4 <= t < 8 *)
+  Association[Flatten[Table[{{i, j, t}, {}} -> 1, {i, 0, 3}, {j, 0, 3}, {t, 4, 7}]]]];
+s = PeriodicCochain[2, dims,                  (* 2 x 4 in the (y, t) plane *)
+  Association[Flatten[Table[{{1, 1 + i, 2 + j}, {2, 3}} -> 1, {i, 0, 1}, {j, 0, 3}]]]];
+Log[ChernSimonsMaxwellWilsonLoop[0.2, 2, s, InterpolatedCup[chi, {1, 1, 1}, 1], dims]]
+(* -5.85921 - 0.104904 I *)
+Dimensions[ChernSimonsMaxwellKernel[1, 2, InterpolatedCup[chi, {1, 1, 1}, 1], dims]]
+(* {384, 384} *)
+```
+
+The matrix is not written down by hand. The sum of `product[A, dA]` is
+evaluated for a 1-cochain `A` with a symbol on every link, and `K + K^T` is the
+matrix of its second derivatives, so that the formula of the product stands in
+one place only, in ``Operadica`Lattice` ``. `product` can be `Cup`,
+`DisplacedCup[eps]`, `InterpolatedCup[chi, eps, mu]` or a pure function, and
+`chi` may depend on all three coordinates. With exact arguments the matrix is
+exact. When the product satisfies the Leibniz rule it vanishes on the
+coboundaries of the 0-cochains and on the constants, and the matrix for
+`InterpolatedCup` minus that for `DisplacedCup[eps]` is the matrix of
+`chi H(dA, dA)`, the statement above, also for a `chi` that depends on `x` and
+`y`. The Wilson loop is `Exp[-J^T x / 2]` with `(M + G G^T + N N^T) x = J`,
+where `G G^T + N N^T` fixes the closed 1-cochains and does not change the
+solution. With one cup product the value agrees with the form in momentum
+space, and with `chi` a step or a rise in `t` with the Python references
+(`reference/csposition_reference.py`). This is for small lattices: there is
+one variable for every link, and the matrix is solved as a dense matrix. As an
+example that the references in momentum space cannot do, with `chi = 1` on a
+box of 2 x 2 x 2 sites and the sign of the third direction changed there, the
+rectangles 2 x 4 at the box in the `(y, t)` and `(x, t)` planes have the phases
+0.344 and -0.344 (in radians, `k = 2`) on a 4 x 4 x 8 lattice at
+`beta / k = 0.1`; with one cup product they have no phase.
+
 `ChenTataGrassmannSign[dims][n]` is the Grassmann integral of Chen and Tata
 (Eqs. (51), (52) of arXiv:2106.05274, three dimensions), coded from their
 formula. With the weight 1 for theta-bar theta it equals
@@ -1196,10 +1238,11 @@ TopologicalSpin[ChernSimonsAnyons[8], {4}]          (* 0: level 8 = 2 * 2^2 *)
 
 A flat Villain field is also a cocycle of Cech-de Rham type for the cover of
 the three-torus by the unit cubes, the form of the lattice Deligne-Beilinson
-cohomology of Y. Ikeda (arXiv:2601.15939): a local connection `A_p` on each
-cube, integer transition functions `Lambda_pq` on intersections and integers
-`N_pqr` on triple intersections. They are built from `(a, n)` by descent, and
-the Chern numbers of the Cech cocycle `N` are the fluxes of `n`:
+cohomology of Y. Ikeda (arXiv:2601.15939, published as JHEP 09 (2026) 059): a
+local connection `A_p` on each cube, integer transition functions `Lambda_pq`
+on intersections and integers `N_pqr` on triple intersections. They are built
+from `(a, n)` by descent, and the Chern numbers of the Cech cocycle `N` are the
+fluxes of `n`:
 
 ```wolfram
 (* A = VillainField[a, n] with concrete fields on a periodic lattice, dims = {3, 3, 3} *)
@@ -1837,6 +1880,7 @@ python3 reference/cslayer_reference.py      # Chern-Simons-Maxwell with a cup pr
 python3 reference/cstwist_reference.py      # the phases across the layer in the terms of Eq. (7.7): a quarter turn of every flux tube, and the two rules down to beta / k = 1 / 80 (1 min)
 python3 reference/csflow_reference.py       # where the flux of a static line goes across the layer: the phases as the flux through half planes, the arms of the flux in time, rigid tubes for comparison (1 min)
 python3 reference/csramp_reference.py       # a slow change of the cup product over T layers: the two rules of the layer approach a common value (40 s)
+python3 reference/csposition_reference.py   # Chern-Simons-Maxwell in position space with a cup product that changes from place to place in any way, against the references in momentum space (5 s)
 python3 reference/csquadrant_reference.py   # what is fixed when the cup product changes with the place: the term of the field strength, the flux of a static line by quadrants, the framing weights (15 s)
 python3 reference/cupconvention_reference.py  # cup products with other conventions, the homotopies between them, a cup product that changes from place to place; Fig. 21b of arXiv:2410.11034
 python3 reference/cscup_reference.py        # the same with the cup product displaced along another diagonal

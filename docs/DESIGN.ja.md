@@ -1,6 +1,6 @@
 # Operadica 設計文書
 
-最終更新: 2026-12-06(v0.71.0)
+最終更新: 2026-12-06(v0.72.0)
 
 ## 1. 目的
 
@@ -1604,9 +1604,29 @@ N の Chern 数(2 を法として)を flux に持つ `THooftFluxCochain` を n�
       - ゆっくり変える場合の 4 回の変更は、計算していない。ゆっくり変える極限の値の式は、導いていない。χ を直線以外の形で上げた場合も、見ていない。
       - 探索では numpy で場を見た。ここに書いた数値のうち、参照実装が再現するのは、β/k = 0.1、0.05、1/64、1/80 のものである(表のほかの値は、同じ関数で、より大きい格子)。
       - 結果と解釈は Claude によるもので、利用者による確認はまだ。
-  - まだないもの:spin 構造による違い、非可縮な loop、規約が (x, y) にも依る場合、Wolfram Language での場所に依る cup 積の Gauss 積分。
+  - **場所に依る cup 積の Gauss 積分を、位置空間で**(v0.72.0。`ChernSimonsMaxwellKernel`、`ChernSimonsMaxwellWilsonLoop[beta, k, s, product, dims]`。`reference/csposition_reference.py` で確認。同論文の 7.2 節):
+    cup 積が場所に依る場合の Gauss 積分は、これまで Python の参照実装にしかなかった(v0.68.0〜v0.71.0)。Wolfram Language の関数にした。
+    - **積そのものから核を作る**:1-cochain A の link ごとに記号の変数を 1 つ置き、`Σ product[A, dA]` を、その変数の 2 次式として評価する。K + Kᵀ は、その 2 階微分の行列である(`CoefficientArrays`)。d の行列と、0-cochain の coboundary の行列も、同じ方法で読み取る。
+      `product` は、`Cup`、`DisplacedCup[eps]`、`InterpolatedCup[chi, eps, mu]`、純関数のどれでもよい。積の式を別の場所に書き写さないので、Lattice の層の定義がそのまま使われる。χ は 3 つの座標のどれに依ってもよい。
+      `ChernSimonsMaxwellKernel[beta, k, product, dims]` は `M = β dᵀd − (ik/4π)(K + Kᵀ)` の疎行列を返す。行と列は link で、方向 1 の link(base point は辞書式の順)、方向 2、方向 3 の順に並ぶ。β と k が厳密なら成分も厳密で、`4πi × ChernSimonsMaxwellKernel[0, 1, product, dims]` が K + Kᵀ(整数)。
+    - **Wilson loop**:M は、閉じた 1-cochain(ゲージ変換 dλ と、3 つの定数)の上で消える。`(M + G Gᵀ + N Nᵀ) x = J` を解いて `exp(−Jᵀx/2)` を返す(G は 0-cochain の coboundary、N の列は 3 つの定数)。J = dᵀs は閉じた cochain と直交するので、足した項は解を変えない。β > 0 が要る。
+      運動量空間の形 `ChernSimonsMaxwellWilsonLoop[beta, k, s, sigma, dims]` と同じ量である(`product` が符号の list でないときに、この形が使われる)。
+    - **確かめたこと**:
+      - 整数で厳密(3×3×4。テスト `Villain-chern-simons-maxwell-kernel`):K + Kᵀ は対称で、dλ と定数の上で消える(cup 積が 1 つの場合と、3 つの座標すべてに依る χ での `InterpolatedCup`)。dᵀd も同じ。
+        χ のあるところで規約を変えると、`χ H(dA, dA)` の行列が足される(v0.69.0 の恒等式を格子の上で足した形。χ が x、y にも依る場合を含む)。積から H の項を除くと、dλ の上で消えない(成分の最大は 6)。成分の絶対値の和(864、1112、1112)は参照実装と同じ。
+      - 浮動小数点(テスト `Villain-chern-simons-maxwell-position-space`。β = 0.2、k = 2):cup 積が 1 つのとき(4×4×6、3 つの σ)、運動量空間の関数の値と 10⁻¹⁰ で比べる。χ が τ の階段のとき(4×4×8)と、2 層かけて上げるときは、参照実装の値と 10⁻⁹ で比べる。
+        参照実装(位置空間、同じ解き方)は、この 3 つの場合に、運動量空間の参照実装(`cscup_reference.py`、`cslayer_reference.py`、`csramp_reference.py`)と 10⁻¹⁴ で合う。
+      - **χ が 3 つの座標すべてに依る場合**:2×2×2 個の site の箱の上で χ = 1 とし、そこで方向 3 の符号を変える(4×4×8、β/k = 0.1)。箱のところを通る 2×4 の長方形の位相(Im log W。ラジアン、k = 2)は、(y, τ) 面で +0.344、(x, τ) 面で −0.344(cup 積が 1 つなら 0)。
+        こういう配置は、χ が τ だけに依ると仮定するこれまでの参照実装では計算できなかった。
+    - 成り立つ条件と、確かめていないこと:
+      - **小さい格子用である。** 変数は link の数(3V)だけあり、行列を密にして解く。4×4×8(384 変数)は問題ない。大きい格子には、τ ごとの行列を使う参照実装(`cslayer_reference.py`)のほうがよい。
+      - χ が 3 つの座標に依る場合の値は、Wolfram Language と Python の、同じ解き方の 2 つの計算を比べるだけで、別の方法による計算はない。厳密に確かめてあるのは、ゲージ不変性と `χ H(dA, dA)` の恒等式である。
+      - Fig. 21b の読みの規則 F′ は、積の形では書いていない(作用に足す項として読んだだけである)。
+      - 箱の例は、計算できることを示すためのもので、位相の値の意味は調べていない。
+      - 新しい関数とテストは、Wolfram の kernel のない環境で書いた。利用者の環境での実行の記録は 9 節。
+  - まだないもの:spin 構造による違い、非可縮な loop、規約が (x, y) にも依る場合の系統的な計算(v0.72.0 の関数で、小さい格子ではできる)、ゆっくり変える極限の値の式。
 
-まだ照合していないもの:framing anomaly の 2π/24、cup 積の規約を回したときの磁束の回転(同 7.2 節の Fig. 22。積の構成は v0.63.0、参照実装での結果は v0.68.0 から v0.71.0)、エッジのスペクトル。
+まだ照合していないもの:framing anomaly の 2π/24、cup 積の規約を回したときの磁束の回転(同 7.2 節の Fig. 22。積の構成は v0.63.0、参照実装での結果は v0.68.0 から v0.71.0、Wolfram Language の関数は v0.72.0)、エッジのスペクトル。
 奇数 level の符号は、下の項で arXiv:1902.06756 の定義と照合した(spin 構造ごとの違いが現れる量、たとえば線の演算子を入れた場合は、まだ見ていない)。
 
 **Chen–Tata の Grassmann 積分との照合**(`ChenTataGrassmannSign`。`reference/chentata_reference.py` で確認)
@@ -2058,6 +2078,7 @@ Wolfram Language の実装と Python の参照実装は、同じ読み手(Claude
 | 層をまたぐ位相を (7.7) の言葉で(絡み数の変化 1 にあたる値との比較) | 7.2 節、(7.7)、Fig. 18(b) | (テストはない。`reference/cstwist_reference.py`) | 5(24×24×32 から 32×32×64。標準ライブラリの解法。48×48×96 でも 3 桁まで同じ) | A(すべての管が 4 分の 1 回るときの値 ±1 を先に求めて比べた)。C(β/k への依り方) | 層 1 つの x + y は β/k が小さくなると大きくなり、1 で止まらない。β/k = 1/64(Fig. 18(b))で、Fig. 21b の読みの規則は 0.96、ホモトピーの規則は 1.41。v0.68.0 の「±2e が 1 回のねじれ」は訂正(同論文の値は ±2)。食い違いとしては扱わない。著者には確かめていない |
 | 層をまたぐ磁束の通り道(磁束の並び、距離 r の成分にかかる時間、半平面を横切る磁束) | 7.2 節、Fig. 18(b)、Fig. 22 | (テストはない。`reference/csflow_reference.py`、`reference/cstwist_reference.py`) | 5(浮動小数点。24×24×32 と 32×32×64。β/k < 1/64 の値は 64×64×128 まで) | B(磁束の並びと、時間が r に比例することの再現)。A(位相が半平面を横切る磁束の 2 倍であることを先に書き、場と位相の 2 つの計算で比べた。4 桁) | 腕の入れ替わりと、かかる時間が r に比例することは、同論文の記述と合う。半平面を横切る磁束(位相)は、管が剛体として回るときの値 −1 にならず、符号も逆。大部分は line のすぐ隣で横切る。Fig. 21b の読みの規則も、β/k < 1/64 で 1 を超える(1/80 で 1.25)。著者には確かめていない |
 | cup 積をゆっくり変えたときの位相(層の規則に依らない値) | 7.2 節 | (テストはない。`reference/csramp_reference.py`) | 5(浮動小数点。16×16×40 と 20×20×48。表の値は 32×32×64 と 32×32×96) | A(2 つの規則が同じ値に近づくことを先に予想して比べた)。C(その値の β/k への依り方) | T 層かけて変えると、2 つの規則の x + y の差は 1/T² で小さくなる。共通の値は、β/k = 0.1、0.05、0.03、0.02 で 0.160、0.52、1.14、2.00。1 でも e でもない。値の式は導いていない。著者には確かめていない |
+| 場所に依る cup 積の Gauss 積分(位置空間。積そのものから核を作る) | 7.2 節 | `Villain-chern-simons-maxwell-kernel`、`Villain-chern-simons-maxwell-position-space` | 5(整数で厳密:3×3×4。浮動小数点:4×4×6 と 4×4×8、10⁻⁹) | A(cup 積が 1 つの場合と、χ が τ だけに依る場合:運動量空間の別の実装と一致)。C(χ が 3 つの座標に依る場合:同じ解き方の 2 つの実装の一致だけ) | cup 積の定義から核を作るので、式の写し間違いが入らない。ゲージ不変性と `χ H(dA, dA)` の恒等式は、χ が x、y にも依る場合も整数で成り立つ。小さい格子用 |
 | framing の重みの式((7.7) の重みを閉じた形で) | 7.1 節、(7.6)、(7.7) | `Villain-chern-simons-maxwell-framing-identity`、`Villain-chern-simons-maxwell-framing-weights` | 5(浮動小数点。4×4×6 の格子で、恒等式の両辺が 10⁻¹⁰。24³、β/k = 0.1 で、octant ごとの和が参照実装と 10⁻⁹) | A(Gauss 積分と、導いた重みでの絡み数の和という、別の 2 つの量の一致。重みの値は、v0.69.0 の e から先に予想して比べた。6 桁) | 位相は、ずらした曲線との絡み数の、重み wt(u) つきの和に厳密に等しい。重みは m² × (1/G の Fourier 変換) の、2 つのずれについての平均。octant ごとの和への置き換えは、曲線の各部分が重みの届く範囲より長いときだけ。導出は Claude によるもので、利用者の確認はまだ |
 | Lorentz 符号と c ≠ 1 | 2、3 節 | なし | | | 未 |
 
@@ -2628,6 +2649,8 @@ operad の側の候補:
   単独の層のロードと、18 層すべてのロードも確認済み。`ChernSimonsMaxwellFramingWeights` と、テスト `Villain-chern-simons-maxwell-framing-identity`、`Villain-chern-simons-maxwell-framing-weights` を含む。
 - v0.71.0:`wolframscript -file Scripts/RunTests.wls` で 439/439 が通過(2026-12-06、Wolfram Language 15.0.1、利用者の環境)。
   参照実装 `reference/csflow_reference.py`、`reference/csramp_reference.py`、`reference/cstwist_reference.py` と文書だけの変更(テストの追加と Kernel の変更はない)。参照実装も利用者の環境で実行し、ALL CHECKS PASSED。
+- v0.72.0:`wolframscript -file Scripts/RunTests.wls` で 441/441 が通過(2026-12-06、Wolfram Language 15.0.1、利用者の環境)。
+  単独の層のロードと、18 層すべてのロードも確認済み。`ChernSimonsMaxwellKernel`、`ChernSimonsMaxwellWilsonLoop` の位置空間の形と、テスト `Villain-chern-simons-maxwell-kernel`、`Villain-chern-simons-maxwell-position-space` を含む。
 
 ### Python 参照実装(整数・有理数の厳密計算)
 
@@ -2755,6 +2778,7 @@ operad の側の候補:
 - `cstwist_reference.py`:層をまたぐ位相を同論文の (7.7) の言葉で。すべての磁束の管が 4 分の 1 回るときの値 ±1 と、2 つの規則の x + y(β/k = 0.1 から 1/80 まで)。標準ライブラリの消去が τ 方向に長い格子でも正確なこと。実行に 1 分ほどかかる
 - `csflow_reference.py`:層をまたぐ磁束の通り道。位相が、line を通る半平面を横切る磁束の 2 倍であること、層の下と上の磁束の並び(符号が交代する 4 本の腕)、腕が終わる面と始まる面、半平面を横切る場所、剛体の管との比較。実行に 1 分ほどかかる
 - `csramp_reference.py`:cup 積を T 層かけて変える場合。ゲージ不変性、T = 1 と `cslayer_reference.py` の一致、x − y = e、2 つの規則の x + y が同じ値に近づくこと(β/k = 0.1、0.05)。実行に 40 秒ほどかかる
+- `csposition_reference.py`:位置空間の Chern–Simons–Maxwell 理論(場所に依る cup 積。χ が 3 つの座標に依る場合を含む)。ゲージ不変性と `χ H(dA, dA)` の恒等式(整数)、運動量空間の参照実装(`cscup_reference.py`、`cslayer_reference.py`、`csramp_reference.py`)との一致、テストの数値。実行に 5 秒ほどかかる
 - `cupconvention_reference.py`:cup 積のほかの規約(方向ごとの符号の列)、その間のホモトピー、場所に依る cup 積。Leibniz 則、鏡映、∪₁ との関係、
   4 つのホモトピーの和が次数 −2 の演算の境界であること、作用のゲージ不変性、Xu–Chen の Fig. 21b の規則との比較(符号の決定と、差が局所項であること)。整数の厳密な計算
 - `cscup_reference.py`:cup 積をほかの対角方向にずらした Chern–Simons–Maxwell 理論。核の恒等式、鏡映との関係、4 つの cup 積での 1 本の loop の位相。実行に 25 秒ほどかかる

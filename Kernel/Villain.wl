@@ -367,13 +367,15 @@ ChernSimonsMaxwellDegeneracy::usage = "ChernSimonsMaxwellDegeneracy[beta, k, {L1
 
 ChenFermionSign::usage = "ChenFermionSign[{L1, L2, L3}][n] gives the fermion path integral of J.-Y. Chen, Eqs. (82) and (83) of arXiv:1902.06756, for the integer 2-cochain n, closed modulo 2, on the periodic cubic lattice: every plaquette on which n is odd carries psi and psi-bar, a cube contributes psi(+x) psi(-z) psi(+y) psi-bar(-x) psi-bar(+z) psi-bar(-y) (the faces of the cube in the six directions), and the pair of a plaquette is integrated with the weight 1 for psi-bar psi, as fixed there by the mass factor 1 + psi-bar psi. It is the sign z_chi[s] of the odd levels in arXiv:2410.11034, and it equals GuWenGrassmannSign[{L1, L2, L3}][n].";
 
-ChernSimonsMaxwellWilsonLoop::usage = "ChernSimonsMaxwellWilsonLoop[beta, k, s, {L1, L2, L3}] gives the expectation value of Exp[I <s, F>] for an integer 2-cochain s, the Wilson loop along the boundary of s, in the lattice Chern-Simons-Maxwell theory of ChernSimonsMaxwellLogPartitionFunction at the level k != 0: Exp[-(1/2) J^T M^+ J] with J = d^T s, M = beta d^T d - (I k / (4 Pi)) C and M^+ its inverse on the complement of the closed 1-cochains, computed in momentum space with machine numbers. For two loops the ratio of the value for s1 + s2 to the product of the values for s1 and s2 is Exp[-J1^T M^+ J2]. For loops far from each other it is the phase Exp[2 Pi I Lk / k] of their linking number Lk. The corrections depend on beta / k and on the distance, and they are not small in general: for beta / k = 0.25 and the distance 4 the phase is 0.81 (2 Pi / k), and the corrections are smallest near beta / k = 0.1. ChernSimonsMaxwellWilsonLoop[beta, k, s, sigma, {L1, L2, L3}] uses in the Chern-Simons term the cup product displaced along sigma, a list of three signs 1 or -1: the link (x, mu) is paired with the plaquette at x + (sigma - 1) / 2 + e_mu. {1, 1, 1} is the cup product of Cup, and sigma and -sigma give the same theory. The value is the complex conjugate of the value for the curve reflected in the axes with sigma_mu = -1, when their number is odd, with the cup product {1, 1, 1}.";
+ChernSimonsMaxwellWilsonLoop::usage = "ChernSimonsMaxwellWilsonLoop[beta, k, s, {L1, L2, L3}] gives the expectation value of Exp[I <s, F>] for an integer 2-cochain s, the Wilson loop along the boundary of s, in the lattice Chern-Simons-Maxwell theory of ChernSimonsMaxwellLogPartitionFunction at the level k != 0: Exp[-(1/2) J^T M^+ J] with J = d^T s, M = beta d^T d - (I k / (4 Pi)) C and M^+ its inverse on the complement of the closed 1-cochains, computed in momentum space with machine numbers. For two loops the ratio of the value for s1 + s2 to the product of the values for s1 and s2 is Exp[-J1^T M^+ J2]. For loops far from each other it is the phase Exp[2 Pi I Lk / k] of their linking number Lk. The corrections depend on beta / k and on the distance, and they are not small in general: for beta / k = 0.25 and the distance 4 the phase is 0.81 (2 Pi / k), and the corrections are smallest near beta / k = 0.1. ChernSimonsMaxwellWilsonLoop[beta, k, s, sigma, {L1, L2, L3}] uses in the Chern-Simons term the cup product displaced along sigma, a list of three signs 1 or -1: the link (x, mu) is paired with the plaquette at x + (sigma - 1) / 2 + e_mu. {1, 1, 1} is the cup product of Cup, and sigma and -sigma give the same theory. The value is the complex conjugate of the value for the curve reflected in the axes with sigma_mu = -1, when their number is odd, with the cup product {1, 1, 1}. ChernSimonsMaxwellWilsonLoop[beta, k, s, product, {L1, L2, L3}], with a product as in ChernSimonsMaxwellKernel in place of sigma, computes the same expectation value in position space: Exp[-(1/2) J^T x] with (M + G G^T + N N^T) x = J, where G is the coboundary of the 0-cochains and the columns of N are the three constant 1-cochains. It needs beta > 0 and is meant for small lattices. With DisplacedCup[sigma] it agrees with the form with sigma.";
 
 DisplacedLinkingNumber::usage = "DisplacedLinkingNumber[s, t, {L1, L2, L3}] gives the linking number of the boundary of the integer 2-cochain s, displaced by (1/2, 1/2, 1/2), with the boundary of the integer 2-cochain t on the periodic lattice: the number of times the displaced curve passes through the surface t, with signs. It is the sum of Cup[J, t] for the 1-cochain J of the boundary of s. DisplacedLinkingNumber[s, t, sigma, {L1, L2, L3}] displaces by sigma / 2 for a list sigma of three signs 1 or -1; for {-1, -1, -1} it is the sum of Cup[t, J]. DisplacedLinkingNumber[s, s, sigma, dims] is the self-linking number of the curve with the framing sigma. In the theory of ChernSimonsMaxwellWilsonLoop the phase of two loops far from each other is -(2 Pi / k) times this number. The phase of one loop is -(Pi / k) times its self-linking number, the spin 1 / (2 k) of the line, when that number is the same for all sigma and all parts of the curve are several lattice units long; otherwise it is a mean of the eight numbers with weights that depend on beta / k, the sums of ChernSimonsMaxwellFramingWeights over the octants.";
 
 ChernSimonsMaxwellInversePropagator::usage = "ChernSimonsMaxwellInversePropagator[beta, k, {q1, q2, q3}] gives G(q) = lam(q) + m^2 (1 + Cos[q1 + q2 + q3]) / 2 with lam(q) the sum of 2 - 2 Cos[q_mu] and m = k / (2 Pi beta), for the lattice Chern-Simons-Maxwell theory of ChernSimonsMaxwellLogPartitionFunction. The product of the two eigenvalues of the kernel M(q) outside the gauge direction is beta^2 lam(q) G(q) (Eqs. (3.6), (3.7) of arXiv:2410.11034 in Euclidean signature), and the logarithm of the partition function on the three-torus is Log[Abs[k]] minus the sum over all momenta, q = 0 included, of Log[2 Pi beta] + Log[G(q)] / 2: every factor is positive, and the factor of q = 0 is k^2. Without the Maxwell term G is proportional to 1 + Cos[q1 + q2 + q3], which vanishes for q1 + q2 + q3 = Pi.";
 
 ChernSimonsMaxwellDecayFactor::usage = "ChernSimonsMaxwellDecayFactor[beta, k] gives rho = (2 - m) / (2 + m) with m = Abs[k] / (2 Pi beta): along one axis of the lattice (q2 = q3 = 0) the Fourier transform of 1 / ChernSimonsMaxwellInversePropagator is exactly rho^Abs[r] / (2 m). For m < 2 it decays without a change of sign, like Exp[-m r] for small m (the correlation length 2 Pi beta / Abs[k] of the continuum theory); for m > 2 the sign alternates from site to site, with the length m / 4 for large m; for m = 2, that is beta / Abs[k] = 1 / (4 Pi), it is 0. The corrections to the phases of ChernSimonsMaxwellWilsonLoop decrease with the distance like powers of rho.";
+
+ChernSimonsMaxwellKernel::usage = "ChernSimonsMaxwellKernel[beta, k, product, {L1, L2, L3}] gives the matrix M of the action (1/2) A^T M A of the lattice Chern-Simons-Maxwell theory in position space, M = beta d^T d - (I k / (4 Pi)) (K + K^T), where A^T K A is the sum of product[A, dA] over the cubes of the periodic lattice. product is a function of two cochain expressions that gives a 3-cochain for a 1-cochain and a 2-cochain: Cup, DisplacedCup[eps], InterpolatedCup[chi, eps, mu] with a 0-cochain chi on the lattice, or a pure function. With InterpolatedCup the convention of the cup product changes from place to place (Sec. 7.2 of arXiv:2410.11034), and chi may depend on all three coordinates. The result is a sparse array. Its rows and columns are the links, first those of the direction 1 with the base points in lexicographic order, then those of the directions 2 and 3: the order of Flatten[{a1, a2, a3}] for the arrays of ArrayCochain[1, dims, <|{1} -> a1, {2} -> a2, {3} -> a3|>]. The matrix is found from the product itself: the sum of product[A, dA] is evaluated for a 1-cochain A with one symbol on every link, and K + K^T is the matrix of its second derivatives. If the product satisfies the Leibniz rule, M vanishes on the closed 1-cochains, the coboundaries of the 0-cochains (gauge invariance) and the three constants. With exact beta and k the entries are exact, and 4 Pi I ChernSimonsMaxwellKernel[0, 1, product, dims] is K + K^T. This is meant for small lattices.";
 
 ChernSimonsMaxwellFramingWeights::usage = "ChernSimonsMaxwellFramingWeights[beta, k, {L1, L2, L3}] gives the weights of the displaced copies of a curve in the phase of ChernSimonsMaxwellWilsonLoop on the periodic lattice: an array with the dimensions {L1, L2, L3} whose entry at the position u + 1 is the weight of the copy displaced by u + (1/2, 1/2, 1/2), with u taken modulo the lattice. The phase of the Wilson loop of the surface s is exactly -(Pi / k) times the sum over u of the weight times the linking number of that copy with the curve itself, which is DisplacedLinkingNumber[s, t, {L1, L2, L3}] for t equal to s translated by -u (Eqs. (7.6), (7.7) of arXiv:2410.11034, with the weights of the flux tubes in closed form). The weights add up to 1. They are (w(u) + w(u + (1, 1, 1))) / 2 with w equal to m^2 times the Fourier transform of 1 / ChernSimonsMaxwellInversePropagator and m = k / (2 Pi beta). For a curve whose parts are long compared with the range of the weights the linking number depends only on the octant of the displacement, and the phase is -(Pi / k) times the sum over the eight octants of the weights in the octant times DisplacedLinkingNumber[s, s, sigma, {L1, L2, L3}]. ChernSimonsMaxwellFramingWeights[beta, k, sigma, {L1, L2, L3}] gives the weights for the cup product displaced along sigma, (w(u + (1 - sigma) / 2) + w(u + (1 + sigma) / 2)) / 2 with Cos[q . sigma] in place of Cos[q1 + q2 + q3]; the linking numbers are still those of the displacement u + (1/2, 1/2, 1/2).";
 
@@ -2891,6 +2893,97 @@ ChernSimonsMaxwellFramingWeights[beta_, k_Integer, sigma : {(1 | -1) ..}, dims :
         ] / Sqrt[N[Times @@ dims]]
       },
       (RotateLeft[w, (1 - sigma) / 2] + RotateLeft[w, (1 + sigma) / 2]) / 2
+    ]
+  ];
+
+(* ---------------------------------------------------------------------- *)
+(* the Chern-Simons-Maxwell theory in position space, with any product    *)
+(* (checked in reference/csposition_reference.py)                         *)
+(*                                                                        *)
+(* The 1-cochain A has one variable on every link.  The sum of            *)
+(* product[A, dA] over the cubes is a quadratic form in the variables,    *)
+(* and K + K^T is the matrix of its second derivatives.  The coboundaries *)
+(* of the 0-cochains and of the 1-cochains are read off in the same way.  *)
+(* M vanishes on the closed 1-cochains: the coboundaries of the           *)
+(* 0-cochains and the three constants.  G G^T + N N^T is added for them;  *)
+(* for a current J = d^T s the solution has no closed part, and this term *)
+(* does not change it                                                     *)
+(* ---------------------------------------------------------------------- *)
+
+(* one variable for every cell: the label is 0 for the sites and mu for the
+   links of the direction mu *)
+cmGenericArray[label_Integer, dims_List] :=
+  Array[Function[{i1, i2, i3}, cmVariable[label, i1, i2, i3]], dims];
+
+(* the values of a cochain with the arrays data, in the order of the sets of
+   directions *)
+cmFlat[data_Association, p_Integer] :=
+  Flatten[Map[Function[dirs, Lookup[data, Key[dirs]]], Subsets[{1, 2, 3}, {p}]]];
+
+(* the matrix of a list of linear forms in the variables vars, and the matrix
+   of the second derivatives of a quadratic form *)
+cmLinearMatrix[forms_List, vars_List] := Last[CoefficientArrays[forms, vars]];
+
+cmHessian[form_, vars_List] :=
+  With[{arrays = CoefficientArrays[Expand[form], vars]},
+    If[Length[arrays] === 3,
+      arrays[[3]] + Transpose[arrays[[3]]],
+      SparseArray[{}, {Length[vars], Length[vars]}]
+    ]
+  ];
+
+(* {the coboundary of the 1-cochains, the coboundary of the 0-cochains,
+   K + K^T} as matrices, or $Failed *)
+cmPositionMatrices[product_, dims_List] :=
+  With[{
+      links = Association[Map[Function[mu, {mu} -> cmGenericArray[mu, dims]], {1, 2, 3}]],
+      sites = Association[{{} -> cmGenericArray[0, dims]}]
+    },
+    With[{field = ArrayCochain[1, dims, links]},
+      With[{form = CochainIntegrate[product[field, Coboundary[field]], dims]},
+        If[!FreeQ[form, $Failed],
+          $Failed,
+          {
+            cmLinearMatrix[cmFlat[vfArrays[Coboundary[field], dims], 2], cmFlat[links, 1]],
+            cmLinearMatrix[cmFlat[vfArrays[Coboundary[ArrayCochain[0, dims, sites]], dims], 1], cmFlat[sites, 0]],
+            cmHessian[form, cmFlat[links, 1]]
+          }
+        ]
+      ]
+    ]
+  ];
+
+ChernSimonsMaxwellKernel[beta_, k_, product_, dims : {__Integer?Positive}] /;
+    Length[dims] === 3 && !ListQ[product] :=
+  With[{parts = cmPositionMatrices[product, dims]},
+    If[parts === $Failed,
+      $Failed,
+      beta * Transpose[parts[[1]]] . parts[[1]] - (I * k / (4 Pi)) * parts[[3]]
+    ]
+  ];
+
+ChernSimonsMaxwellWilsonLoop[beta_, k_Integer, s_, product_, dims : {__Integer?Positive}] /;
+    Length[dims] === 3 && k != 0 && !ListQ[product] :=
+  If[vfDegree[s, dims, 1] =!= 2,
+    $Failed,
+    With[{sdata = vfArrays[s, dims], parts = cmPositionMatrices[product, dims]},
+      If[!AssociationQ[sdata] || parts === $Failed,
+        $Failed,
+        With[{
+            current = N[Normal[Transpose[parts[[1]]] . cmFlat[sdata, 2]]],
+            constants = KroneckerProduct[IdentityMatrix[3], ConstantArray[1, {Apply[Times, dims], 1}]]
+          },
+          vpExp[
+            -(1 / 2) * current . LinearSolve[
+              Normal[
+                N[beta] * Transpose[parts[[1]]] . parts[[1]] - I * N[k / (4 Pi)] * parts[[3]] +
+                  parts[[2]] . Transpose[parts[[2]]]
+              ] + constants . Transpose[constants],
+              current
+            ]
+          ]
+        ]
+      ]
     ]
   ];
 
