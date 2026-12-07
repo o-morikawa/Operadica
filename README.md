@@ -1172,9 +1172,9 @@ So a slow change has a phase that does not depend on the rule of the layer,
 and this phase is not fixed by topology either: it depends on `beta / k` and
 is not an integer multiple of `Pi / k`. For small `m = k / (2 Pi beta)` it is
 proportional to `m^2`; the ratio is 0.0769, 0.0786 and 0.0792 at
-`beta / k = 0.5`, 1 and 2 (the limit may be `1 / (4 Pi) = 0.0796`; this is not
-derived). For large `m` it grows about like `m`; the ratio is 0.27, 0.28, 0.30
-and 0.31 at `beta / k = 1/64`, 1/80, 1/100 and 1/125, and it still increases.
+`beta / k = 0.5`, 1 and 2, and its limit is `1 / (4 Pi) = 0.0796` (below). For
+large `m` it grows about like `m`; the ratio is 0.27, 0.28, 0.30 and 0.31 at
+`beta / k = 1/64`, 1/80, 1/100 and 1/125, and its limit is `1 / (2 Sqrt[2])`.
 At `beta / k <= 1/64` the sum is about 2 times that for one layer with the
 rule obtained here and about 2.9 times that with the rule read from Fig. 21b.
 The formula is of the first order in the slope of `chi`; in the ramps the
@@ -1182,6 +1182,61 @@ corrections fall like `1 / T^2`. The values of the table other than 0.1 and
 0.05 were computed with a numpy version of the reference, on 64 x 64 to
 128 x 128 lattices (256 x 256 at `beta / k = 2`). The formula was derived for
 this package; it has not been discussed with the authors.
+
+The formula has a closed form (`ChernSimonsMaxwellSlowChangeRate`,
+`reference/csslow_reference.py`). In the theory with a constant `chi` the flux
+of a static line, in units of its total flux, is in momentum space
+
+```
+b = m^2 c / (h1^2 + h2^2 + m^2 c^2),    h = 2 Sin[q / 2],
+c = (1 - chi) Cos[(q1 + q2) / 2] + chi Cos[(q1 - q2) / 2]
+```
+
+(for the change from `{1, 1, 1}` to `{-1, 1, 1}`; at `chi = 0` and at
+`chi = 1` this is the sum of `ChernSimonsMaxwellFramingWeights` over `t`). The
+change of the kernel on one layer is a product of the field strength in the
+`(x, t)` plane in the layer and the flux on its two sides. With the propagator
+of the theory with a constant `chi`, the formula above gives three terms, of
+which two are odd in `q` and drop out of every sum over the momenta. What is
+left is
+
+```wolfram
+ChernSimonsMaxwellSlowChangeRate[0.2, 2, 0.3, {16, 16}, 6]
+(* {0.0731993, 0.084178}: the rates rx, ry of the two phases at chi = 0.3, in
+   units of Pi / k, for rectangles of the width 6 on a 16 x 16 lattice;
+   rx = Sum over q of (2 - 2 Cos[q1 w]) (h2^2 / (h1^2 + h2^2)) b^2 / (2 L1 L2),
+   and ry has Cos[q2 w] in place of Cos[q1 w] *)
+```
+
+On a square lattice the sum `rx + ry` is the overlap of the flux with itself:
+the sum over the plaquettes `p` of `b(p)` times
+`b(p) - b(p + w e1) / 2 - b(p + w e2) / 2`. So for a wide rectangle the sum of
+the two phases is `Pi / k` times the integral over `chi` of the sum of
+`b(p)^2`. One plaquette with all the flux would give 1, the number of a quarter
+turn of the framing, and two plaquettes with half of the flux each would give
+1/2: the formula is quadratic in the flux, and it is not the picture of flux
+tubes that turn. In this theory the flux is spread out for small `m`, and the
+sum of the two phases is `m^2 / (4 Pi)` times `Pi / k`; for large `m` the flux
+has alternating signs along a diagonal, 0.81, -0.55, 0.37, ... at
+`beta / k = 1/64`, and the sum grows like `m / (2 Sqrt[2]) - 1`. The two
+coefficients were derived before the numbers were computed, and the constant
+-1 is read from the numbers (-0.970, -0.985 and -0.9985 at `m = 50`, 100 and
+1000). The same value comes from the field of the Gaussian integral alone, with
+no frequency and no change of the kernel: for the flux `B` of two static lines
+of opposite charge at the distance `w`, the integral over `chi` of a quarter of
+the sum of the squares of `B`, for the two planes together, is 0.1604284 at
+`beta / k = 0.1` (16 x 16, `w = 6`), as is the integral of `rx + ry`.
+
+The four changes that bring the convention back are taken into each other by
+the rotation by 90 degrees, which exchanges the two planes. So a rectangle
+through four slow changes has the phase `2 (x + y) Pi / k`, and the terms of
+the ends cancel. With four ramps of 4, 8 and 16 layers in one lattice the
+Gaussian integral gives 0.31762, 0.31992 and 0.32061 for both planes, which
+extrapolates to 0.32084; the formula gives 0.32086 (`beta / k = 0.1`,
+16 x 16, width 6). In the terms of the paper this number would be 2 if the
+linking number changed by 1. For a slow change it is 0.32 at `beta / k = 0.1`
+and 5.49 at `beta / k = 1/64`. As above, this is not treated as a discrepancy,
+and it has not been discussed with the authors.
 
 With the homotopy `H` between the two products, the action with a product that
 changes with the place is the action with one product plus the sum of
@@ -1204,7 +1259,9 @@ small compared with the difference (0.18 of it at `beta / k = 1`). The form of
 `e` follows from the weights above (the constant from an estimate in the
 leading order, which agrees with the numbers to 6 x 10^-4 at `m = 0.02`). The
 number 0.075 is read from four values of `beta / k` (lattices up to
-64 x 64 x 96) and is not derived.
+64 x 64 x 96) and is not derived. (For a slow change the coefficient is
+`1 / (4 Pi)`, above; the sum for one layer was not computed again on larger
+lattices.)
 
 `ChernSimonsMaxwellKernel[beta, k, product, dims]` gives the matrix of the
 action in position space for any product, and
@@ -1933,6 +1990,7 @@ python3 reference/cstwist_reference.py      # the phases across the layer in the
 python3 reference/csflow_reference.py       # where the flux of a static line goes across the layer: the phases as the flux through half planes, the arms of the flux in time, rigid tubes for comparison (1 min)
 python3 reference/csramp_reference.py       # a slow change of the cup product over T layers: the two rules of the layer approach a common value (40 s)
 python3 reference/csadiabatic_reference.py  # the phase of a slow change of the cup product as a formula, from the theories with a constant chi, against the ramps (45 s)
+python3 reference/csslow_reference.py       # that formula in closed form: the overlap of the static flux with itself, the limits m^2 / (4 Pi) and m / (2 Sqrt[2]), four slow changes (6 s)
 python3 reference/csposition_reference.py   # Chern-Simons-Maxwell in position space with a cup product that changes from place to place in any way, against the references in momentum space (5 s)
 python3 reference/csquadrant_reference.py   # what is fixed when the cup product changes with the place: the term of the field strength, the flux of a static line by quadrants, the framing weights (15 s)
 python3 reference/cupconvention_reference.py  # cup products with other conventions, the homotopies between them, a cup product that changes from place to place; Fig. 21b of arXiv:2410.11034

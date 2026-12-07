@@ -5012,3 +5012,67 @@ VerificationTest[
   {True, True, True, True, True, True, True, True, True, True},
   TestID -> "Villain-chern-simons-maxwell-position-space"
 ]
+
+(* the rates of the phases for a slow change of the cup product
+   (reference/csslow_reference.py), with the numbers of the reference: a
+   16 x 16 lattice with the width 6 at beta / k = 0.1, and a 12 x 16 lattice
+   with the width 5 at beta / k = 0.03.  The rates are the same at chi and
+   at 1 - chi, and for k and -k.  Their sum is the same on 16 x 16 and on
+   32 x 32 to 10^-7.  Simpson's rule with 8 intervals for the integral of the
+   sum over chi: the number of the reference, which is 10^-6 from the value
+   0.1604284 of the sum x + y of the two phases in
+   reference/csadiabatic_reference.py *)
+
+VerificationTest[
+  With[{
+      near = Function[{pair, rx, ry}, Max[Abs[pair - {rx, ry}]] < 10^-10],
+      simpson = Total[
+        {1, 4, 2, 4, 2, 4, 2, 4, 1} *
+          Table[Total[ChernSimonsMaxwellSlowChangeRate[0.2, 2, j / 8, {16, 16}, 6]], {j, 0, 8}]
+      ] / 24
+    },
+    {
+      near[ChernSimonsMaxwellSlowChangeRate[0.2, 2, 0.3, {16, 16}, 6], 0.073199341573, 0.084177956559],
+      near[ChernSimonsMaxwellSlowChangeRate[0.2, 2, 0.7, {16, 16}, 6], 0.073199341573, 0.084177956559],
+      near[ChernSimonsMaxwellSlowChangeRate[0.2, -2, 0.3, {16, 16}, 6], 0.073199341573, 0.084177956559],
+      near[ChernSimonsMaxwellSlowChangeRate[0.06, 2, 0.25, {12, 16}, 5], 0.576927614407, 0.589394722073],
+      Abs[
+        Total[ChernSimonsMaxwellSlowChangeRate[0.2, 2, 0.3, {16, 16}, 6]] -
+          Total[ChernSimonsMaxwellSlowChangeRate[0.2, 2, 0.3, {32, 32}, 6]]
+      ] < 10^-7,
+      Abs[simpson - 0.160427395013] < 10^-10,
+      Abs[simpson - 0.1604284] < 2 * 10^-6
+    }
+  ],
+  {True, True, True, True, True, True, True},
+  TestID -> "Villain-chern-simons-maxwell-slow-change-rate"
+]
+
+(* the sum of the two rates is the overlap of the flux of a static line with
+   itself (reference/csslow_reference.py).  At chi = 0 and at chi = 1 the
+   flux is the sum of ChernSimonsMaxwellFramingWeights over the third
+   direction, for the cup products displaced along {1, 1, 1} and {-1, 1, 1}:
+   a function that was derived in another way, from the weights of
+   Eq. (7.7) of arXiv:2410.11034.  16 x 16, k = 2; beta = 0.2 with the width
+   6 and beta = 1 / 32 with the width 8, where the overlap is larger than 1 *)
+
+VerificationTest[
+  With[{
+      overlap = Function[{coupling, sg, width},
+        With[{flux = Map[Total, ChernSimonsMaxwellFramingWeights[coupling, 2, sg, {16, 16, 4}], {2}]},
+          Total[flux * (flux - RotateLeft[flux, {width, 0}] / 2 - RotateLeft[flux, {0, width}] / 2), Infinity]
+        ]
+      ]
+    },
+    {
+      Abs[Total[ChernSimonsMaxwellSlowChangeRate[0.2, 2, 0, {16, 16}, 6]] - overlap[0.2, {1, 1, 1}, 6]] < 10^-12,
+      Abs[Total[ChernSimonsMaxwellSlowChangeRate[0.2, 2, 1, {16, 16}, 6]] - overlap[0.2, {-1, 1, 1}, 6]] < 10^-12,
+      Abs[Total[ChernSimonsMaxwellSlowChangeRate[1 / 32, 2, 0, {16, 16}, 8]] - overlap[1 / 32, {1, 1, 1}, 8]] < 10^-10,
+      Abs[Total[ChernSimonsMaxwellSlowChangeRate[1 / 32, 2, 1, {16, 16}, 8]] - overlap[1 / 32, {-1, 1, 1}, 8]] < 10^-10,
+      Abs[overlap[0.2, {1, 1, 1}, 6] - 0.171575975631] < 10^-10,
+      Abs[overlap[1 / 32, {1, 1, 1}, 8] - 2.376113222863] < 10^-9
+    }
+  ],
+  {True, True, True, True, True, True},
+  TestID -> "Villain-chern-simons-maxwell-slow-change-overlap"
+]
