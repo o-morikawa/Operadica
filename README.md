@@ -1128,8 +1128,60 @@ is a number that does not depend on the rule of the layer. It is not
 at `beta / k = 0.1`, 0.05, 0.03 and 0.02, larger than the sum for one layer
 with either rule, and still growing (the value 2.00 is not a limit). These
 values are extrapolated in `1 / T^2` from `T = 8` and 16, and from `T = 16`
-and 32 at `beta / k = 0.02`, on 32 x 32 x 64 and 32 x 32 x 96 lattices. A
-formula for them has not been derived.
+and 32 at `beta / k = 0.02`, on 32 x 32 x 64 and 32 x 32 x 96 lattices.
+
+The common value can be computed without a ramp
+(`reference/csadiabatic_reference.py`). When `chi` changes slowly, the field
+of a static line at the time `t` is the static field of the theory with the
+constant value `chi(t)`, plus a term proportional to the slope of `chi`. The
+second term is the flux in transit; it is the linear response of the field to
+a change of `chi`, expanded to the first order in the frequency. Let `G[w]` be
+the inverse of the kernel of the theory with a constant `chi`, between plane
+waves of the frequency `w` in `t`, and `P[w1, w2]` the change of the kernel
+when `chi` is raised by 1 on one layer of cubes, between a plane wave of the
+frequency `w2` and one of the frequency `w1`; both are 3 x 3 matrices for
+every `(qx, qy)`, and `P[w, w]` is the derivative of the kernel by `chi`. For
+a rectangle of the width `r` whose two long sides along `t` cross the layers
+where `chi` rises from 0 to 1, the phase is the integral of `Phi[chi]` over
+`chi` from 0 to 1 plus terms of the two ends, with
+
+```
+Phi[chi] = -(1/2) Sum over (qx, qy) of (2 - 2 Cos[q r]) / (Lx Ly) *
+           Re[(D[G[w] . P[w, 0], w] . G[0])[[t, t]]]   at w = 0
+```
+
+(`q` is `qx` for the loop in the `(x, t)` plane and `qy` for the loop in the
+`(y, t)` plane). The terms of the ends are equal up to the sign for the two
+planes and for the two conventions, by the reflection of `x` and by the
+exchange of `x` and `y`, and they cancel in the sum of the two phases. So the
+sum of the two phases is the integral of `Phi` for one plane plus that for the
+other. Neither the rule of the layer nor the shape of the ramp enters. With the
+ends, the formula gives 0.21264 and -0.05221 times `Pi / k` for the two phases
+at `beta / k = 0.1` (16 x 16, width 6); the ramps of 4 and 8 layers,
+extrapolated in `1 / T^2`, give 0.21259 and -0.05225 for the rule obtained
+here, and 0.21258 and -0.05226 for the rule read from Fig. 21b. A ramp of
+another shape, `chi = s^2 (3 - 2 s)`, approaches the same sum (0.16041 and
+0.16040 for the two rules, against 0.16043). The sum of the formula in units
+of `Pi / k`:
+
+| `beta / k` | 1 | 0.3 | 0.1 | 0.05 | 0.02 | 1/64 | 1/100 | 1/125 |
+|---|---|---|---|---|---|---|---|---|
+| sum | 0.00199 | 0.0209 | 0.160 | 0.521 | 1.996 | 2.745 | 4.720 | 6.109 |
+
+So a slow change has a phase that does not depend on the rule of the layer,
+and this phase is not fixed by topology either: it depends on `beta / k` and
+is not an integer multiple of `Pi / k`. For small `m = k / (2 Pi beta)` it is
+proportional to `m^2`; the ratio is 0.0769, 0.0786 and 0.0792 at
+`beta / k = 0.5`, 1 and 2 (the limit may be `1 / (4 Pi) = 0.0796`; this is not
+derived). For large `m` it grows about like `m`; the ratio is 0.27, 0.28, 0.30
+and 0.31 at `beta / k = 1/64`, 1/80, 1/100 and 1/125, and it still increases.
+At `beta / k <= 1/64` the sum is about 2 times that for one layer with the
+rule obtained here and about 2.9 times that with the rule read from Fig. 21b.
+The formula is of the first order in the slope of `chi`; in the ramps the
+corrections fall like `1 / T^2`. The values of the table other than 0.1 and
+0.05 were computed with a numpy version of the reference, on 64 x 64 to
+128 x 128 lattices (256 x 256 at `beta / k = 2`). The formula was derived for
+this package; it has not been discussed with the authors.
 
 With the homotopy `H` between the two products, the action with a product that
 changes with the place is the action with one product plus the sum of
@@ -1880,6 +1932,7 @@ python3 reference/cslayer_reference.py      # Chern-Simons-Maxwell with a cup pr
 python3 reference/cstwist_reference.py      # the phases across the layer in the terms of Eq. (7.7): a quarter turn of every flux tube, and the two rules down to beta / k = 1 / 80 (1 min)
 python3 reference/csflow_reference.py       # where the flux of a static line goes across the layer: the phases as the flux through half planes, the arms of the flux in time, rigid tubes for comparison (1 min)
 python3 reference/csramp_reference.py       # a slow change of the cup product over T layers: the two rules of the layer approach a common value (40 s)
+python3 reference/csadiabatic_reference.py  # the phase of a slow change of the cup product as a formula, from the theories with a constant chi, against the ramps (45 s)
 python3 reference/csposition_reference.py   # Chern-Simons-Maxwell in position space with a cup product that changes from place to place in any way, against the references in momentum space (5 s)
 python3 reference/csquadrant_reference.py   # what is fixed when the cup product changes with the place: the term of the field strength, the flux of a static line by quadrants, the framing weights (15 s)
 python3 reference/cupconvention_reference.py  # cup products with other conventions, the homotopies between them, a cup product that changes from place to place; Fig. 21b of arXiv:2410.11034
