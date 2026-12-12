@@ -5221,3 +5221,91 @@ VerificationTest[
   {True, True, True, True, True},
   TestID -> "Villain-chern-simons-maxwell-profile-position"
 ]
+
+(* the cycle of four changes of the cup product as one chain
+   (reference/cscycle_reference.py): the numbers of the reference for the
+   changes on four consecutive slices, with three layers between them and
+   for ramps of two layers; the same for -k; X = Y on a square lattice; X
+   grows with the layers between the changes and stays below twice the sum
+   of the two phases of one change *)
+
+VerificationTest[
+  With[{
+      near = Function[{pair, px, py}, Max[Abs[pair - {px, py}]] < 10^-10],
+      tight = ChernSimonsMaxwellCyclePhases[0.2, 2, {16, 16}, 6],
+      loose = ChernSimonsMaxwellCyclePhases[0.2, 2, {1, 3}, {16, 16}, 6]
+    },
+    {
+      near[tight, 0.284088026112, 0.284088026112],
+      Max[Abs[ChernSimonsMaxwellCyclePhases[0.2, 2, {1, 1}, {16, 16}, 6] - tight]] < 10^-13,
+      near[ChernSimonsMaxwellCyclePhases[0.2, -2, {16, 16}, 6], 0.284088026112, 0.284088026112],
+      near[loose, 0.298609909961, 0.298609909961],
+      near[ChernSimonsMaxwellCyclePhases[0.2, 2, {2, 2}, {16, 16}, 6], 0.308783023538, 0.308783023538],
+      near[ChernSimonsMaxwellCyclePhases[0.06, 2, {12, 16}, 5], 1.146085520249, 1.146108887335],
+      Abs[tight[[1]] - tight[[2]]] < 10^-12,
+      tight[[1]] < loose[[1]] < 2 * Total[ChernSimonsMaxwellLayerPhases[0.2, 2, {16, 16}, 6]]
+    }
+  ],
+  {True, True, True, True, True, True, True, True},
+  TestID -> "Villain-chern-simons-maxwell-cycle-phases"
+]
+
+(* the same from the Gaussian integral in position space, with the products
+   of the layer Lattice: a 4 x 4 x 20 lattice, four functions chi that are 1
+   on the sites with t >= 8, 9, 10 and 11, and the product
+   InterpolatedCup[chi1, {1, 1, 1}, 1] plus, for the other three changes,
+   InterpolatedCup minus the DisplacedCup before the change; rectangles 2 x 11
+   in the (x, t) and (y, t) planes from t = 4, beta = 0.2, k = 2.  The values
+   of log W are those of reference/cscycle_reference.py (10^-9), and the
+   phases agree with ChernSimonsMaxwellCyclePhases, which is for a lattice
+   that is infinite in t, to 3 x 10^-5.  (On the periodic lattice the four
+   functions fall back to 0 at t = 0, where the four terms of the homotopies
+   add up to the square of the flux through a plaquette) *)
+
+VerificationTest[
+  With[{dims = {4, 4, 20}},
+    With[{
+        chis = Map[
+          Function[start,
+            PeriodicCochain[0, dims,
+              Association[Flatten[Table[{{i, j, t}, {}} -> 1, {i, 0, 3}, {j, 0, 3}, {t, start, 19}]]]
+            ]
+          ],
+          {8, 9, 10, 11}
+        ],
+        rx = PeriodicCochain[2, dims,
+          Association[Flatten[Table[{{1 + i, 1, 4 + j}, {1, 3}} -> 1, {i, 0, 1}, {j, 0, 10}]]]
+        ],
+        ry = PeriodicCochain[2, dims,
+          Association[Flatten[Table[{{1, 1 + i, 4 + j}, {2, 3}} -> 1, {i, 0, 1}, {j, 0, 10}]]]
+        ],
+        chain = ChernSimonsMaxwellCyclePhases[0.2, 2, {4, 4}, 2]
+      },
+      With[{
+          product = Function[{a, b},
+            InterpolatedCup[chis[[1]], {1, 1, 1}, 1][a, b] +
+              InterpolatedCup[chis[[2]], {-1, 1, 1}, 2][a, b] - DisplacedCup[{-1, 1, 1}][a, b] +
+              InterpolatedCup[chis[[3]], {-1, -1, 1}, 1][a, b] - DisplacedCup[{-1, -1, 1}][a, b] +
+              InterpolatedCup[chis[[4]], {1, -1, 1}, 2][a, b] - DisplacedCup[{1, -1, 1}][a, b]
+          ]
+        },
+        With[{
+            logs = Map[
+              Function[surface, Log[ChernSimonsMaxwellWilsonLoop[0.2, 2, surface, product, dims]]],
+              {rx, ry}
+            ]
+          },
+          {
+            Abs[logs[[1]] - (-13.271659553769 + 0.303014370762 * I)] < 10^-9,
+            Abs[logs[[2]] - (-13.271659556917 + 0.303014372445 * I)] < 10^-9,
+            Max[Abs[chain - {0.192882318677, 0.192882318677}]] < 10^-10,
+            Max[Abs[(2 / Pi) * Im[logs] - chain]] < 10^-4,
+            Max[Abs[(2 / Pi) * Im[logs] - chain]] > 10^-6
+          }
+        ]
+      ]
+    ]
+  ],
+  {True, True, True, True, True},
+  TestID -> "Villain-chern-simons-maxwell-cycle-position"
+]

@@ -1344,6 +1344,46 @@ slices at `q1 = Pi` to leading order). The function of `T / m`, the number
 0.0127 and the coefficient of `Sqrt[m]` are numerical, and all of this is for
 the rule obtained here.
 
+The four changes of a full cycle of the convention, from `{1, 1, 1}` over
+`{-1, 1, 1}`, `{-1, -1, 1}` and `{1, -1, 1}` back to `{1, 1, 1}`, are one chain
+as well (`ChernSimonsMaxwellCyclePhases`, `reference/cscycle_reference.py`). For
+every one of them the recursion holds with the term `-I (m / 2) h^2` on the
+slice of the change, where `h = 2 Sin[q / 2]` belongs to the direction that is
+not flipped. (In the action the four terms of the homotopies of a cycle add up
+to the square of the flux through a plaquette.) The two ends have the same
+convention, so that for a wide rectangle the phases `X` and `Y` of the two
+rectangles through the whole cycle are equal:
+
+```wolfram
+ChernSimonsMaxwellCyclePhases[0.2, 2, {16, 16}, 6]
+(* {0.284088, 0.284088}: the four changes on four consecutive slices; the
+   Gaussian integral on 16 x 16 x 40 gives 0.284088025 and 0.284088027 *)
+```
+
+In the terms of Eq. (7.7) of the paper a change of the linking number by 1 would
+be `X = 2`. On an infinite lattice, with the four changes on four consecutive
+slices and with the four changes far apart (twice the sum `x + y` of one layer),
+
+| `beta / k` | 0.3 | 0.1 | 0.05 | 0.02 | 1/64 | 1/80 | 1/100 | 1/125 |
+|---|---|---|---|---|---|---|---|---|
+| `X`, consecutive slices | 0.0416 | 0.2839 | 0.7025 | 1.6011 | 1.9544 | 2.3451 | 2.8192 | 3.3904 |
+| `X`, far apart | 0.0418 | 0.3002 | 0.8133 | 2.2136 | 2.8281 | 3.5242 | 4.3914 | 5.4746 |
+
+So `X` passes 2 between `beta / k = 1/64` and `1/80`; like the sums above it is
+a number that depends on `beta / k`, and also on how the changes are arranged.
+`ChernSimonsMaxwellCyclePhases[beta, k, {T, n}, {L1, L2}, w]` has ramps over `T`
+layers and `n` layers of a fixed convention between two changes; at the values
+of the table about ten layers between the changes are enough for the second row.
+For small `m` the four changes add: `X + Y` approaches `m^2 / Pi` (it is
+`0.317 m^2` at `beta / k = 2`). For large `m` and a fixed number of layers
+between the changes, `X + Y = m / 5` plus a constant (6.0, 12.7 and 19.6 for 1,
+2 and 3 layers at `m = 2000`). The coefficient `1 / 5` was derived before the
+computation, from the momenta with `q1 + q2 = Pi`, where the layers of the first
+and of the third convention are resonant. Four changes far apart give
+`4 x 0.136688 m`, and the two regimes are joined at a number of layers between
+the changes of the order of `m`. As above, this is not treated as a discrepancy,
+and it has not been discussed with the authors.
+
 With the homotopy `H` between the two products, the action with a product that
 changes with the place is the action with one product plus the sum of
 `chi H(dA, dA)`, for every `chi`; for the first change `H(F, G)(o)` is
@@ -2100,6 +2140,7 @@ python3 reference/csadiabatic_reference.py  # the phase of a slow change of the 
 python3 reference/csslow_reference.py       # that formula in closed form: the overlap of the static flux with itself, the limits m^2 / (4 Pi) and m / (2 Sqrt[2]), four slow changes (6 s)
 python3 reference/cschain_reference.py      # a change on one layer solved as a chain for the flux: the two rules of the layer, x and y against the Gaussian integral, the limits (7 s)
 python3 reference/csprofile_reference.py    # a profile over several layers as a tridiagonal system: ramps against the Gaussian integral, the approach to the slow change, large m (6 s)
+python3 reference/cscycle_reference.py      # the cycle of four changes as one chain: the flux and the phases against the Gaussian integral, the limits m^2 / Pi and m / 5 (6 s)
 python3 reference/csposition_reference.py   # Chern-Simons-Maxwell in position space with a cup product that changes from place to place in any way, against the references in momentum space (5 s)
 python3 reference/csquadrant_reference.py   # what is fixed when the cup product changes with the place: the term of the field strength, the flux of a static line by quadrants, the framing weights (15 s)
 python3 reference/cupconvention_reference.py  # cup products with other conventions, the homotopies between them, a cup product that changes from place to place; Fig. 21b of arXiv:2410.11034
