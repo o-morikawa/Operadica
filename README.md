@@ -1304,6 +1304,46 @@ the number 1 of a quarter turn of the framing once. The rule read from Fig. 21b
 is our reading of the figure. As above, this is not treated as a discrepancy,
 and it has not been discussed with the authors.
 
+The recursion holds for every value of `chi` on the layers, so a profile over
+several layers is solved in the same way (`reference/csprofile_reference.py`).
+When `chi` is 0 below, `chi1, ..., chin` on `n` consecutive layers and 1 above,
+the flux on the `n + 1` slices where `chi` changes solves a tridiagonal system,
+and below and above these slices it is a geometric series as before:
+
+```wolfram
+ChernSimonsMaxwellLayerPhases[0.2, 2, {1/2}, {16, 16}, 6]
+(* {0.210312, -0.0545106}: a ramp over two layers; the Gaussian integral on
+   16 x 16 x 40 gives 0.2103119 and -0.0545106 *)
+```
+
+For a wide rectangle `x - y` is the same for every profile. For a ramp over `T`
+layers (`chi = j / T` on the layer `j`) on an infinite lattice the sum `x + y`
+is
+
+| `beta / k` | `T = 1` | 2 | 4 | 8 | 16 | 32 | slow change |
+|---|---|---|---|---|---|---|---|
+| 0.1 | 0.1501 | 0.1558 | 0.1588 | 0.1600 | 0.1603 | 0.1604 | 0.1604 |
+| 0.05 | 0.4067 | 0.4695 | 0.5033 | 0.5160 | 0.5198 | 0.5208 | 0.5211 |
+| 0.02 | 1.1068 | 1.4705 | 1.7643 | 1.9157 | 1.9726 | 1.9896 | 1.9956 |
+| 1/64 | 1.4141 | 1.8985 | 2.3320 | 2.5896 | 2.6982 | 2.7328 | 2.7454 |
+
+It grows with `T`, and the difference from the slow change falls like `1 / T^2`,
+with a coefficient of about `0.0127 m^3` for large `m`. For large `m` the sum
+divided by its value for a slow change is a function of `T / m`: 0.61, 0.73,
+0.85, 0.94 and 0.98 at `T / m` = 0.08, 0.16, 0.32, 0.64 and 1.28, for `m = 200`
+and for `m = 400`. Before the computation the scale was expected to be `m^2`,
+from the number of layers that the flux needs to follow the static flux. That
+estimate holds for the flux but not for the phase, which is a sum over the
+layers: at `m = 40` and `T = 160` the sum for one momentum is within 0.6 per
+cent of its value at `T = 2560`, while the flux is still far from the static
+flux. At a fixed `T` the sum is `0.136688 m` plus a remainder. This remainder
+was expected to be bounded. It is not for `T = 2`, where it is 2.74, 4.13, 5.67
+and 7.83 at `m` = 200, 500, 1000 and 2000, about like `Sqrt[m]`; for `T = 3` it
+is 3.55, 3.97, 4.14 and 4.23 (a layer with `chi = 1/2` does not couple its two
+slices at `q1 = Pi` to leading order). The function of `T / m`, the number
+0.0127 and the coefficient of `Sqrt[m]` are numerical, and all of this is for
+the rule obtained here.
+
 With the homotopy `H` between the two products, the action with a product that
 changes with the place is the action with one product plus the sum of
 `chi H(dA, dA)`, for every `chi`; for the first change `H(F, G)(o)` is
@@ -2059,6 +2099,7 @@ python3 reference/csramp_reference.py       # a slow change of the cup product o
 python3 reference/csadiabatic_reference.py  # the phase of a slow change of the cup product as a formula, from the theories with a constant chi, against the ramps (45 s)
 python3 reference/csslow_reference.py       # that formula in closed form: the overlap of the static flux with itself, the limits m^2 / (4 Pi) and m / (2 Sqrt[2]), four slow changes (6 s)
 python3 reference/cschain_reference.py      # a change on one layer solved as a chain for the flux: the two rules of the layer, x and y against the Gaussian integral, the limits (7 s)
+python3 reference/csprofile_reference.py    # a profile over several layers as a tridiagonal system: ramps against the Gaussian integral, the approach to the slow change, large m (6 s)
 python3 reference/csposition_reference.py   # Chern-Simons-Maxwell in position space with a cup product that changes from place to place in any way, against the references in momentum space (5 s)
 python3 reference/csquadrant_reference.py   # what is fixed when the cup product changes with the place: the term of the field strength, the flux of a static line by quadrants, the framing weights (15 s)
 python3 reference/cupconvention_reference.py  # cup products with other conventions, the homotopies between them, a cup product that changes from place to place; Fig. 21b of arXiv:2410.11034

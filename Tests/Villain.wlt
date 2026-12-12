@@ -5147,3 +5147,77 @@ VerificationTest[
   {True, True, True, True, True},
   TestID -> "Villain-chern-simons-maxwell-layer-position"
 ]
+
+(* a profile of chi over several layers (reference/csprofile_reference.py):
+   with an empty list ChernSimonsMaxwellLayerPhases is the change on one
+   layer; the numbers of the reference for the lists {1/2}, {1/4, 1/2, 3/4}
+   and {0.2, 0.9}; the same for -k; x - y on 32 x 32 with the width 14 does
+   not depend on the list (0.26484); x + y grows from one layer (0.150098)
+   over {1/2} (0.155779) towards the value of a slow change (0.160426) *)
+
+VerificationTest[
+  With[{
+      near = Function[{pair, px, py}, Max[Abs[pair - {px, py}]] < 10^-10],
+      one = ChernSimonsMaxwellLayerPhases[0.2, 2, {32, 32}, 14],
+      two = ChernSimonsMaxwellLayerPhases[0.2, 2, {1 / 2}, {32, 32}, 14]
+    },
+    {
+      Max[Abs[ChernSimonsMaxwellLayerPhases[0.2, 2, {}, {16, 16}, 6] - ChernSimonsMaxwellLayerPhases[0.2, 2, {16, 16}, 6]]] < 10^-12,
+      near[ChernSimonsMaxwellLayerPhases[0.2, 2, {1 / 2}, {16, 16}, 6], 0.210311884183, -0.054510623427],
+      near[ChernSimonsMaxwellLayerPhases[0.2, -2, {1 / 2}, {16, 16}, 6], 0.210311884183, -0.054510623427],
+      near[ChernSimonsMaxwellLayerPhases[0.2, 2, {1 / 4, 1 / 2, 3 / 4}, {16, 16}, 6], 0.211824506971, -0.053010580514],
+      near[ChernSimonsMaxwellLayerPhases[0.06, 2, {0.2, 0.9}, {12, 16}, 5], 0.781897059235, 0.123268623401],
+      near[two, 0.210309635297, -0.054530313552],
+      Abs[(two[[1]] - two[[2]]) - (one[[1]] - one[[2]])] < 10^-9,
+      Abs[two[[1]] - two[[2]] - 0.26483995] < 10^-7,
+      Total[one] < Total[two] < 0.160426,
+      Abs[Total[two] - 0.155779] < 10^-5
+    }
+  ],
+  {True, True, True, True, True, True, True, True, True, True},
+  TestID -> "Villain-chern-simons-maxwell-profile-phases"
+]
+
+(* the same from the Gaussian integral in position space, with the product
+   of the layer Lattice: a 4 x 4 x 16 lattice, chi = 1/2 on the sites with
+   t = 8 and 1 on those with 9 <= t < 16, rectangles 2 x 8 in the (x, t) and
+   (y, t) planes from t = 4, beta = 0.2, k = 2.  The values of log W are
+   those of reference/csprofile_reference.py (10^-9), and the phases agree
+   with ChernSimonsMaxwellLayerPhases for the list {1/2}, which is for a
+   lattice that is infinite in t, to 7 x 10^-4 *)
+
+VerificationTest[
+  With[{dims = {4, 4, 16}},
+    With[{
+        chi = PeriodicCochain[0, dims,
+          Association[Flatten[Table[{{i, j, t}, {}} -> If[t === 8, 1 / 2, 1], {i, 0, 3}, {j, 0, 3}, {t, 8, 15}]]]
+        ],
+        rx = PeriodicCochain[2, dims,
+          Association[Flatten[Table[{{1 + i, 1, 4 + j}, {1, 3}} -> 1, {i, 0, 1}, {j, 0, 7}]]]
+        ],
+        ry = PeriodicCochain[2, dims,
+          Association[Flatten[Table[{{1, 1 + i, 4 + j}, {2, 3}} -> 1, {i, 0, 1}, {j, 0, 7}]]]
+        ],
+        chain = ChernSimonsMaxwellLayerPhases[0.2, 2, {1 / 2}, {4, 4}, 2]
+      },
+      With[{
+          logs = Map[
+            Function[surface,
+              Log[ChernSimonsMaxwellWilsonLoop[0.2, 2, surface, InterpolatedCup[chi, {1, 1, 1}, 1], dims]]
+            ],
+            {rx, ry}
+          ]
+        },
+        {
+          Abs[logs[[1]] - (-10.085751093513 + 0.274342634042 * I)] < 10^-9,
+          Abs[logs[[2]] - (-10.134578349989 - 0.097676785002 * I)] < 10^-9,
+          Max[Abs[chain - {0.175271940110, -0.062676951858}]] < 10^-10,
+          Max[Abs[(2 / Pi) * Im[logs] - chain]] < 10^-3,
+          Max[Abs[(2 / Pi) * Im[logs] - chain]] > 10^-4
+        }
+      ]
+    ]
+  ],
+  {True, True, True, True, True},
+  TestID -> "Villain-chern-simons-maxwell-profile-position"
+]
