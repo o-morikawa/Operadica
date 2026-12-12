@@ -5076,3 +5076,74 @@ VerificationTest[
   {True, True, True, True, True, True},
   TestID -> "Villain-chern-simons-maxwell-slow-change-overlap"
 ]
+
+(* the phases of two Wilson loops across one layer where the cup product
+   changes (reference/cschain_reference.py), with the numbers of the
+   reference: 16 x 16 with the width 6 at beta / k = 0.1, the same for -k,
+   and 12 x 16 with the width 5 at beta / k = 0.03.  On 32 x 32 with the
+   width 14, x - y is the difference 0.26484 of the flux of a static line
+   between two quadrants (reference/csframing_reference.py).  The sum x + y
+   is 0.150098, smaller than the rate of a slow change at chi = 1/2 (0.1535) *)
+
+VerificationTest[
+  With[{
+      near = Function[{pair, px, py}, Max[Abs[pair - {px, py}]] < 10^-10],
+      wide = ChernSimonsMaxwellLayerPhases[0.2, 2, {32, 32}, 14]
+    },
+    {
+      near[ChernSimonsMaxwellLayerPhases[0.2, 2, {16, 16}, 6], 0.207470755927, -0.057296490104],
+      near[ChernSimonsMaxwellLayerPhases[0.2, -2, {16, 16}, 6], 0.207470755927, -0.057296490104],
+      near[ChernSimonsMaxwellLayerPhases[0.06, 2, {12, 16}, 5], 0.692345200071, 0.035338658387],
+      near[wide, 0.207469053993, -0.057370894733],
+      Abs[wide[[1]] - wide[[2]] - 0.26483995] < 10^-7,
+      Abs[Total[wide] - 0.150098] < 10^-5,
+      Total[wide] < Total[ChernSimonsMaxwellSlowChangeRate[0.2, 2, 1 / 2, {32, 32}, 14]]
+    }
+  ],
+  {True, True, True, True, True, True, True},
+  TestID -> "Villain-chern-simons-maxwell-layer-phases"
+]
+
+(* the same phases from the Gaussian integral in position space, with the
+   product of the layer Lattice: a 4 x 4 x 16 lattice, chi = 1 on the sites
+   with 8 <= t < 16, rectangles 2 x 8 in the (x, t) and (y, t) planes from
+   t = 4, beta = 0.2, k = 2.  The values of log W are those of
+   reference/cschain_reference.py (10^-9), and the phases agree with
+   ChernSimonsMaxwellLayerPhases, which is for a lattice that is infinite in
+   t, to 4 x 10^-4 *)
+
+VerificationTest[
+  With[{dims = {4, 4, 16}},
+    With[{
+        chi = PeriodicCochain[0, dims,
+          Association[Flatten[Table[{{i, j, t}, {}} -> 1, {i, 0, 3}, {j, 0, 3}, {t, 8, 15}]]]
+        ],
+        rx = PeriodicCochain[2, dims,
+          Association[Flatten[Table[{{1 + i, 1, 4 + j}, {1, 3}} -> 1, {i, 0, 1}, {j, 0, 7}]]]
+        ],
+        ry = PeriodicCochain[2, dims,
+          Association[Flatten[Table[{{1, 1 + i, 4 + j}, {2, 3}} -> 1, {i, 0, 1}, {j, 0, 7}]]]
+        ],
+        chain = ChernSimonsMaxwellLayerPhases[0.2, 2, {4, 4}, 2]
+      },
+      With[{
+          logs = Map[
+            Function[surface,
+              Log[ChernSimonsMaxwellWilsonLoop[0.2, 2, surface, InterpolatedCup[chi, {1, 1, 1}, 1], dims]]
+            ],
+            {rx, ry}
+          ]
+        },
+        {
+          Abs[logs[[1]] - (-10.015273511068 + 0.271241814764 * I)] < 10^-9,
+          Abs[logs[[2]] - (-10.095984437041 - 0.105256554306 * I)] < 10^-9,
+          Max[Abs[chain - {0.173017154852, -0.067394512900}]] < 10^-10,
+          Max[Abs[(2 / Pi) * Im[logs] - chain]] < 10^-3,
+          Max[Abs[(2 / Pi) * Im[logs] - chain]] > 10^-4
+        }
+      ]
+    ]
+  ],
+  {True, True, True, True, True},
+  TestID -> "Villain-chern-simons-maxwell-layer-position"
+]

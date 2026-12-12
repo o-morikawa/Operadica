@@ -381,6 +381,8 @@ ChernSimonsMaxwellFramingWeights::usage = "ChernSimonsMaxwellFramingWeights[beta
 
 ChernSimonsMaxwellSlowChangeRate::usage = "ChernSimonsMaxwellSlowChangeRate[beta, k, chi, {L1, L2}, w] gives {rx, ry}, the rates of the phases of two Wilson loops when the cup product of ChernSimonsMaxwellWilsonLoop changes slowly along the third direction from DisplacedCup[{1, 1, 1}] to DisplacedCup[{-1, 1, 1}], through InterpolatedCup[chi, {1, 1, 1}, 1] with a chi that depends on the third coordinate only (Section 7.2 of arXiv:2410.11034). For a rectangle of the width w in the plane of the directions 1 and 3 whose two long sides cross the layers where chi rises from 0 to 1, the phase of the loop is Pi / k times the integral of rx over chi from 0 to 1, plus terms of the two ends of the rectangle; for the rectangle in the plane of the directions 2 and 3 it is the same with ry. The terms of the ends cancel in the sum of the two phases. rx is the sum over the momenta q of the periodic L1 x L2 lattice of (2 - 2 Cos[q1 w]) (h2^2 / (h1^2 + h2^2)) b^2 / (2 L1 L2) with h = 2 Sin[q / 2], and ry has Cos[q2 w] in place of Cos[q1 w]. Here b = m^2 c / (h1^2 + h2^2 + m^2 c^2), with c = (1 - chi) Cos[(q1 + q2) / 2] + chi Cos[(q1 - q2) / 2] and m = k / (2 Pi beta), is the flux of a static line in the theory with a constant chi, in units of its total flux. On a square lattice rx + ry is the sum over the plaquettes p of b(p) (b(p) - b(p + w e1) / 2 - b(p + w e2) / 2), for a wide rectangle the sum of the squares of the flux; at chi = 0 and at chi = 1 the flux is the sum of ChernSimonsMaxwellFramingWeights over the third direction. On a large lattice the integral of rx + ry over chi is m^2 / (4 Pi) for small m and m / (2 Sqrt[2]) for large m. This is the term of the first order in the slope of chi; it does not depend on the rule of the layer where chi changes or on the shape of the rise.";
 
+ChernSimonsMaxwellLayerPhases::usage = "ChernSimonsMaxwellLayerPhases[beta, k, {L1, L2}, w] gives {x, y}, the phases in units of Pi / k of two Wilson loops of ChernSimonsMaxwellWilsonLoop when the cup product changes on one layer from DisplacedCup[{1, 1, 1}] to DisplacedCup[{-1, 1, 1}], with the product InterpolatedCup[chi, {1, 1, 1}, 1] for a chi that is 0 below a slice of the third direction and 1 from that slice on (Section 7.2 and Fig. 21 of arXiv:2410.11034). x is for a rectangle of the width w in the plane of the directions 1 and 3 whose two long sides cross the slice, and y for the rectangle in the plane of the directions 2 and 3, on a lattice with L1 x L2 periodic sites in the first two directions that is infinite in the third. For every momentum the flux through the plaquettes of the directions 1 and 2 obeys a recursion with three terms along the third direction, a chain with a complex hopping, and the change on one layer is one term on one slice of this chain; the phases are the sums of the field strength of two static lines over the rectangles (Stokes), so that they have no terms of the ends. x - y is the difference of the flux of a static line between two neighbouring quadrants. x + y depends on beta / k: on a large lattice it is m^2 / (4 Pi) for small m = k / (2 Pi beta) and 0.136688 m for large m, where a slow change gives m / (2 Sqrt[2]) (ChernSimonsMaxwellSlowChangeRate).";
+
 ChernSimonsMaxwellEdgeMode::usage = "ChernSimonsMaxwellEdgeMode[beta, k, qx] gives {z1, z3} for the edge mode of the lattice Chern-Simons-Maxwell theory on the half space x3 >= 0 with vanishing field strength on the boundary plane (Section 4 and Eqs. (6.20)-(6.22) of arXiv:2410.11034, in Euclidean signature): the mode is A = (0, 0, 1) z1^x1 Exp[I qx x2] z3^x3 with Abs[z3] < 1. z1 is Exp[-2 sign ArcSinh[Sin[qx / 2]]], and z3 is (1 + sign (m / 2) Exp[-I a]) / (1 - sign (m / 2) Exp[I a]) with m = k / (2 Pi beta) and a = qx / 2 + sign I ArcSinh[Sin[qx / 2]]; sign is 1 for qx below -2 ArcCot[m / 2] and -1 above it. The pair of momenta is a zero of ChernSimonsMaxwellInversePropagator, and at qx = 0 z3 is ChernSimonsMaxwellDecayFactor[beta, k]. After the rotation to real time the dispersion is Sin[omega / 2] = Sin[qx / 2] up to a sign, in one direction only, which changes with the sign of k.";
 
 ChernSimonsMaxwellEdgePhase::usage = "ChernSimonsMaxwellEdgePhase[beta, k, T, qx] gives phi = Arg[(z^T - 1) / (z^T - Exp[-I qx])] for z the factor per time step of ChernSimonsMaxwellEdgeMode[beta, k, qx] and a real qx between -Pi and Pi: the contribution of the edge mode of momentum qx to the phase of the square of the partition function on a lattice with T sites in the time direction, when the identification of the time direction is shifted by one site along the boundary (Eq. (6.23) of arXiv:2410.11034, where T is called beta). ChernSimonsMaxwellEdgePhase[beta, k, T, qx, dx] shifts by dx sites. For large T it is close to qx dx between 0 and -2 ArcCot[m / 2] and to 0 elsewhere. The part of the sum over qx = 2 Pi j / L that is not proportional to L, compared between T1 much larger than L and T2 much smaller than L, is (1/12) (2 Pi / L) dx Sign[k]: the gravitational anomaly 2 Pi Sign[k] dx / (24 L) of the phase of the partition function, from the edge mode alone.";
@@ -3016,6 +3018,70 @@ ChernSimonsMaxwellSlowChangeRate[beta_, k_Integer, chi_, dims : {__Integer?Posit
         1
       ]
     ] / (2 * Times @@ dims)
+  ];
+
+(* a change of the cup product on one layer (checked in
+   reference/cschain_reference.py).  For one momentum, per unit of the
+   source: the imaginary part of the sum over the layers of h . E, the two
+   components of h, lambda, and the difference of the static values of the
+   flux above and below.  rt and zp are the factors of the decay below and
+   above the slice of the step, and bs is the flux on that slice *)
+cmLayerTerms[m_, q_List] :=
+  With[{
+      hx = 2 * Sin[q[[1]] / 2], hy = 2 * Sin[q[[2]] / 2], lam = Total[2 - 2 * Cos[q]],
+      phi = Exp[I * (q[[1]] + q[[2]]) / 2], phip = Exp[I * (q[[2]] - q[[1]]) / 2],
+      c = Cos[(q[[1]] + q[[2]]) / 2], cp = Cos[(q[[2]] - q[[1]]) / 2]
+    },
+    With[{
+        b = -m * c / (lam + m^2 * c^2), bp = -m * cp / (lam + m^2 * cp^2),
+        t = 1 - (m^2 / 4) * phi^2, tp = 1 - (m^2 / 4) * phip^2,
+        kappa = lam + 2 + m^2 / 2,
+        dl = Sqrt[lam * (lam + 4) + m^2 * (lam + 4 * c^2)],
+        dlp = Sqrt[lam * (lam + 4) + m^2 * (lam + 4 * cp^2)]
+      },
+      With[{
+          rt = 2 * t / (kappa + dl), zp = 2 * Conjugate[tp] / (kappa + dlp),
+          bs = ((t - (kappa + dl) / 2) * b - (tp - (kappa - dlp) / 2) * bp - I * (m / 2) * hx * Exp[I * q[[2]] / 2]) /
+            (I * (m / 2) * hy^2 - (dl + dlp) / 2)
+        },
+        {
+          -(m / 2) * Im[
+            (bs - b) * (phi + Conjugate[phi] * rt) / (1 - rt) + (bs - bp) * (phip * zp + Conjugate[phip]) / (1 - zp)
+          ],
+          hx, hy, lam, bp - b
+        }
+      ]
+    ]
+  ];
+
+ChernSimonsMaxwellLayerPhases[beta_, k_Integer, dims : {__Integer?Positive}, w_Integer] /;
+    Length[dims] === 2 && k != 0 :=
+  With[{m = N[k / (2 Pi * beta)]},
+    m * Total[
+      Flatten[
+        Table[
+          If[j1 === 0 && j2 === 0,
+            {0, 0},
+            With[{q = N[2 Pi * {j1, j2} / dims]},
+              With[{terms = cmLayerTerms[m, q]},
+                {
+                  If[j1 === 0,
+                    0,
+                    (2 - 2 * Cos[q[[1]] * w]) * (terms[[1]] - (terms[[3]] / terms[[2]]) * terms[[5]]) / terms[[4]]
+                  ],
+                  If[j2 === 0,
+                    0,
+                    (2 - 2 * Cos[q[[2]] * w]) * (terms[[1]] + (terms[[2]] / terms[[3]]) * terms[[5]]) / terms[[4]]
+                  ]
+                }
+              ]
+            ]
+          ],
+          {j1, 0, dims[[1]] - 1}, {j2, 0, dims[[2]] - 1}
+        ],
+        1
+      ]
+    ] / (Times @@ dims)
   ];
 
 (* the chiral edge mode (checked in reference/csedge_reference.py): for

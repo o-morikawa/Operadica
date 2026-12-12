@@ -1238,6 +1238,72 @@ linking number changed by 1. For a slow change it is 0.32 at `beta / k = 0.1`
 and 5.49 at `beta / k = 1/64`. As above, this is not treated as a discrepancy,
 and it has not been discussed with the authors.
 
+A change on one layer can be solved exactly (`ChernSimonsMaxwellLayerPhases`,
+`reference/cschain_reference.py`). For every momentum the flux `B` through the
+plaquettes of the `(x, y)` plane on the slices of `t` obeys a recursion with
+three terms, a chain with a complex hopping; for a static line `J` and one
+convention it is
+
+```
+T B[t + 1] + Conjugate[T] B[t - 1] - (h1^2 + h2^2 + 2 + m^2 / 2) B[t] = m c J / beta,
+T = 1 - (m^2 / 4) Exp[I (q1 + q2)],    c = Cos[(q1 + q2) / 2],    h = 2 Sin[q / 2]
+```
+
+(with `q2 - q1` in place of `q1 + q2` for the convention `{-1, 1, 1}`). For
+`J / beta = 1` its constant solution is `-1 / m` times the static flux `b`
+above, and the other solutions decay or grow by a factor from slice to slice.
+When the convention changes on one layer, the chain of the first convention is
+joined to that of the second, and the rule of the layer is what stands at the
+junction: for the rule obtained here one term `I (m / 2) h2^2` on the slice of
+the step, for the rule read from Fig. 21b a bond with other hoppings. The flux
+is a geometric series on either side. By Stokes' theorem the phase of a loop is
+half of the real part of the sum of its own field strength over a surface, and
+with the field of two static lines this gives the two phases without terms of
+the ends:
+
+```wolfram
+ChernSimonsMaxwellLayerPhases[0.2, 2, {16, 16}, 6]
+(* {0.207471, -0.0572965}: x and y in units of Pi / k for the rule obtained
+   here, rectangles of the width 6, a 16 x 16 lattice that is infinite in t;
+   the Gaussian integral on 16 x 16 x 40 gives 0.2074708 and -0.0572965 *)
+```
+
+For both rules `x - y` comes out as the number `e` above (0.26484 at
+`beta / k = 0.1`). The sum `x + y` on an infinite lattice with a wide rectangle
+is
+
+| `beta / k` | 0.3 | 0.1 | 0.05 | 0.02 | 1/64 | 1/100 | 1/125 |
+|---|---|---|---|---|---|---|---|
+| rule obtained here | 0.0209 | 0.1501 | 0.4067 | 1.1068 | 1.4141 | 2.1957 | 2.7373 |
+| rule read from Fig. 21b | 0.0202 | 0.1243 | 0.2818 | 0.7189 | 0.9575 | 1.6376 | 2.1399 |
+| slow change | 0.0209 | 0.1604 | 0.5211 | 1.9956 | 2.7454 | 4.7204 | 6.1087 |
+
+The first two rows agree within 0.002 with the numbers above, which came from
+Gaussian integrals on lattices up to 64 x 64 x 128. For small `m` the three rows
+approach each other: at `beta / k = 2` they are 0.0793, 0.0792 and 0.0792 times
+`m^2`. For large `m` the two rules have the same slope. The sum is concentrated
+on the momenta with `q1 + q2 = Pi` and with `q2 - q1 = Pi`, where the static
+flux changes its sign, and
+
+```
+x + y = c1 m + ...,
+c1 = (1 / Pi) Integrate[Cos[q / 2]^2 / ((1 + Sqrt[1 + Sin[q]^2])^2 + 4 Cos[q / 2]^4), {q, -Pi, Pi}]
+   = 0.136688
+```
+
+(derived for the rule obtained here before the numbers for `m >= 100` were
+computed; for the rule read from Fig. 21b the same slope is seen in the
+numbers). The remainder is below 0.01 for the first rule, and between -0.69 and
+-0.76 for the second, at `m` between 50 and 500. A slow change has the slope
+`1 / (2 Sqrt[2]) = 0.3536`. For large `m` the factor of the decay from slice to
+slice approaches 1 (it is between 0.51 and 0.72 at `beta / k = 1/64`), so that
+the lattices have to be long in `t` there. So the sum of the two phases is known
+for one layer with either rule and for a slow change. In each of the three cases
+it is a number that grows when `beta / k` decreases, and in the table it passes
+the number 1 of a quarter turn of the framing once. The rule read from Fig. 21b
+is our reading of the figure. As above, this is not treated as a discrepancy,
+and it has not been discussed with the authors.
+
 With the homotopy `H` between the two products, the action with a product that
 changes with the place is the action with one product plus the sum of
 `chi H(dA, dA)`, for every `chi`; for the first change `H(F, G)(o)` is
@@ -1260,8 +1326,9 @@ small compared with the difference (0.18 of it at `beta / k = 1`). The form of
 leading order, which agrees with the numbers to 6 x 10^-4 at `m = 0.02`). The
 number 0.075 is read from four values of `beta / k` (lattices up to
 64 x 64 x 96) and is not derived. (For a slow change the coefficient is
-`1 / (4 Pi)`, above; the sum for one layer was not computed again on larger
-lattices.)
+`1 / (4 Pi)`, above, and for one layer on an infinite lattice the chain gives
+0.0786 and 0.0783 times `m^2` at `beta / k = 1` for the two rules: the number
+0.075 was an effect of the size of the lattices.)
 
 `ChernSimonsMaxwellKernel[beta, k, product, dims]` gives the matrix of the
 action in position space for any product, and
@@ -1991,6 +2058,7 @@ python3 reference/csflow_reference.py       # where the flux of a static line go
 python3 reference/csramp_reference.py       # a slow change of the cup product over T layers: the two rules of the layer approach a common value (40 s)
 python3 reference/csadiabatic_reference.py  # the phase of a slow change of the cup product as a formula, from the theories with a constant chi, against the ramps (45 s)
 python3 reference/csslow_reference.py       # that formula in closed form: the overlap of the static flux with itself, the limits m^2 / (4 Pi) and m / (2 Sqrt[2]), four slow changes (6 s)
+python3 reference/cschain_reference.py      # a change on one layer solved as a chain for the flux: the two rules of the layer, x and y against the Gaussian integral, the limits (7 s)
 python3 reference/csposition_reference.py   # Chern-Simons-Maxwell in position space with a cup product that changes from place to place in any way, against the references in momentum space (5 s)
 python3 reference/csquadrant_reference.py   # what is fixed when the cup product changes with the place: the term of the field strength, the flux of a static line by quadrants, the framing weights (15 s)
 python3 reference/cupconvention_reference.py  # cup products with other conventions, the homotopies between them, a cup product that changes from place to place; Fig. 21b of arXiv:2410.11034
