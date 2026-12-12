@@ -387,6 +387,8 @@ ChernSimonsMaxwellLayerPhases::usage = "ChernSimonsMaxwellLayerPhases[beta, k, {
 
 ChernSimonsMaxwellCyclePhases::usage = "ChernSimonsMaxwellCyclePhases[beta, k, {L1, L2}, w] gives {X, Y}, the phases in units of Pi / k of two Wilson loops of ChernSimonsMaxwellWilsonLoop through a full cycle of the convention of the cup product: DisplacedCup[{1, 1, 1}], DisplacedCup[{-1, 1, 1}], DisplacedCup[{-1, -1, 1}], DisplacedCup[{1, -1, 1}] and DisplacedCup[{1, 1, 1}] again follow each other along the third direction, each change on one layer with the rule of InterpolatedCup, on four consecutive slices (Section 7.2 and Fig. 22 of arXiv:2410.11034). X is for a rectangle of the width w in the plane of the directions 1 and 3 whose two long sides cross the four slices, and Y for the rectangle in the plane of the directions 2 and 3, on a lattice with L1 x L2 periodic sites in the first two directions that is infinite in the third. ChernSimonsMaxwellCyclePhases[beta, k, {T, n}, {L1, L2}, w] makes every change a ramp over T layers and puts n layers of a fixed convention between two changes ({1, 1} is the first form). The flux obeys the recursion of ChernSimonsMaxwellLayerPhases with the term -I (m / 2) h^2 on the slices where a convention changes, h = 2 Sin[q / 2] for the direction that is not flipped, so the whole cycle is one tridiagonal system. X = Y for a wide rectangle. With many layers between the changes X is twice the sum of the two phases of ChernSimonsMaxwellLayerPhases. X depends on beta / k: on a large lattice X + Y is m^2 / Pi for small m = k / (2 Pi beta), and m / 5 plus a constant for large m and a fixed n. X is minus twice the net flux of one static line that crosses a half plane through the line during the cycle, in units of its total flux and counted in the sense in which the displacement of the cup product turns; the four half planes are crossed by the same amount. In the terms of Eq. (7.7) of the paper a change of the linking number by 1 is X = -2 or X = 2: flux tubes that follow the displacement once around the line would give X = -2. ChernSimonsMaxwellCyclePhases[beta, k, {T, n, -1}, {L1, L2}, w] is for the cycle in the other sense, over DisplacedCup[{1, -1, 1}], DisplacedCup[{-1, -1, 1}] and DisplacedCup[{-1, 1, 1}]; its phases are minus those of the first cycle with the two directions exchanged ({T, n, 1} is {T, n}).";
 
+ChernSimonsMaxwellHalfPlaneFlux::usage = "ChernSimonsMaxwellHalfPlaneFlux[beta, k, {chi1, ..., chin}, {L1, L2}, n] gives {cE, cN}, two lists of the length n: the flux of one static line that crosses the half plane E (from the line in the direction 1) and the half plane N (from the line in the direction 2) between the columns d and d + 1 of plaquettes, d = 0, ..., n - 1, summed over the third direction, when the cup product of ChernSimonsMaxwellWilsonLoop changes from DisplacedCup[{1, 1, 1}] to DisplacedCup[{-1, 1, 1}] with the profile of ChernSimonsMaxwellLayerPhases[beta, k, {chi1, ..., chin}, {L1, L2}, w]; {} is a change on one layer. The flux is in units of the total flux of the line and positive in the sense in which the displacement of the cup product turns. The two phases of ChernSimonsMaxwellLayerPhases are -2 times the sums of the first w entries of cE and of cN. With the quantities G and db of the chain for every momentum, the entry d + 1 of cE is -m times the mean over the momenta of Sin[q1 (d + 1/2)] (h1 G - h2 db) / (h1^2 + h2^2), and that of cN is the same with Sin[q2 (d + 1/2)] (h2 G + h1 db). ChernSimonsMaxwellHalfPlaneFlux[beta, k, Infinity, {L1, L2}, n] is the limit of a slow change, in closed form: G is replaced by h2^2 / (2 m) times the integral over chi of the square of the static flux (ChernSimonsMaxwellSlowChangePhases). The lattice is infinite in the third direction.";
+
 ChernSimonsMaxwellEdgeMode::usage = "ChernSimonsMaxwellEdgeMode[beta, k, qx] gives {z1, z3} for the edge mode of the lattice Chern-Simons-Maxwell theory on the half space x3 >= 0 with vanishing field strength on the boundary plane (Section 4 and Eqs. (6.20)-(6.22) of arXiv:2410.11034, in Euclidean signature): the mode is A = (0, 0, 1) z1^x1 Exp[I qx x2] z3^x3 with Abs[z3] < 1. z1 is Exp[-2 sign ArcSinh[Sin[qx / 2]]], and z3 is (1 + sign (m / 2) Exp[-I a]) / (1 - sign (m / 2) Exp[I a]) with m = k / (2 Pi beta) and a = qx / 2 + sign I ArcSinh[Sin[qx / 2]]; sign is 1 for qx below -2 ArcCot[m / 2] and -1 above it. The pair of momenta is a zero of ChernSimonsMaxwellInversePropagator, and at qx = 0 z3 is ChernSimonsMaxwellDecayFactor[beta, k]. After the rotation to real time the dispersion is Sin[omega / 2] = Sin[qx / 2] up to a sign, in one direction only, which changes with the sign of k.";
 
 ChernSimonsMaxwellEdgePhase::usage = "ChernSimonsMaxwellEdgePhase[beta, k, T, qx] gives phi = Arg[(z^T - 1) / (z^T - Exp[-I qx])] for z the factor per time step of ChernSimonsMaxwellEdgeMode[beta, k, qx] and a real qx between -Pi and Pi: the contribution of the edge mode of momentum qx to the phase of the square of the partition function on a lattice with T sites in the time direction, when the identification of the time direction is shifted by one site along the boundary (Eq. (6.23) of arXiv:2410.11034, where T is called beta). ChernSimonsMaxwellEdgePhase[beta, k, T, qx, dx] shifts by dx sites. For large T it is close to qx dx between 0 and -2 ArcCot[m / 2] and to 0 elsewhere. The part of the sum over qx = 2 Pi j / L that is not proportional to L, compared between T1 much larger than L and T2 much smaller than L, is (1/12) (2 Pi / L) dx Sign[k]: the gravitational anomaly 2 Pi Sign[k] dx / (24 L) of the phase of the partition function, from the edge mode alone.";
@@ -3202,6 +3204,64 @@ ChernSimonsMaxwellLayerPhases[beta_, k_Integer, chis_List, dims : {__Integer?Pos
                     0,
                     (2 - 2 * Cos[q[[2]] * w]) * (terms[[1]] + (terms[[2]] / terms[[3]]) * terms[[5]]) / terms[[4]]
                   ]
+                }
+              ]
+            ]
+          ],
+          {j1, 0, dims[[1]] - 1}, {j2, 0, dims[[2]] - 1}
+        ],
+        1
+      ]
+    ] / (Times @@ dims)
+  ];
+
+(* the flux of a static line across the half planes E and N, by the distance
+   from the line (checked in reference/cscrossing_reference.py): for a
+   profile of chi from the terms of cmProfileTerms, and in the limit of a
+   slow change from cmSlowIntegral and the static flux *)
+
+ChernSimonsMaxwellHalfPlaneFlux[
+    beta_, k_Integer, chis_List, dims : {__Integer?Positive}, n_Integer?Positive
+  ] /; Length[dims] === 2 && k != 0 && VectorQ[chis, NumericQ] :=
+  With[{m = N[k / (2 Pi * beta)], heights = N[chis], places = Range[0, n - 1] + 1 / 2},
+    -m * Total[
+      Flatten[
+        Table[
+          If[j1 === 0 && j2 === 0,
+            Table[0, {2}, {n}],
+            With[{q = N[2 Pi * {j1, j2} / dims]},
+              With[{terms = cmProfileTerms[m, q, heights]},
+                {
+                  Sin[q[[1]] * places] * (terms[[2]] * terms[[1]] - terms[[3]] * terms[[5]]) / terms[[4]],
+                  Sin[q[[2]] * places] * (terms[[3]] * terms[[1]] + terms[[2]] * terms[[5]]) / terms[[4]]
+                }
+              ]
+            ]
+          ],
+          {j1, 0, dims[[1]] - 1}, {j2, 0, dims[[2]] - 1}
+        ],
+        1
+      ]
+    ] / (Times @@ dims)
+  ];
+
+ChernSimonsMaxwellHalfPlaneFlux[
+    beta_, k_Integer, Infinity, dims : {__Integer?Positive}, n_Integer?Positive
+  ] /; Length[dims] === 2 && k != 0 :=
+  With[{m = N[k / (2 Pi * beta)], places = Range[0, n - 1] + 1 / 2},
+    -Total[
+      Flatten[
+        Table[
+          If[j1 === 0 && j2 === 0,
+            Table[0, {2}, {n}],
+            With[{q = N[2 Pi * {j1, j2} / dims]},
+              With[{
+                  hx = 2 * Sin[q[[1]] / 2], hy = 2 * Sin[q[[2]] / 2], lam = Total[2 - 2 * Cos[q]],
+                  half = cmSlowIntegral[m, q] / 2, diff = cmSlowFlux[m^2, q, 0] - cmSlowFlux[m^2, q, 1]
+                },
+                {
+                  Sin[q[[1]] * places] * (hx * hy^2 * half - hy * diff) / lam,
+                  Sin[q[[2]] * places] * (hy^3 * half + hx * diff) / lam
                 }
               ]
             ]

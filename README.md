@@ -1380,6 +1380,41 @@ slices at `q1 = Pi` to leading order). The function of `T / m`, the number
 0.0127 and the coefficient of `Sqrt[m]` are numerical, and all of this is for
 the rule obtained here.
 
+The flux of the static line that crosses the two half planes can be read from
+the chain as well, by the distance from the line
+(`ChernSimonsMaxwellHalfPlaneFlux`, `reference/cscrossing_reference.py`):
+
+```wolfram
+ChernSimonsMaxwellHalfPlaneFlux[1 / 32, 2, Range[15] / 16, {32, 32}, 4]
+(* {{-0.7171, -0.1340, -0.0213, -0.0034}, {-0.6874, 0.1883, 0.0460, -0.0436}}:
+   the flux across the half planes x > x0 and y > y0 between the columns d
+   and d + 1 of plaquettes, d = 0, ..., 3, for a ramp of 16 layers at
+   beta / k = 1/64, in units of the total flux and in the sense in which the
+   displacement turns; the field of the Gaussian integral on 32 x 32 x 128
+   gives -0.717, -0.134, -0.021, -0.003 and -0.687, 0.188, 0.046, -0.044 *)
+```
+
+The formula was written down before the computation, with its signs: with the
+quantities `G` and `db` of the chain for every momentum, the first list is `-m`
+times the mean over the momenta of
+`Sin[q1 (d + 1/2)] (h1 G - h2 db) / (h1^2 + h2^2)`, and the second has
+`Sin[q2 (d + 1/2)] (h2 G + h1 db)`. The phases of the two rectangles are -2
+times the sums of the two lists over `d`, exactly. For a slow change the part of
+`G` that is even in `q` tends, for every momentum, to `h2^2 / (2 m)` times the
+integral of `b^2` over `chi`, so that the limit has a closed form (`Infinity` in
+place of the list). At `beta / k = 1/64` the limit is
+`-0.713, 0.212, 0.033, -0.039, 0.041, -0.032` for the half plane `y > y0` and
+`-0.728, -0.134, -0.022, -0.004` for `x > x0`, where the tubes of the arm carry
+`0.809, -0.548, 0.372, -0.252, 0.170, -0.115`. In units of the flux of the tube
+the flux across `y > y0` is `-0.88, -0.39, 0.09, 0.15, 0.24, 0.28`, and this
+ratio grows slowly further out (0.35 at `d = 8`, 0.41 at `d = 16`, 0.64 at
+`d = 40`); the guess that it tends to a constant near 1/3 failed. For one layer
+it is 0.24 from `d = 5` on, and for 4 layers 0.31 to 0.32. In no case is it 1:
+the flux does not cross the half planes as rigid tubes would, at no speed of the
+change, and the net flux crosses next to the line. That the even part of `G` has
+this limit is seen in the numbers (the difference falls like `1 / T^2`) and is
+not derived from the chain.
+
 The four changes of a full cycle of the convention, from `{1, 1, 1}` over
 `{-1, 1, 1}`, `{-1, -1, 1}` and `{1, -1, 1}` back to `{1, 1, 1}`, are one chain
 as well (`ChernSimonsMaxwellCyclePhases`, `reference/cscycle_reference.py`). For
@@ -2192,6 +2227,7 @@ python3 reference/csprofile_reference.py    # a profile over several layers as a
 python3 reference/cscycle_reference.py      # the cycle of four changes as one chain: the flux and the phases against the Gaussian integral, the limits m^2 / Pi and m / 5 (6 s)
 python3 reference/cssense_reference.py      # the sense of the turn: the reversed cycle, and the net flux of a static line across the four half planes during the cycle (11 s)
 python3 reference/csconstant_reference.py   # the slow change for large m: the integral over chi in closed form, the constant -1 from the momenta (0, Pi) and (Pi, 0), the flux across the half planes for ramps (20 s)
+python3 reference/cscrossing_reference.py   # the flux across the half planes by the distance from the line, from the chain; its limit for a slow change in closed form (15 s)
 python3 reference/csposition_reference.py   # Chern-Simons-Maxwell in position space with a cup product that changes from place to place in any way, against the references in momentum space (5 s)
 python3 reference/csquadrant_reference.py   # what is fixed when the cup product changes with the place: the term of the field strength, the flux of a static line by quadrants, the framing weights (15 s)
 python3 reference/cupconvention_reference.py  # cup products with other conventions, the homotopies between them, a cup product that changes from place to place; Fig. 21b of arXiv:2410.11034

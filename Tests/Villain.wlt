@@ -5365,3 +5365,44 @@ VerificationTest[
   {True, True, True, True, True, True, True},
   TestID -> "Villain-chern-simons-maxwell-slow-change-phases"
 ]
+
+(* the flux of a static line across the half planes, by the distance from the
+   line (reference/cscrossing_reference.py): the numbers of the reference;
+   the phases of ChernSimonsMaxwellLayerPhases are -2 times the sums over the
+   distance, for a ramp and for one layer (there against the closed form of
+   the function with four arguments); k and -k; the limit of a slow change,
+   whose sums give ChernSimonsMaxwellSlowChangePhases, and which ramps of 8
+   and 16 layers reach when extrapolated in the inverse square of the number
+   of layers (5 x 10^-6) *)
+
+VerificationTest[
+  With[{
+      ramp = ChernSimonsMaxwellHalfPlaneFlux[0.2, 2, {1 / 4, 1 / 2, 3 / 4}, {16, 16}, 6],
+      one = ChernSimonsMaxwellHalfPlaneFlux[0.2, 2, {}, {16, 16}, 6],
+      slow = ChernSimonsMaxwellHalfPlaneFlux[0.2, 2, Infinity, {16, 16}, 6],
+      c8 = ChernSimonsMaxwellHalfPlaneFlux[0.2, 2, Range[7] / 8, {16, 16}, 6],
+      c16 = ChernSimonsMaxwellHalfPlaneFlux[0.2, 2, Range[15] / 16, {16, 16}, 6]
+    },
+    {
+      Max[Abs[ramp - {
+        {-0.070149918281, -0.027274968484, -0.006887155515, -0.001364372774, -0.000213041280, -0.000022797152},
+        {0.036122111548, -0.006583469256, -0.002477194724, -0.000490724172, -0.000063539411, -0.000001893727}
+      }]] < 10^-10,
+      Max[Abs[ChernSimonsMaxwellHalfPlaneFlux[1 / 32, 2, {1 / 2}, {12, 16}, 4] - {
+        {-0.533328660186, -0.137902853626, 0.000777771899, -0.006315154533},
+        {-0.317391282492, -0.058132251486, 0.141925461884, -0.074730364706}
+      }]] < 10^-10,
+      Max[Abs[-2 * Map[Total, ramp] - ChernSimonsMaxwellLayerPhases[0.2, 2, {1 / 4, 1 / 2, 3 / 4}, {16, 16}, 6]]] < 10^-12,
+      Max[Abs[-2 * Map[Total, one] - ChernSimonsMaxwellLayerPhases[0.2, 2, {16, 16}, 6]]] < 10^-10,
+      Max[Abs[ChernSimonsMaxwellHalfPlaneFlux[0.2, -2, {1 / 4, 1 / 2, 3 / 4}, {16, 16}, 6] - ramp]] < 10^-12,
+      Max[Abs[slow - {
+        {-0.070416375167, -0.027369085391, -0.006913799660, -0.001375205357, -0.000217675687, -0.000024411080},
+        {0.035364545439, -0.006201947384, -0.002429452969, -0.000533604173, -0.000087837879, -0.000009359692}
+      }]] < 10^-10,
+      Abs[-2 * Total[slow, 2] - Total[ChernSimonsMaxwellSlowChangePhases[0.2, 2, {16, 16}, 6]]] < 10^-12,
+      Max[Abs[(4 * c16 - c8) / 3 - slow]] < 2 * 10^-5
+    }
+  ],
+  {True, True, True, True, True, True, True, True},
+  TestID -> "Villain-chern-simons-maxwell-half-plane-flux"
+]
