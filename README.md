@@ -62,7 +62,7 @@ automatically; the lattice and category layers do not need the operad layer.
 | lattice gauge theory | ``Operadica`Gauge` `` | Lattice | multilinear expansion, gauge variations, actions |
 | lattice gauge theory | ``Operadica`Simplicial` `` | Lattice | the same cochain expressions on simplices: Steenrod's cup-i products |
 | lattice gauge theory | ``Operadica`Villain` `` | Lattice | U(1) gauge fields in the modified Villain form, differential cochains, the Deligne-Beilinson product, BF and Chern-Simons actions, the theta term, the anomaly at odd level |
-| lattice gauge theory | ``Operadica`NonAbelian` `` | Lattice | lattice gauge fields with the gauge groups SO(3), PSU(N) and O(r): the lifts to SU(2), SU(N) and Pin+(r), and the cochains with values in the center (the 't Hooft flux, the discrete Stiefel-Whitney classes); the Z_n monopoles and a bound under which there are none |
+| lattice gauge theory | ``Operadica`NonAbelian` `` | Lattice | lattice gauge fields with the gauge groups SO(3), PSU(N) and O(r): the lifts to SU(2), SU(N) and Pin+(r), and the cochains with values in the center (the 't Hooft flux, the discrete Stiefel-Whitney classes); the Z_n monopoles and a bound under which there are none; for SU(2), the interpolation of a field into the plaquettes and the cubes of Zhang and Chen |
 | bridge | ``Operadica`EInfinity` `` | Graded, BarrattEccles, Lattice | the E-infinity operad acts on lattice cochains: higher cup products and the homotopies between them |
 | bridge | ``Operadica`Bridge` `` | Trees, Operads, LittleCubes, Loops, Graded, Presented, BarrattEccles, BarConstruction, Lattice, Simplicial, Villain, EnCategories | statements connecting the layers |
 
@@ -955,6 +955,66 @@ the mesh, the mesh still has links, and all its field strengths are below `Pi`.
 In Operadica the number is minus the flux of `VillainFromLinks` of the link
 angles, `-THooftFlux[VillainFlux[A], dims][[1, 2]]`, and for real frames the
 link of Eq. (16) of the first paper is `(-1)^s`.
+
+**SU(2) lattice gauge fields: the interpolation into the plaquettes and the
+cubes** (``Operadica`NonAbelian` ``). For the gauge group SU(2) itself, Zhang
+and Chen (arXiv:2411.07195) make the construction of J.-Y. Chen
+(arXiv:2406.06673) explicit: beside the links there are a sign and a unit vector
+on every plaquette, a phase on every cube and an integer on every hypercube. The
+weight of a cube is centered at a saddle point of its phase, and the sum of the
+saddle points over the cubes of a hypercube mod 2 Pi (Eq. (49) of the paper) is
+an integral over Wilson lines of the field interpolated into the cubes. The
+functions of the interpolation (Sec. 3.1 and Eqs. (45)-(48) of the paper) are
+here; the integral is not yet. `SU2PlaquetteInterpolation[u, y]` is the first
+way of interpolating the holonomy `u` of a plaquette, `u^y` on the geodesic from
+1 (Eq. (23)), and with a unit vector `k` as the third argument it is the second
+way, from 1 to -1 in the direction `k` and then from -1 to `u` (Eq. (24)). A
+field is given by two associations: the links, from `{x, mu}` to the Wilson line
+from `x + mu` to `x`, and the vectors `k` of the plaquettes `{x, {a, b}}` that
+are interpolated in the second way. `SU2CubeHolonomy` is the loop `u_c` around
+the section of a cube at a height (Eq. (28)), and `SU2CubeInterpolation` is its
+interpolation `h` into the section, one of four functions by the ways of the
+bottom and the top of the cube (Eqs. (34)-(44)); `SU2DirectionInterpolation` is
+the vector between two vectors that these use (Eqs. (36), (37)). `SU2CubeLine`
+is the Wilson line `R` in a cube (Eqs. (45), (46)), and `SU2HypercubeLine` is
+the line `T` for a point on the boundary of a cube of a hypercube (Eq. (48)):
+
+```wolfram
+links = Association[Flatten[Table[{x, mu} -> IdentityMatrix[2], {x, Tuples[{0, 1}, 4]}, {mu, 4}]]];
+SU2CubeHolonomy[links, <|{{0, 0, 0, 0}, {3, 4}} -> {0, 0, 1}|>, {2, 2, 2, 2}, {{0, 0, 0, 0}, {1, 3, 4}}, 0.3]
+(* the diagonal matrix with the entries -0.309 + 0.951 I and -0.309 - 0.951 I:
+   all links are 1, and one plaquette of the cube is interpolated in the
+   second way, along Exp[2 Pi I y sigma_3] from 1 to -1; at y = 0.8 the result
+   is $Failed, because the second way is not defined for the holonomy 1 *)
+SU2HypercubeLine[links, <||>, {2, 2, 2, 2}, {{0, 0, 0, 0}, {1, 2, 3, 4}}, {3, 1}, {0.3, 0.6}]
+(* the unit matrix: T at the point with the coordinates 0.3 and 0.6 in the
+   directions 2 and 4, on the face of the cube {x + 1, {2, 3, 4}} where the
+   coordinate in the direction 3 is that of x + 3 *)
+```
+
+The paper states the properties that these functions must have, and they were
+checked for random elements of SU(2) and for a field on 2^4 whose links are far
+from 1 and a third of whose plaquettes are interpolated in the second way
+(`reference/su2interpolation_reference.py`; the predictions were written first):
+the end values and the conjugation under a gauge transformation of the paths in
+a plaquette (Eqs. (21), (26), (42)) and of the four functions `h` (Eqs.
+(29)-(31), (33)), the gauge transformation of `R` (Eq. (52)), and the agreement
+of the values of `T` on two faces of the cube on each of the 12 edges, with
+which `T` maps the boundary of the cube, a sphere, continuously to SU(2). All of
+them hold to rounding. The vector of Eqs. (36), (37) stays on the arc between
+the two vectors and is the middle of the arc at `y = 1/2`, but its angle from
+the first vector is not `y` times the whole angle: for two vectors 2 rad apart
+it is 0.214 of the whole angle at `y = 1/4`, and for 3 rad apart 0.043 (the
+prediction was a difference of a few percent from a quarter; the paper does not
+say that the angle is proportional to `y`). `h` is continuous, with kinks at
+`yb = 1/2` and at `yc = 1/2`. These checks rest on the reading of the figures of
+the paper, the numbering of the vertices and the sense of the loops, which was
+not confirmed with the authors. A reading with every loop in the other sense
+would probably not be found by them (this was not tried); it matters for the
+sign of Eq. (49). The paper has no numbers to compare with. Not done: the
+integral of Eq. (49) and its independence of the diagonalization, the function
+`|nu_c|` (Eqs. (54)-(57)), the weights, the comparison with the construction of
+Luescher, and SU(N) for N >= 3.
 
 `ChernSimonsMaxwellWilsonLoop[beta, k, s, dims]` is the expectation value of
 the Wilson loop along the boundary of `s`. For two linked loops, the ratio of
@@ -2210,6 +2270,7 @@ python3 reference/simplexflux_reference.py  # the same cochains on simplices: Eq
 python3 reference/band_reference.py         # the second Stiefel-Whitney number of band models: Eqs. (27)-(31) of the paper, the Chern number mod 2, the size of the mesh (20 s)
 python3 reference/surface_reference.py      # w1 and w2 on triangulated closed surfaces: sums of line bundles on RP^2 and T^2, SO(2) fields and the Chern number (20 s)
 python3 reference/fhs_reference.py          # comparison with the lattice Chern number of Fukui, Hatsugai and Suzuki: their numbers, shifted meshes, VillainFromLinks
+python3 reference/su2interpolation_reference.py  # SU(2): the interpolation into the plaquettes and the cubes of Zhang and Chen (arXiv:2411.07195), the lines R and T
 python3 reference/meshcondition_reference.py  # when the mesh of a band model is fine enough: where the Chern number of the mesh changes, and a sufficient condition (7 s)
 python3 reference/geodesic_reference.py     # the links as parallel transport and the angle of a triangle as its solid angle; when a triangulation of the sphere is fine enough
 python3 reference/tangent_reference.py      # bundles that are not sums of line bundles: the tangent bundle and the spin-1/2 bundle on the sphere, the planes orthogonal to the lines of RP^2

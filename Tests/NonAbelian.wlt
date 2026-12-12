@@ -6,8 +6,8 @@
    reference/swmonopole_reference.py, reference/whitney_reference.py,
    reference/simplexflux_reference.py, reference/surface_reference.py,
    reference/band_reference.py, reference/tangent_reference.py,
-   reference/geodesic_reference.py, reference/meshcondition_reference.py and
-   reference/fhs_reference.py. *)
+   reference/geodesic_reference.py, reference/meshcondition_reference.py,
+   reference/fhs_reference.py and reference/su2interpolation_reference.py. *)
 
 (* the Z_2 2-cochain of an SO(3) lattice gauge field
    (reference/so3flux_reference.py): a field on 4 x 4 before and after a
@@ -1831,4 +1831,589 @@ VerificationTest[
   ],
   {0, 496, $Failed, {0, 1, 1, 0}, {0, 1, 1}},
   TestID -> "NonAbelian-band-shifted-mesh"
+]
+
+(* the interpolation of the holonomy of a plaquette into the plaquette of
+   Zhang and Chen (arXiv:2411.07195, Eqs. (21)-(26), (36)-(38), (41), (42);
+   reference/su2interpolation_reference.py): the values of the three paths
+   and of the direction for one u and k; the end values (21) of the three
+   paths; the conjugation (26); the path of Eq. (41) at x = 0 and x = 1
+   (42); the end values and the rotation of the direction (38), and the
+   middle of the arc; the places where there is no result *)
+
+VerificationTest[
+  With[{
+      unit = Function[v, v / Norm[v]],
+      elem = Function[{angle, nvec},
+        {
+          {Cos[angle] + I * Sin[angle] * nvec[[3]], Sin[angle] * (nvec[[2]] + I * nvec[[1]])},
+          {Sin[angle] * (-nvec[[2]] + I * nvec[[1]]), Cos[angle] - I * Sin[angle] * nvec[[3]]}
+        }
+      ],
+      quat = Function[mat,
+        Round[10^6 * {Re[mat[[1, 1]]], Im[mat[[1, 2]]], Re[mat[[1, 2]]], Im[mat[[1, 1]]]}]
+      ],
+      turn = Function[{rot, vec},
+        With[{
+            conj = rot . (vec[[1]] * PauliMatrix[1] + vec[[2]] * PauliMatrix[2] + vec[[3]] * PauliMatrix[3]) .
+              ConjugateTranspose[rot]
+          },
+          {Re[conj[[1, 2]]], Im[conj[[2, 1]]], Re[conj[[1, 1]]]}
+        ]
+      ],
+      far = Function[{p, q}, Max[Abs[Flatten[p - q]]]]
+    },
+    With[{
+        u = elem[1.1, unit[{0.3, -0.5, 0.8}]],
+        axis = unit[{0.3, -0.5, 0.8}],
+        k = unit[{0.6, 0.2, -0.7}],
+        w = elem[0.7, unit[{-0.4, 0.9, 0.2}]],
+        t1 = unit[{0.2, 0.9, -0.4}],
+        t2 = unit[{-0.7, 0.1, 0.5}],
+        ys = {0., 0.2, 0.5, 0.8, 1.},
+        paths = {
+          Function[{v, y, dir}, SU2PlaquetteInterpolation[v, y]],
+          Function[{v, y, dir}, SU2PlaquetteInterpolation[v, y, dir]],
+          Function[{v, y, dir}, SU2PlaquetteInterpolation[v, y, 0.4]]
+        }
+      },
+      With[{uw = w . u . ConjugateTranspose[w], kw = turn[w, k]},
+        {
+          quat[SU2PlaquetteInterpolation[u, 0.3]],
+          quat[SU2PlaquetteInterpolation[u, 0.3, k]],
+          quat[SU2PlaquetteInterpolation[u, 0.8, k]],
+          quat[SU2PlaquetteInterpolation[u, 0.3, 0.4]],
+          quat[SU2PlaquetteInterpolation[u, 0.8, 0.4]],
+          Round[10^6 * SU2DirectionInterpolation[0.25, {1, 0, 0}, {Cos[2.], Sin[2.], 0}]],
+          Max[
+            Map[
+              Function[path, Max[far[path[u, 0, k], IdentityMatrix[2]], far[path[u, 1, k], u]]],
+              paths
+            ]
+          ] < 10^-12,
+          Max[
+            Map[
+              Function[path,
+                Map[
+                  Function[y, far[path[uw, y, kw], w . path[u, y, k] . ConjugateTranspose[w]]],
+                  ys
+                ]
+              ],
+              paths
+            ]
+          ] < 10^-12,
+          Max[
+            Map[
+              Function[y,
+                Max[
+                  far[SU2PlaquetteInterpolation[u, y, 0], SU2PlaquetteInterpolation[u, y, axis]],
+                  far[SU2PlaquetteInterpolation[u, y, 1], SU2PlaquetteInterpolation[u, y]]
+                ]
+              ],
+              ys
+            ]
+          ] < 10^-12,
+          Max[
+            far[SU2DirectionInterpolation[0, t1, t2], t1],
+            far[SU2DirectionInterpolation[1, t1, t2], t2],
+            Map[
+              Function[y,
+                far[
+                  turn[w, SU2DirectionInterpolation[y, t1, t2]],
+                  SU2DirectionInterpolation[y, turn[w, t1], turn[w, t2]]
+                ]
+              ],
+              ys
+            ]
+          ] < 10^-12,
+          far[SU2DirectionInterpolation[0.5, t1, t2], unit[t1 + t2]] < 10^-12,
+          SU2PlaquetteInterpolation[-IdentityMatrix[2], 0.3],
+          SU2PlaquetteInterpolation[IdentityMatrix[2], 0.8, k],
+          quat[SU2PlaquetteInterpolation[IdentityMatrix[2], 0.3]],
+          quat[SU2PlaquetteInterpolation[-IdentityMatrix[2], 0.8, k]],
+          SU2DirectionInterpolation[0.5, {0, 0, 1}, {0, 0, -1}],
+          SU2PlaquetteInterpolation[u, 1.2]
+        }
+      ]
+    ]
+  ],
+  {
+    {946042, 98200, -163666, 261866},
+    {-309017, 604871, 201624, -705683},
+    {-338988, 285103, -475171, 760274},
+    {302985, 288801, -481335, 770137},
+    {68760, 302329, -503881, 806209},
+    {910029, 414545, 0},
+    True, True, True, True, True,
+    $Failed, $Failed, {1000000, 0, 0, 0}, {-1000000, 0, 0, 0}, $Failed, $Failed
+  },
+  TestID -> "NonAbelian-su2-plaquette-interpolation"
+]
+
+(* the interpolation into a cube of Zhang and Chen (arXiv:2411.07195,
+   Eqs. (28)-(44); reference/su2interpolation_reference.py), for a field on
+   2^4 with links far from 1 and the second way on a third of the
+   plaquettes: u_c(0.3) of the cube {(0, 0, 0, 0), {1, 3, 4}}; h at
+   (0.4, 0.7) and (0.4, 0.2) for the four pairs of ways on the bottom and
+   the top; for the four pairs and two cubes, the end values (29), the
+   bottom (30) and the top (31), the conjugation (33) with the gauge
+   transformation of the field and of the vectors, and the continuity at
+   y_c = 1/2 *)
+
+VerificationTest[
+  With[{
+      dims = {2, 2, 2, 2},
+      grid = {0., 0.3, 0.5, 0.8, 1.},
+      flags = {{False, False}, {True, True}, {True, False}, {False, True}},
+      unit = Function[v, v / Norm[v]],
+      elem = Function[{angle, nvec},
+        {
+          {Cos[angle] + I * Sin[angle] * nvec[[3]], Sin[angle] * (nvec[[2]] + I * nvec[[1]])},
+          {Sin[angle] * (-nvec[[2]] + I * nvec[[1]]), Cos[angle] - I * Sin[angle] * nvec[[3]]}
+        }
+      ],
+      quat = Function[mat,
+        Round[10^6 * {Re[mat[[1, 1]]], Im[mat[[1, 2]]], Re[mat[[1, 2]]], Im[mat[[1, 1]]]}]
+      ],
+      turn = Function[{rot, vec},
+        With[{
+            conj = rot . (vec[[1]] * PauliMatrix[1] + vec[[2]] * PauliMatrix[2] + vec[[3]] * PauliMatrix[3]) .
+              ConjugateTranspose[rot]
+          },
+          {Re[conj[[1, 2]]], Im[conj[[2, 1]]], Re[conj[[1, 1]]]}
+        ]
+      ],
+      far = Function[{p, q}, Max[Abs[Flatten[p - q]]]]
+    },
+    With[{
+        link = Function[{x, mu},
+          elem[
+            2.4 * (0.6 + 0.4 * Cos[1.7 * x[[1]] + 2.3 * x[[2]] + 0.4 * x[[3]] + 1.1 * x[[4]] + 0.8 * mu]),
+            unit[{
+              Sin[1.9 * x[[1]] + 0.6 * x[[2]] + 2.9 * x[[3]] + 0.4 * x[[4]] + 1.3 * mu],
+              Cos[0.5 * x[[1]] + 0.3 * x[[2]] + 2.2 * x[[4]] + 1.7 * mu],
+              Sin[1.2 * x[[2]] + 0.7 * x[[3]] + 2.6 * x[[4]] + 2.1 * mu]
+            }]
+          ]
+        ],
+        vector = Function[{m, a, b},
+          unit[{
+            Cos[1.1 * m[[1]] + 0.9 * m[[3]] + 0.7 * a + 2.0 * b],
+            Sin[0.8 * m[[2]] + 1.4 * m[[4]] + 1.9 * a - 0.6 * b],
+            Cos[2.4 * m[[1]] - 1.3 * m[[2]] + 0.6 * m[[3]] * m[[4]] + 0.5 * a * b]
+          }]
+        ],
+        gauge = Function[x,
+          elem[
+            0.8 + 0.5 * Sin[1.3 * x[[1]] + 0.7 * x[[2]] - 0.9 * x[[3]] + 2.1 * x[[4]]],
+            unit[{
+              Cos[0.6 * x[[1]] + 1.5 * x[[3]]],
+              Sin[1.1 * x[[2]] - 0.4 * x[[4]]] + 0.3,
+              Cos[0.9 * x[[1]] - 1.2 * x[[2]] + 0.5 * x[[4]]]
+            }]
+          ]
+        ],
+        pts = Tuples[{0, 1}, 4]
+      },
+      With[{
+          links = Association[
+            Flatten[Map[Function[x, Map[Function[mu, {x, mu} -> link[x, mu]], Range[4]]], pts]]
+          ],
+          vecs = Association[
+            Flatten[
+              Map[
+                Function[m,
+                  Map[
+                    Function[pq,
+                      If[Mod[m[[1]] + 2 * m[[2]] + m[[3]] + pq[[1]] + pq[[2]], 3] === 0,
+                        {{m, pq} -> vector[m, pq[[1]], pq[[2]]]},
+                        {}
+                      ]
+                    ],
+                    Subsets[Range[4], {2}]
+                  ]
+                ],
+                pts
+              ]
+            ]
+          ]
+        },
+        With[{
+            at = Function[{x, mu}, Lookup[links, Key[{Mod[x, dims], mu}]]],
+            moved = Function[{ls, ks},
+              {
+                Association[
+                  KeyValueMap[
+                    Function[{key, link0},
+                      key -> gauge[key[[1]]] . link0 .
+                        ConjugateTranspose[gauge[Mod[key[[1]] + UnitVector[4, key[[2]]], dims]]]
+                    ],
+                    ls
+                  ]
+                ],
+                Association[KeyValueMap[Function[{key, kvec}, key -> turn[gauge[key[[1]]], kvec]], ks]]
+              }
+            ],
+            labelled = Function[{n, cell, bottom, top},
+              With[{keys = {{n, Most[cell]}, {Mod[n + UnitVector[4, Last[cell]], dims], Most[cell]}}},
+                Join[
+                  KeyDrop[vecs, keys],
+                  Association[
+                    Join[
+                      If[bottom, {keys[[1]] -> vector[keys[[1, 1]], cell[[1]], cell[[2]]]}, {}],
+                      If[top, {keys[[2]] -> vector[keys[[2, 1]], cell[[1]], cell[[2]]]}, {}]
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          },
+          With[{
+              check = Function[{n, cell, bottom, top},
+                With[{
+                    vs = labelled[n, cell, bottom, top],
+                    up = Mod[n + UnitVector[4, Last[cell]], dims],
+                    lift = at[n, Last[cell]],
+                    plaq = Function[m,
+                      at[m, cell[[2]]] . at[m + UnitVector[4, cell[[2]]], cell[[1]]] .
+                        ConjugateTranspose[at[m + UnitVector[4, cell[[1]]], cell[[2]]]] .
+                        ConjugateTranspose[at[m, cell[[1]]]]
+                    ]
+                  },
+                  With[{
+                      h = Function[{yb, yg}, SU2CubeInterpolation[links, vs, dims, {n, cell}, {yb, yg}]],
+                      mv = moved[links, vs],
+                      face = Function[{m, minus, yb},
+                        If[minus,
+                          SU2PlaquetteInterpolation[plaq[m], yb, vector[m, cell[[1]], cell[[2]]]],
+                          SU2PlaquetteInterpolation[plaq[m], yb]
+                        ]
+                      ]
+                    },
+                    {
+                      Max[
+                        Map[
+                          Function[yg,
+                            Max[
+                              far[h[0, yg], IdentityMatrix[2]],
+                              far[h[1, yg], SU2CubeHolonomy[links, vs, dims, {n, cell}, yg]]
+                            ]
+                          ],
+                          grid
+                        ],
+                        Map[
+                          Function[yb,
+                            Max[
+                              far[h[yb, 0], face[n, bottom, yb]],
+                              far[h[yb, 1], lift . face[up, top, yb] . ConjugateTranspose[lift]]
+                            ]
+                          ],
+                          grid
+                        ],
+                        Map[
+                          Function[yb,
+                            Map[
+                              Function[yg,
+                                far[
+                                  SU2CubeInterpolation[mv[[1]], mv[[2]], dims, {n, cell}, {yb, yg}],
+                                  gauge[n] . h[yb, yg] . ConjugateTranspose[gauge[n]]
+                                ]
+                              ],
+                              grid
+                            ]
+                          ],
+                          grid
+                        ]
+                      ] < 10^-10,
+                      Max[Map[Function[yb, far[h[yb, 0.5 - 10^-9], h[yb, 0.5 + 10^-9]]], grid]] < 10^-6
+                    }
+                  ]
+                ]
+              ]
+            },
+            {
+              quat[SU2CubeHolonomy[links, vecs, dims, {{0, 0, 0, 0}, {1, 3, 4}}, 0.3]],
+              Map[
+                Function[pair,
+                  With[{vs = labelled[{0, 0, 0, 0}, {1, 3, 4}, pair[[1]], pair[[2]]]},
+                    {
+                      quat[SU2CubeInterpolation[links, vs, dims, {{0, 0, 0, 0}, {1, 3, 4}}, {0.4, 0.7}]],
+                      quat[SU2CubeInterpolation[links, vs, dims, {{0, 0, 0, 0}, {1, 3, 4}}, {0.4, 0.2}]]
+                    }
+                  ]
+                ],
+                flags
+              ],
+              Flatten[
+                Map[
+                  Function[pair,
+                    {
+                      check[{0, 0, 0, 0}, {1, 3, 4}, pair[[1]], pair[[2]]],
+                      check[{1, 0, 1, 1}, {2, 3, 4}, pair[[1]], pair[[2]]]
+                    }
+                  ],
+                  flags
+                ]
+              ]
+            }
+          ]
+        ]
+      ]
+    ]
+  ],
+  {
+    {973546, -187666, 129345, -16138},
+    {
+      {{803607, 110093, 394568, -431754}, {961052, 52009, -53510, 266102}},
+      {{-809017, 485774, 61647, 325138}, {-809017, 569966, 64748, 128210}},
+      {{-190974, 181576, 650759, -712090}, {-809017, 463902, 288570, -216826}},
+      {{-809017, 289198, 493292, -136084}, {387096, 173516, -178526, 887794}}
+    },
+    {True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True}
+  },
+  TestID -> "NonAbelian-su2-cube-interpolation"
+]
+
+(* the Wilson lines of Zhang and Chen (arXiv:2411.07195, Eqs. (45)-(48),
+   (52); reference/su2interpolation_reference.py) for the same field: two
+   lines R of the cube {(0, 0, 0, 0), {1, 3, 4}} and the line T on the two
+   faces in the direction 3 of the hypercube at (0, 0, 0, 0); the end
+   values of R; R after the gauge transformation (52); the 12 pairs of
+   faces of the cube {x + 1, {2, 3, 4}} that meet in an edge, and the
+   agreement of T on the edges for two hypercubes; T at the corner x + 1
+   (the link) and at the opposite corner (the product of seven links); T
+   after the gauge transformation; T for the field with all links 1; u_c
+   for that field with the second way on one plaquette; arguments without a
+   result *)
+
+VerificationTest[
+  With[{
+      dims = {2, 2, 2, 2},
+      grid = {0., 0.2, 0.5, 0.75, 1.},
+      faces = Tuples[{{2, 3, 4}, {0, 1}}],
+      origin = {0, 0, 0, 0},
+      unitv = Function[mu, UnitVector[4, mu]],
+      unit = Function[v, v / Norm[v]],
+      elem = Function[{angle, nvec},
+        {
+          {Cos[angle] + I * Sin[angle] * nvec[[3]], Sin[angle] * (nvec[[2]] + I * nvec[[1]])},
+          {Sin[angle] * (-nvec[[2]] + I * nvec[[1]]), Cos[angle] - I * Sin[angle] * nvec[[3]]}
+        }
+      ],
+      quat = Function[mat,
+        Round[10^6 * {Re[mat[[1, 1]]], Im[mat[[1, 2]]], Re[mat[[1, 2]]], Im[mat[[1, 1]]]}]
+      ],
+      turn = Function[{rot, vec},
+        With[{
+            conj = rot . (vec[[1]] * PauliMatrix[1] + vec[[2]] * PauliMatrix[2] + vec[[3]] * PauliMatrix[3]) .
+              ConjugateTranspose[rot]
+          },
+          {Re[conj[[1, 2]]], Im[conj[[2, 1]]], Re[conj[[1, 1]]]}
+        ]
+      ],
+      far = Function[{p, q}, Max[Abs[Flatten[p - q]]]]
+    },
+    With[{
+        link = Function[{x, mu},
+          elem[
+            2.4 * (0.6 + 0.4 * Cos[1.7 * x[[1]] + 2.3 * x[[2]] + 0.4 * x[[3]] + 1.1 * x[[4]] + 0.8 * mu]),
+            unit[{
+              Sin[1.9 * x[[1]] + 0.6 * x[[2]] + 2.9 * x[[3]] + 0.4 * x[[4]] + 1.3 * mu],
+              Cos[0.5 * x[[1]] + 0.3 * x[[2]] + 2.2 * x[[4]] + 1.7 * mu],
+              Sin[1.2 * x[[2]] + 0.7 * x[[3]] + 2.6 * x[[4]] + 2.1 * mu]
+            }]
+          ]
+        ],
+        vector = Function[{m, a, b},
+          unit[{
+            Cos[1.1 * m[[1]] + 0.9 * m[[3]] + 0.7 * a + 2.0 * b],
+            Sin[0.8 * m[[2]] + 1.4 * m[[4]] + 1.9 * a - 0.6 * b],
+            Cos[2.4 * m[[1]] - 1.3 * m[[2]] + 0.6 * m[[3]] * m[[4]] + 0.5 * a * b]
+          }]
+        ],
+        gauge = Function[x,
+          elem[
+            0.8 + 0.5 * Sin[1.3 * x[[1]] + 0.7 * x[[2]] - 0.9 * x[[3]] + 2.1 * x[[4]]],
+            unit[{
+              Cos[0.6 * x[[1]] + 1.5 * x[[3]]],
+              Sin[1.1 * x[[2]] - 0.4 * x[[4]]] + 0.3,
+              Cos[0.9 * x[[1]] - 1.2 * x[[2]] + 0.5 * x[[4]]]
+            }]
+          ]
+        ],
+        pts = Tuples[{0, 1}, 4]
+      },
+      With[{
+          links = Association[
+            Flatten[Map[Function[x, Map[Function[mu, {x, mu} -> link[x, mu]], Range[4]]], pts]]
+          ],
+          vecs = Association[
+            Flatten[
+              Map[
+                Function[m,
+                  Map[
+                    Function[pq,
+                      If[Mod[m[[1]] + 2 * m[[2]] + m[[3]] + pq[[1]] + pq[[2]], 3] === 0,
+                        {{m, pq} -> vector[m, pq[[1]], pq[[2]]]},
+                        {}
+                      ]
+                    ],
+                    Subsets[Range[4], {2}]
+                  ]
+                ],
+                pts
+              ]
+            ]
+          ],
+          pairs = Select[Subsets[faces, {2}], Function[pair, pair[[1, 1]] =!= pair[[2, 1]]]],
+          trivial = Association[
+            Flatten[Map[Function[x, Map[Function[mu, {x, mu} -> IdentityMatrix[2]], Range[4]]], pts]]
+          ]
+        },
+        With[{
+            at = Function[{x, mu}, Lookup[links, Key[{Mod[x, dims], mu}]]],
+            moved = Function[{ls, ks},
+              {
+                Association[
+                  KeyValueMap[
+                    Function[{key, link0},
+                      key -> gauge[key[[1]]] . link0 .
+                        ConjugateTranspose[gauge[Mod[key[[1]] + UnitVector[4, key[[2]]], dims]]]
+                    ],
+                    ls
+                  ]
+                ],
+                Association[KeyValueMap[Function[{key, kvec}, key -> turn[gauge[key[[1]]], kvec]], ks]]
+              }
+            ]
+          },
+          With[{
+              mv = moved[links, vecs],
+              rline = Function[{ls, ks, n, cell, nu, y}, SU2CubeLine[ls, ks, dims, {n, cell}, nu, y]],
+              tline = Function[{ls, ks, n, face, y}, SU2HypercubeLine[ls, ks, dims, {n, {1, 2, 3, 4}}, face, y]]
+            },
+            With[{
+                on = Function[{n, face, along, t, value},
+                  tline[links, vecs, n, face,
+                    Map[Function[dir, If[dir === along, t, value]], DeleteCases[{2, 3, 4}, face[[1]]]]
+                  ]
+                ]
+              },
+              {
+                quat[rline[links, vecs, origin, {1, 3, 4}, 1, {0.4, 0.7}]],
+                quat[rline[links, vecs, origin, {1, 3, 4}, 3, {0.4, 0.7}]],
+                quat[tline[links, vecs, origin, {3, 0}, {0.3, 0.6}]],
+                quat[tline[links, vecs, origin, {3, 1}, {0.3, 0.6}]],
+                Max[
+                  far[rline[links, vecs, origin, {1, 3, 4}, 3, {0.3, 0}], at[origin, 3]],
+                  far[
+                    rline[links, vecs, origin, {1, 3, 4}, 3, {0.3, 1}],
+                    at[origin, 4] . at[unitv[4], 3] . ConjugateTranspose[at[unitv[3], 4]]
+                  ],
+                  far[rline[links, vecs, origin, {1, 3, 4}, 1, {0, 0}], at[origin, 1]],
+                  far[
+                    rline[links, vecs, origin, {1, 3, 4}, 1, {1, 0}],
+                    at[origin, 3] . at[unitv[3], 1] . ConjugateTranspose[at[unitv[1], 3]]
+                  ]
+                ] < 10^-10,
+                Max[
+                  Map[
+                    Function[cube,
+                      Map[
+                        Function[nu,
+                          Map[
+                            Function[y,
+                              far[
+                                rline[mv[[1]], mv[[2]], cube[[1]], cube[[2]], nu, y],
+                                gauge[cube[[1]]] . rline[links, vecs, cube[[1]], cube[[2]], nu, y] .
+                                  ConjugateTranspose[gauge[Mod[cube[[1]] + unitv[nu], dims]]]
+                              ]
+                            ],
+                            {{0.3, 0.7}, {0.8, 0.2}, {1., 0.6}}
+                          ]
+                        ],
+                        cube[[2]]
+                      ]
+                    ],
+                    {{origin, {1, 3, 4}}, {{1, 0, 1, 1}, {2, 3, 4}}}
+                  ]
+                ] < 10^-10,
+                Length[pairs],
+                Max[
+                  Map[
+                    Function[n,
+                      Map[
+                        Function[pair,
+                          With[{lam = First[Complement[{2, 3, 4}, {pair[[1, 1]], pair[[2, 1]]}]]},
+                            Map[
+                              Function[t,
+                                far[
+                                  on[n, pair[[1]], lam, t, pair[[2, 2]]],
+                                  on[n, pair[[2]], lam, t, pair[[1, 2]]]
+                                ]
+                              ],
+                              grid
+                            ]
+                          ]
+                        ],
+                        pairs
+                      ]
+                    ],
+                    {origin, {1, 0, 1, 1}}
+                  ]
+                ] < 10^-10,
+                Max[
+                  far[tline[links, vecs, origin, {2, 0}, {0, 0}], at[origin, 1]],
+                  far[
+                    tline[links, vecs, origin, {4, 1}, {1, 1}],
+                    at[origin, 4] . at[unitv[4], 3] . at[unitv[3] + unitv[4], 2] .
+                      at[unitv[2] + unitv[3] + unitv[4], 1] .
+                      ConjugateTranspose[at[unitv[1] + unitv[3] + unitv[4], 2]] .
+                      ConjugateTranspose[at[unitv[1] + unitv[4], 3]] . ConjugateTranspose[at[unitv[1], 4]]
+                  ]
+                ] < 10^-10,
+                Max[
+                  Map[
+                    Function[face,
+                      Map[
+                        Function[y,
+                          far[
+                            tline[mv[[1]], mv[[2]], origin, face, y],
+                            gauge[origin] . tline[links, vecs, origin, face, y] .
+                              ConjugateTranspose[gauge[unitv[1]]]
+                          ]
+                        ],
+                        {{0.3, 0.6}, {0.9, 0.1}}
+                      ]
+                    ],
+                    faces
+                  ]
+                ] < 10^-10,
+                quat[tline[trivial, Association[], origin, {3, 1}, {0.3, 0.6}]],
+                quat[
+                  SU2CubeHolonomy[trivial, Association[{{origin, {3, 4}} -> {0, 0, 1}}], dims, {origin, {1, 3, 4}}, 0.3]
+                ],
+                SU2CubeHolonomy[trivial, Association[{{origin, {3, 4}} -> {0, 0, 1}}], dims, {origin, {1, 3, 4}}, 0.8],
+                SU2CubeLine[links, vecs, dims, {origin, {1, 3, 4}}, 2, {0.4, 0.7}],
+                SU2HypercubeLine[links, vecs, dims, {origin, {1, 2, 3, 4}}, {1, 0}, {0.3, 0.6}],
+                SU2CubeInterpolation[links, vecs, dims, {origin, {1, 4, 3}}, {0.4, 0.7}],
+                SU2CubeHolonomy[links, vecs, {2, 2, 2}, {{0, 0, 0}, {1, 2, 3}}, 0.3]
+              }
+            ]
+          ]
+        ]
+      ]
+    ]
+  ],
+  {
+    {76130, 164909, -933450, 309324},
+    {534988, -730208, 411854, -104691},
+    {447595, -742726, -1799, -498009},
+    {701066, 58728, -533232, 469810},
+    True, True, 12, True, True, True,
+    {1000000, 0, 0, 0},
+    {-309017, 0, 0, 951057},
+    $Failed, $Failed, $Failed, $Failed, $Failed
+  },
+  TestID -> "NonAbelian-su2-interpolated-lines"
 ]

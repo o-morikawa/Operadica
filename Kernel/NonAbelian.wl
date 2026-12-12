@@ -17,10 +17,20 @@
 (*  This is the extension by a finite center, the second stage on the way  *)
 (*  to the non-abelian Villain constructions of J.-Y. Chen                 *)
 (*  (arXiv:2406.06673).  The cochains are PeriodicCochain objects of       *)
-(*  Operadica`Lattice`.  The expected values of the tests are those of     *)
+(*  Operadica`Lattice`.                                                    *)
+(*                                                                        *)
+(*  For the third stage, SU(2) lattice gauge fields: the interpolation of  *)
+(*  the Wilson loops into the plaquettes and the cubes of Zhang and Chen   *)
+(*  (arXiv:2411.07195, Sec. 3.1), and the Wilson lines in a cube and on    *)
+(*  the boundary of a cube of a hypercube (Eqs. (45)-(48)), from which     *)
+(*  the saddle point of the Chern-Simons phase of a hypercube is made.     *)
+(*  The integral of the saddle point is not here.                          *)
+(*                                                                        *)
+(*  The expected values of the tests are those of                          *)
 (*  reference/so3flux_reference.py, sunflux_reference.py,                  *)
 (*  pinflux_reference.py, swmonopole_reference.py, whitney_reference.py,   *)
-(*  simplexflux_reference.py and band_reference.py.                        *)
+(*  simplexflux_reference.py, band_reference.py and                        *)
+(*  su2interpolation_reference.py.                                         *)
 (* ====================================================================== *)
 
 BeginPackage["Operadica`NonAbelian`", {"Operadica`Lattice`"}];
@@ -56,6 +66,18 @@ OccupiedFrame::usage = "OccupiedFrame[h, r] gives, for a real symmetric matrix h
 OverlapLink::usage = "OverlapLink[phi1, phi2] gives the orthogonal matrix u . Transpose[v] of the singular value decomposition u . s . Transpose[v] of the overlap Transpose[phi1] . phi2 of two frames (Eq. (4) of arXiv:2412.18796). It is the element w of O(r) with the largest Tr[Transpose[w] . overlap], and Transpose[w] . overlap is symmetric and positive. For complex frames the conjugate transposes are taken and the result is unitary. The result is $Failed when the overlap is singular.";
 
 BandLinks::usage = "BandLinks[h, r, dims] gives the O(r) lattice gauge field of the r lowest bands of a band model on the mesh k = 2 Pi x / dims of the Brillouin zone torus, as an association from {x, mu} to OverlapLink of the frames at x and x + mu: h[k] is the real symmetric Hamiltonian at the momentum k (a list), and the frames are OccupiedFrame[h[k], r, trial] with one fixed matrix trial, so that the links do not depend on the choice of the eigenvectors. BandLinks[h, r, dims, trial] takes the trial vectors trial[x] at the site x; a change of trial is a gauge transformation. StiefelWhitneyFlux[BandLinks[h, r, dims], dims] gives the cochains s and z of the bands, and the sum of z over the plaquettes of a two-dimensional mesh mod 2 is the second Stiefel-Whitney number (Sec. III of arXiv:2412.18796). The result is $Failed when a frame or a link cannot be made: a closed gap, or frames at neighboring points that are orthogonal in some direction (a mesh that is too coarse).";
+
+SU2PlaquetteInterpolation::usage = "SU2PlaquetteInterpolation[u, y] gives the element g_+(u, y) = u^y of SU(2) on the geodesic from 1 to u, for a 2 x 2 matrix u in SU(2) and 0 <= y <= 1: Exp[I y t (n . sigma)] for u = Exp[I t (n . sigma)] with 0 <= t < Pi and a unit vector n. It is the holonomy around the part of a plaquette up to the height y, when the holonomy u around the plaquette is interpolated into the plaquette in the first way of Zhang and Chen (arXiv:2411.07195, Eq. (23)). SU2PlaquetteInterpolation[u, y, {k1, k2, k3}] gives g_-(u, y; k) of the second way (Eq. (24)): Exp[2 Pi I y (k . sigma)] for y <= 1/2, from 1 to -1 in the direction of the unit vector k, and Exp[I (Pi - (2 y - 1) (Pi - t)) (n . sigma)] for y >= 1/2, from -1 to u. SU2PlaquetteInterpolation[u, y, x] with a number 0 <= x <= 1 gives the path of Eq. (41) between the two, which is g_- with k = n for x = 0 and g_+ for x = 1. Each of the three is 1 at y = 0 and u at y = 1, and w . g(u, y; k) . w^-1 is g of w . u . w^-1 and of the vector of w . (k . sigma) . w^-1. The result is $Failed where the path is not defined: for u = -1 in the first way, for u = 1 and y > 1/2 in the second way, and on the path between them for u = -1 and, unless x = 1, for u = 1.";
+
+SU2DirectionInterpolation::usage = "SU2DirectionInterpolation[y, t1, t2] gives the unit vector r(y; t1, t2) of Zhang and Chen (arXiv:2411.07195, Eqs. (36), (37)) for two unit vectors t1 and t2 and 0 <= y <= 1: the direction of the vector part of (Exp[I (t2 . sigma)] . Exp[-I (t1 . sigma)])^y . Exp[I (t1 . sigma)]. It is t1 at y = 0 and t2 at y = 1, it stays on the arc of the great circle between t1 and t2 and is the middle of the arc at y = 1/2, and it turns with t1 and t2 (Eq. (38)). Its angle from t1 is not y times the angle between t1 and t2: at y = 1/4 it is 0.2137 of the angle for an angle of 2, and 0.0426 of the angle for an angle of 3. The result is $Failed for t2 = -t1 at y = 1/2.";
+
+SU2CubeHolonomy::usage = "SU2CubeHolonomy[links, directions, {L1, ..., Ld}, {x, {a, b, c}}, y] gives the holonomy u_c(y) of Zhang and Chen (arXiv:2411.07195, Eq. (28)) of an SU(2) lattice gauge field on the periodic lattice, as a 2 x 2 matrix: the loop from x around the section of the cube {x, {a, b, c}}, a < b < c, at the height 0 <= y <= 1 in the direction c, in the order x -> + y c -> + a -> + b -> - a -> - b -> - y c. links is an association from {x, mu} to the Wilson line from x + mu to x, which a gauge transformation w changes to w(x) . u . w(x + mu)^-1. The holonomy around the plaquette {m, {a, b}}, a < b, is that of the loop m -> + a -> + b -> - a -> - b. directions is an association from {m, {a, b}} to a unit vector k for the plaquettes that are interpolated in the second way of SU2PlaquetteInterpolation; the other plaquettes are interpolated in the first way. u_c(y) is the product of the links of the cube and of SU2PlaquetteInterpolation at the height y of the four plaquettes of the cube that contain the direction c. It is the holonomy around the bottom plaquette {x, {a, b}} at y = 0, and that around the top plaquette {x + c, {a, b}} carried to x along the link at y = 1. A gauge transformation changes it to w(x) . u_c(y) . w(x)^-1 when the vectors change as k . sigma -> w(m) . (k . sigma) . w(m)^-1. The result is $Failed where an interpolation is not defined.";
+
+SU2CubeInterpolation::usage = "SU2CubeInterpolation[links, directions, dims, {x, {a, b, c}}, {yb, yc}] gives the element h(u_c(yc), yb, yc) of SU(2) of Zhang and Chen (arXiv:2411.07195, Eqs. (34), (35), (39), (43)), with links and directions as in SU2CubeHolonomy: the holonomy of the loop x -> + yc c -> + a -> + yb b -> - a -> - yb b -> - yc c in the cube, which interpolates SU2CubeHolonomy at the height yc into the section of the cube. Which of the four functions h is taken follows from directions on the bottom plaquette {x, {a, b}} and on the top plaquette {x + c, {a, b}}. With the first way on both it is SU2PlaquetteInterpolation[u_c(yc), yb]. With the second way on both it is the second way for u_c(yc), with the vector SU2DirectionInterpolation at yc between the vector of the bottom and the vector of the top carried to x. With the second way on the bottom only, the vector turns from that of the bottom to the axis of u_c(1/2) for yc <= 1/2, and the path of Eq. (41) goes over to the first way for yc >= 1/2; with the second way on the top only it is the same in the other order. h is 1 at yb = 0 and u_c(yc) at yb = 1 (Eq. (29)), SU2PlaquetteInterpolation of the bottom plaquette at yc = 0 (Eq. (30)), and that of the top plaquette carried to x at yc = 1 (Eq. (31)); a gauge transformation changes it to w(x) . h . w(x)^-1 (Eq. (33)). Where it is defined it is continuous, with kinks at yb = 1/2 and at yc = 1/2. The result is $Failed where an interpolation is not defined.";
+
+SU2CubeLine::usage = "SU2CubeLine[links, directions, dims, {x, {a, b, c}}, nu, {yb, yc}] gives the Wilson line R from x + nu to x in the cube {x, {a, b, c}} of Zhang and Chen (arXiv:2411.07195, Eqs. (45), (46)), for nu one of a, b, c and links and directions as in SU2CubeHolonomy. For nu = c it is the link. For nu = b it is the line x + b -> + yc c -> - b -> - yc c: SU2PlaquetteInterpolation of the plaquette {x, {b, c}} at the height yc, times the link. For nu = a it is the line x + a -> + yc c -> + yb b -> - a -> - yb b -> - yc c: SU2CubeInterpolation, times SU2PlaquetteInterpolation of the plaquette {x, {a, c}} at the height yc, times the link. A gauge transformation changes R to w(x) . R . w(x + nu)^-1 (Eq. (52)).";
+
+SU2HypercubeLine::usage = "SU2HypercubeLine[links, directions, dims, {x, {d1, d2, d3, d4}}, {mu, s}, {y1, y2}] gives the Wilson line T from x + d1 to x of Zhang and Chen (arXiv:2411.07195, Eqs. (47), (48)) for a point on the boundary of the cube {x + d1, {d2, d3, d4}} of the hypercube {x, {d1, d2, d3, d4}}, d1 < d2 < d3 < d4, with links and directions as in SU2CubeHolonomy. The point is on the face where the coordinate in the direction mu, one of d2, d3, d4, is that of x for s = 0 and that of x + mu for s = 1, and y1, y2 are its coordinates from x in the two other directions, in increasing order of the directions. The line goes from x + d1 in the directions d4, d3, d2 to the point, then by - d1, and back in the directions d2, d3, d4 to x. For s = 0 it is SU2CubeLine with nu = d1 in the cube at x without the direction mu. For s = 1 it is the product of SU2CubeLine with nu = mu in the cube {x, {d2, d3, d4}}, of SU2CubeLine with nu = d1 in the cube at x + mu without the direction mu, and of the inverse of SU2CubeLine with nu = mu in the cube {x + d1, {d2, d3, d4}}. Where the interpolations are defined, the values on two faces agree on the edge where the faces meet, and T is a continuous map from the boundary of the cube, a sphere, to SU(2). The saddle point of the Chern-Simons phase of the hypercube (Eq. (49)) is made of the volume that this sphere encloses and of a term on three plaquettes; they are not computed here. A gauge transformation changes T to w(x) . T . w(x + d1)^-1.";
 
 Begin["`Private`"];
 
@@ -553,6 +575,241 @@ BandLinks[h_, r_Integer?Positive, dims : {__Integer?Positive}, trial_] :=
       ]
     ]
   ];
+
+(* SU(2) lattice gauge fields: the interpolation of the Wilson loops into the
+   plaquettes and the cubes of Zhang and Chen, arXiv:2411.07195, Sec. 3.1,
+   and the lines of Eqs. (45)-(48) (checked in
+   reference/su2interpolation_reference.py).  An element of SU(2) is
+   a0 + I (a . sigma): suVector gives a, suMatrix[t, n] is
+   Exp[I t (n . sigma)], and suAngleAxis gives {t, n} with 0 <= t <= Pi,
+   where n is None for 1 and -1 *)
+suQ[u_] := MatrixQ[u, NumericQ] && Dimensions[u] === {2, 2};
+
+suUnitQ[y_] := Head[N[y]] === Real && 0 <= y <= 1;
+
+suDirectionQ[k_] :=
+  VectorQ[N[k], Function[t, Head[t] === Real]] && Length[k] === 3 && Norm[N[k]] > 0;
+
+suNormal[k_] := N[k] / Norm[N[k]];
+
+suVector[u_] := {Im[u[[1, 2]]], Re[u[[1, 2]]], Im[u[[1, 1]]]};
+
+suMatrix[angle_, axis_] :=
+  {
+    {Cos[angle] + I * Sin[angle] * axis[[3]], Sin[angle] * (axis[[2]] + I * axis[[1]])},
+    {Sin[angle] * (-axis[[2]] + I * axis[[1]]), Cos[angle] - I * Sin[angle] * axis[[3]]}
+  };
+
+suAngleAxis[u_] :=
+  With[{vec = suVector[u]},
+    With[{len = Norm[vec]},
+      {ArcTan[Re[u[[1, 1]]], len], If[len < 10^-13, None, vec / len]}
+    ]
+  ];
+
+(* the plaquette: g_+ of Eq. (23), g_- of Eq. (24), the path of Eq. (41) *)
+suPlus[u_, y_] :=
+  With[{ta = suAngleAxis[u]},
+    If[ta[[2]] === None,
+      If[Re[u[[1, 1]]] > 0, {{1., 0.}, {0., 1.}}, $Failed],
+      suMatrix[y * ta[[1]], ta[[2]]]
+    ]
+  ];
+
+suMinus[u_, y_, k_] :=
+  If[y <= 1 / 2,
+    suMatrix[2 * Pi * y, k],
+    With[{ta = suAngleAxis[u]},
+      If[ta[[2]] === None,
+        If[Re[u[[1, 1]]] < 0, {{-1., 0.}, {0., -1.}}, $Failed],
+        suMatrix[Pi - (2 * y - 1) * (Pi - ta[[1]]), ta[[2]]]
+      ]
+    ]
+  ];
+
+suBridge[u_, y_, x_] :=
+  With[{ta = suAngleAxis[u]},
+    If[ta[[2]] === None,
+      If[Re[u[[1, 1]]] > 0 && x == 1, {{1., 0.}, {0., 1.}}, $Failed],
+      With[{top = Pi - Pi * x + ta[[1]] * x / 2},
+        suMatrix[
+          If[y <= 1 / 2, top * 2 * y, ta[[1]] + (top - ta[[1]]) * (2 - 2 * y)],
+          ta[[2]]
+        ]
+      ]
+    ]
+  ];
+
+suMinusAlong[u_, y_, k_] := If[VectorQ[k], suMinus[u, y, k], $Failed];
+
+(* the direction of Eqs. (36), (37); the product of the two exponentials is
+   never -1, so its power is defined *)
+suDirection[y_, t1_, t2_] :=
+  With[{vec = suVector[suPlus[suMatrix[1., t2] . suMatrix[-1., t1], y] . suMatrix[1., t1]]},
+    If[Norm[vec] < 10^-13, $Failed, vec / Norm[vec]]
+  ];
+
+(* the vector of w (k . sigma) w^-1 *)
+suRotate[w_, k_] := suVector[w . suMatrix[Pi / 2, k] . ConjugateTranspose[w]];
+
+SU2PlaquetteInterpolation[u_?suQ, y_?suUnitQ] := suPlus[N[u], N[y]];
+
+SU2PlaquetteInterpolation[u_?suQ, y_?suUnitQ, k_?suDirectionQ] := suMinus[N[u], N[y], suNormal[k]];
+
+SU2PlaquetteInterpolation[u_?suQ, y_?suUnitQ, x_?suUnitQ] := suBridge[N[u], N[y], N[x]];
+
+SU2PlaquetteInterpolation[_, _] := $Failed;
+
+SU2PlaquetteInterpolation[_, _, _] := $Failed;
+
+SU2DirectionInterpolation[y_?suUnitQ, t1_?suDirectionQ, t2_?suDirectionQ] :=
+  suDirection[N[y], suNormal[t1], suNormal[t2]];
+
+SU2DirectionInterpolation[_, _, _] := $Failed;
+
+(* the field on the periodic lattice: the links, and the vectors of the
+   plaquettes that are interpolated in the second way *)
+suFieldQ[links_, vecs_, dims_] :=
+  MatchQ[dims, {__Integer?Positive}] && AssociationQ[links] && AssociationQ[vecs] &&
+    Length[links] === Length[dims] * Apply[Times, dims] &&
+    AllTrue[Keys[links], Function[key, MatchQ[key, {{__Integer}, _Integer}]]] &&
+    AllTrue[Values[links], suQ] &&
+    AllTrue[Keys[vecs], Function[key, MatchQ[key, {{__Integer}, {_Integer, _Integer}}]]] &&
+    AllTrue[Values[vecs], suDirectionQ];
+
+suCellQ[dims_, {n_, cell_}, size_] :=
+  VectorQ[n, IntegerQ] && Length[n] === Length[dims] && VectorQ[cell, IntegerQ] &&
+    Length[cell] === size && cell === Union[cell] && 1 <= Min[cell] && Max[cell] <= Length[dims];
+
+suCellQ[_, _, _] := False;
+
+suStep[x_, dims_, mu_] := Mod[x + UnitVector[Length[dims], mu], dims];
+
+suLink[links_, dims_, x_, mu_] := Lookup[links, Key[{Mod[x, dims], mu}]];
+
+suDot[factors_] := If[AllTrue[factors, MatrixQ], Apply[Dot, factors], $Failed];
+
+suInverse[u_] := If[MatrixQ[u], ConjugateTranspose[u], $Failed];
+
+(* the holonomy of the plaquette {m, {a, b}}: m -> +a -> +b -> -a -> -b *)
+suPlaquette[links_, dims_, m_, a_, b_] :=
+  suLink[links, dims, m, b] . suLink[links, dims, suStep[m, dims, b], a] .
+    ConjugateTranspose[suLink[links, dims, suStep[m, dims, a], b]] .
+    ConjugateTranspose[suLink[links, dims, m, a]];
+
+(* its interpolation up to the height y in the direction b *)
+suLoop[links_, vecs_, dims_, m_, a_, b_, y_] :=
+  With[{k = Lookup[vecs, Key[{Mod[m, dims], {a, b}}], None]},
+    If[k === None,
+      suPlus[suPlaquette[links, dims, m, a, b], y],
+      suMinus[suPlaquette[links, dims, m, a, b], y, k]
+    ]
+  ];
+
+(* u_c(y) of Eq. (28) *)
+suCubeLoop[links_, vecs_, dims_, n_, {al_, be_, ga_}, y_] :=
+  With[{na = suStep[n, dims, al], nb = suStep[n, dims, be]},
+    suDot[{
+      suLoop[links, vecs, dims, n, be, ga, y],
+      suLink[links, dims, n, be],
+      suLoop[links, vecs, dims, nb, al, ga, y],
+      suLink[links, dims, nb, al],
+      ConjugateTranspose[suLink[links, dims, na, be]],
+      suInverse[suLoop[links, vecs, dims, na, be, ga, y]],
+      ConjugateTranspose[suLink[links, dims, n, al]],
+      suInverse[suLoop[links, vecs, dims, n, al, ga, y]]
+    }]
+  ];
+
+(* h of Eqs. (34), (35), (39), (43): k1 is the vector of the bottom, k2 that
+   of the top carried to n *)
+suCubePath[links_, vecs_, dims_, n_, {al_, be_, ga_}, yb_, yg_] :=
+  With[{
+      k1 = Lookup[vecs, Key[{Mod[n, dims], {al, be}}], None],
+      k2 = With[{k = Lookup[vecs, Key[{suStep[n, dims, ga], {al, be}}], None]},
+        If[k === None, None, suRotate[suLink[links, dims, n, ga], k]]
+      ],
+      uc = suCubeLoop[links, vecs, dims, n, {al, be, ga}, yg]
+    },
+    Which[
+      !MatrixQ[uc], $Failed,
+      k1 === None && k2 === None, suPlus[uc, yb],
+      k1 =!= None && k2 =!= None, suMinusAlong[uc, yb, suDirection[yg, k1, k2]],
+      True,
+      With[{half = suCubeLoop[links, vecs, dims, n, {al, be, ga}, 0.5]},
+        With[{axis = If[MatrixQ[half], suAngleAxis[half][[2]], None]},
+          Which[
+            axis === None, $Failed,
+            k1 =!= None && yg <= 1 / 2, suMinusAlong[uc, yb, suDirection[2 * yg, k1, axis]],
+            k1 =!= None, suBridge[uc, yb, 2 * yg - 1],
+            yg <= 1 / 2, suBridge[uc, yb, 1 - 2 * yg],
+            True, suMinusAlong[uc, yb, suDirection[2 * yg - 1, axis, k2]]
+          ]
+        ]
+      ]
+    ]
+  ];
+
+(* R of Eqs. (45), (46) *)
+suCubeLine[links_, vecs_, dims_, n_, {al_, be_, ga_}, nu_, yb_, yg_] :=
+  Which[
+    nu === ga, suLink[links, dims, n, ga],
+    nu === be, suDot[{suLoop[links, vecs, dims, n, be, ga, yg], suLink[links, dims, n, be]}],
+    True,
+    suDot[{
+      suCubePath[links, vecs, dims, n, {al, be, ga}, yb, yg],
+      suLoop[links, vecs, dims, n, al, ga, yg],
+      suLink[links, dims, n, al]
+    }]
+  ];
+
+(* T of Eq. (48) on the face {mu, s} of the cube {n + d1, {d2, d3, d4}} *)
+suHypercubeLine[links_, vecs_, dims_, n_, cell_, mu_, s_, {y1_, y2_}] :=
+  With[{first = First[cell], inner = Rest[cell], rest = DeleteCases[Rest[cell], mu]},
+    If[s === 0,
+      suCubeLine[links, vecs, dims, n, Prepend[rest, first], first, y1, y2],
+      With[{
+          coords = Map[
+            Function[dir, Which[dir === mu, 1., dir === rest[[1]], y1, True, y2]],
+            inner
+          ]
+        },
+        suDot[{
+          suCubeLine[links, vecs, dims, n, inner, mu, coords[[2]], coords[[3]]],
+          suCubeLine[links, vecs, dims, suStep[n, dims, mu], Prepend[rest, first], first, y1, y2],
+          suInverse[
+            suCubeLine[links, vecs, dims, suStep[n, dims, first], inner, mu, coords[[2]], coords[[3]]]
+          ]
+        }]
+      ]
+    ]
+  ];
+
+SU2CubeHolonomy[links_, vecs_, dims_, cell_, y_] /;
+    suFieldQ[links, vecs, dims] && suCellQ[dims, cell, 3] && suUnitQ[y] :=
+  suCubeLoop[Map[N, links], Map[suNormal, vecs], dims, cell[[1]], cell[[2]], N[y]];
+
+SU2CubeHolonomy[_, _, _, _, _] := $Failed;
+
+SU2CubeInterpolation[links_, vecs_, dims_, cell_, {yb_, yg_}] /;
+    suFieldQ[links, vecs, dims] && suCellQ[dims, cell, 3] && suUnitQ[yb] && suUnitQ[yg] :=
+  suCubePath[Map[N, links], Map[suNormal, vecs], dims, cell[[1]], cell[[2]], N[yb], N[yg]];
+
+SU2CubeInterpolation[_, _, _, _, _] := $Failed;
+
+SU2CubeLine[links_, vecs_, dims_, cell_, nu_, {yb_, yg_}] /;
+    suFieldQ[links, vecs, dims] && suCellQ[dims, cell, 3] && MemberQ[cell[[2]], nu] &&
+      suUnitQ[yb] && suUnitQ[yg] :=
+  suCubeLine[Map[N, links], Map[suNormal, vecs], dims, cell[[1]], cell[[2]], nu, N[yb], N[yg]];
+
+SU2CubeLine[_, _, _, _, _, _] := $Failed;
+
+SU2HypercubeLine[links_, vecs_, dims_, cell_, {mu_, s : (0 | 1)}, {y1_, y2_}] /;
+    suFieldQ[links, vecs, dims] && suCellQ[dims, cell, 4] && MemberQ[Rest[cell[[2]]], mu] &&
+      suUnitQ[y1] && suUnitQ[y2] :=
+  suHypercubeLine[Map[N, links], Map[suNormal, vecs], dims, cell[[1]], cell[[2]], mu, s, {N[y1], N[y2]}];
+
+SU2HypercubeLine[_, _, _, _, _, _] := $Failed;
 
 End[];
 
