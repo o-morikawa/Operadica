@@ -1069,26 +1069,26 @@ net flux, the change across the layer is neither a counterclockwise nor a
 clockwise rotation. After four changes that bring the convention back, the
 phase of a loop through the four layers is the sum of the four. In the terms of
 Eq. (7.7) of the paper, one turn of every flux tube around the two sides of the
-loop would give `2 Pi / k` (the linking number 1 for each side), and the motion
-of the excess `e` alone, by the shortest way, `2 e Pi / k`. The phase is
-neither: `0.30 Pi / k` at `beta / k = 0.1`, where `2 e = 0.53`. (Until v0.69.0
-this text called `2 e` a full twist; in the terms of the paper a full twist is
-the turn of every tube.) Across one layer a quarter turn of every tube would
-give the sum `Pi / k` for the two phases. The sum grows when `beta / k`
-decreases: it is 0.15, 0.41, 0.73, 1.11 and 1.41 times `Pi / k` at
-`beta / k = 0.1`, 0.05, 0.03, 0.02 and 1/64 for the rule obtained here, and
-0.12, 0.28, 0.47, 0.72 and 0.96 for the rule read from Fig. 21b
-(`reference/cstwist_reference.py`). `beta / k = 1/64` is the value of
-Fig. 18(b) of the paper; there the rule read from Fig. 21b is close to a
-quarter turn of every tube, and the other rule is above it. It does not stay
-there: at `beta / k = 1/80`, 1/100 and 1/125 the sums are 1.76, 2.20 and 2.74
-for the rule obtained here and 1.25, 1.64 and 2.14 for the rule read from
-Fig. 21b, about proportional to `k / beta`. The paper states the rotation of
-the flux profile and a change of the linking number by 1, and no phases, so
-that this is not treated as a discrepancy. It has not been discussed with the
-authors. The numbers for four changes at `beta / k = 0.1`, for
-`beta / k <= 1/80` and for small mass below were computed with the functions
-of `reference/cslayer_reference.py` on lattices larger than those that the
+loop would give `2 Pi / k` or `-2 Pi / k` (the linking number 1 for each side,
+in one sense or the other), and the motion of the excess `e` alone, by the
+shortest way, `2 e Pi / k`. The phase is neither: `0.30 Pi / k` at
+`beta / k = 0.1`, where `2 e = 0.53`. (Until v0.69.0 this text called `2 e` a
+full twist; in the terms of the paper a full twist is the turn of every tube.)
+Across one layer a quarter turn of every tube would give the sum `Pi / k` or
+`-Pi / k` for the two phases. The sum grows when `beta / k` decreases: it is
+0.15, 0.41, 0.73, 1.11 and 1.41 times `Pi / k` at `beta / k = 0.1`, 0.05, 0.03,
+0.02 and 1/64 for the rule obtained here, and 0.12, 0.28, 0.47, 0.72 and 0.96
+for the rule read from Fig. 21b (`reference/cstwist_reference.py`).
+`beta / k = 1/64` is the value of Fig. 18(b) of the paper; there the sum for the
+rule read from Fig. 21b is close to `Pi / k`, and the other rule is above it. It
+does not stay there: at `beta / k = 1/80`, 1/100 and 1/125 the sums are 1.76,
+2.20 and 2.74 for the rule obtained here and 1.25, 1.64 and 2.14 for the rule
+read from Fig. 21b, about proportional to `k / beta`. The paper states the
+rotation of the flux profile and a change of the linking number by 1, and no
+phases, so that this is not treated as a discrepancy. It has not been discussed
+with the authors. The numbers for four changes at `beta / k = 0.1`, for
+`beta / k <= 1/80` and for small mass below were computed with the functions of
+`reference/cslayer_reference.py` on lattices larger than those that the
 reference files run.
 
 Where the flux goes can be read from the field of a static line at `(x0, y0)`
@@ -1233,7 +1233,7 @@ through four slow changes has the phase `2 (x + y) Pi / k`, and the terms of
 the ends cancel. With four ramps of 4, 8 and 16 layers in one lattice the
 Gaussian integral gives 0.31762, 0.31992 and 0.32061 for both planes, which
 extrapolates to 0.32084; the formula gives 0.32086 (`beta / k = 0.1`,
-16 x 16, width 6). In the terms of the paper this number would be 2 if the
+16 x 16, width 6). In the terms of the paper this number would be 2 or -2 if the
 linking number changed by 1. For a slow change it is 0.32 at `beta / k = 0.1`
 and 5.49 at `beta / k = 1/64`. As above, this is not treated as a discrepancy,
 and it has not been discussed with the authors.
@@ -1360,29 +1360,42 @@ ChernSimonsMaxwellCyclePhases[0.2, 2, {16, 16}, 6]
    Gaussian integral on 16 x 16 x 40 gives 0.284088025 and 0.284088027 *)
 ```
 
-In the terms of Eq. (7.7) of the paper a change of the linking number by 1 would
-be `X = 2`. On an infinite lattice, with the four changes on four consecutive
-slices and with the four changes far apart (twice the sum `x + y` of one layer),
+In units of `Pi / k`, `X` is minus twice the net flux of one static line that
+crosses a half plane through the line during the cycle, counted in units of the
+total flux of the line and in the sense in which the displacement of the cup
+product turns; the four half planes are crossed by the same amount
+(`reference/cssense_reference.py`). In the terms of Eq. (7.7) of the paper a
+change of the linking number by 1 is `X = -2` or `X = 2`: flux tubes that follow
+the displacement once around the line would give `X = -2`. The cycle in the
+other sense, `ChernSimonsMaxwellCyclePhases[beta, k, {T, n, -1}, {L1, L2}, w]`,
+has the opposite phases. On an infinite lattice, with the four changes on four
+consecutive slices and with the four changes far apart (twice the sum `x + y` of
+one layer),
 
 | `beta / k` | 0.3 | 0.1 | 0.05 | 0.02 | 1/64 | 1/80 | 1/100 | 1/125 |
 |---|---|---|---|---|---|---|---|---|
 | `X`, consecutive slices | 0.0416 | 0.2839 | 0.7025 | 1.6011 | 1.9544 | 2.3451 | 2.8192 | 3.3904 |
 | `X`, far apart | 0.0418 | 0.3002 | 0.8133 | 2.2136 | 2.8281 | 3.5242 | 4.3914 | 5.4746 |
 
-So `X` passes 2 between `beta / k = 1/64` and `1/80`; like the sums above it is
-a number that depends on `beta / k`, and also on how the changes are arranged.
-`ChernSimonsMaxwellCyclePhases[beta, k, {T, n}, {L1, L2}, w]` has ramps over `T`
-layers and `n` layers of a fixed convention between two changes; at the values
-of the table about ten layers between the changes are enough for the second row.
-For small `m` the four changes add: `X + Y` approaches `m^2 / Pi` (it is
-`0.317 m^2` at `beta / k = 2`). For large `m` and a fixed number of layers
-between the changes, `X + Y = m / 5` plus a constant (6.0, 12.7 and 19.6 for 1,
-2 and 3 layers at `m = 2000`). The coefficient `1 / 5` was derived before the
-computation, from the momenta with `q1 + q2 = Pi`, where the layers of the first
-and of the third convention are resonant. Four changes far apart give
-`4 x 0.136688 m`, and the two regimes are joined at a number of layers between
-the changes of the order of `m`. As above, this is not treated as a discrepancy,
-and it has not been discussed with the authors.
+So `X` is positive: measured by the net flux, the flux of the line goes around
+the line against the turn of the displacement, and most of it next to the line.
+`X` passes 2, the value of one turn in that sense, between `beta / k = 1/64` and
+`1/80` (at 1/64 the net flux is 0.98 of the total flux); like the sums above it
+is a number that depends on `beta / k`, and also on how the changes are
+arranged. `ChernSimonsMaxwellCyclePhases[beta, k, {T, n}, {L1, L2}, w]` has
+ramps over `T` layers and `n` layers of a fixed convention between two changes;
+at the values of the table about ten layers between the changes are enough for
+the second row. For small `m` the four changes add: `X + Y` approaches
+`m^2 / Pi` (it is `0.317 m^2` at `beta / k = 2`). For large `m` and a fixed
+number of layers between the changes, `X + Y = m / 5` plus a constant (6.0, 12.7
+and 19.6 for 1, 2 and 3 layers at `m = 2000`). The coefficient `1 / 5` was
+derived before the computation, from the momenta with `q1 + q2 = Pi`, where the
+layers of the first and of the third convention are resonant. Four changes far
+apart give `4 x 0.136688 m`, and the two regimes are joined at a number of
+layers between the changes of the order of `m`. The paper states the rotation of
+the flux profile and a change of the linking number by 1; how it counts the sign
+and the value is not known to us. As above, this is not treated as a
+discrepancy, and it has not been discussed with the authors.
 
 With the homotopy `H` between the two products, the action with a product that
 changes with the place is the action with one product plus the sum of
@@ -2141,6 +2154,7 @@ python3 reference/csslow_reference.py       # that formula in closed form: the o
 python3 reference/cschain_reference.py      # a change on one layer solved as a chain for the flux: the two rules of the layer, x and y against the Gaussian integral, the limits (7 s)
 python3 reference/csprofile_reference.py    # a profile over several layers as a tridiagonal system: ramps against the Gaussian integral, the approach to the slow change, large m (6 s)
 python3 reference/cscycle_reference.py      # the cycle of four changes as one chain: the flux and the phases against the Gaussian integral, the limits m^2 / Pi and m / 5 (6 s)
+python3 reference/cssense_reference.py      # the sense of the turn: the reversed cycle, and the net flux of a static line across the four half planes during the cycle (11 s)
 python3 reference/csposition_reference.py   # Chern-Simons-Maxwell in position space with a cup product that changes from place to place in any way, against the references in momentum space (5 s)
 python3 reference/csquadrant_reference.py   # what is fixed when the cup product changes with the place: the term of the field strength, the flux of a static line by quadrants, the framing weights (15 s)
 python3 reference/cupconvention_reference.py  # cup products with other conventions, the homotopies between them, a cup product that changes from place to place; Fig. 21b of arXiv:2410.11034

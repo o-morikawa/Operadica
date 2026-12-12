@@ -5309,3 +5309,28 @@ VerificationTest[
   {True, True, True, True, True},
   TestID -> "Villain-chern-simons-maxwell-cycle-position"
 ]
+
+(* the sense of the turn (reference/cssense_reference.py): the cycle in the
+   other sense has the phases of the cycle with the two directions exchanged
+   and with the opposite sign (12 x 16 against 16 x 12), and the numbers of
+   the reference; {1, 1, 1} is {1, 1}.  The phases of the cycle are positive:
+   the net flux of a static line goes around the line against the turn of
+   the displacement of the cup product *)
+
+VerificationTest[
+  With[{
+      turn = ChernSimonsMaxwellCyclePhases[0.06, 2, {1, 1}, {12, 16}, 5],
+      other = ChernSimonsMaxwellCyclePhases[0.06, 2, {1, 1, -1}, {16, 12}, 5]
+    },
+    {
+      Max[Abs[ChernSimonsMaxwellCyclePhases[0.06, 2, {1, 1, 1}, {12, 16}, 5] - turn]] < 10^-13,
+      Max[Abs[other + Reverse[turn]]] < 10^-12,
+      Max[Abs[other - {-1.146108887335, -1.146085520249}]] < 10^-10,
+      Max[Abs[ChernSimonsMaxwellCyclePhases[0.2, 2, {1, 1, -1}, {16, 16}, 6] + {0.284088026112, 0.284088026112}]] < 10^-10,
+      Max[Abs[ChernSimonsMaxwellCyclePhases[0.2, 2, {2, 2, -1}, {16, 16}, 6] + {0.308783023538, 0.308783023538}]] < 10^-10,
+      Min[turn] > 0 && Max[other] < 0
+    }
+  ],
+  {True, True, True, True, True, True},
+  TestID -> "Villain-chern-simons-maxwell-cycle-sense"
+]
