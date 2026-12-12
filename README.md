@@ -1219,13 +1219,14 @@ tubes that turn. In this theory the flux is spread out for small `m`, and the
 sum of the two phases is `m^2 / (4 Pi)` times `Pi / k`; for large `m` the flux
 has alternating signs along a diagonal, 0.81, -0.55, 0.37, ... at
 `beta / k = 1/64`, and the sum grows like `m / (2 Sqrt[2]) - 1`. The two
-coefficients were derived before the numbers were computed, and the constant
--1 is read from the numbers (-0.970, -0.985 and -0.9985 at `m = 50`, 100 and
-1000). The same value comes from the field of the Gaussian integral alone, with
-no frequency and no change of the kernel: for the flux `B` of two static lines
-of opposite charge at the distance `w`, the integral over `chi` of a quarter of
-the sum of the squares of `B`, for the two planes together, is 0.1604284 at
-`beta / k = 0.1` (16 x 16, `w = 6`), as is the integral of `rx + ry`.
+coefficients were derived before the numbers were computed. The constant -1 was
+first read from the numbers (-0.970, -0.985 and -0.9985 at `m = 50`, 100 and
+1000); it is derived below. The same value comes from the field of the Gaussian
+integral alone, with no frequency and no change of the kernel: for the flux `B`
+of two static lines of opposite charge at the distance `w`, the integral over
+`chi` of a quarter of the sum of the squares of `B`, for the two planes
+together, is 0.1604284 at `beta / k = 0.1` (16 x 16, `w = 6`), as is the
+integral of `rx + ry`.
 
 The four changes that bring the convention back are taken into each other by
 the rotation by 90 degrees, which exchanges the two planes. So a rectangle
@@ -1237,6 +1238,41 @@ extrapolates to 0.32084; the formula gives 0.32086 (`beta / k = 0.1`,
 linking number changed by 1. For a slow change it is 0.32 at `beta / k = 0.1`
 and 5.49 at `beta / k = 1/64`. As above, this is not treated as a discrepancy,
 and it has not been discussed with the authors.
+
+The integral over `chi` has a closed form for every momentum:
+
+```wolfram
+ChernSimonsMaxwellSlowChangePhases[0.2, 2, {16, 16}, 6]
+(* {0.0747232, 0.0857052}: the integrals of rx and ry over chi from 0 to 1;
+   their sum 0.1604284 is the sum of the two phases in units of Pi / k. For
+   one momentum the integral of b^2 is (Phi[c1] - Phi[c0]) / (c1 - c0) with
+   c0 = Cos[(q1 + q2) / 2], c1 = Cos[(q1 - q2) / 2], h^2 = h1^2 + h2^2 and
+   Phi[c] = (m / 2) (ArcTan[m c / h] / h - m c / (h^2 + m^2 c^2)) *)
+```
+
+With this form the sum of the two phases for large `m`, on an infinite lattice
+and for a wide rectangle, is `x + y = m / (2 Sqrt[2]) - 1 + 3 / (2 m)` and
+smaller terms (`reference/csconstant_reference.py`). The constant is exactly -1:
+the expansion in `1 / m` is not uniform at the two momenta `(0, Pi)` and
+`(Pi, 0)`, where the cup products of both ends and of every `chi` between them
+have a zero, and a neighbourhood of the size `1 / m` of each of them gives -1/2.
+The coefficient 3/2 is read from the numbers (1.50000 at `m = 3200`). The
+derivation of the constant was done by hand; it agrees with the numbers and has
+not been checked by a second person.
+
+The constant is the number that flux tubes following the displacement would give
+for one change, with its sign (-1, see above; for the cycle, four slow changes
+give `X = m / Sqrt[2] - 2 + 3 / m`). The flux does not move in that way,
+however, also when the change is slow. That it would was a guess written down
+before the computation, and it failed. At `beta / k = 1/64`, for ramps of 1, 4
+and 16 layers, the tubes far from the line cross the half plane between the old
+and the new arm with a quarter to a third of their flux (0.24, 0.31 and 0.33 of
+it at the distance 7), and those at the distances 2 to 5 with less for 16 layers
+(0.12 to 0.29) than for 4 (0.30 to 0.34). The net flux crosses next to the line,
+against the turn of the displacement: for 16 layers -0.69 and -0.72 of the total
+flux cross the two half planes on the plaquettes at the line, where rigid tubes
+would give +0.81 and +0.05. So the equality of the two numbers is not explained
+by a turn of the tubes, and whether it means anything is not known to us.
 
 A change on one layer can be solved exactly (`ChernSimonsMaxwellLayerPhases`,
 `reference/cschain_reference.py`). For every momentum the flux `B` through the
@@ -2155,6 +2191,7 @@ python3 reference/cschain_reference.py      # a change on one layer solved as a 
 python3 reference/csprofile_reference.py    # a profile over several layers as a tridiagonal system: ramps against the Gaussian integral, the approach to the slow change, large m (6 s)
 python3 reference/cscycle_reference.py      # the cycle of four changes as one chain: the flux and the phases against the Gaussian integral, the limits m^2 / Pi and m / 5 (6 s)
 python3 reference/cssense_reference.py      # the sense of the turn: the reversed cycle, and the net flux of a static line across the four half planes during the cycle (11 s)
+python3 reference/csconstant_reference.py   # the slow change for large m: the integral over chi in closed form, the constant -1 from the momenta (0, Pi) and (Pi, 0), the flux across the half planes for ramps (20 s)
 python3 reference/csposition_reference.py   # Chern-Simons-Maxwell in position space with a cup product that changes from place to place in any way, against the references in momentum space (5 s)
 python3 reference/csquadrant_reference.py   # what is fixed when the cup product changes with the place: the term of the field strength, the flux of a static line by quadrants, the framing weights (15 s)
 python3 reference/cupconvention_reference.py  # cup products with other conventions, the homotopies between them, a cup product that changes from place to place; Fig. 21b of arXiv:2410.11034

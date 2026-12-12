@@ -381,6 +381,8 @@ ChernSimonsMaxwellFramingWeights::usage = "ChernSimonsMaxwellFramingWeights[beta
 
 ChernSimonsMaxwellSlowChangeRate::usage = "ChernSimonsMaxwellSlowChangeRate[beta, k, chi, {L1, L2}, w] gives {rx, ry}, the rates of the phases of two Wilson loops when the cup product of ChernSimonsMaxwellWilsonLoop changes slowly along the third direction from DisplacedCup[{1, 1, 1}] to DisplacedCup[{-1, 1, 1}], through InterpolatedCup[chi, {1, 1, 1}, 1] with a chi that depends on the third coordinate only (Section 7.2 of arXiv:2410.11034). For a rectangle of the width w in the plane of the directions 1 and 3 whose two long sides cross the layers where chi rises from 0 to 1, the phase of the loop is Pi / k times the integral of rx over chi from 0 to 1, plus terms of the two ends of the rectangle; for the rectangle in the plane of the directions 2 and 3 it is the same with ry. The terms of the ends cancel in the sum of the two phases. rx is the sum over the momenta q of the periodic L1 x L2 lattice of (2 - 2 Cos[q1 w]) (h2^2 / (h1^2 + h2^2)) b^2 / (2 L1 L2) with h = 2 Sin[q / 2], and ry has Cos[q2 w] in place of Cos[q1 w]. Here b = m^2 c / (h1^2 + h2^2 + m^2 c^2), with c = (1 - chi) Cos[(q1 + q2) / 2] + chi Cos[(q1 - q2) / 2] and m = k / (2 Pi beta), is the flux of a static line in the theory with a constant chi, in units of its total flux. On a square lattice rx + ry is the sum over the plaquettes p of b(p) (b(p) - b(p + w e1) / 2 - b(p + w e2) / 2), for a wide rectangle the sum of the squares of the flux; at chi = 0 and at chi = 1 the flux is the sum of ChernSimonsMaxwellFramingWeights over the third direction. On a large lattice the integral of rx + ry over chi is m^2 / (4 Pi) for small m and m / (2 Sqrt[2]) for large m. This is the term of the first order in the slope of chi; it does not depend on the rule of the layer where chi changes or on the shape of the rise.";
 
+ChernSimonsMaxwellSlowChangePhases::usage = "ChernSimonsMaxwellSlowChangePhases[beta, k, {L1, L2}, w] gives {px, py}, the integrals over chi from 0 to 1 of the two rates of ChernSimonsMaxwellSlowChangeRate[beta, k, chi, {L1, L2}, w], in closed form. For every momentum the integral of b^2 over chi is (Phi[c1] - Phi[c0]) / (c1 - c0) with c0 = Cos[(q1 + q2) / 2], c1 = Cos[(q1 - q2) / 2] and Phi[c] = (m / 2) (ArcTan[m c / h] / h - m c / (h^2 + m^2 c^2)), h^2 = h1^2 + h2^2. Pi / k times px is the phase of the rectangle in the plane of the directions 1 and 3 through a slow change of the cup product, up to the terms of its two ends, and px + py is the sum of the two phases in units of Pi / k. On a square lattice a rectangle through the four slow changes of a cycle (ChernSimonsMaxwellCyclePhases with long ramps) has the phase 2 (px + py) in these units. On a large lattice and for a wide rectangle px + py is m / (2 Sqrt[2]) - 1 + 3 / (2 m) for large m; the constant -1 comes from the momenta {0, Pi} and {Pi, 0}.";
+
 ChernSimonsMaxwellLayerPhases::usage = "ChernSimonsMaxwellLayerPhases[beta, k, {L1, L2}, w] gives {x, y}, the phases in units of Pi / k of two Wilson loops of ChernSimonsMaxwellWilsonLoop when the cup product changes on one layer from DisplacedCup[{1, 1, 1}] to DisplacedCup[{-1, 1, 1}], with the product InterpolatedCup[chi, {1, 1, 1}, 1] for a chi that is 0 below a slice of the third direction and 1 from that slice on (Section 7.2 and Fig. 21 of arXiv:2410.11034). x is for a rectangle of the width w in the plane of the directions 1 and 3 whose two long sides cross the slice, and y for the rectangle in the plane of the directions 2 and 3, on a lattice with L1 x L2 periodic sites in the first two directions that is infinite in the third. For every momentum the flux through the plaquettes of the directions 1 and 2 obeys a recursion with three terms along the third direction, a chain with a complex hopping, and the change on one layer is one term on one slice of this chain; the phases are the sums of the field strength of two static lines over the rectangles (Stokes), so that they have no terms of the ends. x - y is the difference of the flux of a static line between two neighbouring quadrants. x + y depends on beta / k: on a large lattice it is m^2 / (4 Pi) for small m = k / (2 Pi beta) and 0.136688 m for large m, where a slow change gives m / (2 Sqrt[2]) (ChernSimonsMaxwellSlowChangeRate). ChernSimonsMaxwellLayerPhases[beta, k, {chi1, ..., chin}, {L1, L2}, w] gives the two phases when chi is 0 below, chi1, ..., chin on n consecutive layers and 1 above: the flux on the n + 1 slices where chi changes solves a tridiagonal system, and below and above it is a geometric series. {} is the change on one layer, and {1/T, ..., (T - 1)/T} a ramp over T layers. x - y is the same for every list. For T much larger than m, x + y of a ramp approaches the value of a slow change, with a difference of about 0.0127 m^3 / T^2 for large m.";
 
 ChernSimonsMaxwellCyclePhases::usage = "ChernSimonsMaxwellCyclePhases[beta, k, {L1, L2}, w] gives {X, Y}, the phases in units of Pi / k of two Wilson loops of ChernSimonsMaxwellWilsonLoop through a full cycle of the convention of the cup product: DisplacedCup[{1, 1, 1}], DisplacedCup[{-1, 1, 1}], DisplacedCup[{-1, -1, 1}], DisplacedCup[{1, -1, 1}] and DisplacedCup[{1, 1, 1}] again follow each other along the third direction, each change on one layer with the rule of InterpolatedCup, on four consecutive slices (Section 7.2 and Fig. 22 of arXiv:2410.11034). X is for a rectangle of the width w in the plane of the directions 1 and 3 whose two long sides cross the four slices, and Y for the rectangle in the plane of the directions 2 and 3, on a lattice with L1 x L2 periodic sites in the first two directions that is infinite in the third. ChernSimonsMaxwellCyclePhases[beta, k, {T, n}, {L1, L2}, w] makes every change a ramp over T layers and puts n layers of a fixed convention between two changes ({1, 1} is the first form). The flux obeys the recursion of ChernSimonsMaxwellLayerPhases with the term -I (m / 2) h^2 on the slices where a convention changes, h = 2 Sin[q / 2] for the direction that is not flipped, so the whole cycle is one tridiagonal system. X = Y for a wide rectangle. With many layers between the changes X is twice the sum of the two phases of ChernSimonsMaxwellLayerPhases. X depends on beta / k: on a large lattice X + Y is m^2 / Pi for small m = k / (2 Pi beta), and m / 5 plus a constant for large m and a fixed n. X is minus twice the net flux of one static line that crosses a half plane through the line during the cycle, in units of its total flux and counted in the sense in which the displacement of the cup product turns; the four half planes are crossed by the same amount. In the terms of Eq. (7.7) of the paper a change of the linking number by 1 is X = -2 or X = 2: flux tubes that follow the displacement once around the line would give X = -2. ChernSimonsMaxwellCyclePhases[beta, k, {T, n, -1}, {L1, L2}, w] is for the cycle in the other sense, over DisplacedCup[{1, -1, 1}], DisplacedCup[{-1, -1, 1}] and DisplacedCup[{-1, 1, 1}]; its phases are minus those of the first cycle with the two directions exchanged ({T, n, 1} is {T, n}).";
@@ -3013,6 +3015,43 @@ ChernSimonsMaxwellSlowChangeRate[beta_, k_Integer, chi_, dims : {__Integer?Posit
             With[{q = N[2 Pi * {j1, j2} / dims]},
               {2 - 2 * Cos[q[[1]] * w], 2 - 2 * Cos[q[[2]] * w]} *
                 ((2 - 2 * Cos[q[[2]]]) / Total[2 - 2 * Cos[q]]) * cmSlowFlux[msq, q, chi]^2
+            ]
+          ],
+          {j1, 0, dims[[1]] - 1}, {j2, 0, dims[[2]] - 1}
+        ],
+        1
+      ]
+    ] / (2 * Times @@ dims)
+  ];
+
+(* the integral of the square of cmSlowFlux over chi from 0 to 1, in closed
+   form (checked in reference/csconstant_reference.py): c runs from
+   Cos[(q1 + q2) / 2] to Cos[(q1 - q2) / 2]; where the two are equal the flux
+   does not depend on chi *)
+cmSlowIntegral[m_, q_List] :=
+  With[{lam = Total[2 - 2 * Cos[q]], c0 = Cos[Total[q] / 2], c1 = Cos[(q[[1]] - q[[2]]) / 2]},
+    If[Abs[c1 - c0] < 10^-12,
+      cmSlowFlux[m^2, q, 0]^2,
+      With[{root = Sqrt[lam]},
+        m * (
+          ArcTan[m * c1 / root] / (2 * root) - m * c1 / (2 * (lam + m^2 * c1^2)) -
+            ArcTan[m * c0 / root] / (2 * root) + m * c0 / (2 * (lam + m^2 * c0^2))
+        ) / (c1 - c0)
+      ]
+    ]
+  ];
+
+ChernSimonsMaxwellSlowChangePhases[beta_, k_Integer, dims : {__Integer?Positive}, w_Integer] /;
+    Length[dims] === 2 && k != 0 :=
+  With[{m = N[k / (2 Pi * beta)]},
+    Total[
+      Flatten[
+        Table[
+          If[j1 === 0 && j2 === 0,
+            {0, 0},
+            With[{q = N[2 Pi * {j1, j2} / dims]},
+              {2 - 2 * Cos[q[[1]] * w], 2 - 2 * Cos[q[[2]] * w]} *
+                ((2 - 2 * Cos[q[[2]]]) / Total[2 - 2 * Cos[q]]) * cmSlowIntegral[m, q]
             ]
           ],
           {j1, 0, dims[[1]] - 1}, {j2, 0, dims[[2]] - 1}

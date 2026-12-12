@@ -5334,3 +5334,34 @@ VerificationTest[
   {True, True, True, True, True, True},
   TestID -> "Villain-chern-simons-maxwell-cycle-sense"
 ]
+
+(* the integrals over chi of the rates of a slow change, in closed form
+   (reference/csconstant_reference.py): the numbers of the reference; k and
+   -k; Simpson's rule with 32 intervals for ChernSimonsMaxwellSlowChangeRate
+   (2 x 10^-9 from the closed form); and the cycle of four changes with ramps
+   of 8 and 16 layers, whose phase, extrapolated in the inverse square of the
+   number of layers, is twice the sum of the two integrals (3 x 10^-5) *)
+
+VerificationTest[
+  With[{
+      slow = ChernSimonsMaxwellSlowChangePhases[0.2, 2, {16, 16}, 6],
+      simpson = Total[
+        Join[{1}, Flatten[Table[{4, 2}, {15}]], {4, 1}] *
+          Table[ChernSimonsMaxwellSlowChangeRate[0.2, 2, j / 32, {16, 16}, 6], {j, 0, 32}]
+      ] / 96,
+      c8 = First[ChernSimonsMaxwellCyclePhases[0.2, 2, {8, 1}, {16, 16}, 6]],
+      c16 = First[ChernSimonsMaxwellCyclePhases[0.2, 2, {16, 1}, {16, 16}, 6]]
+    },
+    {
+      Max[Abs[slow - {0.074723229165, 0.085705188836}]] < 10^-10,
+      Max[Abs[ChernSimonsMaxwellSlowChangePhases[0.06, 2, {12, 16}, 5] - {0.560601684811, 0.569514844686}]] < 10^-10,
+      Max[Abs[ChernSimonsMaxwellSlowChangePhases[0.2, -2, {16, 16}, 6] - slow]] < 10^-13,
+      Max[Abs[simpson - slow]] < 10^-8,
+      Max[Abs[simpson - {0.074723227134, 0.085705186849}]] < 10^-10,
+      Abs[c8 - 0.319123734944] < 10^-10 && Abs[c16 - 0.320401789572] < 10^-10,
+      Abs[(4 * c16 - c8) / 3 - 2 * Total[slow]] < 5 * 10^-5
+    }
+  ],
+  {True, True, True, True, True, True, True},
+  TestID -> "Villain-chern-simons-maxwell-slow-change-phases"
+]
