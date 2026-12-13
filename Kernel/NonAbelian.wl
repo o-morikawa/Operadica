@@ -23,14 +23,14 @@
 (*  the Wilson loops into the plaquettes and the cubes of Zhang and Chen   *)
 (*  (arXiv:2411.07195, Sec. 3.1), and the Wilson lines in a cube and on    *)
 (*  the boundary of a cube of a hypercube (Eqs. (45)-(48)), from which     *)
-(*  the saddle point of the Chern-Simons phase of a hypercube is made.     *)
-(*  The integral of the saddle point is not here.                          *)
+(*  the saddle point of the Chern-Simons phase around a hypercube          *)
+(*  (Eq. (49)) is made, and that saddle point by numerical integration.    *)
 (*                                                                        *)
 (*  The expected values of the tests are those of                          *)
 (*  reference/so3flux_reference.py, sunflux_reference.py,                  *)
 (*  pinflux_reference.py, swmonopole_reference.py, whitney_reference.py,   *)
-(*  simplexflux_reference.py, band_reference.py and                        *)
-(*  su2interpolation_reference.py.                                         *)
+(*  simplexflux_reference.py, band_reference.py,                           *)
+(*  su2interpolation_reference.py and su2saddle_reference.py.              *)
 (* ====================================================================== *)
 
 BeginPackage["Operadica`NonAbelian`", {"Operadica`Lattice`"}];
@@ -78,6 +78,10 @@ SU2CubeInterpolation::usage = "SU2CubeInterpolation[links, directions, dims, {x,
 SU2CubeLine::usage = "SU2CubeLine[links, directions, dims, {x, {a, b, c}}, nu, {yb, yc}] gives the Wilson line R from x + nu to x in the cube {x, {a, b, c}} of Zhang and Chen (arXiv:2411.07195, Eqs. (45), (46)), for nu one of a, b, c and links and directions as in SU2CubeHolonomy. For nu = c it is the link. For nu = b it is the line x + b -> + yc c -> - b -> - yc c: SU2PlaquetteInterpolation of the plaquette {x, {b, c}} at the height yc, times the link. For nu = a it is the line x + a -> + yc c -> + yb b -> - a -> - yb b -> - yc c: SU2CubeInterpolation, times SU2PlaquetteInterpolation of the plaquette {x, {a, c}} at the height yc, times the link. A gauge transformation changes R to w(x) . R . w(x + nu)^-1 (Eq. (52)).";
 
 SU2HypercubeLine::usage = "SU2HypercubeLine[links, directions, dims, {x, {d1, d2, d3, d4}}, {mu, s}, {y1, y2}] gives the Wilson line T from x + d1 to x of Zhang and Chen (arXiv:2411.07195, Eqs. (47), (48)) for a point on the boundary of the cube {x + d1, {d2, d3, d4}} of the hypercube {x, {d1, d2, d3, d4}}, d1 < d2 < d3 < d4, with links and directions as in SU2CubeHolonomy. The point is on the face where the coordinate in the direction mu, one of d2, d3, d4, is that of x for s = 0 and that of x + mu for s = 1, and y1, y2 are its coordinates from x in the two other directions, in increasing order of the directions. The line goes from x + d1 in the directions d4, d3, d2 to the point, then by - d1, and back in the directions d2, d3, d4 to x. For s = 0 it is SU2CubeLine with nu = d1 in the cube at x without the direction mu. For s = 1 it is the product of SU2CubeLine with nu = mu in the cube {x, {d2, d3, d4}}, of SU2CubeLine with nu = d1 in the cube at x + mu without the direction mu, and of the inverse of SU2CubeLine with nu = mu in the cube {x + d1, {d2, d3, d4}}. Where the interpolations are defined, the values on two faces agree on the edge where the faces meet, and T is a continuous map from the boundary of the cube, a sphere, to SU(2). The saddle point of the Chern-Simons phase of the hypercube (Eq. (49)) is made of the volume that this sphere encloses and of a term on three plaquettes; they are not computed here. A gauge transformation changes T to w(x) . T . w(x + d1)^-1.";
+
+SU2SaddleTerms::usage = "SU2SaddleTerms[links, directions, dims, {x, {d1, d2, d3, d4}}, n] gives the two terms {w, p} of the saddle point of the Chern-Simons phase around the hypercube of Zhang and Chen (arXiv:2411.07195, Eq. (49)), computed on a grid of n intervals in every direction (n even), with links and directions as in SU2CubeHolonomy. w is the Wess-Zumino-Witten term of the line T of SU2HypercubeLine: -1/Pi times the volume of the unit 3-sphere SU(2) that the image of the boundary of the cube {x + d1, {d2, d3, d4}} under T encloses, so that all of SU(2) gives 2 Pi; it is defined up to multiples of 2 Pi. It is computed as a sum over two triangles in every cell of the grid on the six faces, from the angle and the axis of T times the inverse of the normalized sum of T over the grid. p is the term on the two faces of that cube where the coordinate in the direction d2 or d3 is that of x + d2 or x + d3 (the face in the direction d4 gives nothing): the integral of the trace of products of the three lines SU2CubeLine, whose product is T there, and of their derivatives; it is computed from the means and the differences over the cells of the grid. Each term is unchanged by a gauge transformation, also at a fixed n. The error of both falls as 1/n^2 when the lines have no sharp features; it falls more slowly when an interpolation comes close to a place where it is not defined. For links Exp[I a sigma_3] with constant plaquette angles f_ab, w is 0 and p goes to (f_12 f_34 - f_13 f_24 + f_14 f_23) / Pi. The result is $Failed where an interpolation is not defined.";
+
+SU2SaddlePhase::usage = "SU2SaddlePhase[links, directions, dims, {x, {d1, d2, d3, d4}}, n] gives the saddle point of the Chern-Simons phase around the hypercube of Zhang and Chen (arXiv:2411.07195, Eq. (49)) mod 2 Pi, a number in the interval (-Pi, Pi]: the sum of the two terms of SU2SaddleTerms on the grid of n intervals. For a smooth field A on a small hypercube, with the link P Exp[I Integral A] for the line from x + mu to x, it goes to 1/(4 Pi) times the integral of Tr[F ^ F], F = dA - I A ^ A, which is 2 Pi times the instanton density. Its sum over the hypercubes of a periodic lattice goes to 0 mod 2 Pi as n grows (Eq. (53)); this was checked for fields with link angles up to 1.6 and all plaquettes interpolated in the first way, and with plaquettes interpolated in the second way the sum falls with n but was not followed to the limit.";
 
 Begin["`Private`"];
 
@@ -810,6 +814,161 @@ SU2HypercubeLine[links_, vecs_, dims_, cell_, {mu_, s : (0 | 1)}, {y1_, y2_}] /;
   suHypercubeLine[Map[N, links], Map[suNormal, vecs], dims, cell[[1]], cell[[2]], mu, s, {N[y1], N[y2]}];
 
 SU2HypercubeLine[_, _, _, _, _, _] := $Failed;
+
+(* the saddle point of the Chern-Simons phase around a hypercube, Eq. (49) of
+   Zhang and Chen (checked in reference/su2saddle_reference.py).  The first
+   term is -1/Pi times the volume of the unit 3-sphere that the image of the
+   boundary of the cube {n + d1, {d2, d3, d4}} under T encloses.  With
+   T . g0^-1 = Cos[t] + I Sin[t] (m . sigma), the volume form is the
+   derivative of suVolume[t] times the area form of m, so the volume is the
+   sum over the six faces, with the outward orientation, of the integral of
+   that 2-form: on a triangle, the mean of suVolume at the vertices times the
+   solid angle of the three directions m.  The base point g0 is the
+   normalized sum of T over the grid, which changes like T under a gauge
+   transformation.  The second term is on the faces in the directions d2
+   and d3: the lines A, B, C of suFaceLines with T = A . B . C^-1 *)
+suVolume[t_] := (t - Sin[t] * Cos[t]) / 2;
+
+suSolidAngle[n1_, n2_, n3_] :=
+  With[{x = 1 + n1 . n2 + n2 . n3 + n3 . n1, y = n1 . Cross[n2, n3]},
+    If[Abs[y] < 10^-12 && x < 10^-12, 0., 2 * ArcTan[x, y]]
+  ];
+
+suTriangle[p1_, p2_, p3_] :=
+  If[p1[[2]] === None || p2[[2]] === None || p3[[2]] === None,
+    0.,
+    (suVolume[p1[[1]]] + suVolume[p2[[1]]] + suVolume[p3[[1]]]) / 3 *
+      suSolidAngle[p1[[2]], p2[[2]], p3[[2]]]
+  ];
+
+suFaceVolume[grid_, base_, size_] :=
+  With[{polar = Map[Function[t, suAngleAxis[t . ConjugateTranspose[base]]], grid, {2}]},
+    Total[
+      Flatten[
+        Table[
+          suTriangle[polar[[i, j]], polar[[i + 1, j]], polar[[i + 1, j + 1]]] +
+            suTriangle[polar[[i, j]], polar[[i + 1, j + 1]], polar[[i, j + 1]]],
+          {i, 1, size}, {j, 1, size}
+        ]
+      ]
+    ]
+  ];
+
+(* the mean and the two differences over the four corners of a cell *)
+suMean[g_] := (g[[1, 1]] + g[[2, 1]] + g[[1, 2]] + g[[2, 2]]) / 4;
+
+suStepOne[g_] := (g[[2, 1]] + g[[2, 2]] - g[[1, 1]] - g[[1, 2]]) / 2;
+
+suStepTwo[g_] := (g[[1, 2]] + g[[2, 2]] - g[[1, 1]] - g[[2, 1]]) / 2;
+
+(* a, b, c: the corner values of A, B and C^-1; the mean of T is a real
+   multiple of an element of SU(2), so its inverse is the conjugate
+   transpose over the determinant *)
+suCellTerm[a_, b_, c_] :=
+  With[{am = suMean[a], bm = suMean[b], cm = suMean[c]},
+    With[{tm = am . bm . cm},
+      If[Re[Det[tm]] < 10^-30,
+        0.,
+        Re[
+          Tr[
+            ConjugateTranspose[tm] . (
+              am . suStepOne[b] . suStepTwo[c] + suStepOne[a] . bm . suStepTwo[c] +
+                suStepOne[a] . suStepTwo[b] . cm - am . suStepTwo[b] . suStepOne[c] -
+                suStepTwo[a] . bm . suStepOne[c] - suStepTwo[a] . suStepOne[b] . cm
+            )
+          ]
+        ] / Re[Det[tm]]
+      ]
+    ]
+  ];
+
+suFacePlaquette[abc_, size_] :=
+  Total[
+    Flatten[
+      Table[
+        suCellTerm[
+          abc[[{i, i + 1}, {j, j + 1}, 1]],
+          abc[[{i, i + 1}, {j, j + 1}, 2]],
+          Map[ConjugateTranspose, abc[[{i, i + 1}, {j, j + 1}, 3]], {2}]
+        ],
+        {i, 1, size}, {j, 1, size}
+      ]
+    ]
+  ];
+
+(* {A, B, C} on the grid of the face where the coordinate in the direction
+   mu is that of n + mu, and T on the grid of the opposite face *)
+suFaceLines[links_, vecs_, dims_, n_, cell_, mu_, size_] :=
+  With[{first = First[cell], inner = Rest[cell], rest = DeleteCases[Rest[cell], mu]},
+    Table[
+      With[{
+          coords = Map[
+            Function[dir, Which[dir === mu, 1., dir === rest[[1]], N[i / size], True, N[j / size]]],
+            inner
+          ]
+        },
+        {
+          suCubeLine[links, vecs, dims, n, inner, mu, coords[[2]], coords[[3]]],
+          suCubeLine[links, vecs, dims, suStep[n, dims, mu], Prepend[rest, first], first, N[i / size], N[j / size]],
+          suCubeLine[links, vecs, dims, suStep[n, dims, first], inner, mu, coords[[2]], coords[[3]]]
+        }
+      ],
+      {i, 0, size}, {j, 0, size}
+    ]
+  ];
+
+suFaceLow[links_, vecs_, dims_, n_, cell_, mu_, size_] :=
+  With[{first = First[cell], rest = DeleteCases[Rest[cell], mu]},
+    Table[
+      suCubeLine[links, vecs, dims, n, Prepend[rest, first], first, N[i / size], N[j / size]],
+      {i, 0, size}, {j, 0, size}
+    ]
+  ];
+
+suBase[up_, low_] :=
+  With[{total = Total[Flatten[{up, low}, 3]]},
+    With[{norm = Sqrt[Re[Det[total]]]},
+      If[norm < 10^-9, low[[1, 1, 1]], total / norm]
+    ]
+  ];
+
+suSaddle[links_, vecs_, dims_, n_, cell_, size_] :=
+  With[{
+      lines = Map[Function[mu, suFaceLines[links, vecs, dims, n, cell, mu, size]], Rest[cell]],
+      low = Map[Function[mu, suFaceLow[links, vecs, dims, n, cell, mu, size]], Rest[cell]]
+    },
+    If[!FreeQ[{lines, low}, $Failed],
+      $Failed,
+      With[{
+          up = Map[Function[abc, abc[[1]] . abc[[2]] . ConjugateTranspose[abc[[3]]]], lines, {3}]
+        },
+        With[{base = suBase[up, low]},
+          {
+            -(
+              suFaceVolume[up[[1]], base, size] - suFaceVolume[low[[1]], base, size] -
+                suFaceVolume[up[[2]], base, size] + suFaceVolume[low[[2]], base, size] +
+                suFaceVolume[up[[3]], base, size] - suFaceVolume[low[[3]], base, size]
+            ) / Pi,
+            -(suFacePlaquette[lines[[1]], size] - suFacePlaquette[lines[[2]], size]) / (4 * Pi)
+          }
+        ]
+      ]
+    ]
+  ];
+
+(* into the interval (-Pi, Pi] *)
+suWrap[t_] := t - 2 * Pi * Ceiling[(t - Pi) / (2 * Pi)];
+
+SU2SaddleTerms[links_, vecs_, dims_, cell_, size_Integer] /;
+    size >= 2 && EvenQ[size] && suFieldQ[links, vecs, dims] && suCellQ[dims, cell, 4] :=
+  suSaddle[Map[N, links], Map[suNormal, vecs], dims, cell[[1]], cell[[2]], size];
+
+SU2SaddleTerms[_, _, _, _, _] := $Failed;
+
+SU2SaddlePhase[links_, vecs_, dims_, cell_, size_] :=
+  With[{terms = SU2SaddleTerms[links, vecs, dims, cell, size]},
+    If[terms === $Failed, $Failed, suWrap[Total[terms]]]
+  ];
 
 End[];
 

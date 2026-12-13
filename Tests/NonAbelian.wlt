@@ -7,7 +7,8 @@
    reference/simplexflux_reference.py, reference/surface_reference.py,
    reference/band_reference.py, reference/tangent_reference.py,
    reference/geodesic_reference.py, reference/meshcondition_reference.py,
-   reference/fhs_reference.py and reference/su2interpolation_reference.py. *)
+   reference/fhs_reference.py, reference/su2interpolation_reference.py and
+   reference/su2saddle_reference.py. *)
 
 (* the Z_2 2-cochain of an SO(3) lattice gauge field
    (reference/so3flux_reference.py): a field on 4 x 4 before and after a
@@ -2416,4 +2417,208 @@ VerificationTest[
     $Failed, $Failed, $Failed, $Failed, $Failed
   },
   TestID -> "NonAbelian-su2-interpolated-lines"
+]
+
+(* the saddle point of the Chern-Simons phase around a hypercube of Zhang and
+   Chen (arXiv:2411.07195, Eq. (49); reference/su2saddle_reference.py) for
+   links Exp[I a sigma_3] with constant plaquette angles: the first term is
+   0; the second term at n = 8; the closed form
+   (f_12 f_34 - f_13 f_24 + f_14 f_23) / Pi; the error at n = 16 against
+   that at n = 8; the phase is the second term; all links 1; a field where an
+   interpolation is not defined, and arguments without a result *)
+
+VerificationTest[
+  With[{
+      dims = {2, 2, 2, 2},
+      origin = {0, 0, 0, 0},
+      pts = Tuples[{0, 1}, 4],
+      angle = Function[{a, b}, 0.25 * (Sin[1.7 * b + 2.3 * a] - Sin[1.7 * a + 2.3 * b])]
+    },
+    With[{
+        abel = Association[
+          Flatten[
+            Map[
+              Function[x,
+                Map[
+                  Function[mu,
+                    With[{phase = (0.25 * Sin[1.7 * mu + 2.3 * Range[4]]) . x},
+                      {x, mu} -> {{Cos[phase] + I * Sin[phase], 0}, {0, Cos[phase] - I * Sin[phase]}}
+                    ]
+                  ],
+                  Range[4]
+                ]
+              ],
+              pts
+            ]
+          ]
+        ],
+        trivial = Association[
+          Flatten[Map[Function[x, Map[Function[mu, {x, mu} -> IdentityMatrix[2]], Range[4]]], pts]]
+        ],
+        closed = (angle[1, 2] * angle[3, 4] - angle[1, 3] * angle[2, 4] + angle[1, 4] * angle[2, 3]) / Pi,
+        one = Association[{{{0, 0, 0, 0}, {3, 4}} -> {0, 0, 1}}]
+      },
+      With[{
+          coarse = SU2SaddleTerms[abel, Association[], dims, {origin, {1, 2, 3, 4}}, 8],
+          fine = SU2SaddleTerms[abel, Association[], dims, {origin, {1, 2, 3, 4}}, 16]
+        },
+        {
+          Abs[coarse[[1]]] < 10^-12,
+          Round[10^9 * coarse[[2]]],
+          Round[10^9 * closed],
+          Abs[fine[[2]] - closed] < Abs[coarse[[2]] - closed] / 3.9,
+          Abs[SU2SaddlePhase[abel, Association[], dims, {origin, {1, 2, 3, 4}}, 8] - coarse[[2]]] < 10^-12,
+          Max[Abs[SU2SaddleTerms[trivial, Association[], dims, {origin, {1, 2, 3, 4}}, 4]]] < 10^-12,
+          Abs[SU2SaddlePhase[trivial, Association[], dims, {origin, {1, 2, 3, 4}}, 4]] < 10^-12,
+          SU2SaddleTerms[trivial, one, dims, {origin, {1, 2, 3, 4}}, 4],
+          SU2SaddlePhase[trivial, one, dims, {origin, {1, 2, 3, 4}}, 4],
+          SU2SaddleTerms[abel, Association[], dims, {origin, {1, 2, 3, 4}}, 5],
+          SU2SaddleTerms[abel, Association[], dims, {origin, {1, 2, 3}}, 4],
+          SU2SaddleTerms[abel, Association[], dims, {origin, {1, 2, 3, 4}}, 0]
+        }
+      ]
+    ]
+  ],
+  {True, 16999197, 16996852, True, True, True, True, $Failed, $Failed, $Failed, $Failed, $Failed},
+  TestID -> "NonAbelian-su2-saddle-abelian"
+]
+
+(* the two terms of the saddle point (reference/su2saddle_reference.py) for
+   the field of the tests above on 2^4, with link angles up to 1.0 and all
+   plaquettes interpolated in the first way: two hypercubes at n = 8 and the
+   phase of the second; with link angles up to 2.4 and a third of the
+   plaquettes interpolated in the second way: one hypercube at n = 4 and its
+   phase; both terms after a gauge transformation of the two fields; the sum
+   of the two terms over the 16 hypercubes at n = 4 for the first field
+   (it goes to 0 mod 2 Pi as n grows: Eq. (53); the reference has n = 8, 16,
+   32) *)
+
+VerificationTest[
+  With[{
+      dims = {2, 2, 2, 2},
+      origin = {0, 0, 0, 0},
+      hyper = {1, 2, 3, 4},
+      nano = Function[t, Round[10^9 * t]],
+      unit = Function[v, v / Norm[v]],
+      elem = Function[{angle, nvec},
+        {
+          {Cos[angle] + I * Sin[angle] * nvec[[3]], Sin[angle] * (nvec[[2]] + I * nvec[[1]])},
+          {Sin[angle] * (-nvec[[2]] + I * nvec[[1]]), Cos[angle] - I * Sin[angle] * nvec[[3]]}
+        }
+      ],
+      turn = Function[{rot, vec},
+        With[{
+            conj = rot . (vec[[1]] * PauliMatrix[1] + vec[[2]] * PauliMatrix[2] + vec[[3]] * PauliMatrix[3]) .
+              ConjugateTranspose[rot]
+          },
+          {Re[conj[[1, 2]]], Im[conj[[2, 1]]], Re[conj[[1, 1]]]}
+        ]
+      ]
+    },
+    With[{
+        link = Function[{x, mu, strength},
+          elem[
+            strength * (0.6 + 0.4 * Cos[1.7 * x[[1]] + 2.3 * x[[2]] + 0.4 * x[[3]] + 1.1 * x[[4]] + 0.8 * mu]),
+            unit[{
+              Sin[1.9 * x[[1]] + 0.6 * x[[2]] + 2.9 * x[[3]] + 0.4 * x[[4]] + 1.3 * mu],
+              Cos[0.5 * x[[1]] + 0.3 * x[[2]] + 2.2 * x[[4]] + 1.7 * mu],
+              Sin[1.2 * x[[2]] + 0.7 * x[[3]] + 2.6 * x[[4]] + 2.1 * mu]
+            }]
+          ]
+        ],
+        vector = Function[{m, a, b},
+          unit[{
+            Cos[1.1 * m[[1]] + 0.9 * m[[3]] + 0.7 * a + 2.0 * b],
+            Sin[0.8 * m[[2]] + 1.4 * m[[4]] + 1.9 * a - 0.6 * b],
+            Cos[2.4 * m[[1]] - 1.3 * m[[2]] + 0.6 * m[[3]] * m[[4]] + 0.5 * a * b]
+          }]
+        ],
+        gauge = Function[x,
+          elem[
+            0.8 + 0.5 * Sin[1.3 * x[[1]] + 0.7 * x[[2]] - 0.9 * x[[3]] + 2.1 * x[[4]]],
+            unit[{
+              Cos[0.6 * x[[1]] + 1.5 * x[[3]]],
+              Sin[1.1 * x[[2]] - 0.4 * x[[4]]] + 0.3,
+              Cos[0.9 * x[[1]] - 1.2 * x[[2]] + 0.5 * x[[4]]]
+            }]
+          ]
+        ],
+        pts = Tuples[{0, 1}, 4]
+      },
+      With[{
+          field = Function[strength,
+            Association[
+              Flatten[Map[Function[x, Map[Function[mu, {x, mu} -> link[x, mu, strength]], Range[4]]], pts]]
+            ]
+          ],
+          vecs = Association[
+            Flatten[
+              Map[
+                Function[m,
+                  Map[
+                    Function[pq,
+                      If[Mod[m[[1]] + 2 * m[[2]] + m[[3]] + pq[[1]] + pq[[2]], 3] === 0,
+                        {{m, pq} -> vector[m, pq[[1]], pq[[2]]]},
+                        {}
+                      ]
+                    ],
+                    Subsets[Range[4], {2}]
+                  ]
+                ],
+                pts
+              ]
+            ]
+          ],
+          moved = Function[{ls, ks},
+            {
+              Association[
+                KeyValueMap[
+                  Function[{key, link0},
+                    key -> gauge[key[[1]]] . link0 .
+                      ConjugateTranspose[gauge[Mod[key[[1]] + UnitVector[4, key[[2]]], dims]]]
+                  ],
+                  ls
+                ]
+              ],
+              Association[KeyValueMap[Function[{key, kvec}, key -> turn[gauge[key[[1]]], kvec]], ks]]
+            }
+          ]
+        },
+        With[{smooth = field[1.0], rough = field[2.4]},
+          With[{
+              near = SU2SaddleTerms[smooth, Association[], dims, {origin, hyper}, 8],
+              other = SU2SaddleTerms[smooth, Association[], dims, {{1, 0, 1, 1}, hyper}, 8],
+              coarse = SU2SaddleTerms[rough, vecs, dims, {origin, hyper}, 4],
+              mvs = moved[smooth, Association[]],
+              mvr = moved[rough, vecs]
+            },
+            {
+              nano[near],
+              nano[other],
+              nano[SU2SaddlePhase[smooth, Association[], dims, {{1, 0, 1, 1}, hyper}, 8]],
+              nano[coarse],
+              nano[SU2SaddlePhase[rough, vecs, dims, {origin, hyper}, 4]],
+              Max[Abs[SU2SaddleTerms[mvs[[1]], mvs[[2]], dims, {origin, hyper}, 8] - near]] < 10^-10,
+              Max[Abs[SU2SaddleTerms[mvr[[1]], mvr[[2]], dims, {origin, hyper}, 4] - coarse]] < 10^-10,
+              nano[
+                Total[
+                  Map[Function[site, SU2SaddleTerms[smooth, Association[], dims, {site, hyper}, 4]], pts]
+                ]
+              ]
+            }
+          ]
+        ]
+      ]
+    ]
+  ],
+  {
+    {90829038, 197401338},
+    {66710248, -6956957},
+    59753290,
+    {6914945955, -3248736833},
+    -2616976186,
+    True, True,
+    {-612821900, 251082968}
+  },
+  TestID -> "NonAbelian-su2-saddle-terms"
 ]

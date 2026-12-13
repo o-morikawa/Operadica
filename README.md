@@ -62,7 +62,7 @@ automatically; the lattice and category layers do not need the operad layer.
 | lattice gauge theory | ``Operadica`Gauge` `` | Lattice | multilinear expansion, gauge variations, actions |
 | lattice gauge theory | ``Operadica`Simplicial` `` | Lattice | the same cochain expressions on simplices: Steenrod's cup-i products |
 | lattice gauge theory | ``Operadica`Villain` `` | Lattice | U(1) gauge fields in the modified Villain form, differential cochains, the Deligne-Beilinson product, BF and Chern-Simons actions, the theta term, the anomaly at odd level |
-| lattice gauge theory | ``Operadica`NonAbelian` `` | Lattice | lattice gauge fields with the gauge groups SO(3), PSU(N) and O(r): the lifts to SU(2), SU(N) and Pin+(r), and the cochains with values in the center (the 't Hooft flux, the discrete Stiefel-Whitney classes); the Z_n monopoles and a bound under which there are none; for SU(2), the interpolation of a field into the plaquettes and the cubes of Zhang and Chen |
+| lattice gauge theory | ``Operadica`NonAbelian` `` | Lattice | lattice gauge fields with the gauge groups SO(3), PSU(N) and O(r): the lifts to SU(2), SU(N) and Pin+(r), and the cochains with values in the center (the 't Hooft flux, the discrete Stiefel-Whitney classes); the Z_n monopoles and a bound under which there are none; for SU(2), the interpolation of a field into the plaquettes and the cubes of Zhang and Chen, and the saddle point of the Chern-Simons phase around a hypercube by numerical integration |
 | bridge | ``Operadica`EInfinity` `` | Graded, BarrattEccles, Lattice | the E-infinity operad acts on lattice cochains: higher cup products and the homotopies between them |
 | bridge | ``Operadica`Bridge` `` | Trees, Operads, LittleCubes, Loops, Graded, Presented, BarrattEccles, BarConstruction, Lattice, Simplicial, Villain, EnCategories | statements connecting the layers |
 
@@ -965,7 +965,7 @@ weight of a cube is centered at a saddle point of its phase, and the sum of the
 saddle points over the cubes of a hypercube mod 2 Pi (Eq. (49) of the paper) is
 an integral over Wilson lines of the field interpolated into the cubes. The
 functions of the interpolation (Sec. 3.1 and Eqs. (45)-(48) of the paper) are
-here; the integral is not yet. `SU2PlaquetteInterpolation[u, y]` is the first
+here; the integral follows below. `SU2PlaquetteInterpolation[u, y]` is the first
 way of interpolating the holonomy `u` of a plaquette, `u^y` on the geodesic from
 1 (Eq. (23)), and with a unit vector `k` as the third argument it is the second
 way, from 1 to -1 in the direction `k` and then from -1 to `u` (Eq. (24)). A
@@ -1010,11 +1010,72 @@ say that the angle is proportional to `y`). `h` is continuous, with kinks at
 `yb = 1/2` and at `yc = 1/2`. These checks rest on the reading of the figures of
 the paper, the numbering of the vertices and the sense of the loops, which was
 not confirmed with the authors. A reading with every loop in the other sense
-would probably not be found by them (this was not tried); it matters for the
-sign of Eq. (49). The paper has no numbers to compare with. Not done: the
-integral of Eq. (49) and its independence of the diagonalization, the function
-`|nu_c|` (Eqs. (54)-(57)), the weights, the comparison with the construction of
-Luescher, and SU(N) for N >= 3.
+would probably not be found by them (this was not tried); the comparison with
+the continuum below tells it apart. The paper has no numbers to compare with.
+
+**SU(2) lattice gauge fields: the saddle point of the Chern-Simons phase around
+a hypercube** (``Operadica`NonAbelian` ``).
+`SU2SaddleTerms[links, directions, dims, {x, {d1, d2, d3, d4}}, size]` gives the
+two terms of the right-hand side of Eq. (49) of Zhang and Chen
+(arXiv:2411.07195) by numerical integration, and `SU2SaddlePhase` gives their
+sum in (-Pi, Pi]. The first term is -1/Pi times the oriented volume of the unit
+3-sphere SU(2) that the image under `T` of the boundary of a cube encloses, so
+it is defined mod 2 Pi; it is computed as a sum over the six faces (the formula
+of the paper with a diagonalization of `T`, Eq. (51), is not implemented). The
+second term is an integral over two faces of the cube of the lines `R` and their
+derivatives. Every face is cut into `size` x `size` cells of the same size, with
+`size` even:
+
+```wolfram
+links = Association[Flatten[Table[
+  With[{a = (0.25 Sin[1.7 mu + 2.3 Range[4]]) . x},
+    {x, mu} -> {{Cos[a] + I Sin[a], 0}, {0, Cos[a] - I Sin[a]}}],
+  {x, Tuples[{0, 1}, 4]}, {mu, 4}]]];
+SU2SaddleTerms[links, <||>, {2, 2, 2, 2}, {{0, 0, 0, 0}, {1, 2, 3, 4}}, 8]
+(* {0, 0.0169992} to rounding: the links are Exp[I a sigma_3] and the
+   plaquette angles f are the same everywhere; then the first term is 0 and
+   the second goes to (f12 f34 - f13 f24 + f14 f23) / Pi = 0.0169969 as size
+   grows, which is 2 Pi times the density (1 / 4 Pi^2) f ^ f *)
+```
+
+What was checked (`reference/su2saddle_reference.py`; the predictions were
+written first). The limit in the example was derived by hand before computing,
+and the difference from it falls as `1/size^2`. Each term is unchanged by a
+gauge transformation, to rounding at a fixed `size`, and the first term does not
+depend on the base point of the volume, up to a difference that falls as
+`1/size^2`. On the periodic lattice 2^4 the sum over the 16 hypercubes must be 0
+mod 2 Pi (Eq. (53)): with all plaquettes interpolated in the first way and link
+angles up to 1.6 it is -0.073, -0.016, -0.004 at `size = 16, 32, 64`, while the
+sums of the two terms are -0.98 and +0.97. For one small hypercube of side `a`
+in a smooth non-abelian field `A`, with the links `P exp(i int A)`, the ratio of
+the result to `(1 / 4 Pi) int tr(F ^ F)` is 1.114, 1.051, 1.024 at
+`a = 0.1, 0.05, 0.025` (the prediction was a difference from 1 of the order
+`a^2`; it is of the order `a`), and the ratio to the integral for the field `-A`
+is -3.13, -2.46, -2.23. Reading every product of the paper in the other order
+amounts to transposing the links and changing the sign of the first term (an
+argument made here), and that result goes to the integral for `-A`. So this
+comparison tells the two readings apart; the two integrals differ in the sign of
+the term with the commutator, not by an overall sign.
+
+What was not confirmed. With plaquettes interpolated in the second way the sum
+over the lattice becomes smaller as `size` grows, but neither its limit nor a
+rate can be read off. For one link multiplied by -1 and the six plaquettes
+around it interpolated in the second way, the sum at `size = 16, 32, 64`
+is -0.165, -0.055, -0.006 for link angles up to 1.0; for angles up to 1.3 the
+sum at `size = 16, 32, 64, 128` is -0.277, +0.153, +0.192, +0.034. For the field
+of the checks of the interpolation above, the sum at `size = 16, 32, 64`
+is +0.117, +0.162, +0.043. The same holds for rough fields with all plaquettes
+in the first way: for link angles up to 2.4 the sum at `size = 16, 32, 64, 128`
+is +0.640, +0.547, +0.282, +0.055. In the exploration a few hypercubes were
+slow. Rough fields have cubes in which the loop `u_c` comes close to -1, where
+the interpolation changes quickly; that is the likely reason, but it was not
+checked hypercube by hypercube. The grid is uniform and no error estimate is
+returned. The tests in the Wolfram Language fix the values and the gauge
+invariance at `size = 4` and 8, not the convergence. The paper has no numbers
+for Eq. (49), and the reading of its figures was not confirmed with the authors.
+Not done: the function `|nu_c|` (Eqs. (54)-(57)), the weights and the integers
+on the hypercubes, the comparison with the construction of Luescher, and SU(N)
+for `N >= 3`.
 
 `ChernSimonsMaxwellWilsonLoop[beta, k, s, dims]` is the expectation value of
 the Wilson loop along the boundary of `s`. For two linked loops, the ratio of
@@ -2271,6 +2332,7 @@ python3 reference/band_reference.py         # the second Stiefel-Whitney number 
 python3 reference/surface_reference.py      # w1 and w2 on triangulated closed surfaces: sums of line bundles on RP^2 and T^2, SO(2) fields and the Chern number (20 s)
 python3 reference/fhs_reference.py          # comparison with the lattice Chern number of Fukui, Hatsugai and Suzuki: their numbers, shifted meshes, VillainFromLinks
 python3 reference/su2interpolation_reference.py  # SU(2): the interpolation into the plaquettes and the cubes of Zhang and Chen (arXiv:2411.07195), the lines R and T
+python3 reference/su2saddle_reference.py  # SU(2): the saddle point of the Chern-Simons phase around a hypercube (Eq. (49) of Zhang and Chen), its sum over a closed lattice, the continuum limit
 python3 reference/meshcondition_reference.py  # when the mesh of a band model is fine enough: where the Chern number of the mesh changes, and a sufficient condition (7 s)
 python3 reference/geodesic_reference.py     # the links as parallel transport and the angle of a triangle as its solid angle; when a triangulation of the sphere is fine enough
 python3 reference/tangent_reference.py      # bundles that are not sums of line bundles: the tangent bundle and the spin-1/2 bundle on the sphere, the planes orthogonal to the lines of RP^2
