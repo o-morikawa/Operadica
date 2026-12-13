@@ -24,13 +24,16 @@
 (*  (arXiv:2411.07195, Sec. 3.1), and the Wilson lines in a cube and on    *)
 (*  the boundary of a cube of a hypercube (Eqs. (45)-(48)), from which     *)
 (*  the saddle point of the Chern-Simons phase around a hypercube          *)
-(*  (Eq. (49)) is made, and that saddle point by numerical integration.    *)
+(*  (Eq. (49)) is made, and that saddle point by numerical integration:    *)
+(*  on equal intervals, on a grid that follows the field, and              *)
+(*  extrapolated from a grid and its refinement.                           *)
 (*                                                                        *)
 (*  The expected values of the tests are those of                          *)
 (*  reference/so3flux_reference.py, sunflux_reference.py,                  *)
 (*  pinflux_reference.py, swmonopole_reference.py, whitney_reference.py,   *)
 (*  simplexflux_reference.py, band_reference.py,                           *)
-(*  su2interpolation_reference.py and su2saddle_reference.py.              *)
+(*  su2interpolation_reference.py, su2saddle_reference.py and              *)
+(*  su2grid_reference.py.                                                  *)
 (* ====================================================================== *)
 
 BeginPackage["Operadica`NonAbelian`", {"Operadica`Lattice`"}];
@@ -79,9 +82,13 @@ SU2CubeLine::usage = "SU2CubeLine[links, directions, dims, {x, {a, b, c}}, nu, {
 
 SU2HypercubeLine::usage = "SU2HypercubeLine[links, directions, dims, {x, {d1, d2, d3, d4}}, {mu, s}, {y1, y2}] gives the Wilson line T from x + d1 to x of Zhang and Chen (arXiv:2411.07195, Eqs. (47), (48)) for a point on the boundary of the cube {x + d1, {d2, d3, d4}} of the hypercube {x, {d1, d2, d3, d4}}, d1 < d2 < d3 < d4, with links and directions as in SU2CubeHolonomy. The point is on the face where the coordinate in the direction mu, one of d2, d3, d4, is that of x for s = 0 and that of x + mu for s = 1, and y1, y2 are its coordinates from x in the two other directions, in increasing order of the directions. The line goes from x + d1 in the directions d4, d3, d2 to the point, then by - d1, and back in the directions d2, d3, d4 to x. For s = 0 it is SU2CubeLine with nu = d1 in the cube at x without the direction mu. For s = 1 it is the product of SU2CubeLine with nu = mu in the cube {x, {d2, d3, d4}}, of SU2CubeLine with nu = d1 in the cube at x + mu without the direction mu, and of the inverse of SU2CubeLine with nu = mu in the cube {x + d1, {d2, d3, d4}}. Where the interpolations are defined, the values on two faces agree on the edge where the faces meet, and T is a continuous map from the boundary of the cube, a sphere, to SU(2). The saddle point of the Chern-Simons phase of the hypercube (Eq. (49)) is made of the volume that this sphere encloses and of a term on three plaquettes; they are not computed here. A gauge transformation changes T to w(x) . T . w(x + d1)^-1.";
 
-SU2SaddleTerms::usage = "SU2SaddleTerms[links, directions, dims, {x, {d1, d2, d3, d4}}, n] gives the two terms {w, p} of the saddle point of the Chern-Simons phase around the hypercube of Zhang and Chen (arXiv:2411.07195, Eq. (49)), computed on a grid of n intervals in every direction (n even), with links and directions as in SU2CubeHolonomy. w is the Wess-Zumino-Witten term of the line T of SU2HypercubeLine: -1/Pi times the volume of the unit 3-sphere SU(2) that the image of the boundary of the cube {x + d1, {d2, d3, d4}} under T encloses, so that all of SU(2) gives 2 Pi; it is defined up to multiples of 2 Pi. It is computed as a sum over two triangles in every cell of the grid on the six faces, from the angle and the axis of T times the inverse of the normalized sum of T over the grid. p is the term on the two faces of that cube where the coordinate in the direction d2 or d3 is that of x + d2 or x + d3 (the face in the direction d4 gives nothing): the integral of the trace of products of the three lines SU2CubeLine, whose product is T there, and of their derivatives; it is computed from the means and the differences over the cells of the grid. Each term is unchanged by a gauge transformation, also at a fixed n. The error of both falls as 1/n^2 when the lines have no sharp features; it falls more slowly when an interpolation comes close to a place where it is not defined. For links Exp[I a sigma_3] with constant plaquette angles f_ab, w is 0 and p goes to (f_12 f_34 - f_13 f_24 + f_14 f_23) / Pi. The result is $Failed where an interpolation is not defined.";
+SU2SaddleTerms::usage = "SU2SaddleTerms[links, directions, dims, {x, {d1, d2, d3, d4}}, n] gives the two terms {w, p} of the saddle point of the Chern-Simons phase around the hypercube of Zhang and Chen (arXiv:2411.07195, Eq. (49)), computed on a grid of n intervals in every direction (n even), with links and directions as in SU2CubeHolonomy. w is the Wess-Zumino-Witten term of the line T of SU2HypercubeLine: -1/Pi times the volume of the unit 3-sphere SU(2) that the image of the boundary of the cube {x + d1, {d2, d3, d4}} under T encloses, so that all of SU(2) gives 2 Pi; it is defined up to multiples of 2 Pi. It is computed as a sum over two triangles in every cell of the grid on the six faces, from the angle and the axis of T times the inverse of the normalized sum of T over the grid. p is the term on the two faces of that cube where the coordinate in the direction d2 or d3 is that of x + d2 or x + d3 (the face in the direction d4 gives nothing): the integral of the trace of products of the three lines SU2CubeLine, whose product is T there, and of their derivatives; it is computed from the means and the differences over the cells of the grid. Each term is unchanged by a gauge transformation, also at a fixed n. The error of both falls as 1/n^2 when the lines have no sharp features; it falls more slowly when an interpolation comes close to a place where it is not defined, and it is larger on faces with plaquettes interpolated in the second way, where the lines turn by half a circle over half of the interval (see SU2SaddleGrid and SU2SaddleExtrapolation). SU2SaddleTerms[links, directions, dims, {x, {d1, d2, d3, d4}}, {g2, g3, g4}] uses, in place of the n equal intervals, the lists of coordinates g2, g3, g4 in the directions d2, d3, d4, each on all faces that contain its direction: a list goes from 0 to 1, increases, and contains 1/2, where the interpolations have kinks. For links Exp[I a sigma_3] with constant plaquette angles f_ab, w is 0 and p goes to (f_12 f_34 - f_13 f_24 + f_14 f_23) / Pi. The result is $Failed where an interpolation is not defined.";
 
-SU2SaddlePhase::usage = "SU2SaddlePhase[links, directions, dims, {x, {d1, d2, d3, d4}}, n] gives the saddle point of the Chern-Simons phase around the hypercube of Zhang and Chen (arXiv:2411.07195, Eq. (49)) mod 2 Pi, a number in the interval (-Pi, Pi]: the sum of the two terms of SU2SaddleTerms on the grid of n intervals. For a smooth field A on a small hypercube, with the link P Exp[I Integral A] for the line from x + mu to x, it goes to 1/(4 Pi) times the integral of Tr[F ^ F], F = dA - I A ^ A, which is 2 Pi times the instanton density. Its sum over the hypercubes of a periodic lattice goes to 0 mod 2 Pi as n grows (Eq. (53)); this was checked for fields with link angles up to 1.6 and all plaquettes interpolated in the first way, and with plaquettes interpolated in the second way the sum falls with n but was not followed to the limit.";
+SU2SaddlePhase::usage = "SU2SaddlePhase[links, directions, dims, {x, {d1, d2, d3, d4}}, n] gives the saddle point of the Chern-Simons phase around the hypercube of Zhang and Chen (arXiv:2411.07195, Eq. (49)) mod 2 Pi, a number in the interval (-Pi, Pi]: the sum of the two terms of SU2SaddleTerms on the grid of n intervals. For a smooth field A on a small hypercube, with the link P Exp[I Integral A] for the line from x + mu to x, it goes to 1/(4 Pi) times the integral of Tr[F ^ F], F = dA - I A ^ A, which is 2 Pi times the instanton density. Its sum over the hypercubes of a periodic lattice goes to 0 mod 2 Pi as n grows (Eq. (53)): with equal intervals this was seen for fields with link angles up to 1.6 and all plaquettes interpolated in the first way; for rougher fields and with plaquettes interpolated in the second way it was seen with SU2SaddleExtrapolation. The last argument can also be three lists of coordinates, as in SU2SaddleTerms.";
+
+SU2SaddleGrid::usage = "SU2SaddleGrid[links, directions, dims, {x, {d1, d2, d3, d4}}, n] gives three lists {g2, g3, g4} of n + 1 coordinates from 0 to 1 in the directions d2, d3, d4 that follow the field in the hypercube, for SU2SaddleTerms and SU2SaddleExtrapolation (n even). It starts from the n equal intervals and repeats two times: on the present lists, the monitor of an interval of a direction is the largest distance (the Frobenius norm of the difference of the matrices) between the values at its two ends, of the line T of SU2HypercubeLine on the faces of the cube {x + d1, {d2, d3, d4}} that contain the direction and of the three lines of SU2CubeLine whose product is T on the upper ones, over the other coordinate; the weight of an interval is its monitor plus its length times the sum of the monitors; the new points cut the summed weights into equal parts, with n/2 intervals below 1/2 and n/2 above, so that 1/2 stays in the list. SU2SaddleGrid[links, directions, dims, {x, {d1, d2, d3, d4}}, n, r] repeats r times; r = 0 gives the equal intervals. The lists do not change under a gauge transformation. For links Exp[I a sigma_3] with constant plaquette angles they are the equal intervals. The result is $Failed where an interpolation is not defined.";
+
+SU2SaddleExtrapolation::usage = "SU2SaddleExtrapolation[links, directions, dims, {x, {d1, d2, d3, d4}}, n] gives {{w1, p1}, {w2, p2}, {w, p}}: the two terms of SU2SaddleTerms on the lists of SU2SaddleGrid with n intervals, the two terms on those lists with the middle of every interval added (2 n intervals), and the extrapolation w = w2 + (w2 - w1) / 3, with w2 - w1 taken in (-Pi, Pi], and p = p2 + (p2 - p1) / 3. The sums of SU2SaddleTerms are of the second order: cutting every interval in two divides the leading error by 4, on any lists, and the extrapolation removes that order. SU2SaddleExtrapolation[links, directions, dims, {x, {d1, d2, d3, d4}}, {g2, g3, g4}] starts from the given lists. w + p is the saddle point of SU2SaddlePhase up to a multiple of 2 Pi. The difference of {w, p} from {w2, p2} shows how far the sums are from their limit; the extrapolation means something only when {w1, p1} and {w2, p2} are already close, which needs more intervals when plaquettes are interpolated in the second way. The sum of w + p over the 16 hypercubes of a periodic lattice 2^4 was within 0.011 of 0 mod 2 Pi from n = 32 for the six fields that were tried, four with plaquettes interpolated in the second way and two with link angles up to 2.0 and 2.4 in the first way, and within 0.0012 from n = 64 for the two slowest of them (Eq. (53)). The result is $Failed where an interpolation is not defined.";
 
 Begin["`Private`"];
 
@@ -826,7 +833,10 @@ SU2HypercubeLine[_, _, _, _, _, _] := $Failed;
    solid angle of the three directions m.  The base point g0 is the
    normalized sum of T over the grid, which changes like T under a gauge
    transformation.  The second term is on the faces in the directions d2
-   and d3: the lines A, B, C of suFaceLines with T = A . B . C^-1 *)
+   and d3: the lines A, B, C of suFaceLines with T = A . B . C^-1.  Both
+   sums use the values at the corners of the cells only, and the integrands
+   are 2-forms, so the grid of a face can be any product of two lists of
+   coordinates *)
 suVolume[t_] := (t - Sin[t] * Cos[t]) / 2;
 
 suSolidAngle[n1_, n2_, n3_] :=
@@ -841,14 +851,14 @@ suTriangle[p1_, p2_, p3_] :=
       suSolidAngle[p1[[2]], p2[[2]], p3[[2]]]
   ];
 
-suFaceVolume[grid_, base_, size_] :=
+suFaceVolume[grid_, base_] :=
   With[{polar = Map[Function[t, suAngleAxis[t . ConjugateTranspose[base]]], grid, {2}]},
     Total[
       Flatten[
         Table[
           suTriangle[polar[[i, j]], polar[[i + 1, j]], polar[[i + 1, j + 1]]] +
             suTriangle[polar[[i, j]], polar[[i + 1, j + 1]], polar[[i, j + 1]]],
-          {i, 1, size}, {j, 1, size}
+          {i, 1, Length[grid] - 1}, {j, 1, Length[First[grid]] - 1}
         ]
       ]
     ]
@@ -882,7 +892,7 @@ suCellTerm[a_, b_, c_] :=
     ]
   ];
 
-suFacePlaquette[abc_, size_] :=
+suFacePlaquette[abc_] :=
   Total[
     Flatten[
       Table[
@@ -891,37 +901,56 @@ suFacePlaquette[abc_, size_] :=
           abc[[{i, i + 1}, {j, j + 1}, 2]],
           Map[ConjugateTranspose, abc[[{i, i + 1}, {j, j + 1}, 3]], {2}]
         ],
-        {i, 1, size}, {j, 1, size}
+        {i, 1, Length[abc] - 1}, {j, 1, Length[First[abc]] - 1}
       ]
     ]
   ];
 
+(* grids: one list of coordinates for each of the directions d2, d3, d4,
+   used on every face that contains the direction, so that the triangles on
+   the six faces make a closed surface.  A list goes from 0 to 1, increases,
+   and contains 1/2, where the interpolations have kinks *)
+suGridQ[g_] :=
+  VectorQ[g, suUnitQ] && Length[g] >= 3 && N[First[g]] == 0 && N[Last[g]] == 1 &&
+    Apply[Less, N[g]] && MemberQ[N[g], 0.5];
+
+suGridsQ[grids_] := ListQ[grids] && Length[grids] === 3 && AllTrue[grids, suGridQ];
+
+(* the two lists of the face in the direction mu *)
+suFaceGrids[grids_, inner_, mu_] := Pick[grids, Map[Function[dir, dir =!= mu], inner]];
+
 (* {A, B, C} on the grid of the face where the coordinate in the direction
    mu is that of n + mu, and T on the grid of the opposite face *)
-suFaceLines[links_, vecs_, dims_, n_, cell_, mu_, size_] :=
-  With[{first = First[cell], inner = Rest[cell], rest = DeleteCases[Rest[cell], mu]},
+suFaceLines[links_, vecs_, dims_, n_, cell_, mu_, grids_] :=
+  With[{
+      first = First[cell], inner = Rest[cell], rest = DeleteCases[Rest[cell], mu],
+      ys = suFaceGrids[grids, Rest[cell], mu]
+    },
     Table[
       With[{
           coords = Map[
-            Function[dir, Which[dir === mu, 1., dir === rest[[1]], N[i / size], True, N[j / size]]],
+            Function[dir, Which[dir === mu, 1., dir === rest[[1]], y1, True, y2]],
             inner
           ]
         },
         {
           suCubeLine[links, vecs, dims, n, inner, mu, coords[[2]], coords[[3]]],
-          suCubeLine[links, vecs, dims, suStep[n, dims, mu], Prepend[rest, first], first, N[i / size], N[j / size]],
+          suCubeLine[links, vecs, dims, suStep[n, dims, mu], Prepend[rest, first], first, y1, y2],
           suCubeLine[links, vecs, dims, suStep[n, dims, first], inner, mu, coords[[2]], coords[[3]]]
         }
       ],
-      {i, 0, size}, {j, 0, size}
+      {y1, ys[[1]]}, {y2, ys[[2]]}
     ]
   ];
 
-suFaceLow[links_, vecs_, dims_, n_, cell_, mu_, size_] :=
-  With[{first = First[cell], rest = DeleteCases[Rest[cell], mu]},
+suFaceLow[links_, vecs_, dims_, n_, cell_, mu_, grids_] :=
+  With[{
+      first = First[cell], rest = DeleteCases[Rest[cell], mu],
+      ys = suFaceGrids[grids, Rest[cell], mu]
+    },
     Table[
-      suCubeLine[links, vecs, dims, n, Prepend[rest, first], first, N[i / size], N[j / size]],
-      {i, 0, size}, {j, 0, size}
+      suCubeLine[links, vecs, dims, n, Prepend[rest, first], first, y1, y2],
+      {y1, ys[[1]]}, {y2, ys[[2]]}
     ]
   ];
 
@@ -932,24 +961,37 @@ suBase[up_, low_] :=
     ]
   ];
 
-suSaddle[links_, vecs_, dims_, n_, cell_, size_] :=
+(* {lines, up, low}: {A, B, C} and T = A . B . C^-1 on the three upper faces
+   and T on the three lower ones; $Failed where an interpolation is not
+   defined *)
+suFaces[links_, vecs_, dims_, n_, cell_, grids_] :=
   With[{
-      lines = Map[Function[mu, suFaceLines[links, vecs, dims, n, cell, mu, size]], Rest[cell]],
-      low = Map[Function[mu, suFaceLow[links, vecs, dims, n, cell, mu, size]], Rest[cell]]
+      lines = Map[Function[mu, suFaceLines[links, vecs, dims, n, cell, mu, grids]], Rest[cell]],
+      low = Map[Function[mu, suFaceLow[links, vecs, dims, n, cell, mu, grids]], Rest[cell]]
     },
     If[!FreeQ[{lines, low}, $Failed],
       $Failed,
-      With[{
-          up = Map[Function[abc, abc[[1]] . abc[[2]] . ConjugateTranspose[abc[[3]]]], lines, {3}]
-        },
+      {
+        lines,
+        Map[Function[abc, abc[[1]] . abc[[2]] . ConjugateTranspose[abc[[3]]]], lines, {3}],
+        low
+      }
+    ]
+  ];
+
+suSaddle[links_, vecs_, dims_, n_, cell_, grids_] :=
+  With[{faces = suFaces[links, vecs, dims, n, cell, grids]},
+    If[faces === $Failed,
+      $Failed,
+      With[{lines = faces[[1]], up = faces[[2]], low = faces[[3]]},
         With[{base = suBase[up, low]},
           {
             -(
-              suFaceVolume[up[[1]], base, size] - suFaceVolume[low[[1]], base, size] -
-                suFaceVolume[up[[2]], base, size] + suFaceVolume[low[[2]], base, size] +
-                suFaceVolume[up[[3]], base, size] - suFaceVolume[low[[3]], base, size]
+              suFaceVolume[up[[1]], base] - suFaceVolume[low[[1]], base] -
+                suFaceVolume[up[[2]], base] + suFaceVolume[low[[2]], base] +
+                suFaceVolume[up[[3]], base] - suFaceVolume[low[[3]], base]
             ) / Pi,
-            -(suFacePlaquette[lines[[1]], size] - suFacePlaquette[lines[[2]], size]) / (4 * Pi)
+            -(suFacePlaquette[lines[[1]]] - suFacePlaquette[lines[[2]]]) / (4 * Pi)
           }
         ]
       ]
@@ -959,15 +1001,136 @@ suSaddle[links_, vecs_, dims_, n_, cell_, size_] :=
 (* into the interval (-Pi, Pi] *)
 suWrap[t_] := t - 2 * Pi * Ceiling[(t - Pi) / (2 * Pi)];
 
+(* the grid that follows the field (checked in
+   reference/su2grid_reference.py).  suSteps: for each interval of the first
+   index of an array of matrices, the largest distance between the matrices
+   at its two ends, over the second index *)
+suSteps[g_] := Map[Max, Map[Function[d, Norm[Flatten[d]]], Differences[g], {2}]];
+
+(* for one face: the steps along its first and along its second coordinate,
+   over T on the lower and on the upper face and over A, B, C *)
+suFaceSteps[lines_, up_, low_] :=
+  With[{arrays = {low, up, lines[[All, All, 1]], lines[[All, All, 2]], lines[[All, All, 3]]}},
+    {
+      Map[Max, Transpose[Map[suSteps, arrays]]],
+      Map[Max, Transpose[Map[Function[g, suSteps[Transpose[g]]], arrays]]]
+    }
+  ];
+
+(* the monitors of the directions d2, d3, d4 from the steps of the faces in
+   the directions d2, d3, d4: the coordinates of a face are those of the two
+   other directions, in their order *)
+suMonitors[steps_] :=
+  {
+    Map[Max, Transpose[{steps[[2, 1]], steps[[3, 1]]}]],
+    Map[Max, Transpose[{steps[[1, 1]], steps[[3, 2]]}]],
+    Map[Max, Transpose[{steps[[1, 2]], steps[[2, 2]]}]]
+  };
+
+(* the count - 1 points that cut the summed weights of the intervals of the
+   list ts into count equal parts *)
+suEqualShares[ts_, weights_, count_] :=
+  With[{cum = Accumulate[Prepend[weights, 0.]]},
+    Map[
+      Function[share,
+        With[{k = LengthWhile[Rest[cum], Function[c, c < share]] + 1},
+          ts[[k]] + (share - cum[[k]]) / (cum[[k + 1]] - cum[[k]]) * (ts[[k + 1]] - ts[[k]])
+        ]
+      ],
+      Last[cum] * Range[1, count - 1] / count
+    ]
+  ];
+
+(* the weight of an interval is its monitor plus its length times the sum of
+   the monitors; the two halves keep their numbers of intervals, and 1/2
+   stays in the list *)
+suRedistribute[ts_, monitor_] :=
+  With[{total = Total[monitor], half = Position[ts, 0.5][[1, 1]], count = (Length[ts] - 1) / 2},
+    If[total == 0,
+      ts,
+      With[{weights = monitor + Differences[ts] * total},
+        Join[
+          {First[ts]},
+          suEqualShares[Take[ts, half], Take[weights, half - 1], count],
+          {ts[[half]]},
+          suEqualShares[Drop[ts, half - 1], Drop[weights, half - 1], count],
+          {Last[ts]}
+        ]
+      ]
+    ]
+  ];
+
+suAdapt[links_, vecs_, dims_, n_, cell_, grids_] :=
+  With[{faces = suFaces[links, vecs, dims, n, cell, grids]},
+    If[faces === $Failed,
+      $Failed,
+      MapThread[
+        suRedistribute,
+        {
+          grids,
+          suMonitors[Table[suFaceSteps[faces[[1, k]], faces[[2, k]], faces[[3, k]]], {k, 3}]]
+        }
+      ]
+    ]
+  ];
+
+suAdapted[links_, vecs_, dims_, n_, cell_, size_, rounds_] :=
+  Nest[
+    Function[lists, If[lists === $Failed, $Failed, suAdapt[links, vecs, dims, n, cell, lists]]],
+    Table[N[Range[0, size] / size], 3],
+    rounds
+  ];
+
+(* the list with the middle of every interval added, and the extrapolation
+   from the sums on a grid and on the refined grid, which are of the second
+   order *)
+suRefine[g_] := Riffle[g, (Most[g] + Rest[g]) / 2];
+
+suExtrapolate[coarse_, fine_] :=
+  {
+    fine[[1]] + suWrap[fine[[1]] - coarse[[1]]] / 3,
+    fine[[2]] + (fine[[2]] - coarse[[2]]) / 3
+  };
+
 SU2SaddleTerms[links_, vecs_, dims_, cell_, size_Integer] /;
     size >= 2 && EvenQ[size] && suFieldQ[links, vecs, dims] && suCellQ[dims, cell, 4] :=
-  suSaddle[Map[N, links], Map[suNormal, vecs], dims, cell[[1]], cell[[2]], size];
+  suSaddle[
+    Map[N, links], Map[suNormal, vecs], dims, cell[[1]], cell[[2]], Table[N[Range[0, size] / size], 3]
+  ];
+
+SU2SaddleTerms[links_, vecs_, dims_, cell_, grids_List] /;
+    suGridsQ[grids] && suFieldQ[links, vecs, dims] && suCellQ[dims, cell, 4] :=
+  suSaddle[Map[N, links], Map[suNormal, vecs], dims, cell[[1]], cell[[2]], N[grids]];
 
 SU2SaddleTerms[_, _, _, _, _] := $Failed;
 
 SU2SaddlePhase[links_, vecs_, dims_, cell_, size_] :=
   With[{terms = SU2SaddleTerms[links, vecs, dims, cell, size]},
     If[terms === $Failed, $Failed, suWrap[Total[terms]]]
+  ];
+
+SU2SaddleGrid[links_, vecs_, dims_, cell_, size_Integer, rounds_Integer : 2] /;
+    size >= 2 && EvenQ[size] && rounds >= 0 && suFieldQ[links, vecs, dims] && suCellQ[dims, cell, 4] :=
+  suAdapted[Map[N, links], Map[suNormal, vecs], dims, cell[[1]], cell[[2]], size, rounds];
+
+SU2SaddleGrid[_, _, _, _, _] := $Failed;
+
+SU2SaddleGrid[_, _, _, _, _, _] := $Failed;
+
+SU2SaddleExtrapolation[links_, vecs_, dims_, cell_, size_] :=
+  With[{grids = If[IntegerQ[size], SU2SaddleGrid[links, vecs, dims, cell, size], size]},
+    If[!suGridsQ[grids],
+      $Failed,
+      With[{
+          coarse = SU2SaddleTerms[links, vecs, dims, cell, grids],
+          fine = SU2SaddleTerms[links, vecs, dims, cell, Map[suRefine, N[grids]]]
+        },
+        If[coarse === $Failed || fine === $Failed,
+          $Failed,
+          {coarse, fine, suExtrapolate[coarse, fine]}
+        ]
+      ]
+    ]
   ];
 
 End[];

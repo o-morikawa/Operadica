@@ -62,7 +62,7 @@ automatically; the lattice and category layers do not need the operad layer.
 | lattice gauge theory | ``Operadica`Gauge` `` | Lattice | multilinear expansion, gauge variations, actions |
 | lattice gauge theory | ``Operadica`Simplicial` `` | Lattice | the same cochain expressions on simplices: Steenrod's cup-i products |
 | lattice gauge theory | ``Operadica`Villain` `` | Lattice | U(1) gauge fields in the modified Villain form, differential cochains, the Deligne-Beilinson product, BF and Chern-Simons actions, the theta term, the anomaly at odd level |
-| lattice gauge theory | ``Operadica`NonAbelian` `` | Lattice | lattice gauge fields with the gauge groups SO(3), PSU(N) and O(r): the lifts to SU(2), SU(N) and Pin+(r), and the cochains with values in the center (the 't Hooft flux, the discrete Stiefel-Whitney classes); the Z_n monopoles and a bound under which there are none; for SU(2), the interpolation of a field into the plaquettes and the cubes of Zhang and Chen, and the saddle point of the Chern-Simons phase around a hypercube by numerical integration |
+| lattice gauge theory | ``Operadica`NonAbelian` `` | Lattice | lattice gauge fields with the gauge groups SO(3), PSU(N) and O(r): the lifts to SU(2), SU(N) and Pin+(r), and the cochains with values in the center (the 't Hooft flux, the discrete Stiefel-Whitney classes); the Z_n monopoles and a bound under which there are none; for SU(2), the interpolation of a field into the plaquettes and the cubes of Zhang and Chen, and the saddle point of the Chern-Simons phase around a hypercube by numerical integration, on equal intervals, on grids that follow the field, and extrapolated |
 | bridge | ``Operadica`EInfinity` `` | Graded, BarrattEccles, Lattice | the E-infinity operad acts on lattice cochains: higher cup products and the homotopies between them |
 | bridge | ``Operadica`Bridge` `` | Trees, Operads, LittleCubes, Loops, Graded, Presented, BarrattEccles, BarConstruction, Lattice, Simplicial, Villain, EnCategories | statements connecting the layers |
 
@@ -1057,25 +1057,78 @@ argument made here), and that result goes to the integral for `-A`. So this
 comparison tells the two readings apart; the two integrals differ in the sign of
 the term with the commutator, not by an overall sign.
 
-What was not confirmed. With plaquettes interpolated in the second way the sum
-over the lattice becomes smaller as `size` grows, but neither its limit nor a
-rate can be read off. For one link multiplied by -1 and the six plaquettes
-around it interpolated in the second way, the sum at `size = 16, 32, 64`
-is -0.165, -0.055, -0.006 for link angles up to 1.0; for angles up to 1.3 the
-sum at `size = 16, 32, 64, 128` is -0.277, +0.153, +0.192, +0.034. For the field
-of the checks of the interpolation above, the sum at `size = 16, 32, 64`
-is +0.117, +0.162, +0.043. The same holds for rough fields with all plaquettes
-in the first way: for link angles up to 2.4 the sum at `size = 16, 32, 64, 128`
-is +0.640, +0.547, +0.282, +0.055. In the exploration a few hypercubes were
-slow. Rough fields have cubes in which the loop `u_c` comes close to -1, where
-the interpolation changes quickly; that is the likely reason, but it was not
-checked hypercube by hypercube. The grid is uniform and no error estimate is
-returned. The tests in the Wolfram Language fix the values and the gauge
-invariance at `size = 4` and 8, not the convergence. The paper has no numbers
-for Eq. (49), and the reading of its figures was not confirmed with the authors.
-Not done: the function `|nu_c|` (Eqs. (54)-(57)), the weights and the integers
-on the hypercubes, the comparison with the construction of Luescher, and SU(N)
-for `N >= 3`.
+With equal intervals the sum over the lattice could not be followed to its limit
+with plaquettes interpolated in the second way or for rough fields. For one link
+multiplied by -1 and the six plaquettes around it interpolated in the second
+way, the sum at `size = 16, 32, 64` is -0.165, -0.055, -0.006 for link angles up
+to 1.0; for angles up to 1.3 the sum at `size = 16, 32, 64, 128`
+is -0.277, +0.153, +0.192, +0.034. For the field of the checks of the
+interpolation above, the sum at `size = 16, 32, 64` is +0.117, +0.162, +0.043,
+and for link angles up to 2.4 with all plaquettes in the first way the sum at
+`size = 16, 32, 64, 128` is +0.640, +0.547, +0.282, +0.055. The tests of these
+two functions in the Wolfram Language fix the values and the gauge invariance at
+`size = 4` and 8, not the convergence.
+
+**SU(2) lattice gauge fields: grids that follow the field, and the
+extrapolation** (``Operadica`NonAbelian` ``). The two sums use only the values
+at the corners of the cells, and both integrands are 2-forms on a face. So the
+last argument of `SU2SaddleTerms` and of `SU2SaddlePhase` can also be three
+lists of coordinates `{g2, g3, g4}`, one for each of the directions `d2`, `d3`,
+`d4`, each from 0 to 1, increasing, and with 1/2 in it.
+`SU2SaddleGrid[links, directions, dims, {x, {d1, d2, d3, d4}}, size]` gives
+lists that follow the field: it starts from the equal intervals and moves the
+points two times, so that the intervals carry equal shares of a weight, which is
+the largest change of the lines `T` and `R` over an interval plus a share for
+its length.
+`SU2SaddleExtrapolation[links, directions, dims, {x, {d1, d2, d3, d4}}, size]`
+gives three pairs of terms: on those lists, on the lists with the middle of
+every interval added, and the extrapolation `(4 fine - coarse) / 3`, which
+removes the leading error of the sums (they are of the second order):
+
+```wolfram
+(* with the links of the example above the lists stay the equal intervals *)
+SU2SaddleGrid[links, <||>, {2, 2, 2, 2}, {{0, 0, 0, 0}, {1, 2, 3, 4}}, 4]
+(* three times {0., 0.25, 0.5, 0.75, 1.}, to rounding *)
+SU2SaddleExtrapolation[links, <||>, {2, 2, 2, 2}, {{0, 0, 0, 0}, {1, 2, 3, 4}}, 4]
+(* {{0, 0.0170062}, {0, 0.0169992}, {0, 0.0169969}} to rounding: on 4 and
+   on 8 intervals, and extrapolated; the closed form is 0.0169969 *)
+```
+
+What was found (`reference/su2grid_reference.py`; the predictions were written
+first, but the extrapolation was added after the first results). The lists, and
+the terms on them, do not change under a gauge transformation. With plaquettes
+interpolated in the second way, a grid that follows the field does not help by
+itself: such a plaquette goes through half a circle while its coordinate goes
+from 0 to 1/2, so the lines turn fast on the whole face and not in a narrow
+region, and it is the extrapolation that helps (this was not expected). For
+rough fields in the first way the lines turn fast in narrow regions, and there
+the grid helps: for link angles up to 2.4 the sum over the lattice from 32
+intervals is +0.547 with equal intervals and +0.014 on the grid. With both, the
+sum over the 16 hypercubes, extrapolated from 32 intervals and their refinement
+to 64, is -0.0009, -0.0104, +0.0004 for one link multiplied by -1 with link
+angles up to 1.0, 1.3, 1.6; it is -0.0071 for the field of the checks of the
+interpolation, where a third of the plaquettes are in the second way and all
+four combinations of the two ways on the bottom and the top of a cube occur; and
+it is +0.0015 and -0.0005 for link angles up to 2.4 and 2.0 in the first way.
+From 64 intervals the two slowest give -0.0005 and -0.0011. So Eq. (53) holds
+within these numbers also with plaquettes interpolated in the second way. Eq.
+(53) is not one of the formulas that were implemented, so this checks the
+reading of the formulas of the second way (Eq. (24) and those of Eqs. (34)-(44)
+with a plaquette in the second way) from another side.
+
+Limits. The extrapolation means something only when the two grids already give
+close values: from 16 intervals it is off by 0.22 for one of the fields, and
+with the second way 4 intervals are too few. The tests in the Wolfram Language
+use 4 and 8 intervals; they fix values and the gauge invariance, not the
+convergence, which is in the reference with the argument `long`. No error
+estimate is returned beyond the three pairs. The number of rounds and the form
+of the weight were not tuned. Only the six fields named above were tried, on one
+lattice 2^4, and the plaquettes of the second way were placed in two ways only:
+around one link, and by a rule on a third of the plaquettes. The paper has no
+numbers for Eq. (49), and the reading of its figures was not confirmed with the
+authors. Not done: the function `|nu_c|` (Eqs. (54)-(57)), the weights and the
+integers on the hypercubes, the comparison with the construction of Luescher,
+and SU(N) for `N >= 3`.
 
 `ChernSimonsMaxwellWilsonLoop[beta, k, s, dims]` is the expectation value of
 the Wilson loop along the boundary of `s`. For two linked loops, the ratio of
@@ -2333,6 +2386,7 @@ python3 reference/surface_reference.py      # w1 and w2 on triangulated closed s
 python3 reference/fhs_reference.py          # comparison with the lattice Chern number of Fukui, Hatsugai and Suzuki: their numbers, shifted meshes, VillainFromLinks
 python3 reference/su2interpolation_reference.py  # SU(2): the interpolation into the plaquettes and the cubes of Zhang and Chen (arXiv:2411.07195), the lines R and T
 python3 reference/su2saddle_reference.py  # SU(2): the saddle point of the Chern-Simons phase around a hypercube (Eq. (49) of Zhang and Chen), its sum over a closed lattice, the continuum limit
+python3 reference/su2grid_reference.py  # SU(2): the same on grids that follow the field and extrapolated; the sum over a closed lattice with plaquettes interpolated in the second way
 python3 reference/meshcondition_reference.py  # when the mesh of a band model is fine enough: where the Chern number of the mesh changes, and a sufficient condition (7 s)
 python3 reference/geodesic_reference.py     # the links as parallel transport and the angle of a triangle as its solid angle; when a triangulation of the sphere is fine enough
 python3 reference/tangent_reference.py      # bundles that are not sums of line bundles: the tangent bundle and the spin-1/2 bundle on the sphere, the planes orthogonal to the lines of RP^2

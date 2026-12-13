@@ -2622,3 +2622,350 @@ VerificationTest[
   },
   TestID -> "NonAbelian-su2-saddle-terms"
 ]
+
+(* the grids of the saddle point (reference/su2grid_reference.py), on 2^4.
+   For links Exp[I a sigma_3] with constant plaquette angles the grid that
+   follows the field is the equal intervals.  For the field of the tests
+   above with link angles up to 1.0: three lists of equal intervals give the
+   terms of the integer argument; the terms on three uneven lists.  For that
+   field with the link {(0, 0, 0, 0), 4} multiplied by -1 and the six
+   plaquettes around it interpolated in the second way: the lists from 8
+   intervals, the two terms and the phase on them; the lists and the terms
+   after a gauge transformation; no round and two rounds; arguments without
+   a result (an odd number of intervals, a negative number of rounds, a field
+   where an interpolation is not defined, lists without 1/2, not increasing,
+   two lists, not from 0) *)
+
+VerificationTest[
+  With[{
+      dims = {2, 2, 2, 2},
+      origin = {0, 0, 0, 0},
+      hyper = {1, 2, 3, 4},
+      nano = Function[t, Round[10^9 * t]],
+      unit = Function[v, v / Norm[v]],
+      elem = Function[{angle, nvec},
+        {
+          {Cos[angle] + I * Sin[angle] * nvec[[3]], Sin[angle] * (nvec[[2]] + I * nvec[[1]])},
+          {Sin[angle] * (-nvec[[2]] + I * nvec[[1]]), Cos[angle] - I * Sin[angle] * nvec[[3]]}
+        }
+      ],
+      turn = Function[{rot, vec},
+        With[{
+            conj = rot . (vec[[1]] * PauliMatrix[1] + vec[[2]] * PauliMatrix[2] + vec[[3]] * PauliMatrix[3]) .
+              ConjugateTranspose[rot]
+          },
+          {Re[conj[[1, 2]]], Im[conj[[2, 1]]], Re[conj[[1, 1]]]}
+        ]
+      ]
+    },
+    With[{
+        link = Function[{x, mu, strength},
+          elem[
+            strength * (0.6 + 0.4 * Cos[1.7 * x[[1]] + 2.3 * x[[2]] + 0.4 * x[[3]] + 1.1 * x[[4]] + 0.8 * mu]),
+            unit[{
+              Sin[1.9 * x[[1]] + 0.6 * x[[2]] + 2.9 * x[[3]] + 0.4 * x[[4]] + 1.3 * mu],
+              Cos[0.5 * x[[1]] + 0.3 * x[[2]] + 2.2 * x[[4]] + 1.7 * mu],
+              Sin[1.2 * x[[2]] + 0.7 * x[[3]] + 2.6 * x[[4]] + 2.1 * mu]
+            }]
+          ]
+        ],
+        gauge = Function[x,
+          elem[
+            0.8 + 0.5 * Sin[1.3 * x[[1]] + 0.7 * x[[2]] - 0.9 * x[[3]] + 2.1 * x[[4]]],
+            unit[{
+              Cos[0.6 * x[[1]] + 1.5 * x[[3]]],
+              Sin[1.1 * x[[2]] - 0.4 * x[[4]]] + 0.3,
+              Cos[0.9 * x[[1]] - 1.2 * x[[2]] + 0.5 * x[[4]]]
+            }]
+          ]
+        ],
+        pts = Tuples[{0, 1}, 4],
+        even = Table[N[Range[0, 8] / 8], 3]
+      },
+      With[{
+          smooth = Association[
+            Flatten[Map[Function[x, Map[Function[mu, {x, mu} -> link[x, mu, 1.0]], Range[4]]], pts]]
+          ],
+          abel = Association[
+            Flatten[
+              Map[
+                Function[x,
+                  Map[
+                    Function[mu,
+                      With[{phase = (0.25 * Sin[1.7 * mu + 2.3 * Range[4]]) . x},
+                        {x, mu} -> {{Cos[phase] + I * Sin[phase], 0}, {0, Cos[phase] - I * Sin[phase]}}
+                      ]
+                    ],
+                    Range[4]
+                  ]
+                ],
+                pts
+              ]
+            ]
+          ],
+          trivial = Association[
+            Flatten[Map[Function[x, Map[Function[mu, {x, mu} -> IdentityMatrix[2]], Range[4]]], pts]]
+          ],
+          second = Association[
+            Flatten[
+              Map[
+                Function[dir,
+                  {
+                    {origin, {dir, 4}} -> {0, 0, 1},
+                    {Mod[origin + UnitVector[4, dir], dims], {dir, 4}} -> {0, 0, 1}
+                  }
+                ],
+                Range[3]
+              ]
+            ]
+          ]
+        },
+        With[{
+            flipped = Association[smooth, {origin, 4} -> -smooth[{origin, 4}]],
+            moved = Function[{ls, ks},
+              {
+                Association[
+                  KeyValueMap[
+                    Function[{key, link0},
+                      key -> gauge[key[[1]]] . link0 .
+                        ConjugateTranspose[gauge[Mod[key[[1]] + UnitVector[4, key[[2]]], dims]]]
+                    ],
+                    ls
+                  ]
+                ],
+                Association[KeyValueMap[Function[{key, kvec}, key -> turn[gauge[key[[1]]], kvec]], ks]]
+              }
+            ]
+          },
+          With[{
+              grids = SU2SaddleGrid[flipped, second, dims, {origin, hyper}, 8],
+              mv = moved[flipped, second]
+            },
+            With[{
+                after = SU2SaddleGrid[mv[[1]], mv[[2]], dims, {origin, hyper}, 8],
+                terms = SU2SaddleTerms[flipped, second, dims, {origin, hyper}, grids]
+              },
+              {
+                Max[Abs[Flatten[SU2SaddleGrid[abel, Association[], dims, {origin, hyper}, 8] - even]]] < 10^-12,
+                Max[
+                  Abs[
+                    SU2SaddleTerms[smooth, Association[], dims, {origin, hyper}, even] -
+                      SU2SaddleTerms[smooth, Association[], dims, {origin, hyper}, 8]
+                  ]
+                ] < 10^-14,
+                nano[
+                  SU2SaddleTerms[smooth, Association[], dims, {origin, hyper},
+                    {{0, 1/5, 1/2, 3/5, 1}, {0, 1/2, 1}, {0, 1/10, 3/10, 1/2, 9/10, 1}}
+                  ]
+                ],
+                nano[grids],
+                nano[terms],
+                nano[SU2SaddlePhase[flipped, second, dims, {origin, hyper}, grids]],
+                Max[Abs[Flatten[after - grids]]] < 10^-10,
+                Max[Abs[SU2SaddleTerms[mv[[1]], mv[[2]], dims, {origin, hyper}, after] - terms]] < 10^-10,
+                SU2SaddleGrid[flipped, second, dims, {origin, hyper}, 8, 0] === even,
+                SU2SaddleGrid[flipped, second, dims, {origin, hyper}, 8, 2] === grids,
+                SU2SaddleGrid[flipped, second, dims, {origin, hyper}, 7],
+                SU2SaddleGrid[flipped, second, dims, {origin, hyper}, 8, -1],
+                SU2SaddleGrid[trivial, Association[{{origin, {3, 4}} -> {0, 0, 1}}], dims, {origin, hyper}, 4],
+                SU2SaddleTerms[smooth, Association[], dims, {origin, hyper}, {{0, 1}, {0, 1/2, 1}, {0, 1/2, 1}}],
+                SU2SaddleTerms[smooth, Association[], dims, {origin, hyper},
+                  {{0, 1/2, 1/2, 1}, {0, 1/2, 1}, {0, 1/2, 1}}
+                ],
+                SU2SaddleTerms[smooth, Association[], dims, {origin, hyper}, {{0, 1/2, 1}, {0, 1/2, 1}}],
+                SU2SaddleTerms[smooth, Association[], dims, {origin, hyper},
+                  {{0.1, 0.5, 1}, {0, 1/2, 1}, {0, 1/2, 1}}
+                ]
+              }
+            ]
+          ]
+        ]
+      ]
+    ]
+  ],
+  {
+    True, True,
+    {145599903, 241435118},
+    {
+      {0, 125000000, 250000000, 375000000, 500000000, 625000000, 750000000, 875000000, 1000000000},
+      {0, 123151027, 247414708, 373006281, 500000000, 624040969, 749020978, 874513460, 1000000000},
+      {0, 123776480, 248112165, 373394956, 500000000, 625052246, 750205651, 875251548, 1000000000}
+    },
+    {87940045, 278581389},
+    366521434,
+    True, True, True, True,
+    $Failed, $Failed, $Failed, $Failed, $Failed, $Failed, $Failed
+  },
+  TestID -> "NonAbelian-su2-saddle-grid"
+]
+
+(* the extrapolation of the saddle point (reference/su2grid_reference.py), on
+   2^4, from 4 intervals and their refinement to 8.  For links
+   Exp[I a sigma_3] with constant plaquette angles: the second term on the
+   two grids (the first of them to 10^-8, because 10^9 times it is close to
+   a half-integer) and extrapolated, the closed form, the first term is 0,
+   and the extrapolation is within 10^-8 of the closed form.  For the field of the
+   tests above with link angles up to 1.0, and for that field with one link
+   multiplied by -1 and the six plaquettes around it interpolated in the
+   second way: the three pairs of terms of one hypercube (with the second way
+   4 intervals are too few: the first term changes by 0.43 when the grid is
+   refined); the lists as the argument; the first pair is that of
+   SU2SaddleTerms; after a gauge transformation.  The sums of the three pairs
+   over the 16 hypercubes for the first field: the two terms add to -0.3608
+   and -0.0820 on the two grids and to 0.0109 extrapolated (0 mod 2 Pi in the
+   limit: Eq. (53)).  All links 1; arguments without a result *)
+
+VerificationTest[
+  With[{
+      dims = {2, 2, 2, 2},
+      origin = {0, 0, 0, 0},
+      hyper = {1, 2, 3, 4},
+      nano = Function[t, Round[10^9 * t]],
+      unit = Function[v, v / Norm[v]],
+      elem = Function[{angle, nvec},
+        {
+          {Cos[angle] + I * Sin[angle] * nvec[[3]], Sin[angle] * (nvec[[2]] + I * nvec[[1]])},
+          {Sin[angle] * (-nvec[[2]] + I * nvec[[1]]), Cos[angle] - I * Sin[angle] * nvec[[3]]}
+        }
+      ],
+      turn = Function[{rot, vec},
+        With[{
+            conj = rot . (vec[[1]] * PauliMatrix[1] + vec[[2]] * PauliMatrix[2] + vec[[3]] * PauliMatrix[3]) .
+              ConjugateTranspose[rot]
+          },
+          {Re[conj[[1, 2]]], Im[conj[[2, 1]]], Re[conj[[1, 1]]]}
+        ]
+      ],
+      rate = Function[{p, q}, 0.25 * (Sin[1.7 * q + 2.3 * p] - Sin[1.7 * p + 2.3 * q])]
+    },
+    With[{
+        link = Function[{x, mu, strength},
+          elem[
+            strength * (0.6 + 0.4 * Cos[1.7 * x[[1]] + 2.3 * x[[2]] + 0.4 * x[[3]] + 1.1 * x[[4]] + 0.8 * mu]),
+            unit[{
+              Sin[1.9 * x[[1]] + 0.6 * x[[2]] + 2.9 * x[[3]] + 0.4 * x[[4]] + 1.3 * mu],
+              Cos[0.5 * x[[1]] + 0.3 * x[[2]] + 2.2 * x[[4]] + 1.7 * mu],
+              Sin[1.2 * x[[2]] + 0.7 * x[[3]] + 2.6 * x[[4]] + 2.1 * mu]
+            }]
+          ]
+        ],
+        gauge = Function[x,
+          elem[
+            0.8 + 0.5 * Sin[1.3 * x[[1]] + 0.7 * x[[2]] - 0.9 * x[[3]] + 2.1 * x[[4]]],
+            unit[{
+              Cos[0.6 * x[[1]] + 1.5 * x[[3]]],
+              Sin[1.1 * x[[2]] - 0.4 * x[[4]]] + 0.3,
+              Cos[0.9 * x[[1]] - 1.2 * x[[2]] + 0.5 * x[[4]]]
+            }]
+          ]
+        ],
+        pts = Tuples[{0, 1}, 4],
+        closed = (rate[1, 2] * rate[3, 4] - rate[1, 3] * rate[2, 4] + rate[1, 4] * rate[2, 3]) / Pi
+      },
+      With[{
+          smooth = Association[
+            Flatten[Map[Function[x, Map[Function[mu, {x, mu} -> link[x, mu, 1.0]], Range[4]]], pts]]
+          ],
+          abel = Association[
+            Flatten[
+              Map[
+                Function[x,
+                  Map[
+                    Function[mu,
+                      With[{phase = (0.25 * Sin[1.7 * mu + 2.3 * Range[4]]) . x},
+                        {x, mu} -> {{Cos[phase] + I * Sin[phase], 0}, {0, Cos[phase] - I * Sin[phase]}}
+                      ]
+                    ],
+                    Range[4]
+                  ]
+                ],
+                pts
+              ]
+            ]
+          ],
+          trivial = Association[
+            Flatten[Map[Function[x, Map[Function[mu, {x, mu} -> IdentityMatrix[2]], Range[4]]], pts]]
+          ],
+          second = Association[
+            Flatten[
+              Map[
+                Function[dir,
+                  {
+                    {origin, {dir, 4}} -> {0, 0, 1},
+                    {Mod[origin + UnitVector[4, dir], dims], {dir, 4}} -> {0, 0, 1}
+                  }
+                ],
+                Range[3]
+              ]
+            ]
+          ]
+        },
+        With[{
+            flipped = Association[smooth, {origin, 4} -> -smooth[{origin, 4}]],
+            moved = Function[{ls, ks},
+              {
+                Association[
+                  KeyValueMap[
+                    Function[{key, link0},
+                      key -> gauge[key[[1]]] . link0 .
+                        ConjugateTranspose[gauge[Mod[key[[1]] + UnitVector[4, key[[2]]], dims]]]
+                    ],
+                    ls
+                  ]
+                ],
+                Association[KeyValueMap[Function[{key, kvec}, key -> turn[gauge[key[[1]]], kvec]], ks]]
+              }
+            ]
+          },
+          With[{
+              exa = SU2SaddleExtrapolation[abel, Association[], dims, {origin, hyper}, 4],
+              exs = SU2SaddleExtrapolation[smooth, Association[], dims, {{1, 0, 1, 1}, hyper}, 4],
+              exf = SU2SaddleExtrapolation[flipped, second, dims, {origin, hyper}, 4],
+              grids = SU2SaddleGrid[flipped, second, dims, {origin, hyper}, 4],
+              mv = moved[flipped, second]
+            },
+            {
+              Round[10^8 * exa[[1, 2]]],
+              nano[Rest[exa[[All, 2]]]],
+              nano[closed],
+              Max[Abs[exa[[All, 1]]]] < 10^-12,
+              Abs[exa[[3, 2]] - closed] < 10^-8,
+              nano[exs],
+              nano[exf],
+              Max[Abs[Flatten[SU2SaddleExtrapolation[flipped, second, dims, {origin, hyper}, grids] - exf]]] < 10^-12,
+              Max[Abs[SU2SaddleTerms[flipped, second, dims, {origin, hyper}, grids] - exf[[1]]]] < 10^-12,
+              Max[Abs[Flatten[SU2SaddleExtrapolation[mv[[1]], mv[[2]], dims, {origin, hyper}, 4] - exf]]] < 10^-10,
+              nano[
+                Total[
+                  Map[
+                    Function[site, SU2SaddleExtrapolation[smooth, Association[], dims, {site, hyper}, 4]],
+                    pts
+                  ]
+                ]
+              ],
+              Max[Abs[Flatten[SU2SaddleExtrapolation[trivial, Association[], dims, {origin, hyper}, 4]]]] < 10^-12,
+              SU2SaddleExtrapolation[smooth, Association[], dims, {origin, hyper}, 5],
+              SU2SaddleExtrapolation[smooth, Association[], dims, {origin, hyper},
+                {{0, 1}, {0, 1/2, 1}, {0, 1/2, 1}}
+              ],
+              SU2SaddleExtrapolation[trivial, Association[{{origin, {3, 4}} -> {0, 0, 1}}], dims, {origin, hyper}, 4]
+            }
+          ]
+        ]
+      ]
+    ]
+  ],
+  {
+    1700624,
+    {16999197, 16996851},
+    16996852,
+    True, True,
+    {{77021883, -23777947}, {66867118, -6968745}, {63482197, -1365677}},
+    {{-340396898, 313375932}, {87780721, 278558503}, {230506594, 266952694}},
+    True, True, True,
+    {{-610349588, 249583801}, {-277560052, 195567366}, {-166630207, 177561887}},
+    True,
+    $Failed, $Failed, $Failed
+  },
+  TestID -> "NonAbelian-su2-saddle-extrapolation"
+]
