@@ -3203,3 +3203,56 @@ VerificationTest[
   1013575605,
   TestID -> "NonAbelian-su2-instanton-charge"
 ]
+
+(* the second way of interpolating the plaquette around the centre of the
+   instanton (reference/su2secondway_reference.py), on 4^4: the phase of
+   Eq. (49) of the hypercube {1, 1, 1, 1} with 8 equal intervals, times
+   10^9.  The centre is at the centre of the plaquette {{2, 2, 1, 1},
+   {3, 4}}, which is the rotation about sigma_3 by an angle that grows with
+   the size and is Pi at the size 0.558; with every plaquette interpolated
+   in the first way the charge is 0 below that size and 1 above.  That
+   plaquette alone is interpolated in the second way, with the direction
+   {0, 0, 1} (the charge is 0 at every size) or {0, 0, -1} (the charge is 1
+   at every size), at the sizes 1/2 and 3/5: -0.137, 1.522, -0.245, 1.405.
+   The same with the plaquette {{1, 1, 2, 2}, {1, 2}} around the centre,
+   which is a face of cubes whose interpolation is of the mixed kinds; there
+   the direction for the charge 0 is {0, 0, -1}: -0.327, 1.377.  Last, the
+   two phases at the size 3/5 extrapolated from 8 intervals differ by
+   Pi / 2 (within 0.003; -0.0011 in the reference) *)
+
+VerificationTest[
+  With[{
+      dims = {4, 4, 4, 4},
+      nano = Function[t, Round[10^9 * t]],
+      cell = {{1, 1, 1, 1}, {1, 2, 3, 4}},
+      mid = {2, 2, 3/2, 3/2},
+      face = {{2, 2, 1, 1}, {3, 4}},
+      other = {3/2, 3/2, 2, 2},
+      bottom = {{1, 1, 2, 2}, {1, 2}}
+    },
+    With[{
+        phase = Function[{c, p, k, rho},
+          SU2SaddlePhase[SU2InstantonLinks[dims, c, rho], Association[{p -> k}], dims, cell, 8]
+        ],
+        better = Function[{c, p, k, rho},
+          Total[
+            Last[SU2SaddleExtrapolation[SU2InstantonLinks[dims, c, rho], Association[{p -> k}], dims, cell, 8]]
+          ]
+        ]
+      },
+      {
+        nano[phase[mid, face, {0, 0, 1}, 1/2]],
+        nano[phase[mid, face, {0, 0, -1}, 1/2]],
+        nano[phase[mid, face, {0, 0, 1}, 3/5]],
+        nano[phase[mid, face, {0, 0, -1}, 3/5]],
+        nano[phase[other, bottom, {0, 0, -1}, 3/5]],
+        nano[phase[other, bottom, {0, 0, 1}, 3/5]],
+        Abs[
+          Mod[better[mid, face, {0, 0, -1}, 3/5] - better[mid, face, {0, 0, 1}, 3/5] - Pi / 2, 2 * Pi, -Pi]
+        ] < 0.003
+      }
+    ]
+  ],
+  {-136546242, 1522433693, -245114352, 1404901357, -326642577, 1376706253, True},
+  TestID -> "NonAbelian-su2-instanton-second-way"
+]

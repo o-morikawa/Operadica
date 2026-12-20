@@ -36,8 +36,8 @@
 (*  pinflux_reference.py, swmonopole_reference.py, whitney_reference.py,   *)
 (*  simplexflux_reference.py, band_reference.py,                           *)
 (*  su2interpolation_reference.py, su2saddle_reference.py,                 *)
-(*  su2grid_reference.py, su2charge_reference.py and                       *)
-(*  su2instanton_reference.py.                                             *)
+(*  su2grid_reference.py, su2charge_reference.py,                          *)
+(*  su2instanton_reference.py and su2secondway_reference.py.               *)
 (* ====================================================================== *)
 
 BeginPackage["Operadica`NonAbelian`", {"Operadica`Lattice`"}];

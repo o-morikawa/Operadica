@@ -1231,12 +1231,77 @@ on 6^4.
 Two guesses failed: for the centre on a cube, a window of sizes with another
 integer (there is none), and for the centre on a site, a charge that stays 1
 down to small sizes. Limits: all plaquettes were interpolated in the first way,
-and what the second way gives near the points where the first is not defined was
-not tried; the field is the singular gauge cut to the lattice, without images;
+and what the second way gives where the first is not defined is in the next
+paragraphs; the field is the singular gauge cut to the lattice, without images;
 the sizes 0.755 and 0.908 and the jumps by Pi and `Pi / 2` are read from the
 numbers (the jumps to within 0.5 percent); on a site the value depends on taking
 the eight links there as 1; the sizes at which an instanton falls through the
 lattice with the construction of Luescher were not compared.
+
+**SU(2) lattice gauge fields: the two values of the charge on the two branches
+of the second way** (``Operadica`NonAbelian` ``). For the instanton with its
+centre at the centre of a plaquette, the charge with every plaquette
+interpolated in the first way is 0 below the size 0.558 and 1 above, and at that
+size the plaquette is -1, where the first way is not defined. The plaquette is a
+rotation about one axis by an angle that grows with the size from 0 through Pi
+to `2 Pi`. When that plaquette alone is interpolated in the second way (from 1
+to -1 along a direction `k`, then on to the plaquette; the direction goes into
+the second argument of `SU2SaddlePhase`), only the four hypercubes that hold it
+change:
+
+```wolfram
+dims = {4, 4, 4, 4};
+links = SU2InstantonLinks[dims, {2, 2, 3/2, 3/2}, 0.6];
+face = {{2, 2, 1, 1}, {3, 4}};
+cell = {{1, 1, 1, 1}, {1, 2, 3, 4}};
+SU2SaddlePhase[links, <||>, dims, cell, 8]                    (*  1.3575 *)
+SU2SaddlePhase[links, <|face -> {0, 0, 1}|>, dims, cell, 8]   (* -0.2451 *)
+SU2SaddlePhase[links, <|face -> {0, 0, -1}|>, dims, cell, 8]  (*  1.4049 *)
+(* with more intervals: 1.3388, -0.2319, 1.3387; the last two differ by
+   Pi / 2 *)
+```
+
+With `k` along the axis about which the plaquette turns for small sizes
+(`{0, 0, 1}` here) the charge is 0 at every size that was tried, from 0.1
+to 1.6: the value that the first way gives below 0.558 goes on through that
+size. With the opposite direction the charge is 1 at every size that was tried:
+the value of the first way above 0.558 goes on down to small sizes. At the size
+where the plaquette is -1 the first way has no result and the second way has
+both. The sum of the phases of the four hypercubes is larger by `2 Pi` on the
+second branch (to 4 parts in 100000), and with the plaquette in the plane of the
+directions 3 and 4 each phase is larger by `Pi / 2`. The same charges come out
+with the plaquette in each of the six planes; in three of them the plaquette is
+the bottom or the top of cubes, whose interpolation is then of the mixed kinds
+of the paper. For a direction at an angle from the first one the charge is 0 up
+to an angle and 1 beyond it, between 145 and 150 degrees at the size 0.5 and
+between 135 and 140 at 0.6, and the jump is the passage of one hypercube through
+Pi (`reference/su2secondway_reference.py`; the predictions were written first,
+and the guess that this jump is at a place where the interpolation into a cube
+is not defined failed). So the charge at the saddle point depends on the
+variables of the plaquettes as well as on the links. In the paper the weight of
+a plaquette is zero for the second way at 1 and for the first way at -1 (Eq.
+(14)); the plaquette here is near 1 for small and for large sizes, so the first
+way, with the charges 0 and 1, is favoured at the two ends, and both branches of
+the second way matter near the size 0.558. No weights were put in here.
+
+The phase around the place where the loop of a cube is -1 (all plaquettes in the
+first way). With the centre at `{c1, 3/2, 3/2, 3/2}` the loop of the cube
+between the hypercubes `{1, 1, 1, 1}` and `{2, 1, 1, 1}` is -1 at the
+size 0.7551 and `c1 = 2`. Once around that point, in the plane of the size and
+`c1`, the phase of the first hypercube changes by `-2 Pi` and that of the second
+by `2 Pi`, and `2 + tr u_c`, the smallest over the height of the cube, grows
+with the square of the distance from the point (the ratio is 3.94 and 3.99 when
+the distance doubles). The paper asks the factor `|nu_c|` of the cube to vanish
+where the interpolation is not defined (Eq. (54)), and says that the detailed
+form of the weights does not follow from fundamental considerations and is to be
+optimized numerically. A reading of these numbers, not a check: a function
+`nu_c` with the phase of the cube has a zero with a winding phase there, so if
+it is to be smooth, `|nu_c|` vanishes in proportion to the distance, as
+`Sqrt[2 + tr u_c]` does and `2 + tr u_c` does not. Limits: only one plaquette
+was interpolated in the second way, and the places where the interpolation into
+a cube with such faces is not defined (Eqs. (55)-(57)) were not looked at;
+the 252 other hypercubes are taken with 8 intervals; the winding was looked at
+around one point in one plane.
 
 `ChernSimonsMaxwellWilsonLoop[beta, k, s, dims]` is the expectation value of
 the Wilson loop along the boundary of `s`. For two linked loops, the ratio of
@@ -2497,6 +2562,7 @@ python3 reference/su2saddle_reference.py  # SU(2): the saddle point of the Chern
 python3 reference/su2grid_reference.py  # SU(2): the same on grids that follow the field and extrapolated; the sum over a closed lattice with plaquettes interpolated in the second way
 python3 reference/su2charge_reference.py  # SU(2): the charge at the saddle point for constant abelian flux and for an instanton cut to the lattice
 python3 reference/su2instanton_reference.py  # SU(2): the instanton with its centre anywhere, and the size at which its charge at the saddle point jumps
+python3 reference/su2secondway_reference.py  # SU(2): the second way of interpolating the plaquette around the centre of an instanton, with the two values of the charge; the phase around the place where the loop of a cube is -1
 python3 reference/meshcondition_reference.py  # when the mesh of a band model is fine enough: where the Chern number of the mesh changes, and a sufficient condition (7 s)
 python3 reference/geodesic_reference.py     # the links as parallel transport and the angle of a triangle as its solid angle; when a triangulation of the sphere is fine enough
 python3 reference/tangent_reference.py      # bundles that are not sums of line bundles: the tangent bundle and the spin-1/2 bundle on the sphere, the planes orthogonal to the lines of RP^2
