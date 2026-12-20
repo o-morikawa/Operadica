@@ -3256,3 +3256,150 @@ VerificationTest[
   {-136546242, 1522433693, -245114352, 1404901357, -326642577, 1376706253, True},
   TestID -> "NonAbelian-su2-instanton-second-way"
 ]
+
+(* the places where the interpolation into a cube is not defined, Eqs.
+   (54)-(57) (reference/su2singular_reference.py), on 2^4 with link angles
+   up to 1.6: how many times the phase of Eq. (49) of a hypercube turns
+   along a closed line of 8 fields around such a place (8 equal intervals).
+   The cube is {{0, 0, 0, 0}, {1, 2, 3}}; the hypercubes {0, 0, 0, 0} and
+   {0, 0, 0, 1} share it.  With the bottom face interpolated in the second
+   way: its direction around the opposite of the axis of the loop of the
+   cube at half its height (the two hypercubes: 1 and -1), and around that
+   axis (0).  With both faces in the second way: the direction of the top
+   around the one that is opposite to the bottom after it is carried down
+   (-1).  Then one link of the cube is multiplied by Exp[I v . sigma] with v
+   on a circle of radius 0.1 around a v where the loop of the cube is -1 or
+   1 at the height 1/4 (the link {{0, 1, 0, 0}, 1}) or 3/4 (the link
+   {{0, 1, 1, 0}, 1}).  Both faces in the first way, the loop -1 at 1/4: -1.
+   The bottom in the second way: the loop 1 at 1/4 (-1), 1 at 3/4 (0; the
+   paper lists this place, the phase does not turn around it), -1 at 1/4
+   (0; not in the list), -1 at 3/4 (-1) *)
+
+VerificationTest[
+  With[{
+      dims = {2, 2, 2, 2},
+      unit = Function[v, v / Norm[v]],
+      elem = Function[{angle, nvec},
+        {
+          {Cos[angle] + I * Sin[angle] * nvec[[3]], Sin[angle] * (nvec[[2]] + I * nvec[[1]])},
+          {Sin[angle] * (-nvec[[2]] + I * nvec[[1]]), Cos[angle] - I * Sin[angle] * nvec[[3]]}
+        }
+      ],
+      cell = {{0, 0, 0, 0}, {1, 2, 3, 4}},
+      beside = {{0, 0, 0, 1}, {1, 2, 3, 4}},
+      bottom = {{0, 0, 0, 0}, {1, 2}},
+      top = {{0, 0, 1, 0}, {1, 2}},
+      low = {{0, 1, 0, 0}, 1},
+      high = {{0, 1, 1, 0}, 1},
+      angles = 2 * Pi * Range[0, 7] / 8
+    },
+    With[{
+        link = Function[{x, mu, strength},
+          elem[
+            strength * (0.6 + 0.4 * Cos[1.7 * x[[1]] + 2.3 * x[[2]] + 0.4 * x[[3]] + 1.1 * x[[4]] + 0.8 * mu]),
+            unit[{
+              Sin[1.9 * x[[1]] + 0.6 * x[[2]] + 2.9 * x[[3]] + 0.4 * x[[4]] + 1.3 * mu],
+              Cos[0.5 * x[[1]] + 0.3 * x[[2]] + 2.2 * x[[4]] + 1.7 * mu],
+              Sin[1.2 * x[[2]] + 0.7 * x[[3]] + 2.6 * x[[4]] + 2.1 * mu]
+            }]
+          ]
+        ],
+        pts = Tuples[{0, 1}, 4],
+        kone = unit[{0.3, -0.5, 0.8}],
+        frame = Function[dir,
+          With[{seed = If[Abs[dir[[1]]] < 0.9, {1., 0., 0.}, {0., 1., 0.}]},
+            With[{across = unit[seed - (seed . dir) * dir]}, {across, Cross[dir, across]}]
+          ]
+        ],
+        count = Function[values,
+          Round[Total[Mod[Differences[Append[values, First[values]]], 2 * Pi, -Pi]] / (2 * Pi)]
+        ]
+      },
+      With[{
+          rough = Association[
+            Flatten[Map[Function[x, Map[Function[mu, {x, mu} -> link[x, mu, 1.6]], Range[4]]], pts]]
+          ],
+          around = Function[{centre, opening},
+            With[{mid = unit[centre]},
+              With[{pair = frame[mid]},
+                Map[
+                  Function[t, Cos[opening] * mid + Sin[opening] * (Cos[t] * pair[[1]] + Sin[t] * pair[[2]])],
+                  angles
+                ]
+              ]
+            ]
+          ],
+          circle = Function[{centre, tangent, radius},
+            With[{pair = frame[unit[tangent]]},
+              Map[Function[t, centre + radius * (Cos[t] * pair[[1]] + Sin[t] * pair[[2]])], angles]
+            ]
+          ]
+        },
+        With[{
+            moved = Function[{key, v},
+              Association[rough, key -> elem[Norm[v], v / Norm[v]] . Lookup[rough, Key[key]]]
+            ]
+          },
+          {
+            count[
+              Map[
+                Function[k, SU2SaddlePhase[rough, Association[{bottom -> k}], dims, cell, 8]],
+                around[{0.444621, -0.543491, 0.71199}, 0.3]
+              ]
+            ],
+            count[
+              Map[
+                Function[k, SU2SaddlePhase[rough, Association[{bottom -> k}], dims, beside, 8]],
+                around[{0.444621, -0.543491, 0.71199}, 0.3]
+              ]
+            ],
+            count[
+              Map[
+                Function[k, SU2SaddlePhase[rough, Association[{bottom -> k}], dims, cell, 8]],
+                around[{-0.444621, 0.543491, -0.71199}, 0.3]
+              ]
+            ],
+            count[
+              Map[
+                Function[k, SU2SaddlePhase[rough, Association[{bottom -> kone, top -> k}], dims, cell, 8]],
+                around[{-0.690416, -0.204866, -0.693798}, 0.3]
+              ]
+            ],
+            count[
+              Map[
+                Function[v, SU2SaddlePhase[moved[low, v], Association[], dims, cell, 8]],
+                circle[{1.611415, 0.148533, -0.567265}, {0.441753, -0.068462, 0.894521}, 0.1]
+              ]
+            ],
+            count[
+              Map[
+                Function[v, SU2SaddlePhase[moved[low, v], Association[{bottom -> kone}], dims, cell, 8]],
+                circle[{-0.61794, 0.142023, 1.849489}, {0.081464, 0.795025, 0.601082}, 0.1]
+              ]
+            ],
+            count[
+              Map[
+                Function[v, SU2SaddlePhase[moved[high, v], Association[{bottom -> kone}], dims, cell, 8]],
+                circle[{0.132438, -0.184831, 1.080664}, {-0.588985, 0.714372, -0.377848}, 0.1]
+              ]
+            ],
+            count[
+              Map[
+                Function[v, SU2SaddlePhase[moved[low, v], Association[{bottom -> kone}], dims, cell, 8]],
+                circle[{1.611415, 0.148533, -0.567265}, {0.441753, -0.068462, 0.894521}, 0.1]
+              ]
+            ],
+            count[
+              Map[
+                Function[v, SU2SaddlePhase[moved[high, v], Association[{bottom -> kone}], dims, cell, 8]],
+                circle[{0.41069, -1.878328, -1.100213}, {0.627177, 0.283361, -0.725503}, 0.1]
+              ]
+            ]
+          }
+        ]
+      ]
+    ]
+  ],
+  {1, -1, 0, -1, -1, -1, 0, 0, -1},
+  TestID -> "NonAbelian-su2-cube-singular-places"
+]

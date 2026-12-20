@@ -1299,9 +1299,55 @@ optimized numerically. A reading of these numbers, not a check: a function
 it is to be smooth, `|nu_c|` vanishes in proportion to the distance, as
 `Sqrt[2 + tr u_c]` does and `2 + tr u_c` does not. Limits: only one plaquette
 was interpolated in the second way, and the places where the interpolation into
-a cube with such faces is not defined (Eqs. (55)-(57)) were not looked at;
-the 252 other hypercubes are taken with 8 intervals; the winding was looked at
-around one point in one plane.
+a cube with such faces is not defined (Eqs. (55)-(57)) are in the next
+paragraphs; the 252 other hypercubes are taken with 8 intervals; the winding was
+looked at around one point in one plane.
+
+**SU(2) lattice gauge fields: the places where the interpolation into a cube is
+not defined** (``Operadica`NonAbelian` ``). For each of the four kinds of a cube
+(its bottom and its top face interpolated in the first or in the second way) the
+paper lists where the function that interpolates into the cube is not defined,
+and asks the factor `|nu_c|` of the cube to vanish there (Eqs. (54)-(57)): where
+the loop of the cube `u_c` is -1 or 1 at some height, depending on the kind, or
+where the direction of a face is opposite to another direction. Here each item
+was met on purpose, on a 2^4 lattice: one link of a cube is changed until the
+loop of the cube is -1 or 1 at a quarter or at three quarters of its height, and
+the phase of Eq. (49) of the two hypercubes that share the cube is followed once
+around that place, on a small circle of fields; for the directions, on a circle
+of directions (`reference/su2singular_reference.py`; the predictions were
+written first).
+
+| bottom, top | `u_c = -1` at 1/4 | `u_c = -1` at 3/4 | `u_c = 1` at 1/4 | `u_c = 1` at 3/4 | opposite direction |
+|---|---|---|---|---|---|
+| first, first | once | once | none | none | |
+| second, second | none | none | once | once | once |
+| second, first | none | once | once | none (in the list) | once |
+| first, second | once | none | none (in the list) | once | once |
+
+"once": the phase of one hypercube turns by `-2 Pi` and that of the other by
+`2 Pi`; "none": neither turns. The phase turns around every item of the list of
+the paper but one, and around none of the places that are not in the list (the
+loop equal to 1 when both faces are in the first way and to -1 when both are in
+the second, the loop equal to -1 on the half of a mixed cube next to the face in
+the second way, a direction equal to the other one). The one item: in a mixed
+cube, the loop equal to 1 on the half next to the face in the first way. The
+function is not defined there (by Eq. (41) its path goes out from 1 along the
+axis of the loop and comes back the same way, and a loop equal to 1 has no
+axis), so the place is in the list; but the phase does not turn, and on circles
+of radius 0.1, 0.05 and 0.025 around the place it varies by 0.249, 0.125
+and 0.065 in one kind and by 1.196, 0.667 and 0.344 in the other, less and less
+with the radius, as it does around places that are not in the list. The guess
+that it turns once there failed. This does not contradict the condition of the
+paper, which is about where the function is not defined; a reading, not a check:
+the remark above, that a smooth `nu_c` vanishes in proportion to the distance
+where the phase winds, applies to the items of Eqs. (55)-(57) as well, and says
+nothing at this one place. The counts of nine of the cases, with 8 equal
+intervals, are the test `NonAbelian-su2-cube-singular-places`. Limits: one
+field, one cube, one pair of directions, the heights 1/4 and 3/4 only (not the
+heights 0, 1/2 and 1, where the pieces of the function meet); the turns are
+counted from 8, 12 or 16 points on a circle; the 14 other hypercubes were not
+followed; that the phase is continuous where it does not turn is read from three
+radii.
 
 `ChernSimonsMaxwellWilsonLoop[beta, k, s, dims]` is the expectation value of
 the Wilson loop along the boundary of `s`. For two linked loops, the ratio of
@@ -2563,6 +2609,7 @@ python3 reference/su2grid_reference.py  # SU(2): the same on grids that follow t
 python3 reference/su2charge_reference.py  # SU(2): the charge at the saddle point for constant abelian flux and for an instanton cut to the lattice
 python3 reference/su2instanton_reference.py  # SU(2): the instanton with its centre anywhere, and the size at which its charge at the saddle point jumps
 python3 reference/su2secondway_reference.py  # SU(2): the second way of interpolating the plaquette around the centre of an instanton, with the two values of the charge; the phase around the place where the loop of a cube is -1
+python3 reference/su2singular_reference.py  # SU(2): the places where the interpolation into a cube is not defined (Eqs. (54)-(57)), and how often the phases of the two hypercubes turn around them
 python3 reference/meshcondition_reference.py  # when the mesh of a band model is fine enough: where the Chern number of the mesh changes, and a sufficient condition (7 s)
 python3 reference/geodesic_reference.py     # the links as parallel transport and the angle of a triangle as its solid angle; when a triangulation of the sphere is fine enough
 python3 reference/tangent_reference.py      # bundles that are not sums of line bundles: the tangent bundle and the spin-1/2 bundle on the sphere, the planes orthogonal to the lines of RP^2
