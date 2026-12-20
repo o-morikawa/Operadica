@@ -3074,3 +3074,132 @@ VerificationTest[
   {2052550202, 1999712053, -2052550202, True, True, -57572539, $Failed, $Failed, $Failed, $Failed},
   TestID -> "NonAbelian-su2-saddle-charge"
 ]
+
+(* the links of the instanton in the singular gauge
+   (reference/su2instanton_reference.py), on 4^4.  A link is given by the
+   four numbers of u = a + i (b sigma_1 + c sigma_2 + d sigma_3), times
+   10^9.  The centre at the centre of a hypercube, the size 6/5: the number
+   of links, two links, and the second of them for the anti-instanton (a
+   link in the direction 4 is then the inverse); every link is unitary
+   with the determinant 1.  The centre at the centre of a link: that link
+   is -1, the next link on the same axis is 1.  The centre on a site: the
+   links that leave the site are 1, and so is one that arrives.  Arguments
+   without a result: three dimensions, a centre with three numbers, the
+   size 0, a last argument that is not 1 or -1 *)
+
+VerificationTest[
+  With[{
+      dims = {4, 4, 4, 4},
+      mid = {3/2, 3/2, 3/2, 3/2},
+      four = Function[u, Round[10^9 * {Re[u[[1, 1]]], Im[u[[1, 2]]], Re[u[[1, 2]]], Im[u[[1, 1]]]}]]
+    },
+    With[{
+        plus = SU2InstantonLinks[dims, mid, 6/5],
+        minus = SU2InstantonLinks[dims, mid, 6/5, -1],
+        onlink = SU2InstantonLinks[dims, {2, 2, 2, 3/2}, 4/5],
+        onsite = SU2InstantonLinks[dims, {2, 2, 2, 2}, 4/5]
+      },
+      {
+        Length[plus],
+        four[Lookup[plus, Key[{{1, 1, 1, 1}, 1}]]],
+        four[Lookup[plus, Key[{{2, 1, 0, 3}, 4}]]],
+        four[Lookup[minus, Key[{{2, 1, 0, 3}, 4}]]],
+        Max[Map[Function[u, Max[Abs[u . ConjugateTranspose[u] - IdentityMatrix[2]]]], Values[plus]]] < 10^-13,
+        Max[Map[Function[u, Abs[Det[u] - 1]], Values[plus]]] < 10^-13,
+        four[Lookup[onlink, Key[{{2, 2, 2, 1}, 4}]]],
+        four[Lookup[onlink, Key[{{2, 2, 2, 2}, 4}]]],
+        Union[Map[Function[mu, four[Lookup[onsite, Key[{{2, 2, 2, 2}, mu}]]]], Range[4]]],
+        four[Lookup[onsite, Key[{{2, 2, 2, 1}, 4}]]],
+        SU2InstantonLinks[{4, 4, 4}, mid, 6/5],
+        SU2InstantonLinks[dims, {3/2, 3/2, 3/2}, 6/5],
+        SU2InstantonLinks[dims, mid, 0],
+        SU2InstantonLinks[dims, mid, 6/5, 2]
+      }
+    ]
+  ],
+  {
+    1024,
+    {786394398, -356643544, -356643544, 356643544},
+    {998969975, -13681402, 13681402, 41044207},
+    {998969975, 13681402, -13681402, -41044207},
+    True,
+    True,
+    {-1000000000, 0, 0, 0},
+    {1000000000, 0, 0, 0},
+    {{1000000000, 0, 0, 0}},
+    {1000000000, 0, 0, 0},
+    $Failed,
+    $Failed,
+    $Failed,
+    $Failed
+  },
+  TestID -> "NonAbelian-su2-instanton-links"
+]
+
+(* the phase of Eq. (49) of a hypercube next to the centre of the
+   instanton, with 8 equal intervals, times 10^9
+   (reference/su2instanton_reference.py).  The centre at the centre of the
+   hypercube {1, 1, 1, 1}: the size 6/5 (1.482), the anti-instanton (the
+   opposite), and the sizes 9/10 and 19/20, between which the phase passes
+   Pi (-3.046 and 2.802; the charge is 0 below and 1 above).  The centre at
+   the centre of the cube between the hypercubes {1, 1, 1, 1} and
+   {2, 1, 1, 1}: the two phases at the size 7/10 (-0.847, -0.848; they
+   are equal when the integrals are exact) and one at 4/5 (1.968): between
+   these sizes the loop of the cube passes -1 and the phase jumps by Pi.
+   The centre at the centre of a plaquette: the sizes 1/2 and 3/5 (-0.130
+   and 1.358; the plaquette passes -1 between them, and the phase jumps by
+   Pi / 2).  The centre at the centre of a link, the size 3/10 (0.818; it
+   goes to 2 Pi / 8).  The centre on a site, the size 1 (-0.098) *)
+
+VerificationTest[
+  With[{
+      dims = {4, 4, 4, 4},
+      nano = Function[t, Round[10^9 * t]],
+      mid = {3/2, 3/2, 3/2, 3/2},
+      oncube = {2, 3/2, 3/2, 3/2},
+      onface = {2, 2, 3/2, 3/2}
+    },
+    With[{
+        phase = Function[{centre, rho, charge, site},
+          SU2SaddlePhase[
+            SU2InstantonLinks[dims, centre, rho, charge], Association[], dims, {site, {1, 2, 3, 4}}, 8
+          ]
+        ]
+      },
+      {
+        nano[phase[mid, 6/5, 1, {1, 1, 1, 1}]],
+        nano[phase[mid, 6/5, -1, {1, 1, 1, 1}]],
+        nano[phase[mid, 9/10, 1, {1, 1, 1, 1}]],
+        nano[phase[mid, 19/20, 1, {1, 1, 1, 1}]],
+        nano[phase[oncube, 7/10, 1, {1, 1, 1, 1}]],
+        nano[phase[oncube, 7/10, 1, {2, 1, 1, 1}]],
+        nano[phase[oncube, 4/5, 1, {1, 1, 1, 1}]],
+        nano[phase[onface, 1/2, 1, {1, 1, 1, 1}]],
+        nano[phase[onface, 3/5, 1, {1, 1, 1, 1}]],
+        nano[phase[{2, 2, 2, 3/2}, 3/10, 1, {1, 2, 2, 1}]],
+        nano[phase[{2, 2, 2, 2}, 1, 1, {1, 2, 2, 1}]]
+      }
+    ]
+  ],
+  {
+    1482167004, -1482167004, -3045671686, 2801684433, -847032748, -848033305, 1967820648, -129608335,
+    1357547570, 818085775, -98259707
+  },
+  TestID -> "NonAbelian-su2-instanton-phases"
+]
+
+(* the charge at the saddle point of the instanton on 4^4 with the centre
+   at the centre of a hypercube and the size 6/5, with 4 equal intervals,
+   times 10^9 (reference/su2instanton_reference.py): 1.0136; it goes to 1
+   (1.0034 with 8 intervals, 1.000004 extrapolated from 8, in
+   reference/su2charge_reference.py) *)
+
+VerificationTest[
+  With[{dims = {4, 4, 4, 4}},
+    Round[
+      10^9 * SU2SaddleCharge[SU2InstantonLinks[dims, {3/2, 3/2, 3/2, 3/2}, 6/5], Association[], dims, 4]
+    ]
+  ],
+  1013575605,
+  TestID -> "NonAbelian-su2-instanton-charge"
+]

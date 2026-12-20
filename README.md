@@ -62,7 +62,7 @@ automatically; the lattice and category layers do not need the operad layer.
 | lattice gauge theory | ``Operadica`Gauge` `` | Lattice | multilinear expansion, gauge variations, actions |
 | lattice gauge theory | ``Operadica`Simplicial` `` | Lattice | the same cochain expressions on simplices: Steenrod's cup-i products |
 | lattice gauge theory | ``Operadica`Villain` `` | Lattice | U(1) gauge fields in the modified Villain form, differential cochains, the Deligne-Beilinson product, BF and Chern-Simons actions, the theta term, the anomaly at odd level |
-| lattice gauge theory | ``Operadica`NonAbelian` `` | Lattice | lattice gauge fields with the gauge groups SO(3), PSU(N) and O(r): the lifts to SU(2), SU(N) and Pin+(r), and the cochains with values in the center (the 't Hooft flux, the discrete Stiefel-Whitney classes); the Z_n monopoles and a bound under which there are none; for SU(2), the interpolation of a field into the plaquettes and the cubes of Zhang and Chen, and the saddle point of the Chern-Simons phase around a hypercube by numerical integration, on equal intervals, on grids that follow the field, and extrapolated; the charge at the saddle point |
+| lattice gauge theory | ``Operadica`NonAbelian` `` | Lattice | lattice gauge fields with the gauge groups SO(3), PSU(N) and O(r): the lifts to SU(2), SU(N) and Pin+(r), and the cochains with values in the center (the 't Hooft flux, the discrete Stiefel-Whitney classes); the Z_n monopoles and a bound under which there are none; for SU(2), the interpolation of a field into the plaquettes and the cubes of Zhang and Chen, and the saddle point of the Chern-Simons phase around a hypercube by numerical integration, on equal intervals, on grids that follow the field, and extrapolated; the charge at the saddle point; the links of an instanton cut to the lattice |
 | bridge | ``Operadica`EInfinity` `` | Graded, BarrattEccles, Lattice | the E-infinity operad acts on lattice cochains: higher cup products and the homotopies between them |
 | bridge | ``Operadica`Bridge` `` | Trees, Operads, LittleCubes, Loops, Graded, Presented, BarrattEccles, BarConstruction, Lattice, Simplicial, Villain, EnCategories | statements connecting the layers |
 
@@ -1173,11 +1173,70 @@ under a gauge transformation, and it stays at 1.004 when every link of the
 instanton is multiplied by an element with an angle up to 0.1. This checks the
 sign and the normalization of Eq. (49) by a quantity of the whole lattice.
 Limits: the instanton is cut at the boundary of the lattice, without images; all
-plaquettes were interpolated in the first way; where the charge jumps was looked
-at for one position of the centre only; the paper says that the construction of
-Luescher is this saddle point for fields with plaquettes near 1, and that
-construction was not compared; the test in the Wolfram Language is on 2^4 with
-the abelian flux, and the instanton is in the reference only.
+plaquettes were interpolated in the first way; other positions of the centre are
+in the next paragraphs; the paper says that the construction of Luescher is this
+saddle point for fields with plaquettes near 1, and that construction was not
+compared; the test of `SU2SaddleCharge` in the Wolfram Language is on 2^4 with
+the abelian flux.
+
+**SU(2) lattice gauge fields: an instanton on the lattice, and where its charge
+jumps** (``Operadica`NonAbelian` ``). `SU2InstantonLinks[dims, centre, rho]`
+gives the links of the instanton of Belavin, Polyakov, Schwarz and Tyupkin in
+the singular gauge, with the size `rho` and the centre `centre` anywhere, cut to
+the periodic lattice `dims` without images, in the form that `SU2SaddleCharge`
+takes; a fourth argument `-1` gives the anti-instanton. The links are in closed
+form. On the axis through the centre the limit is taken: a link that holds the
+centre in its inside is -1, and with the centre on a site the eight links at the
+site are 1 (the field is not continuous in the centre there). The phase of one
+hypercube next to the centre shows where the charge jumps:
+
+```wolfram
+dims = {4, 4, 4, 4};
+phase[centre_, rho_] := SU2SaddlePhase[SU2InstantonLinks[dims, centre, rho],
+  <||>, dims, {{1, 1, 1, 1}, {1, 2, 3, 4}}, 8];
+phase[{3/2, 3/2, 3/2, 3/2}, 0.90]   (* -3.0457 *)
+phase[{3/2, 3/2, 3/2, 3/2}, 0.95]   (*  2.8017: the phase has passed Pi *)
+phase[{2, 3/2, 3/2, 3/2}, 0.70]     (* -0.8470 *)
+phase[{2, 3/2, 3/2, 3/2}, 0.80]     (*  1.9678: a jump by Pi, not through Pi *)
+SU2SaddleCharge[SU2InstantonLinks[dims, {3/2, 3/2, 3/2, 3/2}, 1.2],
+  <||>, dims, 4]                    (*  1.01358; it goes to 1 *)
+```
+
+With the size falling from large values, where the charge at the saddle point
+is 1 (all plaquettes interpolated in the first way), the charge jumps to 0 at a
+size that depends on where the centre is (`reference/su2instanton_reference.py`;
+the predictions were written first). With the centre at the centre of a
+hypercube it jumps at 0.908: the phase of that hypercube passes Pi, that is, the
+integer of the hypercube changes. With the centre at the centre of a cube, which
+two hypercubes share, it jumps at 0.755: the loop of the cube at half its height
+passes -1, where the interpolation into the cube is not defined (the paper asks
+the factor `|nu_c|` of the cube to vanish there, Eq. (54)), and the phase of
+each of the two hypercubes jumps by Pi. With the centre at the centre of a
+plaquette, which four hypercubes share, it jumps at 0.558: the plaquette
+passes -1, where the first way of interpolating is not defined, and each of the
+four phases jumps by `Pi / 2`. This size is in closed form: the four links of
+the plaquette have one axis and the angle `Pi / 2 - ArcTan[1 / (2 r)] / r` with
+`r^2 = rho^2 + 1/4`, and the plaquette is -1 when four times the angle is Pi.
+With the centre at the centre of a link the charge stays 1 for every size that
+was tried, from 0.05 to 1.4: that link is -1. With the centre on a site the
+charge is 0 for every size that was tried, from 0.2 to 2.0, and it is 1 again
+when the centre is 0.1 away from the site (at the size 1.0). Between these
+points, on the lines from the centre of the hypercube to them, the jump is the
+passage of one hypercube through Pi, at sizes that fall from 0.908: halfway to
+the centre of a cube, of a plaquette, of a link and to a site they
+are 0.87, 0.84, 0.80 and 0.76. The size of the lattice does not enter: the phase
+of a hypercube depends on its own links only, and they are the same on 4^4 and
+on 6^4.
+
+Two guesses failed: for the centre on a cube, a window of sizes with another
+integer (there is none), and for the centre on a site, a charge that stays 1
+down to small sizes. Limits: all plaquettes were interpolated in the first way,
+and what the second way gives near the points where the first is not defined was
+not tried; the field is the singular gauge cut to the lattice, without images;
+the sizes 0.755 and 0.908 and the jumps by Pi and `Pi / 2` are read from the
+numbers (the jumps to within 0.5 percent); on a site the value depends on taking
+the eight links there as 1; the sizes at which an instanton falls through the
+lattice with the construction of Luescher were not compared.
 
 `ChernSimonsMaxwellWilsonLoop[beta, k, s, dims]` is the expectation value of
 the Wilson loop along the boundary of `s`. For two linked loops, the ratio of
@@ -2437,6 +2496,7 @@ python3 reference/su2interpolation_reference.py  # SU(2): the interpolation into
 python3 reference/su2saddle_reference.py  # SU(2): the saddle point of the Chern-Simons phase around a hypercube (Eq. (49) of Zhang and Chen), its sum over a closed lattice, the continuum limit
 python3 reference/su2grid_reference.py  # SU(2): the same on grids that follow the field and extrapolated; the sum over a closed lattice with plaquettes interpolated in the second way
 python3 reference/su2charge_reference.py  # SU(2): the charge at the saddle point for constant abelian flux and for an instanton cut to the lattice
+python3 reference/su2instanton_reference.py  # SU(2): the instanton with its centre anywhere, and the size at which its charge at the saddle point jumps
 python3 reference/meshcondition_reference.py  # when the mesh of a band model is fine enough: where the Chern number of the mesh changes, and a sufficient condition (7 s)
 python3 reference/geodesic_reference.py     # the links as parallel transport and the angle of a triangle as its solid angle; when a triangulation of the sphere is fine enough
 python3 reference/tangent_reference.py      # bundles that are not sums of line bundles: the tangent bundle and the spin-1/2 bundle on the sphere, the planes orthogonal to the lines of RP^2
