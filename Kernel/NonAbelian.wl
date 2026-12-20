@@ -26,14 +26,15 @@
 (*  the saddle point of the Chern-Simons phase around a hypercube          *)
 (*  (Eq. (49)) is made, and that saddle point by numerical integration:    *)
 (*  on equal intervals, on a grid that follows the field, and              *)
-(*  extrapolated from a grid and its refinement.                           *)
+(*  extrapolated from a grid and its refinement; and the charge at the     *)
+(*  saddle point, the sum of the phases over a periodic lattice.           *)
 (*                                                                        *)
 (*  The expected values of the tests are those of                          *)
 (*  reference/so3flux_reference.py, sunflux_reference.py,                  *)
 (*  pinflux_reference.py, swmonopole_reference.py, whitney_reference.py,   *)
 (*  simplexflux_reference.py, band_reference.py,                           *)
-(*  su2interpolation_reference.py, su2saddle_reference.py and              *)
-(*  su2grid_reference.py.                                                  *)
+(*  su2interpolation_reference.py, su2saddle_reference.py,                 *)
+(*  su2grid_reference.py and su2charge_reference.py.                       *)
 (* ====================================================================== *)
 
 BeginPackage["Operadica`NonAbelian`", {"Operadica`Lattice`"}];
@@ -89,6 +90,8 @@ SU2SaddlePhase::usage = "SU2SaddlePhase[links, directions, dims, {x, {d1, d2, d3
 SU2SaddleGrid::usage = "SU2SaddleGrid[links, directions, dims, {x, {d1, d2, d3, d4}}, n] gives three lists {g2, g3, g4} of n + 1 coordinates from 0 to 1 in the directions d2, d3, d4 that follow the field in the hypercube, for SU2SaddleTerms and SU2SaddleExtrapolation (n even). It starts from the n equal intervals and repeats two times: on the present lists, the monitor of an interval of a direction is the largest distance (the Frobenius norm of the difference of the matrices) between the values at its two ends, of the line T of SU2HypercubeLine on the faces of the cube {x + d1, {d2, d3, d4}} that contain the direction and of the three lines of SU2CubeLine whose product is T on the upper ones, over the other coordinate; the weight of an interval is its monitor plus its length times the sum of the monitors; the new points cut the summed weights into equal parts, with n/2 intervals below 1/2 and n/2 above, so that 1/2 stays in the list. SU2SaddleGrid[links, directions, dims, {x, {d1, d2, d3, d4}}, n, r] repeats r times; r = 0 gives the equal intervals. The lists do not change under a gauge transformation. For links Exp[I a sigma_3] with constant plaquette angles they are the equal intervals. The result is $Failed where an interpolation is not defined.";
 
 SU2SaddleExtrapolation::usage = "SU2SaddleExtrapolation[links, directions, dims, {x, {d1, d2, d3, d4}}, n] gives {{w1, p1}, {w2, p2}, {w, p}}: the two terms of SU2SaddleTerms on the lists of SU2SaddleGrid with n intervals, the two terms on those lists with the middle of every interval added (2 n intervals), and the extrapolation w = w2 + (w2 - w1) / 3, with w2 - w1 taken in (-Pi, Pi], and p = p2 + (p2 - p1) / 3. The sums of SU2SaddleTerms are of the second order: cutting every interval in two divides the leading error by 4, on any lists, and the extrapolation removes that order. SU2SaddleExtrapolation[links, directions, dims, {x, {d1, d2, d3, d4}}, {g2, g3, g4}] starts from the given lists. w + p is the saddle point of SU2SaddlePhase up to a multiple of 2 Pi. The difference of {w, p} from {w2, p2} shows how far the sums are from their limit; the extrapolation means something only when {w1, p1} and {w2, p2} are already close, which needs more intervals when plaquettes are interpolated in the second way. The sum of w + p over the 16 hypercubes of a periodic lattice 2^4 was within 0.011 of 0 mod 2 Pi from n = 32 for the six fields that were tried, four with plaquettes interpolated in the second way and two with link angles up to 2.0 and 2.4 in the first way, and within 0.0012 from n = 64 for the two slowest of them (Eq. (53)). The result is $Failed where an interpolation is not defined.";
+
+SU2SaddleCharge::usage = "SU2SaddleCharge[links, directions, dims, n] gives the charge at the saddle point of Zhang and Chen (arXiv:2411.07195) of an SU(2) field on the periodic lattice with the four dimensions dims: the sum over all hypercubes {x, {1, 2, 3, 4}} of SU2SaddlePhase[links, directions, dims, {x, {1, 2, 3, 4}}, n] / (2 Pi). In the path integral of the paper a hypercube has q = (d alpha) / (2 Pi) + s with an integer s, and the charge is the sum of q over the hypercubes (Eqs. (7), (8)); at the saddle point alpha is the saddle point of every cube and s makes |q| smallest, so that q is the phase of Eq. (49) in (-Pi, Pi] over 2 Pi. The result is a real number, not rounded; it goes to an integer as n grows (Eq. (53)). n can also be three lists of coordinates, as in SU2SaddleTerms. SU2SaddleCharge[links, directions, dims, n, True] uses the extrapolation of SU2SaddleExtrapolation in every hypercube. For constant abelian flux with the numbers n12 and n34 of flux quanta in the planes 12 and 34 it goes to 2 n12 n34. For the instanton in the singular gauge cut to a lattice 4^4, with the centre at the centre of a hypercube and the size 1.2, it is 1.003 with n = 8, and -1.003 for the anti-instanton; with the sizes 0.3 and 0.7 it is 0.00002 and 0.002, because the hypercube around the centre then has |q| > 1/2 before s is chosen. The paper says that the construction of Luescher is this saddle point for fields with plaquettes near 1; that was not compared. The result is $Failed where an interpolation is not defined, and when dims has not four dimensions.";
 
 Begin["`Private`"];
 
@@ -1132,6 +1135,33 @@ SU2SaddleExtrapolation[links_, vecs_, dims_, cell_, size_] :=
       ]
     ]
   ];
+
+(* the charge at the saddle point (checked in
+   reference/su2charge_reference.py): the phase of every hypercube in
+   (-Pi, Pi], with equal intervals or lists (False) or extrapolated (True),
+   summed over the periodic lattice and divided by 2 Pi *)
+suChargePhase[links_, vecs_, dims_, site_, size_, False] :=
+  SU2SaddlePhase[links, vecs, dims, {site, {1, 2, 3, 4}}, size];
+
+suChargePhase[links_, vecs_, dims_, site_, size_, True] :=
+  With[{three = SU2SaddleExtrapolation[links, vecs, dims, {site, {1, 2, 3, 4}}, size]},
+    If[three === $Failed, $Failed, suWrap[Total[Last[three]]]]
+  ];
+
+SU2SaddleCharge[links_, vecs_, dims_, size_, extrapolate_ : False] /;
+    Length[dims] === 4 && suFieldQ[links, vecs, dims] && (extrapolate === True || extrapolate === False) :=
+  With[{
+      phases = Map[
+        Function[site, suChargePhase[links, vecs, dims, site, size, extrapolate]],
+        Tuples[Map[Function[len, Range[0, len - 1]], dims]]
+      ]
+    },
+    If[!FreeQ[phases, $Failed], $Failed, Total[phases] / (2 * Pi)]
+  ];
+
+SU2SaddleCharge[_, _, _, _] := $Failed;
+
+SU2SaddleCharge[_, _, _, _, _] := $Failed;
 
 End[];
 

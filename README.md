@@ -62,7 +62,7 @@ automatically; the lattice and category layers do not need the operad layer.
 | lattice gauge theory | ``Operadica`Gauge` `` | Lattice | multilinear expansion, gauge variations, actions |
 | lattice gauge theory | ``Operadica`Simplicial` `` | Lattice | the same cochain expressions on simplices: Steenrod's cup-i products |
 | lattice gauge theory | ``Operadica`Villain` `` | Lattice | U(1) gauge fields in the modified Villain form, differential cochains, the Deligne-Beilinson product, BF and Chern-Simons actions, the theta term, the anomaly at odd level |
-| lattice gauge theory | ``Operadica`NonAbelian` `` | Lattice | lattice gauge fields with the gauge groups SO(3), PSU(N) and O(r): the lifts to SU(2), SU(N) and Pin+(r), and the cochains with values in the center (the 't Hooft flux, the discrete Stiefel-Whitney classes); the Z_n monopoles and a bound under which there are none; for SU(2), the interpolation of a field into the plaquettes and the cubes of Zhang and Chen, and the saddle point of the Chern-Simons phase around a hypercube by numerical integration, on equal intervals, on grids that follow the field, and extrapolated |
+| lattice gauge theory | ``Operadica`NonAbelian` `` | Lattice | lattice gauge fields with the gauge groups SO(3), PSU(N) and O(r): the lifts to SU(2), SU(N) and Pin+(r), and the cochains with values in the center (the 't Hooft flux, the discrete Stiefel-Whitney classes); the Z_n monopoles and a bound under which there are none; for SU(2), the interpolation of a field into the plaquettes and the cubes of Zhang and Chen, and the saddle point of the Chern-Simons phase around a hypercube by numerical integration, on equal intervals, on grids that follow the field, and extrapolated; the charge at the saddle point |
 | bridge | ``Operadica`EInfinity` `` | Graded, BarrattEccles, Lattice | the E-infinity operad acts on lattice cochains: higher cup products and the homotopies between them |
 | bridge | ``Operadica`Bridge` `` | Trees, Operads, LittleCubes, Loops, Graded, Presented, BarrattEccles, BarConstruction, Lattice, Simplicial, Villain, EnCategories | statements connecting the layers |
 
@@ -1129,6 +1129,55 @@ numbers for Eq. (49), and the reading of its figures was not confirmed with the
 authors. Not done: the function `|nu_c|` (Eqs. (54)-(57)), the weights and the
 integers on the hypercubes, the comparison with the construction of Luescher,
 and SU(N) for `N >= 3`.
+
+**SU(2) lattice gauge fields: the charge at the saddle point**
+(``Operadica`NonAbelian` ``). In the path integral of Zhang and Chen a hypercube
+has `q = (d alpha) / (2 Pi) + s` with an integer `s`, and the charge is the sum
+of `q` over the hypercubes (Eqs. (7), (8) of the paper). At the saddle point `s`
+makes `|q|` smallest, so that `q` is the phase of Eq. (49) in (-Pi, Pi] over
+`2 Pi`. `SU2SaddleCharge[links, directions, dims, size]` is the sum of
+`SU2SaddlePhase` over all hypercubes of a periodic lattice with four dimensions,
+over `2 Pi`: a real number, not rounded, that goes to an integer as `size`
+grows. With `True` as a fifth argument every hypercube is extrapolated as in
+`SU2SaddleExtrapolation`:
+
+```wolfram
+flux = Association[Flatten[Table[
+  With[{a = (Pi/2) Which[mu == 1, -2 x[[1]] x[[2]], mu == 2, x[[1]],
+      mu == 3, -2 x[[3]] x[[4]], True, x[[3]]]},
+    {x, mu} -> {{Cos[a] + I Sin[a], 0}, {0, Cos[a] - I Sin[a]}}],
+  {x, Tuples[{0, 1}, 4]}, {mu, 4}]]];
+SU2SaddleCharge[flux, <||>, {2, 2, 2, 2}, 4]         (* 2.05255 *)
+SU2SaddleCharge[flux, <||>, {2, 2, 2, 2}, 4, True]   (* 1.99971 *)
+(* constant abelian flux on 2^4, one quantum in the plane 12 and one in the
+   plane 34: the charge is 2 *)
+```
+
+It was checked on fields whose charge is known
+(`reference/su2charge_reference.py`; the predictions were written first). For
+constant abelian flux with `n` and `n'` quanta in the planes 12 and 34 the
+charge is `2 n n'`: on 2^4 with one quantum each the result
+is 2.053, 2.013, 2.003 with 4, 8, 16 equal intervals and 1.99998 extrapolated
+from 8 intervals, the opposite when one flux is reversed, and 4.016 for two
+quanta and one on 4^4 with 4 intervals. For the instanton of Belavin, Polyakov,
+Schwarz and Tyupkin in the singular gauge, cut to a periodic lattice with its
+centre at the centre of a hypercube, the sign was fixed before the lattice sum,
+from the density of the continuum field. The result is +1.0034 on 4^4 with the
+size 1.2 and 8 intervals (+1.000004 extrapolated), it is -1.0034 for the
+anti-instanton, and it is +1.0024 on 6^4 with the size 1.5. A small instanton
+falls through the lattice: on 4^4 with 8 intervals the result is below 0.01 up
+to the size 0.90 and within 0.004 of 1 for the sizes 0.95, 1.00 and 1.2, because
+for the smaller sizes the hypercube around the centre has `|q| > 1/2` before `s`
+is chosen (the guess was a jump between 0.5 and 0.8). The result does not change
+under a gauge transformation, and it stays at 1.004 when every link of the
+instanton is multiplied by an element with an angle up to 0.1. This checks the
+sign and the normalization of Eq. (49) by a quantity of the whole lattice.
+Limits: the instanton is cut at the boundary of the lattice, without images; all
+plaquettes were interpolated in the first way; where the charge jumps was looked
+at for one position of the centre only; the paper says that the construction of
+Luescher is this saddle point for fields with plaquettes near 1, and that
+construction was not compared; the test in the Wolfram Language is on 2^4 with
+the abelian flux, and the instanton is in the reference only.
 
 `ChernSimonsMaxwellWilsonLoop[beta, k, s, dims]` is the expectation value of
 the Wilson loop along the boundary of `s`. For two linked loops, the ratio of
@@ -2387,6 +2436,7 @@ python3 reference/fhs_reference.py          # comparison with the lattice Chern 
 python3 reference/su2interpolation_reference.py  # SU(2): the interpolation into the plaquettes and the cubes of Zhang and Chen (arXiv:2411.07195), the lines R and T
 python3 reference/su2saddle_reference.py  # SU(2): the saddle point of the Chern-Simons phase around a hypercube (Eq. (49) of Zhang and Chen), its sum over a closed lattice, the continuum limit
 python3 reference/su2grid_reference.py  # SU(2): the same on grids that follow the field and extrapolated; the sum over a closed lattice with plaquettes interpolated in the second way
+python3 reference/su2charge_reference.py  # SU(2): the charge at the saddle point for constant abelian flux and for an instanton cut to the lattice
 python3 reference/meshcondition_reference.py  # when the mesh of a band model is fine enough: where the Chern number of the mesh changes, and a sufficient condition (7 s)
 python3 reference/geodesic_reference.py     # the links as parallel transport and the angle of a triangle as its solid angle; when a triangulation of the sphere is fine enough
 python3 reference/tangent_reference.py      # bundles that are not sums of line bundles: the tangent bundle and the spin-1/2 bundle on the sphere, the planes orthogonal to the lines of RP^2
