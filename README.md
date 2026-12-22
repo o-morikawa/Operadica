@@ -1349,6 +1349,86 @@ counted from 8, 12 or 16 points on a circle; the 14 other hypercubes were not
 followed; that the phase is continuous where it does not turn is read from three
 radii.
 
+**SU(2) lattice gauge fields: Eq. (49) for another orientation of the axes**
+(``Operadica`NonAbelian` ``). Eq. (49) of Zhang and Chen singles out one cube of
+the hypercube, the one in the direction 1, and the paper does not say whether
+the formula written with another cube agrees. With the lines of the paper
+another cube cannot be singled out, since a line across a direction depends only
+on the coordinates in the higher directions (a reading of Eqs. (45)-(48), not
+checked with the authors). What can be compared is the formula with the roles of
+the directions changed: for each of the 384 signed permutations of the four
+axes, the determinant times the formula for the field written in the new
+coordinates (a "version" below; `reference/su2axes_reference.py`; all plaquettes
+interpolated in the first way; the predictions were written first, and three of
+them failed). `SU2SaddlePhase` takes the directions in increasing order, so the
+field is relabelled:
+
+```wolfram
+links = Association[Flatten[Table[
+  With[{a = 0.4 Sin[{1.3, 2.1, 0.7, 1.9} . x + 0.9 mu]},
+    {x, mu} -> {{Cos[a] + I Sin[a], 0}, {0, Cos[a] - I Sin[a]}}],
+  {x, Tuples[{0, 1}, 4]}, {mu, 4}]]];
+relabel[d_] := Association[Flatten[Table[
+  {x, mu} -> Lookup[links, Key[{x[[Ordering[d]]], d[[mu]]}]],
+  {x, Tuples[{0, 1}, 4]}, {mu, 4}]]];
+cell = {{0, 0, 0, 0}, {1, 2, 3, 4}};
+SU2SaddleTerms[links, <||>, {2, 2, 2, 2}, cell, 8]
+(* {0, 0.0131798} to rounding; the limit is 0.0132004 *)
+-SU2SaddleTerms[relabel[{2, 1, 3, 4}], <||>, {2, 2, 2, 2}, cell, 8]
+(* {0, 0.0037562} to rounding; the limit is 0.0037848: the directions 1
+   and 2 exchanged, times the signature -1.  The links are Exp[I a sigma_3]
+   with plaquette angles that change over the hypercube *)
+```
+
+The value on one hypercube depends on the version, also for abelian links, as in
+the example. For links `Exp[I a sigma_3]` the first term is 0 and the limit of
+the second is a quadratic form in the plaquette angles, found here in closed
+form (the two limits of the example); its term with `f12 f34`, for one, is
+`1 / (4 Pi)` times the sum of the two plaquettes in the directions 3 and 4 on
+the near side in the direction 2 times the sum of the two plaquettes in the
+directions 1 and 2 on the far side in the direction 3. For plaquette angles that
+are the same all over the hypercube it is the form
+`(f12 f34 - f13 f24 + f14 f23) / Pi` of the example further up. The 384 versions
+are 48 different forms, and their mean is the form of the multilinear
+interpolation of the angles, in which every `f` is the mean of all four parallel
+plaquettes (for the links of the example it is 0, to rounding). For a
+non-abelian field with link angles up to 1.0 the 24 orders of the directions
+give 24 different values on one hypercube, from -0.104 to 0.342 (0.274 for the
+order of the paper, 0.290 with the directions 1 and 2 exchanged), and the 384
+versions values from -0.215 to 0.469. Two reflections keep the value, that of
+the direction 1 (to rounding) and that of the direction 4 (in the limit of many
+intervals), so that the 384 versions are 96 sets of four.
+
+What does not depend on the version. Every version is a sum of terms of the
+eight boundary cubes, as Eq. (73) of the paper says of Eq. (49): when two links
+that lie on no common boundary cube are changed, the change of the phase is the
+sum of the two single changes (to 0.00014, with single changes of about 0.1; for
+two links of one cube the difference is 0.03 and more; for the abelian forms
+exactly). So two versions differ by terms of the cubes, and the sums over a
+closed lattice agree: each goes to 0 mod `2 Pi`, and the sum of the differences
+goes to 0, while on single hypercubes the versions differ by up to 1.2. For a
+smooth field on a small hypercube every version over the integral of
+`tr(F ^ F) / (4 Pi)` goes to 1; the difference of the order of the side of the
+hypercube, seen above, belongs to the version: its sign changes when the
+directions 2 and 3 are both reflected, and the mean over the versions has none.
+For the instanton with its centre at the centre of a hypercube all versions
+agree, by symmetry; with the centre elsewhere in the hypercube the size at which
+the charge at the saddle point jumps moves in the fourth digit. A reading, not a
+check: in the path integral of the paper the choice of the version is a choice
+of the phases of the cubes, and it changes the charge of a hypercube by a term
+that cancels in the total. The three predictions that failed were that abelian
+links give the same value in every version, that every reflection keeps the
+value, and that the directions 1 and 2 can be exchanged; they came from the idea
+that the value is fixed by what is interpolated into the plaquettes and cubes,
+which is not so. The test `NonAbelian-su2-saddle-direction-lists` holds four
+orders, the reflection of the direction 1, the closed form for abelian links and
+the two links on no common cube. Limits: only plaquettes interpolated in the
+first way; the versions were compared on one hypercube of one field (all 384),
+on the 16 hypercubes of that field for three versions, on one smooth field and
+for two places of the instanton; sets of versions whose values are close are at
+the limit of the accuracy; the relation of the abelian form to the cup products
+of this package was not looked at.
+
 `ChernSimonsMaxwellWilsonLoop[beta, k, s, dims]` is the expectation value of
 the Wilson loop along the boundary of `s`. For two linked loops, the ratio of
 the value for both to the product of the two values has a phase, and this
@@ -2610,6 +2690,7 @@ python3 reference/su2charge_reference.py  # SU(2): the charge at the saddle poin
 python3 reference/su2instanton_reference.py  # SU(2): the instanton with its centre anywhere, and the size at which its charge at the saddle point jumps
 python3 reference/su2secondway_reference.py  # SU(2): the second way of interpolating the plaquette around the centre of an instanton, with the two values of the charge; the phase around the place where the loop of a cube is -1
 python3 reference/su2singular_reference.py  # SU(2): the places where the interpolation into a cube is not defined (Eqs. (54)-(57)), and how often the phases of the two hypercubes turn around them
+python3 reference/su2axes_reference.py  # SU(2): Eq. (49) with the axes relabelled and reflected, the closed form for abelian links, and the sum of terms of the boundary cubes (Eq. (73))
 python3 reference/meshcondition_reference.py  # when the mesh of a band model is fine enough: where the Chern number of the mesh changes, and a sufficient condition (7 s)
 python3 reference/geodesic_reference.py     # the links as parallel transport and the angle of a triangle as its solid angle; when a triangulation of the sphere is fine enough
 python3 reference/tangent_reference.py      # bundles that are not sums of line bundles: the tangent bundle and the spin-1/2 bundle on the sphere, the planes orthogonal to the lines of RP^2

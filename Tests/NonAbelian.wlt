@@ -3403,3 +3403,179 @@ VerificationTest[
   {1, -1, 0, -1, -1, -1, 0, 0, -1},
   TestID -> "NonAbelian-su2-cube-singular-places"
 ]
+
+(* Eq. (49) with the roles of the directions changed
+   (reference/su2axes_reference.py).  For a list {d1, d2, d3, d4} the field
+   is written in the coordinates x'_i = x_{d_i}, so that the directions 1, 2,
+   3, 4 of the paper are d1, d2, d3, d4; the phase depends on the list.  On
+   the field of the tests on 2^4: the phases for four lists (4 intervals).
+   The direction 1 reflected: the phase of the mirror field at the image of
+   the hypercube is minus the phase, to rounding.  Abelian links: the limit
+   in closed form, a quadratic form in the plaquette angles, for two lists
+   (in 10^-9), and the extrapolated value against it.  Eq. (73): with two
+   links on no common boundary cube changed, the change of the phase is the
+   sum of the two single changes; with two links of one cube it is not *)
+
+VerificationTest[
+  With[{
+      dims = {2, 2, 2, 2},
+      origin = {0, 0, 0, 0},
+      plain = {1, 2, 3, 4},
+      unit = Function[v, v / Norm[v]],
+      elem = Function[{angle, nvec},
+        {
+          {Cos[angle] + I * Sin[angle] * nvec[[3]], Sin[angle] * (nvec[[2]] + I * nvec[[1]])},
+          {Sin[angle] * (-nvec[[2]] + I * nvec[[1]]), Cos[angle] - I * Sin[angle] * nvec[[3]]}
+        }
+      ],
+      nano = Function[value, Round[10^9 * value]],
+      pts = Tuples[{0, 1}, 4]
+    },
+    With[{
+        link = Function[{x, mu, strength},
+          elem[
+            strength * (0.6 + 0.4 * Cos[1.7 * x[[1]] + 2.3 * x[[2]] + 0.4 * x[[3]] + 1.1 * x[[4]] + 0.8 * mu]),
+            unit[{
+              Sin[1.9 * x[[1]] + 0.6 * x[[2]] + 2.9 * x[[3]] + 0.4 * x[[4]] + 1.3 * mu],
+              Cos[0.5 * x[[1]] + 0.3 * x[[2]] + 2.2 * x[[4]] + 1.7 * mu],
+              Sin[1.2 * x[[2]] + 0.7 * x[[3]] + 2.6 * x[[4]] + 2.1 * mu]
+            }]
+          ]
+        ],
+        up = Function[{x, dirs}, Mod[x + Total[Map[Function[dir, UnitVector[4, dir]], dirs]], 2]],
+        slope = Function[{x, mu},
+          0.4 * Sin[1.3 * x[[1]] + 2.1 * x[[2]] + 0.7 * x[[3]] + 1.9 * x[[4]] + 0.9 * mu]
+        ],
+        wone = elem[0.7, unit[{0.3, -0.5, 0.8}]],
+        wtwo = elem[0.9, unit[{-0.6, 0.2, 0.7}]],
+        changed = Function[{field, key, w}, Association[field, key -> w . Lookup[field, Key[key]]]],
+        relabel = Function[{field, order},
+          Association[
+            Flatten[
+              Map[
+                Function[x,
+                  Map[Function[mu, {x, mu} -> Lookup[field, Key[{x[[Ordering[order]]], order[[mu]]}]]], Range[4]]
+                ],
+                pts
+              ]
+            ]
+          ]
+        ]
+      },
+      With[{
+          smooth = Association[
+            Flatten[Map[Function[x, Map[Function[mu, {x, mu} -> link[x, mu, 1.0]], Range[4]]], pts]]
+          ],
+          abel = Association[
+            Flatten[
+              Map[Function[x, Map[Function[mu, {x, mu} -> elem[slope[x, mu], {0., 0., 1.}]], Range[4]]], pts]
+            ]
+          ],
+          loop = Function[{m, a, b}, slope[m, b] + slope[up[m, {b}], a] - slope[up[m, {a}], b] - slope[m, a]],
+          cross = Function[{p, q}, p[[2]] * q[[1]] - p[[1]] * q[[2]]]
+        },
+        With[{
+            mirror = Association[
+              Flatten[
+                Map[
+                  Function[x,
+                    Map[
+                      Function[mu,
+                        {x, mu} -> If[mu === 1,
+                          ConjugateTranspose[Lookup[smooth, Key[{ReplacePart[x, 1 -> Mod[-x[[1]] - 1, 2]], 1}]]],
+                          Lookup[smooth, Key[{ReplacePart[x, 1 -> Mod[-x[[1]], 2]], mu}]]
+                        ]
+                      ],
+                      Range[4]
+                    ]
+                  ],
+                  pts
+                ]
+              ]
+            ],
+            means = Function[{m, al, be, ga},
+              {
+                loop[m, al, ga] + (loop[up[m, {ga}], al, be] - loop[m, al, be]) / 2,
+                (loop[m, al, be] + loop[up[m, {ga}], al, be]) / 2
+              }
+            ],
+            phase = Function[field,
+              Total[SU2SaddleExtrapolation[field, Association[], dims, {origin, plain}, 8][[3]]]
+            ]
+          },
+          With[{
+              closed = Function[cell,
+                With[{
+                    lower = means[origin, cell[[2]], cell[[3]], cell[[4]]],
+                    upper = means[up[origin, {cell[[1]]}], cell[[2]], cell[[3]], cell[[4]]],
+                    beside = means[up[origin, {cell[[2]]}], cell[[1]], cell[[3]], cell[[4]]]
+                  },
+                  (
+                    -(cross[beside, upper] + cross[lower, upper] - cross[lower, beside]) / 2 +
+                      (loop[origin, cell[[3]], cell[[4]]] + loop[up[origin, {cell[[1]]}], cell[[3]], cell[[4]]]) *
+                        (
+                          loop[up[origin, {cell[[3]]}], cell[[1]], cell[[2]]] +
+                            loop[up[origin, {cell[[3]], cell[[4]]}], cell[[1]], cell[[2]]]
+                        ) / 4
+                  ) / Pi
+                ]
+              ],
+              base = phase[smooth],
+              one = phase[changed[smooth, {origin, 4}, wone]]
+            },
+            {
+              Map[
+                Function[cell,
+                  nano[SU2SaddlePhase[relabel[smooth, cell], Association[], dims, {origin, plain}, 4]]
+                ],
+                {{2, 1, 3, 4}, {1, 2, 4, 3}, {4, 3, 2, 1}, {3, 1, 4, 2}}
+              ],
+              Abs[
+                SU2SaddlePhase[mirror, Association[], dims, {{1, 0, 0, 0}, plain}, 4] +
+                  SU2SaddlePhase[smooth, Association[], dims, {origin, plain}, 4]
+              ] < 10^-12,
+              Map[Function[cell, nano[closed[cell]]], {plain, {3, 1, 4, 2}}],
+              Map[
+                Function[cell,
+                  With[{
+                      terms = SU2SaddleExtrapolation[
+                        relabel[abel, cell], Association[], dims, {origin, plain}, 8
+                      ][[3]]
+                    },
+                    Abs[terms[[1]]] < 10^-12 && Abs[terms[[2]] - closed[cell]] < 10^-6
+                  ]
+                ],
+                {plain, {3, 1, 4, 2}}
+              ],
+              Abs[
+                Mod[
+                  phase[changed[changed[smooth, {origin, 4}, wone], {{1, 1, 1, 0}, 4}, wtwo]] - one -
+                    phase[changed[smooth, {{1, 1, 1, 0}, 4}, wtwo]] + base,
+                  2 * Pi,
+                  -Pi
+                ]
+              ] < 0.0005,
+              Abs[
+                Mod[
+                  phase[changed[changed[smooth, {origin, 4}, wone], {{1, 0, 0, 0}, 4}, wtwo]] - one -
+                    phase[changed[smooth, {{1, 0, 0, 0}, 4}, wtwo]] + base,
+                  2 * Pi,
+                  -Pi
+                ]
+              ] > 0.03
+            }
+          ]
+        ]
+      ]
+    ]
+  ],
+  {
+    {-334198032, -96584310, -6862533, -255699300},
+    True,
+    {13200397, 18228691},
+    {True, True},
+    True,
+    True
+  },
+  TestID -> "NonAbelian-su2-saddle-direction-lists"
+]
