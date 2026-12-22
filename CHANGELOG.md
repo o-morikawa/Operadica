@@ -1,0 +1,573 @@
+# Changelog
+
+One entry for each version, newest first: the date of the commit and its
+message. A version is committed after all tests have passed in the Wolfram
+Language; the record of the runs, with the number of tests, is in Section 9 of
+docs/DESIGN.ja.md (Japanese). Commits that are not versions are left out.
+
+## 0.90.0 (2026-12-22)
+
+No change of the code or the tests. The text of the README on the single layers
+moved, unchanged, to docs/guide/, and the list of the Python references to
+reference/README.md; this file.
+
+## 0.89.0 (2026-12-22)
+
+The abelian limit of Eq. (49) with the cup products, and Eqs. (24)-(26) of
+arXiv:2406.06673 in the Villain layer (item 3.1).
+
+## 0.88.0 (2026-12-22)
+
+Eq. (49) of Zhang and Chen (arXiv:2411.07195) with the axes relabelled and
+reflected: the value on a hypercube depends on the orientation, also for abelian
+links (closed form), and the sums over a closed lattice do not; Eq. (73) by
+changing two links.
+
+## 0.87.0 (2026-12-21)
+
+The places where the interpolation into a cube is not defined (Eqs. (54)-(57) of
+Zhang and Chen, arXiv:2411.07195); the phase of the two hypercubes turns once
+around every item but one.
+
+## 0.86.0 (2026-12-20)
+
+The second way of interpolating the plaquette around the centre of an instanton
+gives both values of the charge at the saddle point of Zhang and Chen
+(arXiv:2411.07195) at every size; the phase winds once around the place where
+the loop of a cube is -1.
+
+## 0.85.0 (2026-12-20)
+
+The instanton in the singular gauge with its centre anywhere on the lattice, and
+the size at which its charge at the saddle point of Zhang and Chen
+(arXiv:2411.07195) jumps; SU2InstantonLinks.
+
+## 0.84.0 (2026-12-20)
+
+The charge at the saddle point of Zhang and Chen (arXiv:2411.07195) for constant
+abelian flux and for an instanton cut to the lattice; SU2SaddleCharge.
+
+## 0.83.0 (2026-12-13)
+
+The saddle point of the Chern-Simons phase of Zhang and Chen (arXiv:2411.07195,
+Eq. (49)) on grids that follow the field and extrapolated; its sum over a closed
+lattice with plaquettes interpolated in the second way (Eq. (53));
+SU2SaddleGrid, SU2SaddleExtrapolation.
+
+## 0.82.0 (2026-12-13)
+
+The saddle point of the Chern-Simons phase around a hypercube of Zhang and Chen
+(arXiv:2411.07195, Eq. (49)) by numerical integration, its sum over a closed
+lattice and its continuum limit; SU2SaddleTerms, SU2SaddlePhase.
+
+## 0.81.0 (2026-12-12)
+
+The interpolation of an SU(2) lattice gauge field into the plaquettes and the
+cubes of Zhang and Chen (arXiv:2411.07195), the lines R and T;
+SU2PlaquetteInterpolation, SU2DirectionInterpolation, SU2CubeHolonomy,
+SU2CubeInterpolation, SU2CubeLine, SU2HypercubeLine.
+
+## 0.80.0 (2026-12-12)
+
+The flux of a static line across the half planes by the distance from the line,
+from the chain; its limit for a slow change in closed form;
+ChernSimonsMaxwellHalfPlaneFlux.
+
+## 0.79.0 (2026-12-12)
+
+The constant -1 of the slow change of the cup product for large m (from the
+momenta (0, Pi) and (Pi, 0)), the flux across the half planes for ramps,
+ChernSimonsMaxwellSlowChangePhases.
+
+## 0.78.0 (2026-12-12)
+
+The sense of the turn of the cup product (the reversed cycle, the net flux of a
+static line around the line), ChernSimonsMaxwellCyclePhases with {T, n, -1}.
+
+## 0.77.0 (2026-12-12)
+
+The cycle of four changes of the cup product solved as one chain for the flux
+(the phases through the whole cycle, the limits m^2 / Pi and m / 5),
+ChernSimonsMaxwellCyclePhases.
+
+## 0.76.0 (2026-12-12)
+
+A profile of the cup product over several layers solved as a tridiagonal chain
+for the flux (ramps between one layer and a slow change), five-argument
+ChernSimonsMaxwellLayerPhases.
+
+## 0.75.0 (2026-12-12)
+
+A change of the cup product on one layer solved as a chain for the flux (the two
+rules of the layer, the limits), ChernSimonsMaxwellLayerPhases.
+
+## 0.74.0 (2026-12-07)
+
+ChernSimonsMaxwellSlowChangeRate: the phase of a slow change of the cup product
+in closed form, as the overlap of the static flux of a line with itself; the
+limits m^2 / (4 Pi) and m / (2 Sqrt[2]), and four slow changes in a row (Xu and
+Chen, arXiv:2410.11034, Sec. 7.2).
+
+## 0.73.0 (2026-12-07)
+
+The phase of a slow change of the cup product as a formula, from the theories
+with a constant chi; it does not depend on the rule of the layer or on the shape
+of the ramp, and it is not quantized (reference and documents; Xu and Chen,
+arXiv:2410.11034, Sec. 7.2).
+
+## 0.72.0 (2026-12-06)
+
+ChernSimonsMaxwellKernel and ChernSimonsMaxwellWilsonLoop in position space for
+any product: the matrix of the action is found from the product itself, so that
+the cup product may change from place to place in any way (Xu and Chen,
+arXiv:2410.11034, Sec. 7.2); the journal versions of two papers in the citations
+and in DISCREPANCIES.
+
+## 0.71.0 (2026-12-06)
+
+Where the flux of a static line goes when the cup product changes on a layer
+(the phases as the flux through half planes, compared with rigid flux tubes),
+the phases below beta / k = 1 / 64, and a slow change of the cup product over T
+layers (Xu and Chen, arXiv:2410.11034, Sec. 7.2); reference files and documents
+only.
+
+## 0.70.0 (2026-12-04)
+
+ChernSimonsMaxwellFramingWeights: the weights of the flux tubes in the phase of
+one Wilson loop of the lattice Chern-Simons-Maxwell theory in closed form (Xu
+and Chen, arXiv:2410.11034, Eqs. (7.6), (7.7)), with the phase as an identity on
+finite lattices; the phases across a layer where the cup product changes,
+compared with one turn of every flux tube (Sec. 7.2).
+
+## 0.69.0 (2026-12-03)
+
+The lattice Chern-Simons-Maxwell theory with a cup product that changes with the
+place (Xu and Chen, arXiv:2410.11034, Sec. 7): the action is the action with one
+product plus chi H(dA, dA), a term of the field strength, with the homotopy H of
+CupHomotopy; the flux of a static line by quadrants, and e = (diagonal) -
+(antidiagonal) as the number x - y across the layer (tests and reference only).
+
+## 0.68.0 (2026-12-03)
+
+The lattice Chern-Simons-Maxwell theory with a cup product that changes with tau
+(Xu and Chen, arXiv:2410.11034, Sec. 7.2 and Fig. 22): the flux of a static line
+and the Wilson loops across the layer, for the rule from CupHomotopy and for the
+rule read from Fig. 21b (reference only).
+
+## 0.67.0 (2026-12-03)
+
+Comparison with the lattice Chern number of Fukui, Hatsugai and Suzuki
+(arXiv:cond-mat/0503172, cond-mat/0507466): their numbers, shifted meshes, and
+VillainFromLinks (tests and reference only).
+
+## 0.66.0 (2026-12-03)
+
+When the mesh of a band model is fine enough (Eqs. (27) and (29)-(31) of
+arXiv:2412.18796): where the Chern number of the mesh changes, and a sufficient
+condition (test and reference only).
+
+## 0.65.0 (2026-12-03)
+
+The links of the tangent bundle and of the spin-1/2 bundle on the sphere are
+parallel transports along great circle arcs, and the angle of a triangle is its
+solid angle (or half of it); when a triangulation is fine enough (tests and
+reference only).
+
+## 0.64.0 (2026-12-02)
+
+Bundles that are not sums of line bundles: the tangent bundle and the spin-1/2
+bundle on a triangulated sphere, and the planes orthogonal to the tautological
+lines on the projective plane (tests and reference only).
+
+## 0.63.0 (2026-12-02)
+
+DisplacedCup, CupHomotopy, InterpolatedCup: the 2^d conventions of the cup
+product of the cubic lattice, the homotopies between them, and a cup product
+that changes from place to place and keeps the Leibniz rule for every 0-cochain
+chi (Xu and Chen, arXiv:2410.11034, Sec. 7.2 and Fig. 21); the rule on the layer
+is obtained from the homotopy and compared with Fig. 21b in the reference.
+
+## 0.62.0 (2026-12-02)
+
+OccupiedFrame, OverlapLink, BandLinks: the O(r) links of the lowest bands of a
+band model (Shiozaki and Chen, arXiv:2412.18796, Sec. III), with frames fixed by
+trial vectors; the second Stiefel-Whitney numbers of Eqs. (27)-(31) on meshes
+from 4 x 4 on, and the Chern number of a two-band model mod 2 as a separate
+check in the reference.
+
+## 0.61.0 (2026-12-02)
+
+W1 and w2 on triangulated closed surfaces (tests and a reference, no new
+functions): sums of line bundles on the projective plane with 6 vertices and the
+torus with 7 vertices, the Whitney sum formula for the sum of z over the
+triangles; SO(2) fields, z = n mod 2 and the first Chern number mod 2.
+
+## 0.60.0 (2026-12-02)
+
+SimplexLiftedFlux, SimplexStiefelWhitneyFlux: the Stiefel-Whitney cochains of
+Shiozaki and Chen (arXiv:2412.18796) on a simplicial complex with ordered
+vertices; Eq. (23) on triangles, the dependence on the order of the vertices, a
+plaquette as two triangles.
+
+## 0.59.0 (2026-12-02)
+
+WhitneySumLift, LiftedFlux: the lift of a direct sum of Shiozaki and Chen
+(arXiv:2412.18796, Sec. II C) and the Whitney sum formula for the cochains on
+the cubic lattice, z1 + z2 + Cup[s2, s1] mod 2 on every plaquette; the two
+orders of the summands differ by the coboundary of the cup-1 product.
+
+## 0.58.0 (2026-12-02)
+
+PlaquetteAngle, StiefelWhitneyAdmissibleQ, CenterMonopoles, BocksteinCochain:
+the Z_2 monopoles of an O(r) lattice gauge field, the bound Tr[W] > r - 1 on the
+plaquettes under which there are none, and the cochain of the third integral
+Stiefel-Whitney class of Shiozaki and Chen (arXiv:2412.18796, Sec. II D).
+
+## 0.57.0 (2026-12-02)
+
+Section 4 of the design: two more strengths of a check and the independence
+grades A-C, with the record of the comparisons with Xu and Chen;
+docs/DISCREPANCIES.md, starting with the sign of omega in Eq. (3.7) of
+arXiv:2410.11034.
+
+## 0.56.0 (2026-12-02)
+
+Templates/: five notebooks to start from (a lattice action, a background field
+and its anomaly, exact expectation values, link configurations, the comparison
+with a paper) with their .wl copies; Scripts/ExtractTemplates.wls;
+RunExamples.wls runs Templates/ too.
+
+## 0.55.0 (2026-12-01)
+
+The layer ``Operadica`NonAbelian` ``: SO3SpinLift, SO3CenterFlux, SUNCenterFlux,
+PinLift and StiefelWhitneyFlux and their tests moved out of the Villain layer;
+no change in the functions.
+
+## 0.54.0 (2026-12-01)
+
+PinLift, StiefelWhitneyFlux: the lift O(r) -> Pin+(r) of Shiozaki and Chen
+(arXiv:2412.18796) computed without a logarithm, and the two Stiefel-Whitney
+cochains of an O(r) lattice gauge field; the Whitney sum formula for sums of
+real line bundles on the two-torus.
+
+## 0.53.0 (2026-12-01)
+
+SUNCenterFlux: the Z_n 2-cochain of a lattice gauge field with the gauge group
+PSU(n) = SU(n) / Z_n; it agrees with SO3CenterFlux for n = 2.
+
+## 0.52.0 (2026-12-01)
+
+SO3SpinLift, SO3CenterFlux: the Z_2 2-cochain of an SO(3) lattice gauge field
+(the discrete second Stiefel-Whitney class of Shiozaki and Chen,
+arXiv:2412.18796, for r = 3); the 't Hooft flux and the Z_2 monopoles.
+
+## 0.51.0 (2026-12-01)
+
+ChernSimonsMaxwellBulkRoot: the bulk zeros of the lattice Chern-Simons-Maxwell
+theory come in pairs z1, 1 / Conjugate[z1] and contribute the phase qx dx
+exactly, so only the edge mode gives the gravitational anomaly.
+
+## 0.50.0 (2026-12-01)
+
+ChernSimonsMaxwellEdgePhase: the phase of the chiral edge mode under a twist of
+the time direction, and the gravitational anomaly 2 Pi Sign[k] / (24 L) from it
+(Section 6.2 of arXiv:2410.11034).
+
+## 0.49.0 (2026-12-01)
+
+ChernSimonsMaxwellEdgeMode: the chiral edge mode of the lattice
+Chern-Simons-Maxwell theory on the half space, from the kernel at complex
+momenta (Section 4 and Eqs. (6.20)-(6.22) of arXiv:2410.11034).
+
+## 0.48.0 (2026-12-01)
+
+ChernSimonsMaxwellInversePropagator, ChernSimonsMaxwellDecayFactor: the bulk of
+the lattice Chern-Simons-Maxwell theory in momentum space (Section 3 and Eqs.
+(5.13)-(5.15) of arXiv:2410.11034); the partition function in closed form is
+positive.
+
+## 0.47.0 (2026-12-01)
+
+ChernSimonsMaxwellWilsonLoop with the cup product displaced along another
+diagonal (the uniform part of Section 7.2 of arXiv:2410.11034); a short way from
+PeriodicCochain to arrays.
+
+## 0.46.0 (2026-12-01)
+
+DisplacedLinkingNumber: the phase of one Wilson loop in the lattice
+Chern-Simons-Maxwell theory; the spin 1 / (2 k) of the line and the dependence
+of the framing on beta / k (Section 7.1 of arXiv:2410.11034).
+
+## 0.45.0 (2026-12-01)
+
+ChernSimonsMaxwellWilsonLoop: Wilson loops in the lattice Chern-Simons-Maxwell
+theory on the three-torus; the phase of the linking number of two loops as a
+function of beta / k and of their distance.
+
+## 0.44.0 (2026-12-01)
+
+ChenFermionSign: the fermion path integral of J.-Y. Chen (Eqs. (82), (83) of
+arXiv:1902.06756) coded from the formula, equal to GuWenGrassmannSign; the
+Chern-Simons-Maxwell partition function on the three-torus at odd levels, with
+the degeneracy Abs[k].
+
+## 0.43.0 (2026-12-01)
+
+ChernSimonsMaxwellLogPartitionFunction, ChernSimonsMaxwellDegeneracy: the
+partition function of the lattice Chern-Simons-Maxwell theory of Xu and Chen on
+the three-torus (Section 5 of arXiv:2410.11034) and the ground state degeneracy
+Abs[k] read from it.
+
+## 0.42.1 (2026-12-01)
+
+The Chern-Simons term of Xu and Chen (Eq. (2.6) of arXiv:2410.11034) and its
+change under the 1-form gauge transformation (2.8), (2.9) as a test against
+VillainChernSimons and ChernSimonsLargeGaugeAnomaly.
+
+## 0.42.0 (2026-12-01)
+
+ChenTataGrassmannSign: the Grassmann integral of Chen and Tata (Eqs. (51), (52)
+of arXiv:2106.05274, three dimensions) coded from the formula; it equals
+GuWenGrassmannSign, and the other convention for the measure changes the
+boundary conditions in the directions of odd length.
+
+## 0.41.0 (2026-12-01)
+
+CoboundaryPseudoDeterminant, TorusReidemeisterTorsion, GaussMilgramSum: first
+comparison with the lattice Chern-Simons-Maxwell theory of Xu and Chen (the
+Reidemeister torsion of Eq. (5.12) of arXiv:2410.11034, the Gauss-Milgram sum of
+arXiv:2601.04318).
+
+## 0.40.0 (2026-12-01)
+
+VillainWittenSurface, VillainDyonExpectation: 't Hooft operators with the theta
+term on the four-dimensional torus, the Witten effect as a Wilson surface on the
+monopoles, and the exact shift of theta by 2 pi.
+
+## 0.39.0 (2026-12-01)
+
+VillainThetaFactor, VillainThetaDualCoupling, VillainThetaExpectation: the theta
+term of the modified Villain gauge theory on the four-dimensional torus, seen by
+the flux sectors only, and the SL(2, Z) covariance of the partition function.
+
+## 0.38.0 (2026-12-01)
+
+VillainDualCochain, VillainTHooftExpectation: 't Hooft operators of the modified
+Villain theory and the exact duality that exchanges them with Wilson operators;
+the non-abelian Villain constructions of J.-Y. Chen as a long-term goal in the
+design document.
+
+## 0.37.0 (2026-12-01)
+
+VillainMonopolePairExpectation: all pairs of a monopole and an antimonopole by
+Fourier transformation, with the pair weight as the measure of diluteness; the
+sums over single pairs are not approximations where the pair weight is large.
+
+## 0.36.0 (2026-12-01)
+
+Method -> "Translations": the sum over all translates of monopole sectors by
+Fourier transformation, every different sector once; VillainMonopoleShapes.
+
+## 0.35.0 (2026-12-01)
+
+Method -> "Fourier": the energies and expectation values of the Villain theories
+with machine numbers by Fourier transformation, for large lattices (16^3, 8^4);
+VillainLogPartitionFunction.
+
+## 0.34.0 (2026-11-30)
+
+Expectation values in the original Villain model as sums over monopole sectors
+(VillainMonopoleFlux, VillainSectorExpectation, VillainMonopoleGasExpectation,
+VillainMonopolePairs, VillainMonopoleField): the Coulomb flux of monopoles
+through a Wilson loop, the shifted flux sectors, agreement with the character
+expansion on small lattices.
+
+## 0.33.0 (2026-11-30)
+
+The partition function of the modified Villain theory, its exact duality, and
+the monopole sectors of the original Villain model (TorusSpanningTreeCount,
+CoboundaryLatticeDeterminant, VillainPartitionFunction, VillainDualCoupling,
+VillainDualityFactor, VillainMonopoleEnergy, VillainSectorWeight): the lattice
+of integer coboundaries and the number of spanning trees, Z_p(beta) and
+Z_(d-p-2)(1/(4 pi^2 beta)), the Coulomb energy of monopoles.
+
+## 0.32.0 (2026-11-30)
+
+The modified Villain theory as a free field: exact expectation values
+(VillainSelfEnergy, VillainFluxFactor, VillainExpectation, RectangleSurface,
+VillainWilsonLoopExpectation): the lattice Coulomb energy of a Wilson loop, the
+theta functions of the flux sectors, agreement with the character expansion in
+two dimensions.
+
+## 0.31.0 (2026-11-30)
+
+The Villain weight and the exact duality of Z_N cochain models (VillainWeight,
+VillainCharacter, ZNVillainWeights, ZNDualWeights, ZNPartitionFunction,
+ZNClosedCochainSum, ZNDualityQ): Poisson summation on the cochain complex,
+twisted sectors, Kramers-Wannier and Wegner duality on small tori.
+
+## 0.30.0 (2026-11-30)
+
+Observables of compact U(1) link variables (LinkPathAngle, WilsonLoopAngles,
+WilsonLoopAverage, PolyakovLoopAngles): rectangular Wilson loops and Polyakov
+loops on arrays, Stokes with the Villain field, the Z_k 1-form symmetry;
+ArrayCochainQ; the measured timings.
+
+## 0.29.0 (2026-11-30)
+
+Cochain expressions evaluated on arrays (CochainArray, ArrayCochain):
+coboundary, cup, higher cup and local operations by cyclic shifts; the Villain
+field of link variables, admissibility, monopoles and the sums on arrays;
+Scripts/Benchmark.wls.
+
+## 0.28.0 (2026-11-30)
+
+From compact U(1) link variables to Villain fields (VillainFromLinks,
+VillainAdmissibleQ, VillainMonopoles, UniformFluxLinks,
+VillainChernSimonsPhase): admissible configurations are flat, the topological
+charge in four dimensions, the phase of the Chern-Simons weight in three
+dimensions.
+
+## 0.27.0 (2026-11-30)
+
+The formulas of arXiv:2601.15939 as they stand (LatticeDBCycle,
+LatticeDBStarIntegral): the integral agrees with CechDeRhamStarIntegral modulo
+1; the half-integer integral (CechDeRhamHalfIntegral) in the Villain form and as
+the framed Wilson loop; the sign of eq. (7.43).
+
+## 0.26.0 (2026-11-23)
+
+The Grassmann integral of Gu and Wen on the triangulation of the dual lattice
+(CechDeRhamGrassmannSign): the chain of the second Stiefel-Whitney class is the
+sum of all edges, a spin structure is a chain of triangles with that boundary,
+and with the boundary conditions the integral is CechDeRhamSpinStructureSign.
+
+## 0.25.0 (2026-11-23)
+
+The sites of the chain of the star integral are the triangulation of the dual
+lattice with six tetrahedra in a dual cube; the sign of odd-level Chern-Simons
+theory on its cocycles (CechDeRhamSpinStructureSign), a quadratic refinement of
+the cup-1 pairing of Steenrod (CechDeRhamCupOnePairing).
+
+## 0.24.0 (2026-11-23)
+
+Framed Wilson loops of the Villain Chern-Simons theory (VillainFramedWilsonLoop,
+after arXiv:2303.06160): the response to a background flux, the spin c^2 / (2 k)
+and the linking phase from the anomaly of large gauge transformations, and the
+loop of charge k as the fermion at odd level.
+
+## 0.23.0 (2026-11-23)
+
+The anomaly of odd-level Chern-Simons theory on the Cech side
+(CechDeRhamAnomaly), and large gauge transformations as gauge transformations of
+the cocycle (CechDeRhamLargeGauge).
+
+## 0.22.0 (2026-11-23)
+
+The sign of odd-level Chern-Simons theory as a Grassmann integral
+(GuWenGrassmannSign), equal to SpinStructureSign with the boundary conditions
+SpinStructureHolonomy.
+
+## 0.21.0 (2026-11-23)
+
+The star product and its integral on the Cech-de Rham cocycle; on flat Villain
+fields it is the Chern-Simons action at level 2.
+
+## 0.20.0 (2026-11-23)
+
+A flat Villain field as a Cech-de Rham cocycle (the form of the lattice
+Deligne-Beilinson cohomology of arXiv:2601.15939), and the anomaly of the Z_N
+1-form symmetry of Chern-Simons theory.
+
+## 0.19.0 (2026-11-23)
+
+The signs at odd level and the boundary conditions of the fermion: on fluxes in
+a coordinate plane the sign is the quadratic form of a spin structure on the
+two-torus.
+
+## 0.18.0 (2026-11-23)
+
+Chern-Simons at odd level: the anomaly of the large gauge transformations as the
+descent of k Pi Q(n), and the eight signs that cancel it on a three-torus.
+
+## 0.17.0 (2026-11-23)
+
+The search for correction terms as linear algebra (CochainLinearSolve); the
+cup-1 term of Chern-Simons found from its gauge variation.
+
+## 0.16.0 (2026-11-23)
+
+The lines of U(1) Chern-Simons theory; at odd level a bosonic theory times
+SuperVec, and the centralizer of the fermion at level 4k.
+
+## 0.15.0 (2026-11-23)
+
+Villain fields as differential cochains (Hopkins-Singer); the commutativity
+homotopy; zero modes of the Chern-Simons form.
+
+## 0.14.0 (2026-11-23)
+
+The Deligne-Beilinson product is graded commutative up to cup-1; the theta term
+and the Witten effect.
+
+## 0.13.0 (2026-11-22)
+
+U(1) gauge fields in the modified Villain form; the Deligne-Beilinson product;
+Chern-Simons on flat fields is Dijkgraaf-Witten.
+
+## 0.12.0 (2026-11-22)
+
+Homology of braid groups and unordered configurations; the approximation theorem
+modulo 2 for n = 2.
+
+## 0.11.0 (2026-11-22)
+
+Steenrod squares at the level of cochains; the fermion as (1/2) Sq^2 on
+K(Z_2, 3).
+
+## 0.10.0 (2026-11-22)
+
+Braids of paths of little squares; braiding phases from paths; hexagons as
+compatibility with operad composition.
+
+## 0.9.0 (2026-11-22)
+
+The little cubes act on loop spaces; the approximation map.
+
+## 0.8.1 (2026-11-22)
+
+ModularQ requires a braided category; example notebooks and their runner.
+
+## 0.8.0 (2026-11-22)
+
+Characters of presented operads, free algebras, the approximation theorem in
+rational Poincare series.
+
+## 0.7.0 (2026-11-22)
+
+Cochains on simplices, Steenrod cup-i products, lattice actions as cocycles on
+K(Z_N, n).
+
+## 0.6.0 (2026-11-22)
+
+Iterated bar construction, Eilenberg-MacLane spaces, E_n structures as cocycles.
+
+## 0.5.0 (2026-11-22)
+
+Barratt-Eccles operad, its action on lattice cochains, Hirsch homotopy.
+
+## 0.4.0 (2026-11-22)
+
+Presented symmetric operads, nerves of k little cubes, Hirsch defect.
+
+## 0.3.0 (2026-11-22)
+
+Graded and dg operads, A-infinity and associahedra, braid phases.
+
+## 0.2.0 (2026-11-22)
+
+Little cubes, E_n-monoidal categories, gauge layer, bridge.
+
+## 0.1.0 (2026-11-22)
+
+Planar trees, operad axioms, rewriting, lattice cochains.

@@ -1,0 +1,775 @@
+# Non-abelian gauge groups: extensions by a finite center, and SU(2)
+
+The layer ``Operadica`NonAbelian` `` of [Operadica](../../README.md). This text
+was part of the README up to version 0.89.0 and was moved here unchanged. First
+the gauge groups SO(3), PSU(N) and O(r), with the lifts of the links and the
+cochains with values in the center, on cubic lattices, on simplices and for band
+models; then SU(2) lattice fields, with the interpolation and the saddle point
+of the Chern-Simons phase of Zhang and Chen (arXiv:2411.07195).
+
+**SO(3) lattice gauge fields** (``Operadica`NonAbelian` ``). `SO3CenterFlux[links, dims]` is the first step
+beyond U(1): the 2-cochain `z` with values in Z_2 of an SO(3) lattice gauge
+field, from the discrete second Stiefel-Whitney class of Shiozaki and Chen
+(arXiv:2412.18796) for `r = 3`. Each link is lifted to the element of SU(2)
+with positive trace (`SO3SpinLift`), and `z` is 1 on the plaquettes where the
+product of the lifts has a negative trace. For rotations about one axis it is
+the integer of the Villain form mod 2; a gauge transformation changes it by a
+coboundary; its sum over a two-torus is the 't Hooft flux; and in three
+dimensions the cubes where its coboundary is odd are the Z_2 monopoles.
+`SUNCenterFlux[links, n, dims]` is the same for PSU(n) = SU(n) / Z_n, with
+values in Z_n: the links are lifted to the elements of SU(n) whose traces have
+their arguments between `-Pi / n` and `Pi / n`, and `z` is the sector of the
+trace of the product around the plaquette. For `n = 2` it agrees with
+`SO3CenterFlux`. `PinLift[w]` is the lift of an element of O(r) to Pin+(r) of
+Shiozaki and Chen for any `r`, computed without a logarithm as the normalized
+sum over the subsets `I` of `gamma'_I gamma_I^-1`, and
+`StiefelWhitneyFlux[links, dims]` gives the two cochains `s` and `z` of an
+O(r) lattice gauge field. For sums of real line bundles on the two-torus the
+sum of `z` follows the Whitney sum formula: 1 for the sum of the two Moebius
+bundles along the two directions, 0 for twice the same bundle. Weights with
+`z` as a dynamical variable are not implemented.
+
+`PlaquetteAngle[links, dims]` is the 2-cochain `2 ArcSin[Sqrt[r - Tr[W]] / 2]`
+of the plaquette holonomies `W` of an O(r) lattice gauge field: the angle of
+rotation for `r = 2` and `r = 3`, and an upper bound for the length of the
+rotation in general. `StiefelWhitneyAdmissibleQ[links, dims]` is True if it is
+smaller than `Pi / 3` on every plaquette, that is, if `Tr[W] > r - 1`. Then `s`
+and `z` are closed mod 2, and there are no Z_2 monopoles. The paper of Shiozaki
+and Chen assumes a sufficiently fine lattice and gives no bound; this one is
+derived here. The six lifted loops of a cube multiply to 1 in Pin+(r), and -1
+is at the distance `2 Pi` from 1 in Spin(r), so a cube whose six angles add up
+to less than `2 Pi` has no monopole. For rotations about one axis it is the
+bound of `VillainAdmissibleQ`. For one cube it cannot be improved: there are
+fields with a monopole on a cube whose six angles add up to exactly `2 Pi`.
+
+```wolfram
+(* a U(1) field around one cube of a 3 x 3 x 3 lattice, as rotations in SO(3) after a gauge transformation *)
+CenterMonopoles[SO3CenterFlux[links, {3, 3, 3}], 2, {3, 3, 3}]
+(* {{{1, 1, 0}, {1, 2, 3}} -> 1, {{1, 1, 1}, {1, 2, 3}} -> 1}: the six angles of the cube at {1, 1, 1} add up to 2 Pi *)
+```
+
+`CenterMonopoles[z, n, dims]` lists the cubes where the coboundary of `z` is not
+0 mod `n`, and `BocksteinCochain[z, n, dims]` is `(coboundary of Z) / n` for the
+lift `Z` of `z` with the values 0, ..., n - 1. For `n = 2` and no monopoles it
+is the cochain of the third integral Stiefel-Whitney class of the paper
+(Sec. II D). On the periodic lattice this cochain is always the coboundary of
+an integer cochain, so it gives no new invariant there. The bound is checked on
+random fields and by a search on one cube in the Python reference. The
+derivation has not been compared with the literature, and the bound is
+sufficient, not necessary.
+
+`WhitneySumLift[w, wp]` is the lift `u(w) u'(wp)` in Pin+(r + rp) of a direct
+sum (Sec. II C of the paper), and `LiftedFlux[lifts, dims]` is the 2-cochain of
+link variables that are already lifted. With these lifts the Whitney sum
+formula holds for the cochains themselves, mod 2 and on every plaquette of the
+cubic lattice (Eq. (23) of the paper, there on triangles):
+
+```wolfram
+{s1, z1} = StiefelWhitneyFlux[links1, dims];
+{s2, z2} = StiefelWhitneyFlux[links2, dims];
+lifts = Association[KeyValueMap[Function[{key, w}, key -> WhitneySumLift[w, Lookup[links2, Key[key]]]], links1]];
+CochainEqualQ[LiftedFlux[lifts, dims], z1 + z2 + Cup[s2, s1], dims, Modulus -> 2]     (* True *)
+```
+
+With the two fields in the other order the cochain is `z1 + z2 + Cup[s1, s2]`.
+The two lifts differ by the sign `(-1)^(s1 s2)` on each link (Eq. (21)), and
+this product on the links is the cup-1 product of `s1` and `s2`, so the two
+cochains differ by the coboundary of `HigherCup[1][s1, s2]`. The paper notes
+that this lift depends on the branching structure (footnote 7); for cochains
+this is the statement that the cup product is commutative only up to the cup-1
+product. The equalities need closed `s1` and `s2`, and no condition on the
+size of the plaquettes.
+
+`SimplexStiefelWhitneyFlux[links]` and `SimplexLiftedFlux[lifts]` give the same
+cochains on a simplicial complex with ordered vertices (a branching structure),
+as in the paper: `links` is an association from the edges `{i, j}`, `i < j`, to
+orthogonal matrices, and the cochains are evaluated with `SimplexValue` of the
+Simplicial layer. Eq. (23) holds there on every triangle, with the cup product
+on simplices. The cochain `z` of one field does not depend on the order of the
+vertices (with the transpose on the edges whose order is reversed), because
+`PinLift` of the transpose is the inverse. The cochain of the lifts
+`WhitneySumLift` does depend on it: it changes by the sum of `s1 s2` over the
+reversed edges of the triangle, mod 2. A plaquette of the cubic lattice, cut by
+a diagonal with the product of the lifts of two of its links on it, has `z`
+equal to the sum of the values on the two triangles. These are checked on the
+complex with all the simplices on five vertices and on single plaquettes. This
+complex is one 4-simplex, so all the classes are trivial there. On a
+tetrahedron there is no Z_2 monopole when the angles
+`2 ArcSin[Sqrt[r - Tr[W]] / 2]` of its four faces add up to less than `2 Pi`,
+by the same argument as for the cube; this is checked on random fields in the
+Python reference only.
+
+On a triangulated closed surface the classes of `s` and `z` can be compared
+with the topology of the bundle. Every 2-cochain is closed there, and its class
+with Z_2 coefficients is its sum over all the triangles, mod 2. The tests take
+the projective plane with 6 vertices and the torus with 7 vertices, and sums of
+real line bundles on them: for closed 1-cochains `s1, ..., sr` with the values
+0 and 1, the links are
+`g_i . DiagonalMatrix[(-1)^{s1, ..., sr}] . Transpose[g_j]` with generic `g_i`
+in O(r). The class of `s` is that of `s1 + ... + sr`, and the sum of `z` is the
+sum of `Cup[sk, sl]` over `k < l` and over the triangles, as the Whitney sum
+formula says. With the nontrivial line bundle `L` on the projective plane,
+`L + L` has `w1 = 0` and `w2 != 0`: it can be oriented but is not trivial.
+There is no such example on a torus, where the cup product of a class with
+itself vanishes. For rotations by the angles `t` in SO(2), `z` on a triangle is
+`n` mod 2 for the integer `n` with `t01 + t12 - t02 = F + 2 Pi n` and
+`-Pi < F < Pi`, and on the torus the sum of `z` is the first Chern number of
+the lattice field mod 2. The bundles in these checks are sums of line bundles
+and SO(2) fields only; there are no new functions for them.
+
+`BandLinks[h, r, dims]` gives the O(r) lattice gauge field of the `r` lowest
+bands of a band model on the mesh `k = 2 Pi x / dims` of the Brillouin zone
+torus (Sec. III of the paper). Here `h[k]` is a real symmetric matrix. The
+frames of the lowest eigenvectors at neighboring points have the overlap
+`Transpose[phi1] . phi2`, and `OverlapLink[phi1, phi2]` normalizes it to an
+orthogonal matrix with the singular value decomposition (Eq. (4)); this is the
+element `w` of O(r) with the largest `Tr[Transpose[w] . overlap]`. The frames
+are `OccupiedFrame[h[k], r, trial]`, fixed by trial vectors, so that the
+cochains do not depend on the choice of the eigenvectors that `Eigensystem`
+makes; other trial vectors are a gauge transformation. The sum of `z` over the
+plaquettes mod 2 is the second Stiefel-Whitney number of the bands:
+
+```wolfram
+sx = KroneckerProduct[PauliMatrix[1], IdentityMatrix[2]];
+sy = KroneckerProduct[PauliMatrix[2], PauliMatrix[2]];
+sz = KroneckerProduct[PauliMatrix[3], IdentityMatrix[2]];
+h[m_] := Function[k, Sin[k[[1]]] sx + Sin[k[[2]]] sy + (m - Cos[k[[1]]] - Cos[k[[2]]]) sz];
+{s, z} = StiefelWhitneyFlux[BandLinks[h[1.], 2, {6, 6}], {6, 6}];
+Mod[Total[Flatten[Table[CochainValue[z, {i, j}, {1, 2}], {i, 0, 5}, {j, 0, 5}]]], 2]     (* 1 *)
+```
+
+The numbers of Eqs. (28) and (31) of the paper are reproduced on the meshes
+4 x 4, 6 x 6, 8 x 8 and 12 x 12: 1 for `0 < |m| < 2` in the model above
+(Eq. (27)), and
+the product of the two first classes for the direct sum of two models with a
+Moebius band (the Whitney sum formula). For the model above the number is also
+the Chern number of a two-band model mod 2, which the Python reference computes
+from U(1) links without a lift. On the 3 x 3 mesh some values of `m` give
+another number or none. The paper does not say how fine the mesh has to be; for
+its models the condition is given below.
+
+The same functions give the cochains of a bundle that is the image of a
+projector `p` at every vertex of a triangulated surface: the frames are
+`OccupiedFrame[-p, r, trial]`, the links are `OverlapLink` of the frames on the
+edges, and `SimplexStiefelWhitneyFlux` gives `s` and `z`. Such bundles do not
+have to be sums of line bundles. On the icosahedron, the tangent bundle of the
+sphere (the planes orthogonal to the position vector) has the sum of `z` equal
+to 0; after the frames are oriented the links are rotations, and their field
+strengths on the triangles add up to `2 Pi` times 2, the Euler number, up to
+the sign of the orientation. The image of `(1 + p.sigma) / 2`, the spin-1/2
+states as a real bundle of rank 2, has the sum 1, which is its Chern number
+mod 2, and with a trivial line added it is the SO(3) bundle on the sphere that
+is not trivial. On the projective plane with 6 vertices, the planes `E`
+orthogonal to the lines of the tautological bundle `L` have `w1 != 0` and the
+sum of `z` equal to 1; the total class `1 + a + a^2` of `E` is not a product
+of the classes of two line bundles. The tangent bundle, the tensor product of
+`L` and `E`, has the sum 1, the Euler number mod 2. For `E + L`, which is
+trivial, the lifts of the direct sum give `z` of `E` plus `Cup[s of L, s of E]`
+on every triangle, with the sum 0. The triangulation has to be fine enough: on
+the tetrahedron `s` of the tangent bundle is not closed, and on the octahedron
+there are no links, because two neighboring planes are orthogonal in one
+direction. A general condition is not known here. There are no new functions
+for these checks.
+
+For these two bundles on the sphere the links are parallel transports. Between
+two points at an angle below `Pi / 2`, the link of the tangent bundle is the
+parallel transport of the sphere along the arc of the great circle, written in
+the two frames; above `Pi / 2` it is the transport times a reflection. This is
+why coarse triangulations fail: `s` is closed only if every triangle has an
+even number of such edges. The link of the spin-1/2 states is the parallel
+transport of the Berry connection for every angle below `Pi`. So the angle of
+the rotation `w01 . w12 . Inverse[w02]` of a triangle is its solid angle for
+the tangent bundle and half of it for the spin-1/2 states, and the sums over a
+triangulated sphere are `4 Pi` and `2 Pi`: the Euler number 2 and the Chern
+number 1. These are known facts, and for the spin-1/2 states Sec. IV of the
+paper describes the link as the geodesic interpolation on the sphere. The
+tests check them on four points and on an icosahedron with moved vertices, and
+the Python reference on the convex hulls of random points. Among those, all
+310 hulls of 6 to 12 points and 15 of the 20 hulls of 30 points have an edge
+above `Pi / 2`.
+
+For the model of Eq. (27) the other values on a coarse mesh can be explained.
+On the eigenspaces of `1 x sy` it is a two-band model `d . sigma`, the links
+are parallel transports on the Bloch sphere, and the phase of a plaquette of
+U(1) links is half the solid angle of the geodesic quadrilateral of its four
+corners. The Chern number of the mesh, whose parity is the sum of `z`, can
+change only where the gap closes at a point of the mesh, where the states at
+two neighboring points are orthogonal, or where the phase of a plaquette is
+`Pi`. With `c = Cos[Pi / L]` and `L` odd this happens at `m = -2 c`, `1 - c`
+and `2` and nowhere else, so that the sum of `z` is 0 in place of 1 for
+`-2 < m < -2 c`, which is `-2 < m < -1` on the 3 x 3 mesh and
+`-2 < m < -1.618` on the 5 x 5 mesh. A mesh with `L` even and at least 4
+contains the four points where the gap can close, and it gives the right value
+for every `m` with a gap. In the same way the sum of `s` along the cycle of
+`sin k sx + (m - cos k) sz` (Eq. (29)) is 0 in place of 1 for `-1 < m < -c`
+when `L` is odd. For a two-band model it is sufficient that the image of every
+plaquette on the Bloch sphere lies in an open hemisphere; for Eq. (27) this
+failed only where the number was wrong. The formulas were derived here. The
+Chern number from U(1) links is that of Fukui, Hatsugai and Suzuki (J. Phys.
+Soc. Jpn. 74 (2005) 1674, arXiv:cond-mat/0503172). There are no new functions
+for these checks.
+
+These statements were compared with the paper of Fukui, Hatsugai and Suzuki
+and with its sequel (arXiv:cond-mat/0507466). The two papers say that the
+number can change only where the field strength of a plaquette is `Pi`, and
+that a link that is not defined can be avoided by a small shift of the mesh.
+The places of the changes and the sufficient condition above are not in these
+two papers; other literature has not been searched. Their numbers are
+reproduced: -2 for the middle band of their 3 x 3 Hamiltonian with the flux
+1/3, and with the next nearest neighbor hopping `t'` on the 15 x 45 mesh, -2 at
+`t' = 0.267` and 1 at `t' = 0.268`. In that model the gap closes at
+`t' = 2 - Sqrt[3]` (found numerically) at three momenta that belong to every
+mesh of the papers, and the number changes exactly there for every mesh size.
+On a mesh shifted by half a plaquette it changes at two other values, with -1
+in between (from 0.259 to 0.279 for the 9 x 27 mesh). In the same way the model
+of Eq. (27) on a shifted mesh with `L` even gives 0 in place of 1 for
+`2 Cos[Pi / L] < |m| < 2`: what matters is whether the mesh contains the
+momenta where the gap closes. Where the gap closes at a momentum that is not on
+the mesh, the mesh still has links, and all its field strengths are below `Pi`.
+In Operadica the number is minus the flux of `VillainFromLinks` of the link
+angles, `-THooftFlux[VillainFlux[A], dims][[1, 2]]`, and for real frames the
+link of Eq. (16) of the first paper is `(-1)^s`.
+
+**SU(2) lattice gauge fields: the interpolation into the plaquettes and the
+cubes** (``Operadica`NonAbelian` ``). For the gauge group SU(2) itself, Zhang
+and Chen (arXiv:2411.07195) make the construction of J.-Y. Chen
+(arXiv:2406.06673) explicit: beside the links there are a sign and a unit vector
+on every plaquette, a phase on every cube and an integer on every hypercube. The
+weight of a cube is centered at a saddle point of its phase, and the sum of the
+saddle points over the cubes of a hypercube mod 2 Pi (Eq. (49) of the paper) is
+an integral over Wilson lines of the field interpolated into the cubes. The
+functions of the interpolation (Sec. 3.1 and Eqs. (45)-(48) of the paper) are
+here; the integral follows below. `SU2PlaquetteInterpolation[u, y]` is the first
+way of interpolating the holonomy `u` of a plaquette, `u^y` on the geodesic from
+1 (Eq. (23)), and with a unit vector `k` as the third argument it is the second
+way, from 1 to -1 in the direction `k` and then from -1 to `u` (Eq. (24)). A
+field is given by two associations: the links, from `{x, mu}` to the Wilson line
+from `x + mu` to `x`, and the vectors `k` of the plaquettes `{x, {a, b}}` that
+are interpolated in the second way. `SU2CubeHolonomy` is the loop `u_c` around
+the section of a cube at a height (Eq. (28)), and `SU2CubeInterpolation` is its
+interpolation `h` into the section, one of four functions by the ways of the
+bottom and the top of the cube (Eqs. (34)-(44)); `SU2DirectionInterpolation` is
+the vector between two vectors that these use (Eqs. (36), (37)). `SU2CubeLine`
+is the Wilson line `R` in a cube (Eqs. (45), (46)), and `SU2HypercubeLine` is
+the line `T` for a point on the boundary of a cube of a hypercube (Eq. (48)):
+
+```wolfram
+links = Association[Flatten[Table[{x, mu} -> IdentityMatrix[2], {x, Tuples[{0, 1}, 4]}, {mu, 4}]]];
+SU2CubeHolonomy[links, <|{{0, 0, 0, 0}, {3, 4}} -> {0, 0, 1}|>, {2, 2, 2, 2}, {{0, 0, 0, 0}, {1, 3, 4}}, 0.3]
+(* the diagonal matrix with the entries -0.309 + 0.951 I and -0.309 - 0.951 I:
+   all links are 1, and one plaquette of the cube is interpolated in the
+   second way, along Exp[2 Pi I y sigma_3] from 1 to -1; at y = 0.8 the result
+   is $Failed, because the second way is not defined for the holonomy 1 *)
+SU2HypercubeLine[links, <||>, {2, 2, 2, 2}, {{0, 0, 0, 0}, {1, 2, 3, 4}}, {3, 1}, {0.3, 0.6}]
+(* the unit matrix: T at the point with the coordinates 0.3 and 0.6 in the
+   directions 2 and 4, on the face of the cube {x + 1, {2, 3, 4}} where the
+   coordinate in the direction 3 is that of x + 3 *)
+```
+
+The paper states the properties that these functions must have, and they were
+checked for random elements of SU(2) and for a field on 2^4 whose links are far
+from 1 and a third of whose plaquettes are interpolated in the second way
+(`reference/su2interpolation_reference.py`; the predictions were written first):
+the end values and the conjugation under a gauge transformation of the paths in
+a plaquette (Eqs. (21), (26), (42)) and of the four functions `h` (Eqs.
+(29)-(31), (33)), the gauge transformation of `R` (Eq. (52)), and the agreement
+of the values of `T` on two faces of the cube on each of the 12 edges, with
+which `T` maps the boundary of the cube, a sphere, continuously to SU(2). All of
+them hold to rounding. The vector of Eqs. (36), (37) stays on the arc between
+the two vectors and is the middle of the arc at `y = 1/2`, but its angle from
+the first vector is not `y` times the whole angle: for two vectors 2 rad apart
+it is 0.214 of the whole angle at `y = 1/4`, and for 3 rad apart 0.043 (the
+prediction was a difference of a few percent from a quarter; the paper does not
+say that the angle is proportional to `y`). `h` is continuous, with kinks at
+`yb = 1/2` and at `yc = 1/2`. These checks rest on the reading of the figures of
+the paper, the numbering of the vertices and the sense of the loops, which was
+not confirmed with the authors. A reading with every loop in the other sense
+would probably not be found by them (this was not tried); the comparison with
+the continuum below tells it apart. The paper has no numbers to compare with.
+
+**SU(2) lattice gauge fields: the saddle point of the Chern-Simons phase around
+a hypercube** (``Operadica`NonAbelian` ``).
+`SU2SaddleTerms[links, directions, dims, {x, {d1, d2, d3, d4}}, size]` gives the
+two terms of the right-hand side of Eq. (49) of Zhang and Chen
+(arXiv:2411.07195) by numerical integration, and `SU2SaddlePhase` gives their
+sum in (-Pi, Pi]. The first term is -1/Pi times the oriented volume of the unit
+3-sphere SU(2) that the image under `T` of the boundary of a cube encloses, so
+it is defined mod 2 Pi; it is computed as a sum over the six faces (the formula
+of the paper with a diagonalization of `T`, Eq. (51), is not implemented). The
+second term is an integral over two faces of the cube of the lines `R` and their
+derivatives. Every face is cut into `size` x `size` cells of the same size, with
+`size` even:
+
+```wolfram
+links = Association[Flatten[Table[
+  With[{a = (0.25 Sin[1.7 mu + 2.3 Range[4]]) . x},
+    {x, mu} -> {{Cos[a] + I Sin[a], 0}, {0, Cos[a] - I Sin[a]}}],
+  {x, Tuples[{0, 1}, 4]}, {mu, 4}]]];
+SU2SaddleTerms[links, <||>, {2, 2, 2, 2}, {{0, 0, 0, 0}, {1, 2, 3, 4}}, 8]
+(* {0, 0.0169992} to rounding: the links are Exp[I a sigma_3] and the
+   plaquette angles f are the same everywhere; then the first term is 0 and
+   the second goes to (f12 f34 - f13 f24 + f14 f23) / Pi = 0.0169969 as size
+   grows, which is 2 Pi times the density (1 / 4 Pi^2) f ^ f *)
+```
+
+What was checked (`reference/su2saddle_reference.py`; the predictions were
+written first). The limit in the example was derived by hand before computing,
+and the difference from it falls as `1/size^2`. Each term is unchanged by a
+gauge transformation, to rounding at a fixed `size`, and the first term does not
+depend on the base point of the volume, up to a difference that falls as
+`1/size^2`. On the periodic lattice 2^4 the sum over the 16 hypercubes must be 0
+mod 2 Pi (Eq. (53)): with all plaquettes interpolated in the first way and link
+angles up to 1.6 it is -0.073, -0.016, -0.004 at `size = 16, 32, 64`, while the
+sums of the two terms are -0.98 and +0.97. For one small hypercube of side `a`
+in a smooth non-abelian field `A`, with the links `P exp(i int A)`, the ratio of
+the result to `(1 / 4 Pi) int tr(F ^ F)` is 1.114, 1.051, 1.024 at
+`a = 0.1, 0.05, 0.025` (the prediction was a difference from 1 of the order
+`a^2`; it is of the order `a`), and the ratio to the integral for the field `-A`
+is -3.13, -2.46, -2.23. Reading every product of the paper in the other order
+amounts to transposing the links and changing the sign of the first term (an
+argument made here), and that result goes to the integral for `-A`. So this
+comparison tells the two readings apart; the two integrals differ in the sign of
+the term with the commutator, not by an overall sign.
+
+With equal intervals the sum over the lattice could not be followed to its limit
+with plaquettes interpolated in the second way or for rough fields. For one link
+multiplied by -1 and the six plaquettes around it interpolated in the second
+way, the sum at `size = 16, 32, 64` is -0.165, -0.055, -0.006 for link angles up
+to 1.0; for angles up to 1.3 the sum at `size = 16, 32, 64, 128`
+is -0.277, +0.153, +0.192, +0.034. For the field of the checks of the
+interpolation above, the sum at `size = 16, 32, 64` is +0.117, +0.162, +0.043,
+and for link angles up to 2.4 with all plaquettes in the first way the sum at
+`size = 16, 32, 64, 128` is +0.640, +0.547, +0.282, +0.055. The tests of these
+two functions in the Wolfram Language fix the values and the gauge invariance at
+`size = 4` and 8, not the convergence.
+
+**SU(2) lattice gauge fields: grids that follow the field, and the
+extrapolation** (``Operadica`NonAbelian` ``). The two sums use only the values
+at the corners of the cells, and both integrands are 2-forms on a face. So the
+last argument of `SU2SaddleTerms` and of `SU2SaddlePhase` can also be three
+lists of coordinates `{g2, g3, g4}`, one for each of the directions `d2`, `d3`,
+`d4`, each from 0 to 1, increasing, and with 1/2 in it.
+`SU2SaddleGrid[links, directions, dims, {x, {d1, d2, d3, d4}}, size]` gives
+lists that follow the field: it starts from the equal intervals and moves the
+points two times, so that the intervals carry equal shares of a weight, which is
+the largest change of the lines `T` and `R` over an interval plus a share for
+its length.
+`SU2SaddleExtrapolation[links, directions, dims, {x, {d1, d2, d3, d4}}, size]`
+gives three pairs of terms: on those lists, on the lists with the middle of
+every interval added, and the extrapolation `(4 fine - coarse) / 3`, which
+removes the leading error of the sums (they are of the second order):
+
+```wolfram
+(* with the links of the example above the lists stay the equal intervals *)
+SU2SaddleGrid[links, <||>, {2, 2, 2, 2}, {{0, 0, 0, 0}, {1, 2, 3, 4}}, 4]
+(* three times {0., 0.25, 0.5, 0.75, 1.}, to rounding *)
+SU2SaddleExtrapolation[links, <||>, {2, 2, 2, 2}, {{0, 0, 0, 0}, {1, 2, 3, 4}}, 4]
+(* {{0, 0.0170062}, {0, 0.0169992}, {0, 0.0169969}} to rounding: on 4 and
+   on 8 intervals, and extrapolated; the closed form is 0.0169969 *)
+```
+
+What was found (`reference/su2grid_reference.py`; the predictions were written
+first, but the extrapolation was added after the first results). The lists, and
+the terms on them, do not change under a gauge transformation. With plaquettes
+interpolated in the second way, a grid that follows the field does not help by
+itself: such a plaquette goes through half a circle while its coordinate goes
+from 0 to 1/2, so the lines turn fast on the whole face and not in a narrow
+region, and it is the extrapolation that helps (this was not expected). For
+rough fields in the first way the lines turn fast in narrow regions, and there
+the grid helps: for link angles up to 2.4 the sum over the lattice from 32
+intervals is +0.547 with equal intervals and +0.014 on the grid. With both, the
+sum over the 16 hypercubes, extrapolated from 32 intervals and their refinement
+to 64, is -0.0009, -0.0104, +0.0004 for one link multiplied by -1 with link
+angles up to 1.0, 1.3, 1.6; it is -0.0071 for the field of the checks of the
+interpolation, where a third of the plaquettes are in the second way and all
+four combinations of the two ways on the bottom and the top of a cube occur; and
+it is +0.0015 and -0.0005 for link angles up to 2.4 and 2.0 in the first way.
+From 64 intervals the two slowest give -0.0005 and -0.0011. So Eq. (53) holds
+within these numbers also with plaquettes interpolated in the second way. Eq.
+(53) is not one of the formulas that were implemented, so this checks the
+reading of the formulas of the second way (Eq. (24) and those of Eqs. (34)-(44)
+with a plaquette in the second way) from another side.
+
+Limits. The extrapolation means something only when the two grids already give
+close values: from 16 intervals it is off by 0.22 for one of the fields, and
+with the second way 4 intervals are too few. The tests in the Wolfram Language
+use 4 and 8 intervals; they fix values and the gauge invariance, not the
+convergence, which is in the reference with the argument `long`. No error
+estimate is returned beyond the three pairs. The number of rounds and the form
+of the weight were not tuned. Only the six fields named above were tried, on one
+lattice 2^4, and the plaquettes of the second way were placed in two ways only:
+around one link, and by a rule on a third of the plaquettes. The paper has no
+numbers for Eq. (49), and the reading of its figures was not confirmed with the
+authors. Not done: the function `|nu_c|` (Eqs. (54)-(57)), the weights and the
+integers on the hypercubes, the comparison with the construction of Luescher,
+and SU(N) for `N >= 3`.
+
+**SU(2) lattice gauge fields: the charge at the saddle point**
+(``Operadica`NonAbelian` ``). In the path integral of Zhang and Chen a hypercube
+has `q = (d alpha) / (2 Pi) + s` with an integer `s`, and the charge is the sum
+of `q` over the hypercubes (Eqs. (7), (8) of the paper). At the saddle point `s`
+makes `|q|` smallest, so that `q` is the phase of Eq. (49) in (-Pi, Pi] over
+`2 Pi`. `SU2SaddleCharge[links, directions, dims, size]` is the sum of
+`SU2SaddlePhase` over all hypercubes of a periodic lattice with four dimensions,
+over `2 Pi`: a real number, not rounded, that goes to an integer as `size`
+grows. With `True` as a fifth argument every hypercube is extrapolated as in
+`SU2SaddleExtrapolation`:
+
+```wolfram
+flux = Association[Flatten[Table[
+  With[{a = (Pi/2) Which[mu == 1, -2 x[[1]] x[[2]], mu == 2, x[[1]],
+      mu == 3, -2 x[[3]] x[[4]], True, x[[3]]]},
+    {x, mu} -> {{Cos[a] + I Sin[a], 0}, {0, Cos[a] - I Sin[a]}}],
+  {x, Tuples[{0, 1}, 4]}, {mu, 4}]]];
+SU2SaddleCharge[flux, <||>, {2, 2, 2, 2}, 4]         (* 2.05255 *)
+SU2SaddleCharge[flux, <||>, {2, 2, 2, 2}, 4, True]   (* 1.99971 *)
+(* constant abelian flux on 2^4, one quantum in the plane 12 and one in the
+   plane 34: the charge is 2 *)
+```
+
+It was checked on fields whose charge is known
+(`reference/su2charge_reference.py`; the predictions were written first). For
+constant abelian flux with `n` and `n'` quanta in the planes 12 and 34 the
+charge is `2 n n'`: on 2^4 with one quantum each the result
+is 2.053, 2.013, 2.003 with 4, 8, 16 equal intervals and 1.99998 extrapolated
+from 8 intervals, the opposite when one flux is reversed, and 4.016 for two
+quanta and one on 4^4 with 4 intervals. For the instanton of Belavin, Polyakov,
+Schwarz and Tyupkin in the singular gauge, cut to a periodic lattice with its
+centre at the centre of a hypercube, the sign was fixed before the lattice sum,
+from the density of the continuum field. The result is +1.0034 on 4^4 with the
+size 1.2 and 8 intervals (+1.000004 extrapolated), it is -1.0034 for the
+anti-instanton, and it is +1.0024 on 6^4 with the size 1.5. A small instanton
+falls through the lattice: on 4^4 with 8 intervals the result is below 0.01 up
+to the size 0.90 and within 0.004 of 1 for the sizes 0.95, 1.00 and 1.2, because
+for the smaller sizes the hypercube around the centre has `|q| > 1/2` before `s`
+is chosen (the guess was a jump between 0.5 and 0.8). The result does not change
+under a gauge transformation, and it stays at 1.004 when every link of the
+instanton is multiplied by an element with an angle up to 0.1. This checks the
+sign and the normalization of Eq. (49) by a quantity of the whole lattice.
+Limits: the instanton is cut at the boundary of the lattice, without images; all
+plaquettes were interpolated in the first way; other positions of the centre are
+in the next paragraphs; the paper says that the construction of Luescher is this
+saddle point for fields with plaquettes near 1, and that construction was not
+compared; the test of `SU2SaddleCharge` in the Wolfram Language is on 2^4 with
+the abelian flux.
+
+**SU(2) lattice gauge fields: an instanton on the lattice, and where its charge
+jumps** (``Operadica`NonAbelian` ``). `SU2InstantonLinks[dims, centre, rho]`
+gives the links of the instanton of Belavin, Polyakov, Schwarz and Tyupkin in
+the singular gauge, with the size `rho` and the centre `centre` anywhere, cut to
+the periodic lattice `dims` without images, in the form that `SU2SaddleCharge`
+takes; a fourth argument `-1` gives the anti-instanton. The links are in closed
+form. On the axis through the centre the limit is taken: a link that holds the
+centre in its inside is -1, and with the centre on a site the eight links at the
+site are 1 (the field is not continuous in the centre there). The phase of one
+hypercube next to the centre shows where the charge jumps:
+
+```wolfram
+dims = {4, 4, 4, 4};
+phase[centre_, rho_] := SU2SaddlePhase[SU2InstantonLinks[dims, centre, rho],
+  <||>, dims, {{1, 1, 1, 1}, {1, 2, 3, 4}}, 8];
+phase[{3/2, 3/2, 3/2, 3/2}, 0.90]   (* -3.0457 *)
+phase[{3/2, 3/2, 3/2, 3/2}, 0.95]   (*  2.8017: the phase has passed Pi *)
+phase[{2, 3/2, 3/2, 3/2}, 0.70]     (* -0.8470 *)
+phase[{2, 3/2, 3/2, 3/2}, 0.80]     (*  1.9678: a jump by Pi, not through Pi *)
+SU2SaddleCharge[SU2InstantonLinks[dims, {3/2, 3/2, 3/2, 3/2}, 1.2],
+  <||>, dims, 4]                    (*  1.01358; it goes to 1 *)
+```
+
+With the size falling from large values, where the charge at the saddle point
+is 1 (all plaquettes interpolated in the first way), the charge jumps to 0 at a
+size that depends on where the centre is (`reference/su2instanton_reference.py`;
+the predictions were written first). With the centre at the centre of a
+hypercube it jumps at 0.908: the phase of that hypercube passes Pi, that is, the
+integer of the hypercube changes. With the centre at the centre of a cube, which
+two hypercubes share, it jumps at 0.755: the loop of the cube at half its height
+passes -1, where the interpolation into the cube is not defined (the paper asks
+the factor `|nu_c|` of the cube to vanish there, Eq. (54)), and the phase of
+each of the two hypercubes jumps by Pi. With the centre at the centre of a
+plaquette, which four hypercubes share, it jumps at 0.558: the plaquette
+passes -1, where the first way of interpolating is not defined, and each of the
+four phases jumps by `Pi / 2`. This size is in closed form: the four links of
+the plaquette have one axis and the angle `Pi / 2 - ArcTan[1 / (2 r)] / r` with
+`r^2 = rho^2 + 1/4`, and the plaquette is -1 when four times the angle is Pi.
+With the centre at the centre of a link the charge stays 1 for every size that
+was tried, from 0.05 to 1.4: that link is -1. With the centre on a site the
+charge is 0 for every size that was tried, from 0.2 to 2.0, and it is 1 again
+when the centre is 0.1 away from the site (at the size 1.0). Between these
+points, on the lines from the centre of the hypercube to them, the jump is the
+passage of one hypercube through Pi, at sizes that fall from 0.908: halfway to
+the centre of a cube, of a plaquette, of a link and to a site they
+are 0.87, 0.84, 0.80 and 0.76. The size of the lattice does not enter: the phase
+of a hypercube depends on its own links only, and they are the same on 4^4 and
+on 6^4.
+
+Two guesses failed: for the centre on a cube, a window of sizes with another
+integer (there is none), and for the centre on a site, a charge that stays 1
+down to small sizes. Limits: all plaquettes were interpolated in the first way,
+and what the second way gives where the first is not defined is in the next
+paragraphs; the field is the singular gauge cut to the lattice, without images;
+the sizes 0.755 and 0.908 and the jumps by Pi and `Pi / 2` are read from the
+numbers (the jumps to within 0.5 percent); on a site the value depends on taking
+the eight links there as 1; the sizes at which an instanton falls through the
+lattice with the construction of Luescher were not compared.
+
+**SU(2) lattice gauge fields: the two values of the charge on the two branches
+of the second way** (``Operadica`NonAbelian` ``). For the instanton with its
+centre at the centre of a plaquette, the charge with every plaquette
+interpolated in the first way is 0 below the size 0.558 and 1 above, and at that
+size the plaquette is -1, where the first way is not defined. The plaquette is a
+rotation about one axis by an angle that grows with the size from 0 through Pi
+to `2 Pi`. When that plaquette alone is interpolated in the second way (from 1
+to -1 along a direction `k`, then on to the plaquette; the direction goes into
+the second argument of `SU2SaddlePhase`), only the four hypercubes that hold it
+change:
+
+```wolfram
+dims = {4, 4, 4, 4};
+links = SU2InstantonLinks[dims, {2, 2, 3/2, 3/2}, 0.6];
+face = {{2, 2, 1, 1}, {3, 4}};
+cell = {{1, 1, 1, 1}, {1, 2, 3, 4}};
+SU2SaddlePhase[links, <||>, dims, cell, 8]                    (*  1.3575 *)
+SU2SaddlePhase[links, <|face -> {0, 0, 1}|>, dims, cell, 8]   (* -0.2451 *)
+SU2SaddlePhase[links, <|face -> {0, 0, -1}|>, dims, cell, 8]  (*  1.4049 *)
+(* with more intervals: 1.3388, -0.2319, 1.3387; the last two differ by
+   Pi / 2 *)
+```
+
+With `k` along the axis about which the plaquette turns for small sizes
+(`{0, 0, 1}` here) the charge is 0 at every size that was tried, from 0.1
+to 1.6: the value that the first way gives below 0.558 goes on through that
+size. With the opposite direction the charge is 1 at every size that was tried:
+the value of the first way above 0.558 goes on down to small sizes. At the size
+where the plaquette is -1 the first way has no result and the second way has
+both. The sum of the phases of the four hypercubes is larger by `2 Pi` on the
+second branch (to 4 parts in 100000), and with the plaquette in the plane of the
+directions 3 and 4 each phase is larger by `Pi / 2`. The same charges come out
+with the plaquette in each of the six planes; in three of them the plaquette is
+the bottom or the top of cubes, whose interpolation is then of the mixed kinds
+of the paper. For a direction at an angle from the first one the charge is 0 up
+to an angle and 1 beyond it, between 145 and 150 degrees at the size 0.5 and
+between 135 and 140 at 0.6, and the jump is the passage of one hypercube through
+Pi (`reference/su2secondway_reference.py`; the predictions were written first,
+and the guess that this jump is at a place where the interpolation into a cube
+is not defined failed). So the charge at the saddle point depends on the
+variables of the plaquettes as well as on the links. In the paper the weight of
+a plaquette is zero for the second way at 1 and for the first way at -1 (Eq.
+(14)); the plaquette here is near 1 for small and for large sizes, so the first
+way, with the charges 0 and 1, is favoured at the two ends, and both branches of
+the second way matter near the size 0.558. No weights were put in here.
+
+The phase around the place where the loop of a cube is -1 (all plaquettes in the
+first way). With the centre at `{c1, 3/2, 3/2, 3/2}` the loop of the cube
+between the hypercubes `{1, 1, 1, 1}` and `{2, 1, 1, 1}` is -1 at the
+size 0.7551 and `c1 = 2`. Once around that point, in the plane of the size and
+`c1`, the phase of the first hypercube changes by `-2 Pi` and that of the second
+by `2 Pi`, and `2 + tr u_c`, the smallest over the height of the cube, grows
+with the square of the distance from the point (the ratio is 3.94 and 3.99 when
+the distance doubles). The paper asks the factor `|nu_c|` of the cube to vanish
+where the interpolation is not defined (Eq. (54)), and says that the detailed
+form of the weights does not follow from fundamental considerations and is to be
+optimized numerically. A reading of these numbers, not a check: a function
+`nu_c` with the phase of the cube has a zero with a winding phase there, so if
+it is to be smooth, `|nu_c|` vanishes in proportion to the distance, as
+`Sqrt[2 + tr u_c]` does and `2 + tr u_c` does not. Limits: only one plaquette
+was interpolated in the second way, and the places where the interpolation into
+a cube with such faces is not defined (Eqs. (55)-(57)) are in the next
+paragraphs; the 252 other hypercubes are taken with 8 intervals; the winding was
+looked at around one point in one plane.
+
+**SU(2) lattice gauge fields: the places where the interpolation into a cube is
+not defined** (``Operadica`NonAbelian` ``). For each of the four kinds of a cube
+(its bottom and its top face interpolated in the first or in the second way) the
+paper lists where the function that interpolates into the cube is not defined,
+and asks the factor `|nu_c|` of the cube to vanish there (Eqs. (54)-(57)): where
+the loop of the cube `u_c` is -1 or 1 at some height, depending on the kind, or
+where the direction of a face is opposite to another direction. Here each item
+was met on purpose, on a 2^4 lattice: one link of a cube is changed until the
+loop of the cube is -1 or 1 at a quarter or at three quarters of its height, and
+the phase of Eq. (49) of the two hypercubes that share the cube is followed once
+around that place, on a small circle of fields; for the directions, on a circle
+of directions (`reference/su2singular_reference.py`; the predictions were
+written first).
+
+| bottom, top | `u_c = -1` at 1/4 | `u_c = -1` at 3/4 | `u_c = 1` at 1/4 | `u_c = 1` at 3/4 | opposite direction |
+|---|---|---|---|---|---|
+| first, first | once | once | none | none | |
+| second, second | none | none | once | once | once |
+| second, first | none | once | once | none (in the list) | once |
+| first, second | once | none | none (in the list) | once | once |
+
+"once": the phase of one hypercube turns by `-2 Pi` and that of the other by
+`2 Pi`; "none": neither turns. The phase turns around every item of the list of
+the paper but one, and around none of the places that are not in the list (the
+loop equal to 1 when both faces are in the first way and to -1 when both are in
+the second, the loop equal to -1 on the half of a mixed cube next to the face in
+the second way, a direction equal to the other one). The one item: in a mixed
+cube, the loop equal to 1 on the half next to the face in the first way. The
+function is not defined there (by Eq. (41) its path goes out from 1 along the
+axis of the loop and comes back the same way, and a loop equal to 1 has no
+axis), so the place is in the list; but the phase does not turn, and on circles
+of radius 0.1, 0.05 and 0.025 around the place it varies by 0.249, 0.125
+and 0.065 in one kind and by 1.196, 0.667 and 0.344 in the other, less and less
+with the radius, as it does around places that are not in the list. The guess
+that it turns once there failed. This does not contradict the condition of the
+paper, which is about where the function is not defined; a reading, not a check:
+the remark above, that a smooth `nu_c` vanishes in proportion to the distance
+where the phase winds, applies to the items of Eqs. (55)-(57) as well, and says
+nothing at this one place. The counts of nine of the cases, with 8 equal
+intervals, are the test `NonAbelian-su2-cube-singular-places`. Limits: one
+field, one cube, one pair of directions, the heights 1/4 and 3/4 only (not the
+heights 0, 1/2 and 1, where the pieces of the function meet); the turns are
+counted from 8, 12 or 16 points on a circle; the 14 other hypercubes were not
+followed; that the phase is continuous where it does not turn is read from three
+radii.
+
+**SU(2) lattice gauge fields: Eq. (49) for another orientation of the axes**
+(``Operadica`NonAbelian` ``). Eq. (49) of Zhang and Chen singles out one cube of
+the hypercube, the one in the direction 1, and the paper does not say whether
+the formula written with another cube agrees. With the lines of the paper
+another cube cannot be singled out, since a line across a direction depends only
+on the coordinates in the higher directions (a reading of Eqs. (45)-(48), not
+checked with the authors). What can be compared is the formula with the roles of
+the directions changed: for each of the 384 signed permutations of the four
+axes, the determinant times the formula for the field written in the new
+coordinates (a "version" below; `reference/su2axes_reference.py`; all plaquettes
+interpolated in the first way; the predictions were written first, and three of
+them failed). `SU2SaddlePhase` takes the directions in increasing order, so the
+field is relabelled:
+
+```wolfram
+links = Association[Flatten[Table[
+  With[{a = 0.4 Sin[{1.3, 2.1, 0.7, 1.9} . x + 0.9 mu]},
+    {x, mu} -> {{Cos[a] + I Sin[a], 0}, {0, Cos[a] - I Sin[a]}}],
+  {x, Tuples[{0, 1}, 4]}, {mu, 4}]]];
+relabel[d_] := Association[Flatten[Table[
+  {x, mu} -> Lookup[links, Key[{x[[Ordering[d]]], d[[mu]]}]],
+  {x, Tuples[{0, 1}, 4]}, {mu, 4}]]];
+cell = {{0, 0, 0, 0}, {1, 2, 3, 4}};
+SU2SaddleTerms[links, <||>, {2, 2, 2, 2}, cell, 8]
+(* {0, 0.0131798} to rounding; the limit is 0.0132004 *)
+-SU2SaddleTerms[relabel[{2, 1, 3, 4}], <||>, {2, 2, 2, 2}, cell, 8]
+(* {0, 0.0037562} to rounding; the limit is 0.0037848: the directions 1
+   and 2 exchanged, times the signature -1.  The links are Exp[I a sigma_3]
+   with plaquette angles that change over the hypercube *)
+```
+
+The value on one hypercube depends on the version, also for abelian links, as in
+the example. For links `Exp[I a sigma_3]` the first term is 0 and the limit of
+the second is a quadratic form in the plaquette angles, found here in closed
+form (the two limits of the example); its term with `f12 f34`, for one, is
+`1 / (4 Pi)` times the sum of the two plaquettes in the directions 3 and 4 on
+the near side in the direction 2 times the sum of the two plaquettes in the
+directions 1 and 2 on the far side in the direction 3. For plaquette angles that
+are the same all over the hypercube it is the form
+`(f12 f34 - f13 f24 + f14 f23) / Pi` of the example further up. The 384 versions
+are 48 different forms, and their mean is the form of the multilinear
+interpolation of the angles, in which every `f` is the mean of all four parallel
+plaquettes (for the links of the example it is 0, to rounding). For a
+non-abelian field with link angles up to 1.0 the 24 orders of the directions
+give 24 different values on one hypercube, from -0.104 to 0.342 (0.274 for the
+order of the paper, 0.290 with the directions 1 and 2 exchanged), and the 384
+versions values from -0.215 to 0.469. Two reflections keep the value, that of
+the direction 1 (to rounding) and that of the direction 4 (in the limit of many
+intervals), so that the 384 versions are 96 sets of four.
+
+What does not depend on the version. Every version is a sum of terms of the
+eight boundary cubes, as Eq. (73) of the paper says of Eq. (49): when two links
+that lie on no common boundary cube are changed, the change of the phase is the
+sum of the two single changes (to 0.00014, with single changes of about 0.1; for
+two links of one cube the difference is 0.03 and more; for the abelian forms
+exactly). So two versions differ by terms of the cubes, and the sums over a
+closed lattice agree: each goes to 0 mod `2 Pi`, and the sum of the differences
+goes to 0, while on single hypercubes the versions differ by up to 1.2. For a
+smooth field on a small hypercube every version over the integral of
+`tr(F ^ F) / (4 Pi)` goes to 1; the difference of the order of the side of the
+hypercube, seen above, belongs to the version: its sign changes when the
+directions 2 and 3 are both reflected, and the mean over the versions has none.
+For the instanton with its centre at the centre of a hypercube all versions
+agree, by symmetry; with the centre elsewhere in the hypercube the size at which
+the charge at the saddle point jumps moves in the fourth digit. A reading, not a
+check: in the path integral of the paper the choice of the version is a choice
+of the phases of the cubes, and it changes the charge of a hypercube by a term
+that cancels in the total. The three predictions that failed were that abelian
+links give the same value in every version, that every reflection keeps the
+value, and that the directions 1 and 2 can be exchanged; they came from the idea
+that the value is fixed by what is interpolated into the plaquettes and cubes,
+which is not so. The test `NonAbelian-su2-saddle-direction-lists` holds four
+orders, the reflection of the direction 1, the closed form for abelian links and
+the two links on no common cube. Limits: only plaquettes interpolated in the
+first way; the versions were compared on one hypercube of one field (all 384),
+on the 16 hypercubes of that field for three versions, on one smooth field and
+for two places of the instanton; sets of versions whose values are close are at
+the limit of the accuracy; the relation of the abelian form to the cup products
+of this package is the subject of the next paragraphs.
+
+**SU(2) lattice gauge fields: abelian links and the cup product**
+(``Operadica`NonAbelian` ``, ``Operadica`Villain` ``). For links
+`Exp[I a sigma_3]` the limit of Eq. (49) can be written with the cup products of
+the lattice layer (`reference/su2abelian_reference.py`; the predictions were
+written first, and one of them failed). Let `f = da - 2 Pi n` be the plaquette
+angles, with `n` the integers nearest to `da / (2 Pi)`: the curvature of a
+Villain field. The limit is `1 / (2 Pi)` times the mean over the 16 conventions
+`DisplacedCup[eps]` of `f cup f` on the hypercube, minus the coboundary of a
+term `M` of the cubes. For a cube with the directions `a < b < c`, `M` is the
+mean of its two plaquettes in the directions `a`, `b` times the mean of its two
+plaquettes in the directions `b`, `c`. With the links of the example above,
+where `n = 0`:
+
+```wolfram
+dims = {2, 2, 2, 2}; pts = Tuples[{0, 1}, 4]; top = {1, 2, 3, 4};
+ang[x_, mu_] := 0.4 Sin[{1.3, 2.1, 0.7, 1.9} . x + 0.9 mu];
+a = PeriodicCochain[1, dims,
+  Association[Flatten[Table[{x, {mu}} -> ang[x, mu], {x, pts}, {mu, 4}]]]];
+f = Coboundary[a];
+half[x_, plane_, third_] := (CochainValue[f, x, plane] +
+  CochainValue[f, x + UnitVector[4, third], plane]) / 2;
+m = Cochain[3, Function[{x, s},
+  half[x, s[[{1, 2}]], s[[3]]] half[x, s[[{2, 3}]], s[[1]]]]];
+mean = Mean[Table[CochainValue[DisplacedCup[eps][f, f], {0, 0, 0, 0}, top],
+  {eps, Tuples[{1, -1}, 4]}]];
+(mean - CochainValue[Coboundary[m], {0, 0, 0, 0}, top]) / (2 Pi)
+(* 0.0132004, the limit in the example above.  For these links mean is 0
+   to rounding, so that all of it is the term with m;
+   CochainValue[Cup[f, f], {0, 0, 0, 0}, top] / (2 Pi) is 0.0417257 *)
+```
+
+This is an identity of quadratic forms in the 32 links of the hypercube (with
+fractions, against the closed form of the paragraphs above). Eq. (49) is none of
+the 16 conventions and no linear combination of them. Their mean is the form of
+the multilinear interpolation, and it is `Cup[f, f]` plus the coboundary of a
+second term of the cubes, made of the means and the differences of parallel
+plaquettes (an identity for closed 2-cochains, in the test
+`Villain-Chen-abelian-instanton-number`). So for abelian links Eq. (49) is
+`(f cup f) / (2 Pi)` plus the coboundary of a gauge invariant term of the cubes,
+and the dependence on the order of the directions found above is all in `M`: for
+another order, `M` is made with the directions of each cube in that order. On a
+field with the flux (1, 1) on 2^4 and a noise, with plaquette angles up to 2.37
+and `n = -1` on eight plaquettes, the numbers of `SU2SaddleExtrapolation` agree
+with the formula on all 16 hypercubes (to 1.5e-5 from 8 intervals, and 16 times
+better for each doubling); the sum of the formula over the lattice is 2 times
+`2 Pi`, and the sum of `n cup n` is 2; on single hypercubes the formula and
+`(f cup f) / (2 Pi)` differ by up to 0.35.
+
+The U(1) formulas of Sec. 2.2 of Chen (arXiv:2406.06673) in the functions of the
+Villain layer: the flux `f = da + 2 Pi s` of the paper is the curvature of
+`VillainField[a, n]` with `s = -n`; the Chern-Simons density `C` of its Eq. (25)
+is `VillainConnection[DeligneProduct[A, A]]`; the density `I` of Eq. (24) is
+`VillainThetaTerm[2][A]`; the pairs of plaquettes of the cup product of its
+footnote 22 are those of `Cup`. Eq. (25), `I = dC / (2 Pi) + s cup s` for
+`ds = 0`, and Eq. (26), the sum of `I` over a closed lattice being the sum of
+`s cup s` (an even integer on the 4-torus, twice the Pfaffian of the flux), hold
+with fractions for each of the 16 conventions (on 2^4 and 3^4). Put into Eq.
+(25), the formula above reads
+`(d alpha)_h / (2 Pi) = d(C + G)_h / (2 Pi) + (s cup s)_h`, with `G` the gauge
+invariant term of the cubes. This has the shape of Eq. (7) of Zhang and Chen,
+`q_h = (d alpha)_h / (2 Pi) + s_h`; it compares the shapes of two formulas and
+claims nothing more. The prediction that failed was that the abelian limit of
+Eq. (49) can be written with products of plaquettes in complementary planes
+only; the coboundary of `M` has products of plaquettes that share a direction.
+The test `NonAbelian-su2-abelian-cup-product` holds the field with the flux.
+Limits: fields with `dn = 0` only (no monopoles); plaquette angles folded by the
+nearest integer, and at least 0.12 (in units of `2 Pi`) away from the fold; `M`
+was found by exact linear algebra from the closed form, not derived, and what it
+is for non-abelian links was not looked at; nothing of this was checked with the
+authors.

@@ -1,6 +1,6 @@
 # Operadica 設計文書
 
-最終更新: 2026-12-22(v0.89.0)
+最終更新: 2026-12-22(v0.90.0)
 
 ## 1. 目的
 
@@ -3447,6 +3447,8 @@ operad の側の候補:
 - `Examples/*.nb` は入口のノートブック(`Operadica-Tour.nb` が全体の案内、`ZnAnyons.nb` が最小の例)。
   `wolframscript -file Scripts/RunExamples.wls` は、ノートブックの入力セルをカーネルだけで上から順に評価し、
   メッセージを出したセルを報告する。描画はしないので、図の見た目はノートブックを開いて確かめる。
+- 英語の文書の置き場所(v0.90.0 から):`README.md` は入口(層の一覧、どの層を使うか、テスト、構成)。各層の関数の説明と例は `docs/guide/*.md`(v0.89.0 までは README にあった文を、そのまま移したもの)、
+  参照実装の一覧は `reference/README.md`、版ごとの変更は `CHANGELOG.md`。新しい関数の説明は、その層の `docs/guide/` のファイルに書く。
 - 役割分担:目的と方針は著者が決める。`Kernel/` と `Scripts/` のコード、テスト、Python の参照実装、文書は、
   Claude(Anthropic)が著者との対話の中で書く。Wolfram Language でのテストの実行とコミットは、著者の環境で
   Claude Code が行い、全テストが通ってからコミットする。著者は `Examples/` のノートブックで結果を確かめる。
@@ -3636,6 +3638,7 @@ operad の側の候補:
   単独の層のロードと、18 層すべてのロードも確認済み。テスト `NonAbelian-su2-saddle-direction-lists` を含む(Kernel の変更は、usage の文と先頭のコメントだけ)。
 - v0.89.0:`wolframscript -file Scripts/RunTests.wls` で 468/468 が通過(2026-12-22、Wolfram Language 15.0.1、利用者の環境)。
   単独の層のロードと、18 層すべてのロードも確認済み。テスト `Villain-Chen-abelian-instanton-number`、`NonAbelian-su2-abelian-cup-product` を含む(Kernel の変更は、先頭のコメントだけ)。
+- v0.90.0 は文書の整理だけで、Kernel とテストの変更はない(合計 468、層は 18 のまま):README のうち各層の説明を、文面を変えずに `docs/guide/` の 7 つのファイルに移し、Python の参照実装の一覧を `reference/README.md` に移した。`CHANGELOG.md`(版ごとのコミットのメッセージ)を足した。`wolframscript -file Scripts/RunTests.wls` で 468/468 が通過(2026-12-22、Wolfram Language 15.0.1、利用者の環境)。
 
 ### Python 参照実装(整数・有理数の厳密計算)
 
