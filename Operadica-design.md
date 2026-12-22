@@ -1,6 +1,6 @@
 # Operadica 設計文書
 
-最終更新: 2026-12-22(v0.90.0)
+最終更新: 2026-12-22(v0.91.0)
 
 ## 1. 目的
 
@@ -52,6 +52,7 @@ operad の標準的な理論を、Mathematica 上で実際に計算しながら�
 | 格子ゲージ理論 | ``Operadica`Gauge` `` | Lattice | 多重線形展開、ゲージ変分、作用 |
 | 格子ゲージ理論 | ``Operadica`Simplicial` `` | Lattice | 同じ cochain の式を単体の上で評価する:Steenrod の ∪ᵢ |
 | 格子ゲージ理論 | ``Operadica`Villain` `` | Lattice | modified Villain 形式の U(1) ゲージ場、differential cochain、Deligne–Beilinson 積、BF・Chern–Simons の作用、θ 項、奇数 level の障害とそれを消す符号(Grassmann 積分)、framing のある Wilson loop、Čech–de Rham の形と星積(arXiv:2601.15939 との照合)、コンパクトな link 変数からの Villain 場とその観測量(位相電荷、Chern–Simons の位相、Wilson loop、Polyakov loop)、Villain の重みと Z_N の模型の双対性、自由場としての modified Villain の厳密な期待値 |
+| 格子ゲージ理論 | ``Operadica`ChernSimonsMaxwell` `` | Lattice | Xu–Chen の格子 Chern–Simons–Maxwell 理論を Gauss 積分として:T³ の分配関数と縮退、伝播関数、bulk の減衰とエッジのモード、Wilson loop と framing の重み、層ごとに変わる cup 積(層 1 つ、何層か、ゆっくりの極限、規約の一周) |
 | 格子ゲージ理論 | ``Operadica`NonAbelian` `` | Lattice | SO(3)、PSU(N)、O(r) の格子ゲージ場:SU(2)、SU(N)、Pin⁺(r) への持ち上げと、中心に値を取る cochain('t Hooft の flux、離散的な Stiefel–Whitney 類)、Z_N monopole と、それが現れない十分条件。SU(2) の格子ゲージ場の、面と立方体の中への内挿と、Chern–Simons 位相の鞍点の数値積分(Zhang–Chen) |
 | 橋 | ``Operadica`EInfinity` `` | Graded, BarrattEccles, Lattice | 格子 cochain への E∞ operad の作用:∪ᵢ とその間のホモトピー |
 | 橋 | ``Operadica`Bridge` `` | Trees, Operads, LittleCubes, Loops, Graded, Presented, BarrattEccles, BarConstruction, Lattice, Simplicial, Villain, EnCategories | 層をつなぐ主張 |
@@ -59,6 +60,8 @@ operad の標準的な理論を、Mathematica 上で実際に計算しながら�
 - 格子ゲージ理論の計算をしたい人は ``Operadica`Gauge` `` だけをロードすればよく、operad を知る必要はない。
 - カテゴリ層と格子層は operad 層に依存しない。三者が同じものであることは橋で初めて述べる。
 - ``Needs["Operadica`"]`` は全部をロードする。
+- v0.91.0 から、格子 Chern–Simons–Maxwell 理論の関数(`ChernSimonsMaxwell…` の 15 個と `DisplacedLinkingNumber`)は、層 ``Operadica`ChernSimonsMaxwell` `` にある(それまでは Villain の層に置いていた。定義とテストの中身は変えていない。テストは `Tests/ChernSimonsMaxwell.wlt` で、TestID は `Villain-…` の名前のまま。
+  新しい層が使う Villain の層の内部の補助関数 3 つ(`vpExp`、`vfArrays`、`vfDegree`。1〜2 行ずつ)は、写しを新しいファイルに置いた。依存は Lattice だけ。関数の説明は、これまでどおり 3.9 節にある)。
 
 ### 2.3 物理学者にとって読めること
 
@@ -3639,6 +3642,7 @@ operad の側の候補:
 - v0.89.0:`wolframscript -file Scripts/RunTests.wls` で 468/468 が通過(2026-12-22、Wolfram Language 15.0.1、利用者の環境)。
   単独の層のロードと、18 層すべてのロードも確認済み。テスト `Villain-Chen-abelian-instanton-number`、`NonAbelian-su2-abelian-cup-product` を含む(Kernel の変更は、先頭のコメントだけ)。
 - v0.90.0 は文書の整理だけで、Kernel とテストの変更はない(合計 468、層は 18 のまま):README のうち各層の説明を、文面を変えずに `docs/guide/` の 7 つのファイルに移し、Python の参照実装の一覧を `reference/README.md` に移した。`CHANGELOG.md`(版ごとのコミットのメッセージ)を足した。`wolframscript -file Scripts/RunTests.wls` で 468/468 が通過(2026-12-22、Wolfram Language 15.0.1、利用者の環境)。
+- v0.91.0 で、Chern–Simons–Maxwell の関数 16 個とテスト 26 件を、中身を変えずに新しい層 ``Operadica`ChernSimonsMaxwell` `` に移した(合計は 468 のまま。Villain は 94 → 68、ChernSimonsMaxwell は 26。層は 18 → 19)。`wolframscript -file Scripts/RunTests.wls` で 468/468 が通過(2026-12-22、Wolfram Language 15.0.1、利用者の環境)。
 
 ### Python 参照実装(整数・有理数の厳密計算)
 

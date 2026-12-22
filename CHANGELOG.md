@@ -5,6 +5,15 @@ message. A version is committed after all tests have passed in the Wolfram
 Language; the record of the runs, with the number of tests, is in Section 9 of
 docs/DESIGN.ja.md (Japanese). Commits that are not versions are left out.
 
+## 0.91.0 (2026-12-22)
+
+The layer ``Operadica`ChernSimonsMaxwell` ``: the 15 functions
+ChernSimonsMaxwell... and DisplacedLinkingNumber, with their 26 tests, moved out
+of the Villain layer; no change in the functions or the tests. With Needs on the
+whole package nothing changes; a session that loads only the Villain layer has
+to load the new layer for these functions. README: what is known about the
+versions of the Wolfram Language.
+
 ## 0.90.0 (2026-12-22)
 
 No change of the code or the tests. The text of the README on the single layers

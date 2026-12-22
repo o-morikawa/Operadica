@@ -62,6 +62,7 @@ automatically; the lattice and category layers do not need the operad layer.
 | lattice gauge theory | ``Operadica`Gauge` `` | Lattice | multilinear expansion, gauge variations, actions |
 | lattice gauge theory | ``Operadica`Simplicial` `` | Lattice | the same cochain expressions on simplices: Steenrod's cup-i products |
 | lattice gauge theory | ``Operadica`Villain` `` | Lattice | U(1) gauge fields in the modified Villain form, differential cochains, the Deligne-Beilinson product, BF and Chern-Simons actions, the theta term, the anomaly at odd level |
+| lattice gauge theory | ``Operadica`ChernSimonsMaxwell` `` | Lattice | the lattice Chern-Simons-Maxwell theory of Xu and Chen as a Gaussian integral: the partition function on the three-torus, the propagator and the edge mode, Wilson loops and the weights of the framing, a cup product that changes from layer to layer |
 | lattice gauge theory | ``Operadica`NonAbelian` `` | Lattice | lattice gauge fields with the gauge groups SO(3), PSU(N) and O(r): the lifts to SU(2), SU(N) and Pin+(r), and the cochains with values in the center (the 't Hooft flux, the discrete Stiefel-Whitney classes); the Z_n monopoles and a bound under which there are none; for SU(2), the interpolation of a field into the plaquettes and the cubes of Zhang and Chen, and the saddle point of the Chern-Simons phase around a hypercube by numerical integration, on equal intervals, on grids that follow the field, and extrapolated; the charge at the saddle point; the links of an instanton cut to the lattice |
 | bridge | ``Operadica`EInfinity` `` | Graded, BarrattEccles, Lattice | the E-infinity operad acts on lattice cochains: higher cup products and the homotopies between them |
 | bridge | ``Operadica`Bridge` `` | Trees, Operads, LittleCubes, Loops, Graded, Presented, BarrattEccles, BarConstruction, Lattice, Simplicial, Villain, EnCategories | statements connecting the layers |
@@ -73,7 +74,11 @@ Needs["Operadica`"]            (* everything *)
 Needs["Operadica`Gauge`"]      (* only the lattice gauge theory layer *)
 ```
 
-Requires Wolfram Language 12.1 or later.
+Requires Wolfram Language 12.1 or later. The test runs on record used version
+15.0.1. No built-in symbol in `Kernel/`, `Tests/` or `Scripts/` was introduced
+after 12.1 (looked up at version 0.90.0); whether an argument form or an option
+of an older symbol is newer was not looked at, and the package was not run on
+12.1.
 
 ## Which layer do I need?
 
@@ -84,6 +89,9 @@ Requires Wolfram Language 12.1 or later.
   `SimplexValue` and `SimplexCochainEqualQ`.
 - **I want to build a lattice action for U(1) gauge fields from cochains (BF,
   Chern-Simons) and see how it transforms.** Load ``Operadica`Villain` ``.
+- **I want numbers of the lattice Chern-Simons-Maxwell theory: the partition
+  function, Wilson loops and their framing.** Load
+  ``Operadica`ChernSimonsMaxwell` ``.
 - **I want to check F- and R-symbols of an abelian anyon theory, or see what
   E_1, E_2, E_3 mean concretely.** Load ``Operadica`EnCategories` ``.
 - **I want to learn operads by computing.** Load ``Operadica`Operads` ``,
@@ -112,7 +120,7 @@ stated where the functions are introduced.
 |---|---|---|
 | [lattice.md](docs/guide/lattice.md) | Lattice, Gauge, Simplicial | cochains, the coboundary, cup and higher cup products; identities proved at a symbolic base point; evaluation on arrays; gauge variations and the search for correction terms; cochains on simplices |
 | [villain.md](docs/guide/villain.md) | Villain | U(1) gauge fields in the modified Villain form and the Deligne-Beilinson product; BF and Chern-Simons actions, the anomaly at odd level and spin structures; from link variables to Villain fields; exact expectation values, duality, monopoles, 't Hooft operators and the theta term; the comparison with the lattice Deligne-Beilinson cohomology of arXiv:2601.15939 |
-| [chern-simons.md](docs/guide/chern-simons.md) | Villain, Lattice | the lattice Chern-Simons-Maxwell theory of Xu and Chen (arXiv:2410.11034): partition function, propagator, edge mode, Wilson loops and framing; cup products with other conventions and a cup product that changes from place to place |
+| [chern-simons.md](docs/guide/chern-simons.md) | ChernSimonsMaxwell, Villain, Lattice | the lattice Chern-Simons-Maxwell theory of Xu and Chen (arXiv:2410.11034): partition function, propagator, edge mode, Wilson loops and framing; cup products with other conventions and a cup product that changes from place to place |
 | [nonabelian.md](docs/guide/nonabelian.md) | NonAbelian | SO(3), PSU(N) and O(r) lattice gauge fields: lifts, the cochains with values in the center, monopoles, bundles on surfaces and band models; SU(2) lattice fields: the interpolation and the saddle point of the Chern-Simons phase of Zhang and Chen (arXiv:2411.07195), the charge at the saddle point, instantons |
 | [categories.md](docs/guide/categories.md) | EnCategories | pointed E_n-monoidal categories: pentagon and hexagon equations, spins and braiding, examples |
 | [operads.md](docs/guide/operads.md) | Trees, Operads, Rewriting, LittleCubes, Loops, Graded, AInfinity, Presented, BarrattEccles, BarConstruction | trees and operad axioms, rewriting, little cubes, operads by generators and relations, loop spaces, the Barratt-Eccles operad, delooping and Eilenberg-MacLane spaces |
@@ -162,6 +170,7 @@ Kernel/Lattice.wl         lattice gauge theory layer
 Kernel/Gauge.wl
 Kernel/Simplicial.wl
 Kernel/Villain.wl
+Kernel/ChernSimonsMaxwell.wl
 Kernel/NonAbelian.wl
 Kernel/EInfinity.wl       bridge
 Kernel/Bridge.wl

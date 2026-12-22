@@ -1,9 +1,12 @@
 # Lattice Chern-Simons-Maxwell theory: the comparison with Xu and Chen
 
-Functions of the layer ``Operadica`Villain` `` of [Operadica](../../README.md),
-and the cup products with other conventions of ``Operadica`Lattice` ``. This
-text was part of the README up to version 0.89.0 and was moved here unchanged.
-The Villain form itself is in [villain.md](villain.md).
+The layer ``Operadica`ChernSimonsMaxwell` `` of [Operadica](../../README.md):
+the functions `ChernSimonsMaxwell...` and `DisplacedLinkingNumber`, which were
+part of ``Operadica`Villain` `` up to version 0.90.0. The text also uses
+functions of ``Operadica`Villain` `` and ``Operadica`EnCategories` `` for the
+comparison with the papers, and the cup products with other conventions of
+``Operadica`Lattice` ``. It was part of the README up to version 0.89.0 and was
+moved here unchanged. The Villain form itself is in [villain.md](villain.md).
 
 **Comparison with Xu and Chen.** As a first step towards the non-abelian
 constructions of J.-Y. Chen, formulas of the lattice Chern-Simons-Maxwell

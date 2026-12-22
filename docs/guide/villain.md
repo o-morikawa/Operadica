@@ -2,7 +2,8 @@
 
 The layer ``Operadica`Villain` `` of [Operadica](../../README.md). This text was
 part of the README up to version 0.89.0 and was moved here unchanged. The
-functions of the same layer for the lattice Chern-Simons-Maxwell theory are in
+lattice Chern-Simons-Maxwell theory, part of this layer up to version 0.90.0, is
+the layer ``Operadica`ChernSimonsMaxwell` `` and has its own guide,
 [chern-simons.md](chern-simons.md).
 
 ``Operadica`Villain` `` treats abelian gauge fields as differential cohomology
