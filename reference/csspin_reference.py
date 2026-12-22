@@ -2,7 +2,7 @@
 Reference for the phase of a single Wilson loop in the lattice
 Chern-Simons-Maxwell theory: the self-statistics (spin) of the line and its
 framing (DisplacedLinkingNumber and ChernSimonsMaxwellWilsonLoop of
-Operadica`Villain`; Section 7.1 of arXiv:2410.11034).
+Operadica`ChernSimonsMaxwell`; Section 7.1 of arXiv:2410.11034).
 
 A surface is an integer 2-cochain s; its boundary is the closed curve
 J = d^T s on the links.  For sigma in {+1, -1}^3,

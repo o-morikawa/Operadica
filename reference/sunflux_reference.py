@@ -1,6 +1,6 @@
 """
 Reference for the Z_N 2-cochain of a PSU(N) = SU(N) / Z_N lattice gauge
-field (SUNCenterFlux of Operadica`Villain`): the extension of
+field (SUNCenterFlux of Operadica`NonAbelian`): the extension of
 so3flux_reference.py from SU(2) -> SO(3) to SU(N) -> PSU(N), the second
 step of the stage 2 in the notes on the constructions of J.-Y. Chen
 (the center flux of Mack and Petkova).

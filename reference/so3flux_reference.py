@@ -1,6 +1,6 @@
 """
 Reference for the Z_2 2-cochain of an SO(3) lattice gauge field
-(SO3SpinLift and SO3CenterFlux of Operadica`Villain`): the case r = 3,
+(SO3SpinLift and SO3CenterFlux of Operadica`NonAbelian`): the case r = 3,
 orientable, of the discrete second Stiefel-Whitney class of Shiozaki and
 Chen, arXiv:2412.18796, Eqs. (13)-(15), on a periodic square or cubic
 lattice.

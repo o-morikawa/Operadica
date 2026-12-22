@@ -1,6 +1,6 @@
 """
 Reference for the lift O(r) -> Pin+(r) and the two cochains s, z of an O(r)
-lattice gauge field (PinLift and StiefelWhitneyFlux of Operadica`Villain`):
+lattice gauge field (PinLift and StiefelWhitneyFlux of Operadica`NonAbelian`):
 the discrete first and second Stiefel-Whitney classes of Shiozaki and Chen,
 arXiv:2412.18796, Eqs. (6)-(15), on a periodic square lattice, for general r
 and with reflections.

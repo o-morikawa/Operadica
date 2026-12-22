@@ -2,7 +2,7 @@
 Reference for the partition function of the lattice Chern-Simons-Maxwell
 theory on the three-torus, Section 5 of Xu and Chen, arXiv:2410.11034
 (ChernSimonsMaxwellLogPartitionFunction, ChernSimonsMaxwellDegeneracy of
-Operadica`Villain`).
+Operadica`ChernSimonsMaxwell`).
 
 The theory (their Eq. (2.11), even level k, beta = 1 / e^2): a real 1-cochain
 a with the measure da / (2 pi) on every link, integers n on the plaquettes

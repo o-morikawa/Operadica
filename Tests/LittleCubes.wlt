@@ -202,3 +202,28 @@ VerificationTest[
   {60, {3, 6}, {1, 3, 2, 0, 0, 0}, {6}, {24}},
   TestID -> "LittleCubes-three-cubes"
 ]
+
+(* generic configurations with symbolic endpoints, and the comparison of two
+   configurations as polynomials in the endpoints *)
+
+VerificationTest[
+  {
+    GenericLittleCubes[2, 1, cubeTag],
+    Dimensions[GenericLittleCubes[3, 2, cubeTag]],
+    GenericLittleCubes[2, 0, cubeTag],
+    LittleCubesEqualQ[GenericLittleCubes[1, 2, cubeTag], GenericLittleCubes[1, 2, cubeTag]],
+    LittleCubesEqualQ[{{{0, (cubeEnd + 1)^2}}}, {{{0, cubeEnd^2 + 2 * cubeEnd + 1}}}],
+    LittleCubesEqualQ[{{{0, 1}}}, {{{0, 1 / 2}}}],
+    LittleCubesEqualQ[{{{0, 1}}}, {{{0, 1}}, {{0, 1}}}]
+  },
+  {
+    {{{cubeTag[1, 1, 1], cubeTag[1, 1, 2]}, {cubeTag[1, 2, 1], cubeTag[1, 2, 2]}}},
+    {2, 3, 2},
+    {},
+    True,
+    True,
+    False,
+    False
+  },
+  TestID -> "LittleCubes-generic-and-equality"
+]

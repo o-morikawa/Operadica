@@ -1,7 +1,7 @@
 """
 Reference for the bulk modes under the twist of the time direction in the
 lattice Chern-Simons-Maxwell theory (ChernSimonsMaxwellBulkRoot of
-Operadica`Villain`; the bulk part of Eqs. (6.19), (6.24) of
+Operadica`ChernSimonsMaxwell`; the bulk part of Eqs. (6.19), (6.24) of
 arXiv:2410.11034, Euclidean, the same lattice spacing in the three
 directions).
 

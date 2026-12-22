@@ -115,3 +115,26 @@ VerificationTest[
   {{2, 2, 2, 2, 2}, {3}, True},
   TestID -> "AInfinity-graph-pentagon"
 ]
+
+(* the faces of K_n by dimension: the planar trees with n leaves, by their
+   degree.  Their numbers are the f-vector; the vertices of K_3 are the two
+   binary trees, and the top face of K_5 is the generator of arity 5 *)
+
+VerificationTest[
+  {
+    Map[Length, AssociahedronFaces[4]],
+    Table[Values[Map[Length, AssociahedronFaces[n]]] === AssociahedronFVector[n], {n, 2, 5}],
+    Sort[Lookup[AssociahedronFaces[3], 0]] ===
+      Sort[{OpM[2][OpM[2][OpLeaf, OpLeaf], OpLeaf], OpM[2][OpLeaf, OpM[2][OpLeaf, OpLeaf]]}],
+    Lookup[AssociahedronFaces[3], 1],
+    Lookup[AssociahedronFaces[5], 3]
+  },
+  {
+    <|0 -> 5, 1 -> 5, 2 -> 1|>,
+    {True, True, True, True},
+    True,
+    {OpM[3][OpLeaf, OpLeaf, OpLeaf]},
+    {OpM[5][OpLeaf, OpLeaf, OpLeaf, OpLeaf, OpLeaf]}
+  },
+  TestID -> "AInfinity-associahedron-faces"
+]

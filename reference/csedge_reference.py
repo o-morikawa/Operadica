@@ -1,6 +1,6 @@
 """
 Reference for the chiral edge mode of the lattice Chern-Simons-Maxwell
-theory (ChernSimonsMaxwellEdgeMode of Operadica`Villain`; Section 4 and
+theory (ChernSimonsMaxwellEdgeMode of Operadica`ChernSimonsMaxwell`; Section 4 and
 Eqs. (6.20)-(6.22) of arXiv:2410.11034, in Euclidean signature with the same
 lattice spacing in the three directions).
 

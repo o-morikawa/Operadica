@@ -5,6 +5,15 @@ message. A version is committed after all tests have passed in the Wolfram
 Language; the record of the runs, with the number of tests, is in Section 9 of
 docs/DESIGN.ja.md (Japanese). Commits that are not versions are left out.
 
+## 0.92.0 (2026-12-22)
+
+Tests for the five public symbols that no test named: `$OperadicaLayers` (the
+new file Tests/Operadica.wlt), AssociahedronFaces, GenericLittleCubes,
+LittleCubesEqualQ and OpTreePlot. The copy of docs/DESIGN.ja.md at the root of
+the repository (Operadica-design.md) is removed. The test runner prints long
+file names in full. The docstrings of twelve Python references name the layers
+in which their functions now are.
+
 ## 0.91.0 (2026-12-22)
 
 The layer ``Operadica`ChernSimonsMaxwell` ``: the 15 functions

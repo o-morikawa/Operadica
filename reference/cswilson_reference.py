@@ -1,6 +1,6 @@
 """
 Reference for Wilson loops in the lattice Chern-Simons-Maxwell theory on the
-three-torus (ChernSimonsMaxwellWilsonLoop of Operadica`Villain`).
+three-torus (ChernSimonsMaxwellWilsonLoop of Operadica`ChernSimonsMaxwell`).
 
 The theory of csmaxwell_reference.py (arXiv:2410.11034, level k != 0,
 beta = 1 / e^2).  For an integer 2-cochain s the operator exp(i <s, F>) is

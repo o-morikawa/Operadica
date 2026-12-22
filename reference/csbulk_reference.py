@@ -1,7 +1,7 @@
 """
 Reference for the bulk of the lattice Chern-Simons-Maxwell theory in
 momentum space (ChernSimonsMaxwellInversePropagator and
-ChernSimonsMaxwellDecayFactor of Operadica`Villain`; Section 3 and
+ChernSimonsMaxwellDecayFactor of Operadica`ChernSimonsMaxwell`; Section 3 and
 Eqs. (5.13)-(5.15) of arXiv:2410.11034, in Euclidean signature with the
 same lattice spacing in the three directions).
 

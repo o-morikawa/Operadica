@@ -1,7 +1,7 @@
 """
 Reference for the lattice Chern-Simons-Maxwell theory with the cup product
 displaced along another diagonal (the five-argument form of
-ChernSimonsMaxwellWilsonLoop of Operadica`Villain`; the uniform part of
+ChernSimonsMaxwellWilsonLoop of Operadica`ChernSimonsMaxwell`; the uniform part of
 Section 7.2 of arXiv:2410.11034).
 
 The cup product of a 1-cochain A and a 2-cochain F used so far is

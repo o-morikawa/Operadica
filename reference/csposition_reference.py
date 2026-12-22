@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Operadica reference: the lattice Chern-Simons-Maxwell theory in position space, with a cup
 product that may change from place to place in any way (ChernSimonsMaxwellKernel and
-ChernSimonsMaxwellWilsonLoop[beta, k, s, product, dims] of Operadica`Villain`; Section 7.2 of
+ChernSimonsMaxwellWilsonLoop[beta, k, s, product, dims] of Operadica`ChernSimonsMaxwell`; Section 7.2 of
 Xu and Chen, arXiv:2410.11034).
 
 The other references work in momentum space: cscup_reference.py for one cup product, and

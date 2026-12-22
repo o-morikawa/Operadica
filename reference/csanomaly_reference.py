@@ -1,7 +1,7 @@
 """
 Reference for the gravitational anomaly from the chiral edge mode of the
 lattice Chern-Simons-Maxwell theory (ChernSimonsMaxwellEdgePhase of
-Operadica`Villain`; Section 6.2 of arXiv:2410.11034, Eqs. (6.23)-(6.31), in
+Operadica`ChernSimonsMaxwell`; Section 6.2 of arXiv:2410.11034, Eqs. (6.23)-(6.31), in
 Euclidean signature with the same lattice spacing in the three directions).
 
 The lattice is Z_T x Z_L x Z_(>=0): T sites in the time direction, L sites

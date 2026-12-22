@@ -85,7 +85,7 @@ Do[
     totalRun = totalRun + Length[results];
     totalOK = totalOK + Length[results] - Length[bad];
     Print[
-      StringPadRight[FileNameTake[file], 20],
+      StringPadRight[FileNameTake[file], 26],
       Length[results] - Length[bad], "/", Length[results], " passed   (",
       ToString[NumberForm[N[Round[10 time] / 10], {8, 1}]], " s)"
     ];

@@ -174,7 +174,7 @@ Kernel/ChernSimonsMaxwell.wl
 Kernel/NonAbelian.wl
 Kernel/EInfinity.wl       bridge
 Kernel/Bridge.wl
-Tests/*.wlt               one VerificationTest file per layer file
+Tests/*.wlt               one VerificationTest file per file of Kernel/
 Scripts/RunTests.wls      test runner
 Scripts/RunExamples.wls   evaluates the input cells of Examples/*.nb and Templates/*.nb in a plain kernel
 Scripts/Benchmark.wls     timings of the evaluation on arrays

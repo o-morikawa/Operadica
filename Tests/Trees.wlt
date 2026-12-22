@@ -162,3 +162,14 @@ VerificationTest[
   {t[OpLeaf, OpLeaf, OpLeaf], m[OpLeaf, OpLeaf], m[OpLeaf, OpLeaf], OpLeaf},
   TestID -> "Trees-subtree"
 ]
+
+(* drawing: OpTreePlot wraps the tree in TreeForm *)
+
+VerificationTest[
+  {
+    OpTreePlot[m[m[OpLeaf, OpLeaf], OpLeaf]] === TreeForm[m[m[OpLeaf, OpLeaf], OpLeaf]],
+    Head[OpTreePlot[OpLeaf]]
+  },
+  {True, TreeForm},
+  TestID -> "Trees-plot"
+]

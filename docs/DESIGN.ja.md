@@ -1,6 +1,6 @@
 # Operadica 設計文書
 
-最終更新: 2026-12-22(v0.91.0)
+最終更新: 2026-12-22(v0.92.0)
 
 ## 1. 目的
 
@@ -3643,6 +3643,8 @@ operad の側の候補:
   単独の層のロードと、18 層すべてのロードも確認済み。テスト `Villain-Chen-abelian-instanton-number`、`NonAbelian-su2-abelian-cup-product` を含む(Kernel の変更は、先頭のコメントだけ)。
 - v0.90.0 は文書の整理だけで、Kernel とテストの変更はない(合計 468、層は 18 のまま):README のうち各層の説明を、文面を変えずに `docs/guide/` の 7 つのファイルに移し、Python の参照実装の一覧を `reference/README.md` に移した。`CHANGELOG.md`(版ごとのコミットのメッセージ)を足した。`wolframscript -file Scripts/RunTests.wls` で 468/468 が通過(2026-12-22、Wolfram Language 15.0.1、利用者の環境)。
 - v0.91.0 で、Chern–Simons–Maxwell の関数 16 個とテスト 26 件を、中身を変えずに新しい層 ``Operadica`ChernSimonsMaxwell` `` に移した(合計は 468 のまま。Villain は 94 → 68、ChernSimonsMaxwell は 26。層は 18 → 19)。`wolframscript -file Scripts/RunTests.wls` で 468/468 が通過(2026-12-22、Wolfram Language 15.0.1、利用者の環境)。
+- v0.92.0 で加えたテスト 4 件(`Operadica-layers`(新しいファイル `Tests/Operadica.wlt`)、`Trees-plot`、`LittleCubes-generic-and-equality`、`AInfinity-associahedron-faces`。これで、公開している 387 個の記号のすべてが、どれかのテストに現れる。合計 472、層は 19。Kernel の変更はない)。
+  レポジトリの直下にあった、この文書の写し `Operadica-design.md` を消した。`Scripts/RunTests.wls` の、ファイル名の表示の幅を 20 字から 26 字にした。参照実装 12 本の docstring の層の名前を、いまの層に合わせた。`wolframscript -file Scripts/RunTests.wls` で 472/472 が通過(2026-12-22、Wolfram Language 15.0.1、利用者の環境)。
 
 ### Python 参照実装(整数・有理数の厳密計算)
 
