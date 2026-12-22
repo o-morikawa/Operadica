@@ -1,6 +1,6 @@
 # Operadica 設計文書
 
-最終更新: 2026-12-22(v0.92.0)
+最終更新: 2026-12-22(v0.93.0)
 
 ## 1. 目的
 
@@ -3452,6 +3452,8 @@ operad の側の候補:
   メッセージを出したセルを報告する。描画はしないので、図の見た目はノートブックを開いて確かめる。
 - 英語の文書の置き場所(v0.90.0 から):`README.md` は入口(層の一覧、どの層を使うか、テスト、構成)。各層の関数の説明と例は `docs/guide/*.md`(v0.89.0 までは README にあった文を、そのまま移したもの)、
   参照実装の一覧は `reference/README.md`、版ごとの変更は `CHANGELOG.md`。新しい関数の説明は、その層の `docs/guide/` のファイルに書く。
+- 公開している名前(v0.93.0 から):各層の context にある記号の名前は、`Tests/Operadica.wlt` のテスト `Operadica-public-symbols` の一覧(387 個。どれも usage を持つ)と同じでなければならない。
+  公開の関数を足す・消す・名前を変えるときは、この一覧も変える。内部の補助関数は、``Begin["`Private`"]`` の後で初めて現れるようにする(前に現れると、公開の context に入る)。
 - 役割分担:目的と方針は著者が決める。`Kernel/` と `Scripts/` のコード、テスト、Python の参照実装、文書は、
   Claude(Anthropic)が著者との対話の中で書く。Wolfram Language でのテストの実行とコミットは、著者の環境で
   Claude Code が行い、全テストが通ってからコミットする。著者は `Examples/` のノートブックで結果を確かめる。
@@ -3645,6 +3647,7 @@ operad の側の候補:
 - v0.91.0 で、Chern–Simons–Maxwell の関数 16 個とテスト 26 件を、中身を変えずに新しい層 ``Operadica`ChernSimonsMaxwell` `` に移した(合計は 468 のまま。Villain は 94 → 68、ChernSimonsMaxwell は 26。層は 18 → 19)。`wolframscript -file Scripts/RunTests.wls` で 468/468 が通過(2026-12-22、Wolfram Language 15.0.1、利用者の環境)。
 - v0.92.0 で加えたテスト 4 件(`Operadica-layers`(新しいファイル `Tests/Operadica.wlt`)、`Trees-plot`、`LittleCubes-generic-and-equality`、`AInfinity-associahedron-faces`。これで、公開している 387 個の記号のすべてが、どれかのテストに現れる。合計 472、層は 19。Kernel の変更はない)。
   レポジトリの直下にあった、この文書の写し `Operadica-design.md` を消した。`Scripts/RunTests.wls` の、ファイル名の表示の幅を 20 字から 26 字にした。参照実装 12 本の docstring の層の名前を、いまの層に合わせた。`wolframscript -file Scripts/RunTests.wls` で 472/472 が通過(2026-12-22、Wolfram Language 15.0.1、利用者の環境)。
+- v0.93.0 で加えたテスト 1 件(`Operadica-public-symbols`:各層の context にある記号の名前が、テストに書いた一覧と同じ。387 個。v0.92.0 のときに、数が usage のある記号の数と同じで、どれも usage を持つことを Wolfram Language で確かめてある)。README の導入の 1 文を、いまの内容に合わせた。合計 473、層は 19。Kernel の変更はない。`wolframscript -file Scripts/RunTests.wls` で 473/473 が通過(2026-12-22、Wolfram Language 15.0.1、利用者の環境)。
 
 ### Python 参照実装(整数・有理数の厳密計算)
 

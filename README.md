@@ -15,8 +15,12 @@ A second direction is lattice gauge theory built constructively on cochains:
 actions are written with the operations of an E-infinity operad (cup-i products
 and the homotopies between them), checked symbolically, and read as cocycles on
 K(A, n).
-This part is work in progress; so far it reproduces known constructions
-(Pontryagin square, modified Villain Chern-Simons, Dijkgraaf-Witten).
+This part is work in progress. So far it reproduces known constructions
+(Pontryagin square, modified Villain Chern-Simons, Dijkgraaf-Witten) and
+published results on U(1) gauge fields in the modified Villain form, on the
+lattice Chern-Simons-Maxwell theory, on the lift of SO(3), PSU(N) and O(r)
+lattice gauge fields to SU(2), SU(N) and Pin+(r), and on the interpolation of
+SU(2) lattice fields; what was compared, and how far, is written in the guides.
 
 The design and the roadmap are in [docs/DESIGN.ja.md](docs/DESIGN.ja.md) (Japanese).
 

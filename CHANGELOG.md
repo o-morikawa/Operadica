@@ -5,6 +5,12 @@ message. A version is committed after all tests have passed in the Wolfram
 Language; the record of the runs, with the number of tests, is in Section 9 of
 docs/DESIGN.ja.md (Japanese). Commits that are not versions are left out.
 
+## 0.93.0 (2026-12-22)
+
+A test that fixes the public names: the symbols in the context of each layer are
+the 387 names listed in Tests/Operadica.wlt. The sentence of the README on the
+state of the lattice part is brought up to date.
+
 ## 0.92.0 (2026-12-22)
 
 Tests for the five public symbols that no test named: `$OperadicaLayers` (the
