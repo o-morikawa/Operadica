@@ -312,6 +312,12 @@ SU2SaddleTerms[links, <||>, {2, 2, 2, 2}, {{0, 0, 0, 0}, {1, 2, 3, 4}}, 8]
    grows, which is 2 Pi times the density (1 / 4 Pi^2) f ^ f *)
 ```
 
+How the two terms are computed: the first as a sum over two triangles in every
+cell of the grid on the six faces, from the angle and the axis of `T` times the
+inverse of the normalized sum of `T` over the grid (the base point of the
+volume); the second from the means and the differences over the cells of the
+grid.
+
 What was checked (`reference/su2saddle_reference.py`; the predictions were
 written first). The limit in the example was derived by hand before computing,
 and the difference from it falls as `1/size^2`. Each term is unchanged by a

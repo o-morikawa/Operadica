@@ -1,6 +1,6 @@
 # Operadica 設計文書
 
-最終更新: 2026-12-22(v0.93.0)
+最終更新: 2026-12-22(v0.93.1)
 
 ## 1. 目的
 
@@ -3648,6 +3648,7 @@ operad の側の候補:
 - v0.92.0 で加えたテスト 4 件(`Operadica-layers`(新しいファイル `Tests/Operadica.wlt`)、`Trees-plot`、`LittleCubes-generic-and-equality`、`AInfinity-associahedron-faces`。これで、公開している 387 個の記号のすべてが、どれかのテストに現れる。合計 472、層は 19。Kernel の変更はない)。
   レポジトリの直下にあった、この文書の写し `Operadica-design.md` を消した。`Scripts/RunTests.wls` の、ファイル名の表示の幅を 20 字から 26 字にした。参照実装 12 本の docstring の層の名前を、いまの層に合わせた。`wolframscript -file Scripts/RunTests.wls` で 472/472 が通過(2026-12-22、Wolfram Language 15.0.1、利用者の環境)。
 - v0.93.0 で加えたテスト 1 件(`Operadica-public-symbols`:各層の context にある記号の名前が、テストに書いた一覧と同じ。387 個。v0.92.0 のときに、数が usage のある記号の数と同じで、どれも usage を持つことを Wolfram Language で確かめてある)。README の導入の 1 文を、いまの内容に合わせた。合計 473、層は 19。Kernel の変更はない。`wolframscript -file Scripts/RunTests.wls` で 473/473 が通過(2026-12-22、Wolfram Language 15.0.1、利用者の環境)。
+- v0.93.1 は usage の整理の 1 回め(関数の定義とテストの変更はない。合計 473、層は 19):長い usage 3 つから、その関数で調べた結果と計算法の文を外し、関数の説明(呼び出しの形、返り値、規約と式、精度の注意、`$Failed` の条件)だけにした。`ChernSimonsMaxwellCyclePhases` 2240 → 1414 字、`SU2SaddleTerms` 2065 → 1766 字、`SU2InstantonLinks` 2009 → 1520 字。削除と、guide を指す最後の 1 文だけで、残した文は変えていない。外した文の内容は `docs/guide/chern-simons.md` と `docs/guide/nonabelian.md` にある(`SU2SaddleTerms` の計算法の 2 文は guide になかったので、`docs/guide/nonabelian.md` に 1 段落として移した)。`wolframscript -file Scripts/RunTests.wls` で 473/473 が通過(2026-12-22、Wolfram Language 15.0.1、利用者の環境)。
 
 ### Python 参照実装(整数・有理数の厳密計算)
 

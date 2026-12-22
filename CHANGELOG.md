@@ -5,6 +5,14 @@ message. A version is committed after all tests have passed in the Wolfram
 Language; the record of the runs, with the number of tests, is in Section 9 of
 docs/DESIGN.ja.md (Japanese). Commits that are not versions are left out.
 
+## 0.93.1 (2026-12-22)
+
+The usage messages of ChernSimonsMaxwellCyclePhases, SU2SaddleTerms and
+SU2InstantonLinks describe the function only: the sentences on the results found
+with them, and on how the two terms of SU2SaddleTerms are computed, are taken
+out. They are in the guides (one paragraph is added to
+docs/guide/nonabelian.md). No change in the functions or the tests.
+
 ## 0.93.0 (2026-12-22)
 
 A test that fixes the public names: the symbols in the context of each layer are
