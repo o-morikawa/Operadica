@@ -3579,3 +3579,106 @@ VerificationTest[
   },
   TestID -> "NonAbelian-su2-saddle-direction-lists"
 ]
+
+(* abelian links and the cup product (reference/su2abelian_reference.py).
+   For links exp(i a sigma_3) the limit of Eq. (49) is, with f = da - 2 Pi n
+   the plaquette angles (n the integers nearest to da / 2 Pi, the flux of a
+   Villain field),
+   (1 / 2 Pi) [mean over the 16 conventions of (f cup f) - dM], where M of a
+   cube is the mean of its two plaquettes in its first two directions times
+   the mean of its two plaquettes in its last two.  On the flux (1, 1) on 2^4
+   with a noise (plaquette angles up to 2.37): W = 0; P, extrapolated from 8
+   intervals, against the formula on all 16 hypercubes; dn = 0 and the sum
+   of n cup n is 2 (Eq. (26) of arXiv:2406.06673); the sum of the formula
+   over the lattice is 2 (2 Pi), and that of P to the accuracy of the
+   integrals; at the origin, in 10^-9: the formula, (1 / 2 Pi) f cup f, and
+   the mean over the conventions, which give 8 different values there *)
+
+VerificationTest[
+  With[{
+      dims = {2, 2, 2, 2},
+      origin = {0, 0, 0, 0},
+      plain = {1, 2, 3, 4},
+      elem = Function[{angle, nvec},
+        {
+          {Cos[angle] + I * Sin[angle] * nvec[[3]], Sin[angle] * (nvec[[2]] + I * nvec[[1]])},
+          {Sin[angle] * (-nvec[[2]] + I * nvec[[1]]), Cos[angle] - I * Sin[angle] * nvec[[3]]}
+        }
+      ],
+      nano = Function[value, Round[10^9 * value]],
+      pts = Tuples[{0, 1}, 4],
+      slope = Function[{x, mu},
+        Switch[mu,
+          1, If[x[[1]] === 1, -Pi * x[[2]], 0],
+          2, (Pi / 2) * x[[1]],
+          3, If[x[[3]] === 1, -Pi * x[[4]], 0],
+          _, (Pi / 2) * x[[3]]
+        ] + 0.3 * Sin[1.3 * x[[1]] + 2.1 * x[[2]] + 0.7 * x[[3]] + 1.9 * x[[4]] + 0.9 * mu]
+      ]
+    },
+    With[{
+        links = Association[
+          Flatten[Map[Function[x, Map[Function[mu, {x, mu} -> elem[slope[x, mu], {0., 0., 1.}]], Range[4]]], pts]]
+        ],
+        conn = PeriodicCochain[1, dims,
+          Association[Flatten[Map[Function[x, Map[Function[mu, {x, {mu}} -> slope[x, mu]], Range[4]]], pts]]]
+        ]
+      },
+      With[{
+          flux = Cochain[2, Function[{x, s}, Round[CochainValue[Coboundary[conn], x, s] / (2 * Pi)]]]
+        },
+        With[{
+            curv = Coboundary[conn] - 2 * Pi * flux
+          },
+          With[{
+              half = Function[{x, plane, third},
+                (CochainValue[curv, x, plane] + CochainValue[curv, x + UnitVector[4, third], plane]) / 2
+              ],
+              cups = Map[Function[eps, DisplacedCup[eps][curv, curv]], Tuples[{1, -1}, 4]],
+              terms = Map[
+                Function[x, SU2SaddleExtrapolation[links, Association[], dims, {x, plain}, 8][[3]]],
+                pts
+              ]
+            },
+            With[{
+                middle = Cochain[3,
+                  Function[{x, s}, half[x, {s[[1]], s[[2]]}, s[[3]]] * half[x, {s[[2]], s[[3]]}, s[[1]]]]
+                ],
+                mean = Function[x, Mean[Map[Function[c, CochainValue[c, x, plain]], cups]]]
+              },
+              With[{
+                  formula = Function[x, (mean[x] - CochainValue[Coboundary[middle], x, plain]) / (2 * Pi)]
+                },
+                With[{
+                    values = Map[formula, pts]
+                  },
+                  {
+                    Max[Abs[terms[[All, 1]]]] < 10^-12,
+                    Max[Abs[Mod[terms[[All, 2]] - values, 2 * Pi, -Pi]]] < 10^-4,
+                    CochainZeroQ[Coboundary[flux], dims],
+                    CochainIntegrate[Cup[flux, flux], dims],
+                    Abs[Total[values] / (2 * Pi) - 2] < 10^-9,
+                    Abs[Total[terms[[All, 2]]] / (2 * Pi) - 2] < 10^-4,
+                    Map[
+                      nano,
+                      {
+                        formula[origin],
+                        CochainValue[Cup[curv, curv], origin, plain] / (2 * Pi),
+                        mean[origin] / (2 * Pi)
+                      }
+                    ],
+                    Length[
+                      Union[Map[Function[c, nano[CochainValue[c, origin, plain] / (2 * Pi)]], cups]]
+                    ]
+                  }
+                ]
+              ]
+            ]
+          ]
+        ]
+      ]
+    ]
+  ],
+  {True, True, True, 2, True, True, {936535776, 846250813, 820660870}, 8},
+  TestID -> "NonAbelian-su2-abelian-cup-product"
+]

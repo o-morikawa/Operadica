@@ -5406,3 +5406,73 @@ VerificationTest[
   {True, True, True, True, True, True, True, True},
   TestID -> "Villain-chern-simons-maxwell-half-plane-flux"
 ]
+
+(* the U(1) formulas of Sec. 2.2 of J.-Y. Chen, arXiv:2406.06673, in the
+   conventions of this layer (reference/su2abelian_reference.py).  The flux
+   f = da + 2 Pi s of the paper is the curvature of VillainField[a, n] with
+   s = -n.  For ds = 0: the Chern-Simons density C of Eq. (25) is the
+   connection of the Deligne product of the field with itself; the density
+   I = (f cup f) / (2 Pi)^2 of Eq. (24), which is VillainThetaTerm[2], is
+   dC / 2 Pi + s cup s (Eq. (25)); its sum over the four-torus is the sum of
+   s cup s, an even integer (Eq. (26)), here twice the Pfaffian of the flux
+   z.  The cup product is one of 16 conventions (DisplacedCup): on a closed
+   2-cochain they give 8 different values on a hypercube, and their mean is
+   the cup product plus the coboundary of a 3-cochain made of the means and
+   the differences of the parallel plaquettes of a cube (an identity on any
+   lattice) *)
+
+VerificationTest[
+  (
+    SeedRandom[20261222];
+    With[{
+        z = {{0, 1, 2, -1}, {-1, 0, 3, 5}, {-2, -3, 0, 7}, {1, -5, -7, 0}},
+        dims = {2, 2, 2, 2},
+        top = {1, 2, 3, 4},
+        closed = Coboundary[Cochain[1, fa]],
+        half = Function[{c, x, plane, third},
+          (CochainValue[c, x, plane] + CochainValue[c, x + UnitVector[4, third], plane]) / 2
+        ],
+        step = Function[{c, x, plane, third},
+          CochainValue[c, x + UnitVector[4, third], plane] - CochainValue[c, x, plane]
+        ]
+      },
+      With[{
+          a = (1 / 3) RandomCochain[1, dims],
+          n = THooftFluxCochain[z, dims] + Coboundary[RandomCochain[1, dims]],
+          cups = Map[Function[eps, DisplacedCup[eps][closed, closed]], Tuples[{1, -1}, 4]],
+          between = Cochain[3,
+            Function[{x, s},
+              (
+                -half[closed, x, {s[[1]], s[[2]]}, s[[3]]] * step[closed, x, {s[[1]], s[[3]]}, s[[2]]] +
+                  half[closed, x, {s[[1]], s[[3]]}, s[[2]]] * step[closed, x, {s[[1]], s[[2]]}, s[[3]]] +
+                  half[closed, x, {s[[2]], s[[3]]}, s[[1]]] * step[closed, x, {s[[1]], s[[2]]}, s[[3]]]
+              ) / 2
+            ]
+          ]
+        },
+        With[{
+            sflux = -n,
+            field = VillainField[a, n]
+          },
+          With[{
+              chern = (1 / (2 Pi)) (Cup[a, Coboundary[a]] + Cup[a, 2 Pi sflux] + Cup[2 Pi sflux, a]),
+              density = (1 / (4 Pi^2)) Cup[VillainCurvature[field], VillainCurvature[field]]
+            },
+            {
+              CochainZeroQ[Coboundary[sflux], dims],
+              CochainEqualQ[chern, VillainConnection[DeligneProduct[field, field]], dims],
+              CochainEqualQ[density, (1 / (2 Pi)) Coboundary[chern] + Cup[sflux, sflux], dims],
+              CochainEqualQ[density, VillainThetaTerm[2][field], dims],
+              Expand[CochainIntegrate[density, dims]],
+              CochainIntegrate[Cup[sflux, sflux], dims],
+              Length[Union[Map[Function[c, Expand[CochainValue[c, {0, 0, 0, 0}, top]]], cups]]],
+              CochainEqualQ[(1 / 16) Total[cups], Cup[closed, closed] + Coboundary[between], 4]
+            }
+          ]
+        ]
+      ]
+    ]
+  ),
+  {True, True, True, True, -12, -12, 8, True},
+  TestID -> "Villain-Chen-abelian-instanton-number"
+]

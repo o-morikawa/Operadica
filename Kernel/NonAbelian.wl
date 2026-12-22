@@ -38,7 +38,8 @@
 (*  su2interpolation_reference.py, su2saddle_reference.py,                 *)
 (*  su2grid_reference.py, su2charge_reference.py,                          *)
 (*  su2instanton_reference.py, su2secondway_reference.py,                  *)
-(*  su2singular_reference.py and su2axes_reference.py.                     *)
+(*  su2singular_reference.py, su2axes_reference.py and                     *)
+(*  su2abelian_reference.py.                                               *)
 (* ====================================================================== *)
 
 BeginPackage["Operadica`NonAbelian`", {"Operadica`Lattice`"}];

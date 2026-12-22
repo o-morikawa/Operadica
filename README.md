@@ -1427,7 +1427,78 @@ first way; the versions were compared on one hypercube of one field (all 384),
 on the 16 hypercubes of that field for three versions, on one smooth field and
 for two places of the instanton; sets of versions whose values are close are at
 the limit of the accuracy; the relation of the abelian form to the cup products
-of this package was not looked at.
+of this package is the subject of the next paragraphs.
+
+**SU(2) lattice gauge fields: abelian links and the cup product**
+(``Operadica`NonAbelian` ``, ``Operadica`Villain` ``). For links
+`Exp[I a sigma_3]` the limit of Eq. (49) can be written with the cup products of
+the lattice layer (`reference/su2abelian_reference.py`; the predictions were
+written first, and one of them failed). Let `f = da - 2 Pi n` be the plaquette
+angles, with `n` the integers nearest to `da / (2 Pi)`: the curvature of a
+Villain field. The limit is `1 / (2 Pi)` times the mean over the 16 conventions
+`DisplacedCup[eps]` of `f cup f` on the hypercube, minus the coboundary of a
+term `M` of the cubes. For a cube with the directions `a < b < c`, `M` is the
+mean of its two plaquettes in the directions `a`, `b` times the mean of its two
+plaquettes in the directions `b`, `c`. With the links of the example above,
+where `n = 0`:
+
+```wolfram
+dims = {2, 2, 2, 2}; pts = Tuples[{0, 1}, 4]; top = {1, 2, 3, 4};
+ang[x_, mu_] := 0.4 Sin[{1.3, 2.1, 0.7, 1.9} . x + 0.9 mu];
+a = PeriodicCochain[1, dims,
+  Association[Flatten[Table[{x, {mu}} -> ang[x, mu], {x, pts}, {mu, 4}]]]];
+f = Coboundary[a];
+half[x_, plane_, third_] := (CochainValue[f, x, plane] +
+  CochainValue[f, x + UnitVector[4, third], plane]) / 2;
+m = Cochain[3, Function[{x, s},
+  half[x, s[[{1, 2}]], s[[3]]] half[x, s[[{2, 3}]], s[[1]]]]];
+mean = Mean[Table[CochainValue[DisplacedCup[eps][f, f], {0, 0, 0, 0}, top],
+  {eps, Tuples[{1, -1}, 4]}]];
+(mean - CochainValue[Coboundary[m], {0, 0, 0, 0}, top]) / (2 Pi)
+(* 0.0132004, the limit in the example above.  For these links mean is 0
+   to rounding, so that all of it is the term with m;
+   CochainValue[Cup[f, f], {0, 0, 0, 0}, top] / (2 Pi) is 0.0417257 *)
+```
+
+This is an identity of quadratic forms in the 32 links of the hypercube (with
+fractions, against the closed form of the paragraphs above). Eq. (49) is none of
+the 16 conventions and no linear combination of them. Their mean is the form of
+the multilinear interpolation, and it is `Cup[f, f]` plus the coboundary of a
+second term of the cubes, made of the means and the differences of parallel
+plaquettes (an identity for closed 2-cochains, in the test
+`Villain-Chen-abelian-instanton-number`). So for abelian links Eq. (49) is
+`(f cup f) / (2 Pi)` plus the coboundary of a gauge invariant term of the cubes,
+and the dependence on the order of the directions found above is all in `M`: for
+another order, `M` is made with the directions of each cube in that order. On a
+field with the flux (1, 1) on 2^4 and a noise, with plaquette angles up to 2.37
+and `n = -1` on eight plaquettes, the numbers of `SU2SaddleExtrapolation` agree
+with the formula on all 16 hypercubes (to 1.5e-5 from 8 intervals, and 16 times
+better for each doubling); the sum of the formula over the lattice is 2 times
+`2 Pi`, and the sum of `n cup n` is 2; on single hypercubes the formula and
+`(f cup f) / (2 Pi)` differ by up to 0.35.
+
+The U(1) formulas of Sec. 2.2 of Chen (arXiv:2406.06673) in the functions of the
+Villain layer: the flux `f = da + 2 Pi s` of the paper is the curvature of
+`VillainField[a, n]` with `s = -n`; the Chern-Simons density `C` of its Eq. (25)
+is `VillainConnection[DeligneProduct[A, A]]`; the density `I` of Eq. (24) is
+`VillainThetaTerm[2][A]`; the pairs of plaquettes of the cup product of its
+footnote 22 are those of `Cup`. Eq. (25), `I = dC / (2 Pi) + s cup s` for
+`ds = 0`, and Eq. (26), the sum of `I` over a closed lattice being the sum of
+`s cup s` (an even integer on the 4-torus, twice the Pfaffian of the flux), hold
+with fractions for each of the 16 conventions (on 2^4 and 3^4). Put into Eq.
+(25), the formula above reads
+`(d alpha)_h / (2 Pi) = d(C + G)_h / (2 Pi) + (s cup s)_h`, with `G` the gauge
+invariant term of the cubes. This has the shape of Eq. (7) of Zhang and Chen,
+`q_h = (d alpha)_h / (2 Pi) + s_h`; it compares the shapes of two formulas and
+claims nothing more. The prediction that failed was that the abelian limit of
+Eq. (49) can be written with products of plaquettes in complementary planes
+only; the coboundary of `M` has products of plaquettes that share a direction.
+The test `NonAbelian-su2-abelian-cup-product` holds the field with the flux.
+Limits: fields with `dn = 0` only (no monopoles); plaquette angles folded by the
+nearest integer, and at least 0.12 (in units of `2 Pi`) away from the fold; `M`
+was found by exact linear algebra from the closed form, not derived, and what it
+is for non-abelian links was not looked at; nothing of this was checked with the
+authors.
 
 `ChernSimonsMaxwellWilsonLoop[beta, k, s, dims]` is the expectation value of
 the Wilson loop along the boundary of `s`. For two linked loops, the ratio of
@@ -2691,6 +2762,7 @@ python3 reference/su2instanton_reference.py  # SU(2): the instanton with its cen
 python3 reference/su2secondway_reference.py  # SU(2): the second way of interpolating the plaquette around the centre of an instanton, with the two values of the charge; the phase around the place where the loop of a cube is -1
 python3 reference/su2singular_reference.py  # SU(2): the places where the interpolation into a cube is not defined (Eqs. (54)-(57)), and how often the phases of the two hypercubes turn around them
 python3 reference/su2axes_reference.py  # SU(2): Eq. (49) with the axes relabelled and reflected, the closed form for abelian links, and the sum of terms of the boundary cubes (Eq. (73))
+python3 reference/su2abelian_reference.py  # SU(2): Eq. (49) for abelian links against the cup products (the mean over the 16 conventions minus the coboundary of a term of the cubes), and Eqs. (24)-(26) of arXiv:2406.06673 in the Villain layer
 python3 reference/meshcondition_reference.py  # when the mesh of a band model is fine enough: where the Chern number of the mesh changes, and a sufficient condition (7 s)
 python3 reference/geodesic_reference.py     # the links as parallel transport and the angle of a triangle as its solid angle; when a triangulation of the sphere is fine enough
 python3 reference/tangent_reference.py      # bundles that are not sums of line bundles: the tangent bundle and the spin-1/2 bundle on the sphere, the planes orthogonal to the lines of RP^2
