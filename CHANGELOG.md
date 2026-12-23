@@ -5,6 +5,15 @@ message. A version is committed after all tests have passed in the Wolfram
 Language; the record of the runs, with the number of tests, is in Section 9 of
 docs/DESIGN.ja.md (Japanese). Commits that are not versions are left out.
 
+## 0.93.8 (2026-12-23)
+
+A new example notebook, Examples/Villain.nb, built from the examples of
+docs/guide/villain.md, with the values in the text. In the comparison of values
+of Scripts/RunGuides.wls and Scripts/RunExamples.wls the tolerance follows the
+digits that are written up to the ninth significant digit (before, differences
+below 10^-9 were not seen), and the real and the imaginary part are compared
+separately. No change in the functions or the tests.
+
 ## 0.93.7 (2026-12-23)
 
 Scripts/RunGuides.wls and Scripts/RunExamples.wls compare the values that the

@@ -62,7 +62,8 @@ guideBlocks[file_String] :=
    begins with a word gives no value.  valueOfText gives {Hold[value],
    tolerance, the beginning as a string}, or None.  The tolerance is 0.6 of the
    last digit that is written, of the number with the fewest digits after the
-   point ("4." counts as six significant digits).  The same definitions are in
+   point ("4." counts as six significant digits); it is 0 for a value without
+   a decimal point.  The same definitions are in
    Scripts/RunExamples.wls *)
 valueCandidates[text_String] :=
   With[{t = StringTrim[text]},
@@ -124,9 +125,11 @@ valueOfText[text_String] :=
   ];
 
 (* whether a result is the value of the text: lists, associations and rules
-   part by part, numbers within the tolerance (exact numbers have to be the
-   same, up to 10^-9 when the result is a machine number), everything else
-   identical *)
+   part by part, everything else identical, numbers within the tolerance.
+   The real and the imaginary part are compared separately, and digits
+   beyond the ninth significant one are not compared.  A number of a value
+   without a decimal point has to be the same, up to 10^-9 when the result
+   is a machine number *)
 valuesAgreeQ[e_List, a_List, tol_] :=
   Length[e] === Length[a] &&
     AllTrue[Range[Length[e]], Function[i, valuesAgreeQ[e[[i]], a[[i]], tol]]];
@@ -136,7 +139,13 @@ valuesAgreeQ[e_Association, a_Association, tol_] :=
 valuesAgreeQ[e_Rule, a_Rule, tol_] :=
   First[e] === First[a] && valuesAgreeQ[Last[e], Last[a], tol];
 valuesAgreeQ[e_?NumericQ, a_?NumericQ, tol_] :=
-  e === a || TrueQ[Abs[N[e - a]] <= Max[tol, 10.^-9 * Max[1, Abs[N[e]]]]];
+  e === a ||
+    With[{d = N[e - a], scale = Abs[N[e]]},
+      TrueQ[
+        Max[Abs[Re[d]], Abs[Im[d]]] <=
+          If[tol > 0, Max[tol, 10.^-9 * scale], 10.^-9 * Max[1, scale]]
+      ]
+    ];
 valuesAgreeQ[e_, a_, tol_] := e === a;
 
 (* the comment that says what an expression of a code block gives: the first

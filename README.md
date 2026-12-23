@@ -44,6 +44,11 @@ second has the ground state degeneracy, the phase of two linked Wilson loops,
 the spin of a line, the weights of the framing, and the edge mode. The text
 after a cell says what the cell gives; the numbers are those of the tests.
 
+[Examples/Villain.nb](Examples/Villain.nb) has examples for the layer
+``Operadica`Villain` ``: the Deligne-Beilinson product and its identities, the
+theta term and the topological charge, the signs of the odd levels, Z_n duality,
+exact expectation values and the duality of the partition function, monopoles.
+
 ## Templates
 
 `Templates/` has five notebooks to start from: a lattice action and its gauge
