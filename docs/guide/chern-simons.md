@@ -17,6 +17,8 @@ arXiv:2601.04318) are turned into tests.
 `GaussMilgramSum[ChernSimonsAnyons[k]]` is `Sqrt[k] Exp[2 Pi I / 8]` at even
 levels and 0 at odd levels.
 
+## Partition function and degeneracy
+
 `ChernSimonsMaxwellLogPartitionFunction[beta, k, {L1, L2, L3}]` is the
 logarithm of the partition function of their theory on the three-torus
 (`beta = 1 / e^2`), from their Eq. (5.10) in momentum space, and the
@@ -31,6 +33,8 @@ that decay with the length `L`. At odd levels the theory has the fermionic
 sign of J.-Y. Chen (arXiv:1902.06756), which is 1 on the only flux class that
 contributes: the formula is the same, and the degeneracy is 3.00001 for
 `k = 3` in this example. The framing anomaly is not compared yet.
+
+## Propagator, edge mode and gravitational anomaly
 
 `ChernSimonsMaxwellInversePropagator[beta, k, q]` is
 `G(q) = lam(q) + m^2 (1 + Cos[q1 + q2 + q3]) / 2` with `m = k / (2 Pi beta)`: the
@@ -67,6 +71,8 @@ momenta the two zeros of `G` in `z = Exp[I q]` of the time direction are `z1`
 phases of such a pair add up to `qx` times the shift for every `T`. Which
 momenta into the bulk occur on the half space, and the overall sign of
 Eq. (6.24) of the paper, are not computed here.
+
+## Wilson loops: linking number, spin and framing
 
 `ChernSimonsMaxwellWilsonLoop[beta, k, s, dims]` is the expectation value of
 the Wilson loop along the boundary of `s`. For two linked loops, the ratio of
@@ -129,6 +135,8 @@ displacements has the same phase for the four. The cup product that changes
 from place to place (Fig. 21 of arXiv:2410.11034) is `InterpolatedCup`, see
 below; the Wilson loop with such a product is not computed.
 
+## Cup products with other conventions
+
 `DisplacedCup[eps][a, b]` is the cup product with another convention: `eps` is
 a list of signs 1 and -1, one for each direction, and in every term the cell of
 `b` is displaced from the cell of `a` by `eps / 2`. `{1, ..., 1}` is `Cup`, and
@@ -153,6 +161,8 @@ chi = Cochain[0, w]; a = Cochain[1, u]; b = Cochain[1, v];
 m = InterpolatedCup[chi, {1, 1, 1}, 1];
 CochainEqualQ[Coboundary[m[a, b]], m[Coboundary[a], b] - m[a, Coboundary[b]], 3]     (* True *)
 ```
+
+## A convention that changes across a layer (Section 7.2 of Xu and Chen)
 
 With `chi` the step function of the time direction this changes the convention
 across a layer of cubes, which Sec. 7.2 of arXiv:2410.11034 does to rotate the
@@ -203,6 +213,8 @@ with the authors. The numbers for four changes at `beta / k = 0.1`, for
 `reference/cslayer_reference.py` on lattices larger than those that the
 reference files run.
 
+### Where the flux goes
+
 Where the flux goes can be read from the field of a static line at `(x0, y0)`
 (`reference/csflow_reference.py`). In units of `Pi / k` the two phases are
 minus twice the flux that crosses a half plane through the line, summed over
@@ -228,6 +240,8 @@ rules. Across the second half plane the tubes at the distances 2 to 6 carry
 0.2 to 0.35 of their flux in the sense above, and with their alternating signs
 these terms nearly cancel. So the sum of the two phases is positive, and it is
 decided next to the line, where the rule of the layer enters.
+
+### A slow change
 
 The change can also be made slowly (`reference/csramp_reference.py`).
 `InterpolatedCup` keeps the Leibniz rule for every `chi`, and here `chi` rises
@@ -386,6 +400,8 @@ flux cross the two half planes on the plaquettes at the line, where rigid tubes
 would give +0.81 and +0.05. So the equality of the two numbers is not explained
 by a turn of the tubes, and whether it means anything is not known to us.
 
+### One layer, solved exactly
+
 A change on one layer can be solved exactly (`ChernSimonsMaxwellLayerPhases`,
 `reference/cschain_reference.py`). For every momentum the flux `B` through the
 plaquettes of the `(x, y)` plane on the slices of `t` obeys a recursion with
@@ -452,6 +468,8 @@ the number 1 of a quarter turn of the framing once. The rule read from Fig. 21b
 is our reading of the figure. As above, this is not treated as a discrepancy,
 and it has not been discussed with the authors.
 
+### A profile over several layers
+
 The recursion holds for every value of `chi` on the layers, so a profile over
 several layers is solved in the same way (`reference/csprofile_reference.py`).
 When `chi` is 0 below, `chi1, ..., chin` on `n` consecutive layers and 1 above,
@@ -492,6 +510,8 @@ slices at `q1 = Pi` to leading order). The function of `T / m`, the number
 0.0127 and the coefficient of `Sqrt[m]` are numerical, and all of this is for
 the rule obtained here.
 
+### The flux across the two half planes
+
 The flux of the static line that crosses the two half planes can be read from
 the chain as well, by the distance from the line
 (`ChernSimonsMaxwellHalfPlaneFlux`, `reference/cscrossing_reference.py`):
@@ -526,6 +546,8 @@ the flux does not cross the half planes as rigid tubes would, at no speed of the
 change, and the net flux crosses next to the line. That the even part of `G` has
 this limit is seen in the numbers (the difference falls like `1 / T^2`) and is
 not derived from the chain.
+
+### A full cycle of the convention
 
 The four changes of a full cycle of the convention, from `{1, 1, 1}` over
 `{-1, 1, 1}`, `{-1, -1, 1}` and `{1, -1, 1}` back to `{1, 1, 1}`, are one chain
@@ -580,6 +602,8 @@ the flux profile and a change of the linking number by 1; how it counts the sign
 and the value is not known to us. As above, this is not treated as a
 discrepancy, and it has not been discussed with the authors.
 
+### The change as a term of the field strength
+
 With the homotopy `H` between the two products, the action with a product that
 changes with the place is the action with one product plus the sum of
 `chi H(dA, dA)`, for every `chi`; for the first change `H(F, G)(o)` is
@@ -605,6 +629,8 @@ number 0.075 is read from four values of `beta / k` (lattices up to
 `1 / (4 Pi)`, above, and for one layer on an infinite lattice the chain gives
 0.0786 and 0.0783 times `m^2` at `beta / k = 1` for the two rules: the number
 0.075 was an effect of the size of the lattices.)
+
+### The kernel in position space
 
 `ChernSimonsMaxwellKernel[beta, k, product, dims]` gives the matrix of the
 action in position space for any product, and

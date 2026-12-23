@@ -7,6 +7,8 @@ cochains with values in the center, on cubic lattices, on simplices and for band
 models; then SU(2) lattice fields, with the interpolation and the saddle point
 of the Chern-Simons phase of Zhang and Chen (arXiv:2411.07195).
 
+## SO(3), PSU(N) and O(r): the lifts and the cochains with values in the center
+
 **SO(3) lattice gauge fields** (``Operadica`NonAbelian` ``). `SO3CenterFlux[links, dims]` is the first step
 beyond U(1): the 2-cochain `z` with values in Z_2 of an SO(3) lattice gauge
 field, from the discrete second Stiefel-Whitney class of Shiozaki and Chen
@@ -28,6 +30,8 @@ O(r) lattice gauge field. For sums of real line bundles on the two-torus the
 sum of `z` follows the Whitney sum formula: 1 for the sum of the two Moebius
 bundles along the two directions, 0 for twice the same bundle. Weights with
 `z` as a dynamical variable are not implemented.
+
+### Plaquette angles, monopoles and the Bockstein cochain
 
 `PlaquetteAngle[links, dims]` is the 2-cochain `2 ArcSin[Sqrt[r - Tr[W]] / 2]`
 of the plaquette holonomies `W` of an O(r) lattice gauge field: the angle of
@@ -58,6 +62,8 @@ random fields and by a search on one cube in the Python reference. The
 derivation has not been compared with the literature, and the bound is
 sufficient, not necessary.
 
+### Whitney sums
+
 `WhitneySumLift[w, wp]` is the lift `u(w) u'(wp)` in Pin+(r + rp) of a direct
 sum (Sec. II C of the paper), and `LiftedFlux[lifts, dims]` is the 2-cochain of
 link variables that are already lifted. With these lifts the Whitney sum
@@ -79,6 +85,8 @@ that this lift depends on the branching structure (footnote 7); for cochains
 this is the statement that the cup product is commutative only up to the cup-1
 product. The equalities need closed `s1` and `s2`, and no condition on the
 size of the plaquettes.
+
+### Simplicial complexes and closed surfaces
 
 `SimplexStiefelWhitneyFlux[links]` and `SimplexLiftedFlux[lifts]` give the same
 cochains on a simplicial complex with ordered vertices (a branching structure),
@@ -117,6 +125,8 @@ itself vanishes. For rotations by the angles `t` in SO(2), `z` on a triangle is
 the lattice field mod 2. The bundles in these checks are sums of line bundles
 and SO(2) fields only; there are no new functions for them.
 
+### Band models
+
 `BandLinks[h, r, dims]` gives the O(r) lattice gauge field of the `r` lowest
 bands of a band model on the mesh `k = 2 Pi x / dims` of the Brillouin zone
 torus (Sec. III of the paper). Here `h[k]` is a real symmetric matrix. The
@@ -147,6 +157,8 @@ the Chern number of a two-band model mod 2, which the Python reference computes
 from U(1) links without a lift. On the 3 x 3 mesh some values of `m` give
 another number or none. The paper does not say how fine the mesh has to be; for
 its models the condition is given below.
+
+### Bundles given by a projector on a triangulated surface
 
 The same functions give the cochains of a bundle that is the image of a
 projector `p` at every vertex of a triangulated surface: the frames are
@@ -187,6 +199,8 @@ tests check them on four points and on an icosahedron with moved vertices, and
 the Python reference on the convex hulls of random points. Among those, all
 310 hulls of 6 to 12 points and 15 of the 20 hulls of 30 points have an edge
 above `Pi / 2`.
+
+### The condition on the mesh
 
 For the model of Eq. (27) the other values on a coarse mesh can be explained.
 On the eigenspaces of `1 x sy` it is a two-band model `d . sigma`, the links
@@ -229,6 +243,8 @@ the mesh, the mesh still has links, and all its field strengths are below `Pi`.
 In Operadica the number is minus the flux of `VillainFromLinks` of the link
 angles, `-THooftFlux[VillainFlux[A], dims][[1, 2]]`, and for real frames the
 link of Eq. (16) of the first paper is `(-1)^s`.
+
+## SU(2): the interpolation into the plaquettes and the cubes
 
 **SU(2) lattice gauge fields: the interpolation into the plaquettes and the
 cubes** (``Operadica`NonAbelian` ``). For the gauge group SU(2) itself, Zhang
@@ -286,6 +302,8 @@ the paper, the numbering of the vertices and the sense of the loops, which was
 not confirmed with the authors. A reading with every loop in the other sense
 would probably not be found by them (this was not tried); the comparison with
 the continuum below tells it apart. The paper has no numbers to compare with.
+
+## SU(2): the saddle point of the Chern-Simons phase around a hypercube
 
 **SU(2) lattice gauge fields: the saddle point of the Chern-Simons phase around
 a hypercube** (``Operadica`NonAbelian` ``).
@@ -349,6 +367,8 @@ and for link angles up to 2.4 with all plaquettes in the first way the sum at
 two functions in the Wolfram Language fix the values and the gauge invariance at
 `size = 4` and 8, not the convergence.
 
+### Grids that follow the field, and the extrapolation
+
 **SU(2) lattice gauge fields: grids that follow the field, and the
 extrapolation** (``Operadica`NonAbelian` ``). The two sums use only the values
 at the corners of the cells, and both integrands are 2-forms on a face. So the
@@ -410,6 +430,8 @@ authors. Not done: the function `|nu_c|` (Eqs. (54)-(57)), the weights and the
 integers on the hypercubes, the comparison with the construction of Luescher,
 and SU(N) for `N >= 3`.
 
+## SU(2): the charge at the saddle point
+
 **SU(2) lattice gauge fields: the charge at the saddle point**
 (``Operadica`NonAbelian` ``). In the path integral of Zhang and Chen a hypercube
 has `q = (d alpha) / (2 Pi) + s` with an integer `s`, and the charge is the sum
@@ -459,6 +481,8 @@ in the next paragraphs; the paper says that the construction of Luescher is this
 saddle point for fields with plaquettes near 1, and that construction was not
 compared; the test of `SU2SaddleCharge` in the Wolfram Language is on 2^4 with
 the abelian flux.
+
+### An instanton on the lattice, and where its charge jumps
 
 **SU(2) lattice gauge fields: an instanton on the lattice, and where its charge
 jumps** (``Operadica`NonAbelian` ``). `SU2InstantonLinks[dims, centre, rho]`
@@ -518,6 +542,8 @@ the sizes 0.755 and 0.908 and the jumps by Pi and `Pi / 2` are read from the
 numbers (the jumps to within 0.5 percent); on a site the value depends on taking
 the eight links there as 1; the sizes at which an instanton falls through the
 lattice with the construction of Luescher were not compared.
+
+### The two values of the charge on the two branches of the second way
 
 **SU(2) lattice gauge fields: the two values of the charge on the two branches
 of the second way** (``Operadica`NonAbelian` ``). For the instanton with its
@@ -584,6 +610,8 @@ a cube with such faces is not defined (Eqs. (55)-(57)) are in the next
 paragraphs; the 252 other hypercubes are taken with 8 intervals; the winding was
 looked at around one point in one plane.
 
+## SU(2): the places where the interpolation into a cube is not defined
+
 **SU(2) lattice gauge fields: the places where the interpolation into a cube is
 not defined** (``Operadica`NonAbelian` ``). For each of the four kinds of a cube
 (its bottom and its top face interpolated in the first or in the second way) the
@@ -629,6 +657,8 @@ heights 0, 1/2 and 1, where the pieces of the function meet); the turns are
 counted from 8, 12 or 16 points on a circle; the 14 other hypercubes were not
 followed; that the phase is continuous where it does not turn is read from three
 radii.
+
+## SU(2): Eq. (49) for another orientation of the axes
 
 **SU(2) lattice gauge fields: Eq. (49) for another orientation of the axes**
 (``Operadica`NonAbelian` ``). Eq. (49) of Zhang and Chen singles out one cube of
@@ -710,6 +740,8 @@ for two places of the instanton; sets of versions whose values are close are at
 the limit of the accuracy; the relation of the abelian form to the cup products
 of this package is the subject of the next paragraphs.
 
+## SU(2): abelian links and the cup product
+
 **SU(2) lattice gauge fields: abelian links and the cup product**
 (``Operadica`NonAbelian` ``, ``Operadica`Villain` ``). For links
 `Exp[I a sigma_3]` the limit of Eq. (49) can be written with the cup products of
@@ -757,6 +789,8 @@ with the formula on all 16 hypercubes (to 1.5e-5 from 8 intervals, and 16 times
 better for each doubling); the sum of the formula over the lattice is 2 times
 `2 Pi`, and the sum of `n cup n` is 2; on single hypercubes the formula and
 `(f cup f) / (2 Pi)` differ by up to 0.35.
+
+### The U(1) formulas of Chen in the functions of the Villain layer
 
 The U(1) formulas of Sec. 2.2 of Chen (arXiv:2406.06673) in the functions of the
 Villain layer: the flux `f = da + 2 Pi s` of the paper is the curvature of

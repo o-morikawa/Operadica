@@ -6,6 +6,8 @@ lattice Chern-Simons-Maxwell theory, part of this layer up to version 0.90.0, is
 the layer ``Operadica`ChernSimonsMaxwell` `` and has its own guide,
 [chern-simons.md](chern-simons.md).
 
+## Villain fields and the Deligne-Beilinson product
+
 ``Operadica`Villain` `` treats abelian gauge fields as differential cohomology
 on the lattice. A field of degree `p` is a pair `(a, n)`: a real `p`-cochain,
 the connection, and an integer `(p+1)`-cochain, the flux, with the curvature
@@ -73,6 +75,8 @@ T = VillainField[(1/3) RandomCochain[1, dims], THooftFluxCochain[z, dims]];
 Expand[CochainIntegrate[VillainThetaTerm[1][T], dims]]                                      (* -6 *)
 ```
 
+### Differential cochains
+
 A Villain field is a differential cochain: the differential cocycle of Hopkins
 and Singer with the differential form replaced by a cochain. A differential
 cochain of degree `k` is a triple `(c, h, w)` of an integer `k`-cochain, a real
@@ -100,6 +104,8 @@ DifferentialCochainEqualQ[
   {-mm, -lam / (2 Pi), DeligneSwapDefect[A, B] / (2 Pi)},
   3]                                                                                        (* True *)
 ```
+
+## Towards the quantum Chern-Simons theory: staggered modes and odd level
 
 Towards the quantum theory: besides gauge transformations and flat connections,
 the quadratic form `sum of a cup da` on a three-torus has two zero modes for
@@ -160,6 +166,8 @@ Among the 720 orders of the six faces of a cube, only this cyclic order gives
 a quadratic refinement of the cup-1 pairing. The formula has not been compared
 term by term with the Grassmann and Majorana weights of the literature.
 
+## Compact link variables as Villain fields
+
 Compact U(1) link variables give Villain fields: `VillainFromLinks[theta, dims]`
 reduces the link angles and the plaquette angles to the interval from `-Pi` to
 `Pi` and reads off the integers `n`. If every plaquette angle is smaller than
@@ -201,6 +209,8 @@ the admissibility test, the monopoles and the charge of a 16^4 lattice take
 about one second together, and the time grows linearly with the number of
 sites.
 
+### Wilson loops and Polyakov loops
+
 Wilson loops and Polyakov loops are read off the same angles.
 `WilsonLoopAngles[theta, {mu, r}, {nu, t}, dims]` is the array of the angles
 of the `r x t` rectangular loops at all base points,
@@ -221,6 +231,8 @@ LinkPathAngle[Cochain[1, A], {x1, x2}, {1, 2, -1, -2}]           (* around a pla
 
 These are values on one configuration; averages over an ensemble are left to
 the user.
+
+## The Villain weight and an exact duality
 
 **The Villain weight and an exact duality.** `VillainWeight[beta][x]` is the
 weight of one cell of the Villain model when the integers are summed freely,
@@ -243,6 +255,8 @@ ZNDualityQ[2, 1, {2, 2, 2}]                        (* True: the Z_2 gauge theory
 The subgroups are enumerated, so this is for small lattices. For U(1) itself,
 see the partition function and the monopole sectors below.
 
+## Exact expectation values
+
 **Exact expectation values.** Without monopoles the Villain theory is a free
 field, and on a torus it is solved exactly.
 `VillainWilsonLoopExpectation[beta, q, {mu, r}, {nu, t}, dims]` is the
@@ -262,6 +276,8 @@ In two dimensions this agrees with the character expansion. In three
 dimensions it is checked as the term without monopoles of the sum over
 monopole sectors below (on 2 x 2 x 2 and 2 x 2 x 3 lattices). In four and more
 dimensions the value has not been compared with an independent computation.
+
+## The partition function, duality and monopoles
 
 **The partition function, duality and monopoles.**
 `VillainPartitionFunction[beta, p, dims]` is the partition function of the
@@ -297,6 +313,8 @@ integer cycles) by enumeration on small lattices: the XY model in two
 dimensions and the gauge theory in three dimensions. The sum over the monopole
 configurations is left to the user.
 
+## Wilson loops with monopoles
+
 **Wilson loops with monopoles.** In the sector of a monopole configuration the
 Wilson loop gets the phase of the Coulomb flux of the monopoles through the loop
 (`VillainMonopoleFlux`, an exact rational number in units of `2 Pi`), and the
@@ -319,6 +337,8 @@ character expansion: this is checked by enumeration on 2 x 2 x 2 and 2 x 2 x 3
 lattices, and for the XY model in two dimensions, where `s` is a path of links
 and the result is the two-point function. With a finite list of sectors the
 result is an approximation, and its error is not estimated.
+
+## Large lattices
 
 **Large lattices.** The functions above solve linear equations with exact
 numbers, which is meant for a few hundred sites. With `Method -> "Fourier"` as
@@ -361,6 +381,8 @@ the Villain model. Where the pair weight is small, the estimates agree with
 the sum over all monopole configurations on small lattices: on 3 x 3 x 3 at
 `beta = 1.8` the error goes from 3e-5 without monopoles to 2e-7.
 
+## 't Hooft operators and the duality
+
 **'t Hooft operators and the duality.** In the modified Villain theory the
 't Hooft operator of an integer cochain `n` replaces the condition `dn = 0` by
 the monopoles `dn` of this `n` (its Dirac sheet), and its expectation value is
@@ -386,6 +408,8 @@ depends on its surface, and then the two sides differ by the phase
 `1 / (2 Pi)` the 't Hooft loop equals the Wilson loop of the same shape
 (0.013555 for the 2 x 2 loop on 8^4, with `Method -> "Fourier"`).
 
+## The theta term
+
 **The theta term.** On a lattice with four directions the theta term
 `(theta / (8 Pi^2)) F cup F` of the modified Villain theory sums to `theta`
 times the Pfaffian of the fluxes of `n`, because `dn = 0`. So `theta` is seen
@@ -404,6 +428,8 @@ With `tau = theta / (2 Pi) + 2 Pi I beta`, the partition function times
 number of sites). The dependence on `theta` is an effect of the finite torus:
 on a lattice with equal sides the factor does not depend on the side length,
 and at `beta = 1` it is 1 within rounding.
+
+### 't Hooft operators with the theta term
 
 **'t Hooft operators with the theta term.** With monopoles the theta term is
 no longer seen by the flux sectors only: it couples the connection to the
@@ -425,6 +451,8 @@ The shift `theta -> theta + 2 Pi` is exact: the value at `(s, n)` becomes
 The transformation `tau -> -1 / tau` with operators at nonzero `theta` is not
 checked, and with this theta term it is not expected to hold in the form of the
 duality above (arXiv:2201.09468 constructs a theta term that keeps it).
+
+## Grassmann integral of Chen and Tata, framed Wilson loops, background fields
 
 `ChenTataGrassmannSign[dims][n]` is the Grassmann integral of Chen and Tata
 (Eqs. (51), (52) of arXiv:2106.05274, three dimensions), coded from their
@@ -468,6 +496,8 @@ ChernSimonsOneFormAnomalyQ[4, 2]                    (* True *)
 TopologicalSpin[ChernSimonsAnyons[4], {2}]          (* 1/2: level 4 = 1 * 2^2, an odd level *)
 TopologicalSpin[ChernSimonsAnyons[8], {4}]          (* 0: level 8 = 2 * 2^2 *)
 ```
+
+## Cocycles of Cech-de Rham type and the lattice Deligne-Beilinson cohomology
 
 A flat Villain field is also a cocycle of Cech-de Rham type for the cover of
 the three-torus by the unit cubes, the form of the lattice Deligne-Beilinson
@@ -515,6 +545,8 @@ It also has a local formula, the Grassmann integral of Gu and Wen on the
 tetrahedra (`CechDeRhamGrassmannSign`): the chain of the second
 Stiefel-Whitney class is the sum of all edges, and a spin structure is a chain
 of triangles with that boundary.
+
+### The formulas of the paper as they stand
 
 The formulas of that paper are also implemented as they stand, for comparison.
 There the patches of every simplex are sorted by a total order, and the cycle

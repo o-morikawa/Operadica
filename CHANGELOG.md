@@ -5,6 +5,13 @@ message. A version is committed after all tests have passed in the Wolfram
 Language; the record of the runs, with the number of tests, is in Section 9 of
 docs/DESIGN.ja.md (Japanese). Commits that are not versions are left out.
 
+## 0.93.4 (2026-12-23)
+
+Section headings in the three long guides (docs/guide/chern-simons.md,
+nonabelian.md, villain.md), which had none below their titles: 46 headings, each
+in front of an existing paragraph. The text of the guides is not changed. No
+change in the functions or the tests.
+
 ## 0.93.3 (2026-12-23)
 
 The 61 usage messages of 600 to 1000 characters, read by the same rule. Three
