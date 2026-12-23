@@ -58,6 +58,13 @@ the Lie, Poisson and Gerstenhaber operads, little cubes acting on loops and
 paths of two squares as braids, the Barratt-Eccles operad, and the bar
 construction with the homology of Eilenberg-MacLane spaces.
 
+[Examples/Bridge.nb](Examples/Bridge.nb) has examples for the two bridge layers:
+the E-infinity operad acting on lattice cochains and the Hirsch formula, E_n
+structures as cocycles on the iterated bar construction, the approximation
+theorem and the homology of braid groups, braiding from paths of little squares,
+and cocycles on K(Z_N, n) from the lattice actions `A cup dA`, `P(B)` and
+`Sq^2 C`.
+
 ## Templates
 
 `Templates/` has five notebooks to start from: a lattice action and its gauge

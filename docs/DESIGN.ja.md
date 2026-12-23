@@ -1,6 +1,6 @@
 # Operadica 設計文書
 
-最終更新: 2026-12-23(v0.93.10)
+最終更新: 2026-12-23(v0.93.11)
 
 ## 1. 目的
 
@@ -3448,7 +3448,7 @@ operad の側の候補:
 - 符号や規約が関わる公式は、先に `reference/*.py` の参照実装で確かめてから
   Wolfram Language に移す。
 - `Examples/*.nb` は入口のノートブック(`Operadica-Tour.nb` が全体の案内、`ZnAnyons.nb` が最小の例)。
-  層ごとの例は `NonAbelian.nb`、`ChernSimonsMaxwell.nb`、`Villain.nb`、`Operads.nb`(operad の側)にある。
+  層ごとの例は `NonAbelian.nb`、`ChernSimonsMaxwell.nb`、`Villain.nb`、`Operads.nb`(operad の側)、`Bridge.nb`(橋の 2 つの層)にある。
   `wolframscript -file Scripts/RunExamples.wls` は、ノートブックの入力セルをカーネルだけで上から順に評価し、
   メッセージを出したセルを報告する。描画はしないので、図の見た目はノートブックを開いて確かめる。
 - 英語の文書の置き場所(v0.90.0 から):`README.md` は入口(層の一覧、どの層を使うか、テスト、構成)。各層の関数の説明と例は `docs/guide/*.md`(v0.89.0 までは README にあった文を、そのまま移したもの)、
@@ -3671,6 +3671,7 @@ operad の側の候補:
 - v0.93.8 は例の充実の 3 回め(Kernel とテストの変更はない。合計 473、層は 19):`Examples/Villain.nb`(入力セル 22。Deligne-Beilinson 積の等式、θ 項と位相電荷、奇数の level の zero mode と spin structure の符号、Chen と Tata・Chen の符号、link の和、Z_n の双対性、厳密な期待値と分配関数の双対性、monopole、θ 項の因子)。セルは `docs/guide/villain.md` のコード例(v0.93.7 の `RunGuides.wls` が値まで確かめたもの)の変数名を替えたもので、Chen と Tata・Chen の符号のセルだけはテスト `Villain-chen-tata-grassmann`、`Villain-chen-fermion-sign` の構成と期待値による。本文は値から始まり、22 個の入力セルのうち 19 個が `RunExamples.wls` で比べられる(残りは、読み込みのセルと、記号を含む結果の 2 個)。このノートブックは `Operadica-Tour.nb` の後に評価される。記号のまま使う名前(`fa`、`fb`、`fn`、`fn2`、`fm`、`fp`、`k`、`theta`、`x1`、`x2`、`w0`、`w1`)に、それまでのノートブックが代入していないことを確かめた。例に出てくる Villain の層の関数は 26 個から 55 個になる(93 個のうち)。値の比較の許容差を直した(8 節)。v0.93.7 について、Code は読み取った値を 1 つずつ変えて、比較が違いを見つけることを確かめた:変えられる 177 個のうち 163 個が `values` の失敗になり、残りの 14 個は許容差の中だった(11 個は書いた桁から決まる幅、3 個は下限の 10^-9)。`wolframscript -file Scripts/RunTests.wls` で 473/473 が通過(2026-12-23、Wolfram Language 15.0.1、利用者の環境。層の名前を渡して 2 つのカーネルに分けて実行)。`Scripts/RunGuides.wls` は値 151 個のうち 151 個が一致。`Scripts/RunExamples.wls` は値 46 個のうち 46 個が一致(`Villain.nb` は 19 個)。
 - v0.93.9 は例の充実の 4 回め(Kernel とテストの変更はない。合計 473、層は 19):`Examples/Operads.nb`(入力セル 27。木と operad の公理、書き換え規則としての関係式、little cubes と A-infinity operad、生成元と関係式による operad(Lie、Poisson、Gerstenhaber)、loop 空間への little cubes の作用と braid、Barratt-Eccles operad、bar 構成と Eilenberg-MacLane 空間のホモロジー)。それまで、Operads、Loops、BarConstruction の層の関数は、どのノートブックにも出てこなかった。セルは `docs/guide/operads.md` のコード例(`RunGuides.wls` が値まで確かめているもの)の変数名を替えたもの。ガイドの実行が値を比べていない 8 個の値は、テストの式と期待値による(`Operads-words-axioms`、`Operads-words-equivariant`、`Rewriting-As-confluent`、`LittleCubes-axioms-symbolic`、`LittleCubes-equivariance-symbolic`、`AInfinity-dg-operad`、`BarConstruction-homology-K2`、`BarConstruction-EM-simplices`)。27 個の入力セルのうち 18 個が `RunExamples.wls` で比べられる(残りは、読み込みのセルと、記号を含む結果の 8 個)。代入する名前(`assocOperad`、`lieOp`、`poisOp`、`gerOp`、`halves`、`loopProduct`、`cupOne`、`barD`)と、記号のまま使う名前(`mul`、`loopG1`、`loopG2`、`pointX`、`pointY`)は、ほかのノートブックに出てこない。例に出てくる関数は、Operads の層が 0 個から 3 個(12 個のうち)、Loops が 0 個から 5 個(14 個のうち)、BarConstruction が 0 個から 6 個(22 個のうち)、全体では 164 個から 192 個(387 個のうち)になる。v0.93.8 について、Code は `Villain.nb` の値を 1 つずつ変えて確かめた:19 個のうち 17 個が `values` の失敗になり、残りの 2 個は許容差の中だった。v0.93.7 で下限の 10^-9 に隠れていた 3 個は、最後の桁の違いが見つかるようになった。`wolframscript -file Scripts/RunTests.wls` で 473/473 が通過(2026-12-23、Wolfram Language 15.0.1、利用者の環境。層の名前を渡して 2 つのカーネルに分けて実行)。`Scripts/RunGuides.wls` は値 151 個のうち 151 個が一致。`Scripts/RunExamples.wls` は値 64 個のうち 64 個が一致(`Operads.nb` は 18 個)。
 - v0.93.10 で加えたもの(Kernel とテストの変更はない。合計 473、層は 19):英語の設計の概観 `docs/DESIGN.md`(利用者の決定、2026-12-23:訳ではなく、短い概観にする。5 節:目的、層と依存関係、方針、確かめ方、分かっている限界)。中身は、この文書の 1 節、2 節、4.1〜4.3 節、7 節の表、8 節と、README、guide の文から取った。新しい主張は足していない。層の依存の表は `Kernel/*.wl` の `BeginPackage` と照らした。README の導入と Layout に、概観を指す行を足した。`wolframscript -file Scripts/RunTests.wls` で 473/473 が通過(2026-12-23、Wolfram Language 15.0.1、利用者の環境。層の名前を渡して 2 つのカーネルに分けて実行)。
+- v0.93.11 は例の充実の 5 回め(Kernel とテストの変更はない。合計 473、層は 19):`Examples/Bridge.nb`(入力セル 22。E-infinity operad の cochain への作用と Hirsch の公式、層をつなぐ主張、bar 構成の cocycle としての E_n 構造、近似定理と braid 群のホモロジー、little squares の道からの braiding、K(Z_N, n) の cocycle としての格子の作用)。セルは `docs/guide/bridge.md` のコード例(`RunGuides.wls` が値まで確かめているもの)の変数名を替えたもの。ガイドの実行が値を比べていない 9 個の値は、テストの式と期待値による(`EInfinity-higher-cup`、`Bridge-cup-algebra-over-As`、`Bridge-E-infinity-arity-two`、`Bridge-MacLane-coherence`、`Bridge-flux-braiding-unit`(2 個)、`BarConstruction-loop-suspension`、`BarConstruction-Kudo-Araki`、`Bridge-flat-field-cochain`)。22 個の入力セルのうち 20 個が `RunExamples.wls` で比べられる(残りは、読み込みのセルと、記号を含む結果の 1 個)。このノートブックは、ファイル名の順で `Examples/` の最初に評価されるので、代入する名前(`cochU`、`cochV`、`cochW`、`planeFlux`、`squareRow`、`flatZ4`)は後のすべてのノートブックに残る。どれも、ほかのノートブックに出てこない。記号のまま使う名前は `fu`、`fv`、`fw`、`x1`、`x2`(`x1`、`x2` は `Operadica-Tour.nb` と `Villain.nb` も記号のまま使い、どのノートブックも代入しない)。例に出てくる関数は、Bridge の層が 6 個から 28 個(33 個のうち)、EInfinity が 3 個から 4 個(7 個のうち)、全体では 192 個から 223 個(387 個のうち)になる。`wolframscript -file Scripts/RunTests.wls` で 473/473 が通過(2026-12-23、Wolfram Language 15.0.1、利用者の環境。層の名前を渡して 2 つのカーネルに分けて実行)。`Scripts/RunGuides.wls` は値 151 個のうち 151 個が一致。`Scripts/RunExamples.wls` は値 84 個のうち 84 個が一致(`Bridge.nb` は 20 個)。
 
 ### Python 参照実装(整数・有理数の厳密計算)
 

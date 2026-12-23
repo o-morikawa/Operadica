@@ -5,6 +5,15 @@ message. A version is committed after all tests have passed in the Wolfram
 Language; the record of the runs, with the number of tests, is in Section 9 of
 docs/DESIGN.ja.md (Japanese). Commits that are not versions are left out.
 
+## 0.93.11 (2026-12-23)
+
+A new example notebook, Examples/Bridge.nb, for the layers EInfinity and Bridge:
+operations of the E-infinity operad on lattice cochains, E_n structures as
+cocycles on the bar construction, the approximation theorem, braiding from paths
+of little squares, and lattice actions as cocycles on K(Z_N, n). It is built
+from the examples of docs/guide/bridge.md and from tests, with the values in the
+text. No change in the functions or the tests.
+
 ## 0.93.10 (2026-12-23)
 
 A short overview of the design in English, docs/DESIGN.md: the aim, the layers
