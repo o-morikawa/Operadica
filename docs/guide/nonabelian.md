@@ -46,11 +46,14 @@ to less than `2 Pi` has no monopole. For rotations about one axis it is the
 bound of `VillainAdmissibleQ`. For one cube it cannot be improved: there are
 fields with a monopole on a cube whose six angles add up to exactly `2 Pi`.
 
-```wolfram
+```
 (* a U(1) field around one cube of a 3 x 3 x 3 lattice, as rotations in SO(3) after a gauge transformation *)
 CenterMonopoles[SO3CenterFlux[links, {3, 3, 3}], 2, {3, 3, 3}]
 (* {{{1, 1, 0}, {1, 2, 3}} -> 1, {{1, 1, 1}, {1, 2, 3}} -> 1}: the six angles of the cube at {1, 1, 1} add up to 2 Pi *)
 ```
+
+Such a field is built in [Examples/NonAbelian.nb](../../Examples/NonAbelian.nb),
+section 1: `links` is `so3Links[0.22 Pi]` there.
 
 `CenterMonopoles[z, n, dims]` lists the cubes where the coboundary of `z` is not
 0 mod `n`, and `BocksteinCochain[z, n, dims]` is `(coboundary of Z) / n` for the
@@ -70,12 +73,15 @@ link variables that are already lifted. With these lifts the Whitney sum
 formula holds for the cochains themselves, mod 2 and on every plaquette of the
 cubic lattice (Eq. (23) of the paper, there on triangles):
 
-```wolfram
+```
 {s1, z1} = StiefelWhitneyFlux[links1, dims];
 {s2, z2} = StiefelWhitneyFlux[links2, dims];
 lifts = Association[KeyValueMap[Function[{key, w}, key -> WhitneySumLift[w, Lookup[links2, Key[key]]]], links1]];
 CochainEqualQ[LiftedFlux[lifts, dims], z1 + z2 + Cup[s2, s1], dims, Modulus -> 2]     (* True *)
 ```
+
+Two fields for this check, on a 4 x 4 lattice, are `e1` and `e2` in section 2 of
+[Examples/NonAbelian.nb](../../Examples/NonAbelian.nb).
 
 With the two fields in the other order the cochain is `z1 + z2 + Cup[s1, s2]`.
 The two lifts differ by the sign `(-1)^(s1 s2)` on each link (Eq. (21)), and

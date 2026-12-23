@@ -64,7 +64,8 @@ EInfinityArityTwoQ[3]      (* higher cup products = arity-2 part of an E-infinit
 MacLaneCoherenceQ[Semion[], 5]
 
 (* a 4d weight on a 't Hooft flux background = mutual braiding of the fluxes *)
-PontryaginFluxPhase[4, 1, z, {2, 2, 2, 2}] == FluxBraidingPhase[ZNAnyons[4, 1], z]
+z = {{0, 1, 0, 0}, {-1, 0, 0, 0}, {0, 0, 0, 1}, {0, 0, -1, 0}};      (* one unit of flux in the planes 12 and 34 *)
+PontryaginFluxPhase[4, 1, z, {2, 2, 2, 2}] == FluxBraidingPhase[ZNAnyons[4, 1], z]      (* True: both are 1/4 *)
 
 (* the homology of the little cubes is P_n: three little squares have Betti
    numbers 1, 3, 2, the Gerstenhaber operad in arity 3 *)

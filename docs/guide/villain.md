@@ -159,7 +159,9 @@ wall in each direction.
 GuWenGrassmannSign[dims][Coboundary[two]]                           (* -1 *)
 GuWenGrassmannSign[dims][THooftFluxCochain[{{0, 1, 0}, {-1, 0, 0}, {0, 0, 0}}, dims]]
 (* -1: a straight closed world line with periodic boundary conditions *)
-GuWenGrassmannSign[dims, SpinStructureHolonomy[s]][n] === SpinStructureSign[dims, s][n]    (* True *)
+tube = THooftFluxCochain[{{0, 1, 0}, {-1, 0, 0}, {0, 0, 0}}, dims];
+AllTrue[Tuples[{1, -1}, 3], Function[s,
+  GuWenGrassmannSign[dims, SpinStructureHolonomy[s]][tube] === SpinStructureSign[dims, s][tube]]]    (* True *)
 ```
 
 Among the 720 orders of the six faces of a cube, only this cyclic order gives
@@ -226,7 +228,7 @@ dims = {4, 4, 4};  z3 = {{0, 1, -1}, {-1, 0, 0}, {1, 0, 0}};
 theta = UniformFluxLinks[z3, dims];
 WilsonLoopAverage[theta, 2, 2, dims]                             (* 1/3 *)
 Mod[PolyakovLoopAngles[theta, 2, dims] / (2 Pi), 1][[All, 1]]    (* {0, 1/4, 1/2, 3/4} *)
-LinkPathAngle[Cochain[1, A], {x1, x2}, {1, 2, -1, -2}]           (* around a plaquette: the value of Coboundary *)
+LinkPathAngle[Cochain[1, fa], {x1, x2}, {1, 2, -1, -2}]          (* around a plaquette: the value of Coboundary *)
 ```
 
 These are values on one configuration; averages over an ensemble are left to
@@ -475,6 +477,7 @@ phase `-q / (2 k)`, with the same cochain `q` as the anomaly of large gauge
 transformations:
 
 ```wolfram
+dims = {3, 3, 3};                                                    (* the lattice of two and zero above *)
 one = PeriodicCochain[1, dims, <|{{0, 0, 0}, {1}} -> 1|>];
 CochainIntegrate[ChernSimonsLargeGaugeAnomaly[one, zero], dims]     (* 0: no twist *)
 CochainIntegrate[ChernSimonsLargeGaugeAnomaly[two, zero], dims]     (* 1: one twist, the spin 1 / (2 k) *)
@@ -507,7 +510,7 @@ on intersections and integers `N_pqr` on triple intersections. They are built
 from `(a, n)` by descent, and the Chern numbers of the Cech cocycle `N` are the
 fluxes of `n`:
 
-```wolfram
+```
 (* A = VillainField[a, n] with concrete fields on a periodic lattice, dims = {3, 3, 3} *)
 CechDeRhamCocycleQ[A, dims]                         (* {True, True, True} *)
 CechDeRhamChernNumbers[A, dims] === THooftFlux[n, dims]      (* True *)
@@ -521,7 +524,7 @@ their cubes (`CechDeRhamFundamentalCycle`). The sum is defined modulo 1, and on
 the cocycles of flat Villain fields its four contributions are, term by term,
 those of the Villain form:
 
-```wolfram
+```
 CechDeRhamStarIntegral[A, B, dims]
 (* {sum of Cup[a, F_B] / (2 Pi)^2, 0, - sum of Cup[n, b] / (2 Pi), 0} *)
 Total[CechDeRhamStarIntegral[A, A, dims]]
@@ -556,7 +559,7 @@ with four tetrahedra around a body diagonal and two at corners
 modulo 1 (`LatticeDBStarIntegral`); the integer by which they differ depends
 on the order and can be odd. The half-integer integral of the paper,
 
-```wolfram
+```
 CechDeRhamHalfIntegral[A, B, dims]
 (* (the two orders of the star integral + the cup-1 pairing) / 2, defined modulo 1 *)
 ```

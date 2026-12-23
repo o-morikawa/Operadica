@@ -5,6 +5,17 @@ message. A version is committed after all tests have passed in the Wolfram
 Language; the record of the runs, with the number of tests, is in Section 9 of
 docs/DESIGN.ja.md (Japanese). Commits that are not versions are left out.
 
+## 0.93.6 (2026-12-23)
+
+Two new example notebooks, Examples/NonAbelian.nb and
+Examples/ChernSimonsMaxwell.nb, built from computations that the tests check,
+with the values in the text. In the guides, five code blocks that use fields the
+guide does not define are no longer marked as input for Scripts/RunGuides.wls
+(two in nonabelian.md, three in villain.md; 66 blocks are evaluated now), and
+four examples that used a name before defining it, or a variable left by an
+earlier example, now define what they use (three in villain.md, one in
+bridge.md). No change in the functions or the tests.
+
 ## 0.93.5 (2026-12-23)
 
 Scripts/RunGuides.wls evaluates the 71 code blocks of the guides in a plain

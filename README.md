@@ -35,6 +35,15 @@ the cup and higher cup products as cell pictures, gauge variations, 't Hooft
 flux). [Examples/ZnAnyons.nb](Examples/ZnAnyons.nb) is a minimal example: for
 which `n` and `p` the anyons `Z_n^(p)` satisfy the hexagon equations.
 
+[Examples/NonAbelian.nb](Examples/NonAbelian.nb) and
+[Examples/ChernSimonsMaxwell.nb](Examples/ChernSimonsMaxwell.nb) are examples
+for the two layers of those names. The first has the Z_2 monopoles of an SO(3)
+field, the Whitney sum formula for two O(2) fields, the second Stiefel-Whitney
+number of a band model, and the saddle point and the charge of SU(2) fields. The
+second has the ground state degeneracy, the phase of two linked Wilson loops,
+the spin of a line, the weights of the framing, and the edge mode. The text
+after a cell says what the cell gives; the numbers are those of the tests.
+
 ## Templates
 
 `Templates/` has five notebooks to start from: a lattice action and its gauge
