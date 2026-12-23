@@ -5,6 +5,15 @@ message. A version is committed after all tests have passed in the Wolfram
 Language; the record of the runs, with the number of tests, is in Section 9 of
 docs/DESIGN.ja.md (Japanese). Commits that are not versions are left out.
 
+## 0.93.3 (2026-12-23)
+
+The 61 usage messages of 600 to 1000 characters, read by the same rule. Three
+are shorter (ChernSimonsMaxwellSlowChangePhases, ChernSimonsMaxwellEdgePhase,
+ChernSimonsMaxwellBulkRoot); the other 58 stay as they were. Two values that
+0.93.2 took out of the usage of SU2SaddleCharge, and that the guide gave only in
+a summarized form, are added to docs/guide/nonabelian.md. No change in the
+functions or the tests.
+
 ## 0.93.2 (2026-12-23)
 
 The other usage messages of more than 1000 characters, read by the same rule: a

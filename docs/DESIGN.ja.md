@@ -1,6 +1,6 @@
 # Operadica 設計文書
 
-最終更新: 2026-12-23(v0.93.2)
+最終更新: 2026-12-23(v0.93.3)
 
 ## 1. 目的
 
@@ -3652,6 +3652,7 @@ operad の側の候補:
 - v0.93.0 で加えたテスト 1 件(`Operadica-public-symbols`:各層の context にある記号の名前が、テストに書いた一覧と同じ。387 個。v0.92.0 のときに、数が usage のある記号の数と同じで、どれも usage を持つことを Wolfram Language で確かめてある)。README の導入の 1 文を、いまの内容に合わせた。合計 473、層は 19。Kernel の変更はない。`wolframscript -file Scripts/RunTests.wls` で 473/473 が通過(2026-12-22、Wolfram Language 15.0.1、利用者の環境)。
 - v0.93.1 は usage の整理の 1 回め(関数の定義とテストの変更はない。合計 473、層は 19):長い usage 3 つから、その関数で調べた結果と計算法の文を外し、関数の説明(呼び出しの形、返り値、規約と式、精度の注意、`$Failed` の条件)だけにした。`ChernSimonsMaxwellCyclePhases` 2240 → 1414 字、`SU2SaddleTerms` 2065 → 1766 字、`SU2InstantonLinks` 2009 → 1520 字。削除と、guide を指す最後の 1 文だけで、残した文は変えていない。外した文の内容は `docs/guide/chern-simons.md` と `docs/guide/nonabelian.md` にある(`SU2SaddleTerms` の計算法の 2 文は guide になかったので、`docs/guide/nonabelian.md` に 1 段落として移した)。`wolframscript -file Scripts/RunTests.wls` で 473/473 が通過(2026-12-22、Wolfram Language 15.0.1、利用者の環境)。
 - v0.93.2 は usage の整理の 2 回め(関数の定義、テスト、guide の変更はない。合計 473、層は 19):1000 字を超える残りの 25 個を、上の 8 節の書き方で読んだ。8 個から、結果と計算法の文を外した(字数:`ChernSimonsMaxwellLayerPhases` 1909 → 1158、`ChernSimonsMaxwellWilsonLoop` 1808 → 1715、`ChernSimonsMaxwellKernel` 1453 → 1342、`DisplacedLinkingNumber` 1095 → 840、`SU2SaddleCharge` 1549 → 1106、`SU2SaddleExtrapolation` 1373 → 1135、`SU2SaddlePhase` 1293 → 1185、`StiefelWhitneyAdmissibleQ` 1021 → 742)。削除と、guide を指す最後の 1 文だけで、残した文は変えていない。外した文の内容は、どれも `docs/guide/chern-simons.md` か `docs/guide/nonabelian.md` にある(1 つずつ確かめた。guide にない文は usage に残した)。残りの 17 個(Villain の層の 6 個を含む)は、定義の式と規約、恒等式なので、そのままにした(`ChernSimonsMaxwellSlowChangeRate` の極限の 1 文は、guide を指す文に替えても短くならないので残した)。`wolframscript -file Scripts/RunTests.wls` で 473/473 が通過(2026-12-23、Wolfram Language 15.0.1、利用者の環境)。
+- v0.93.3 は usage の整理の 3 回め(関数の定義とテストの変更はない。合計 473、層は 19):600〜1000 字の 61 個を、8 節の書き方で読んだ。3 個から、結果の文を外した(字数:`ChernSimonsMaxwellSlowChangePhases` 972 → 751、`ChernSimonsMaxwellEdgePhase` 937 → 763、`ChernSimonsMaxwellBulkRoot` 730 → 626)。外した内容は `docs/guide/chern-simons.md` にある。残りの 58 個は、定義の式、規約、恒等式で、そのままにした(結果や計算法の短い断片(100〜160 字)が 6 個にあるが、guide を指す文に替えても短くならないので残した)。v0.93.2 で `SU2SaddleCharge` の usage から外した 2 つの値(大きさ 0.3、0.7 の instanton での 0.00002、0.002)は、guide には「大きさ 0.90 までは 0.01 未満」とまとめた形でしか残っていなかった(Code の指摘)。`docs/guide/nonabelian.md` に戻した。`wolframscript -file Scripts/RunTests.wls` で 473/473 が通過(2026-12-23、Wolfram Language 15.0.1、利用者の環境)。
 
 ### Python 参照実装(整数・有理数の厳密計算)
 

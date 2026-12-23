@@ -446,12 +446,13 @@ from the density of the continuum field. The result is +1.0034 on 4^4 with the
 size 1.2 and 8 intervals (+1.000004 extrapolated), it is -1.0034 for the
 anti-instanton, and it is +1.0024 on 6^4 with the size 1.5. A small instanton
 falls through the lattice: on 4^4 with 8 intervals the result is below 0.01 up
-to the size 0.90 and within 0.004 of 1 for the sizes 0.95, 1.00 and 1.2, because
-for the smaller sizes the hypercube around the centre has `|q| > 1/2` before `s`
-is chosen (the guess was a jump between 0.5 and 0.8). The result does not change
-under a gauge transformation, and it stays at 1.004 when every link of the
-instanton is multiplied by an element with an angle up to 0.1. This checks the
-sign and the normalization of Eq. (49) by a quantity of the whole lattice.
+to the size 0.90 (0.00002 and 0.002 at the sizes 0.3 and 0.7) and within 0.004
+of 1 for the sizes 0.95, 1.00 and 1.2, because for the smaller sizes the
+hypercube around the centre has `|q| > 1/2` before `s` is chosen (the guess was
+a jump between 0.5 and 0.8). The result does not change under a gauge
+transformation, and it stays at 1.004 when every link of the instanton is
+multiplied by an element with an angle up to 0.1. This checks the sign and the
+normalization of Eq. (49) by a quantity of the whole lattice.
 Limits: the instanton is cut at the boundary of the lattice, without images; all
 plaquettes were interpolated in the first way; other positions of the centre are
 in the next paragraphs; the paper says that the construction of Luescher is this
