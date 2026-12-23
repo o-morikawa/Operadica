@@ -5,6 +5,18 @@ message. A version is committed after all tests have passed in the Wolfram
 Language; the record of the runs, with the number of tests, is in Section 9 of
 docs/DESIGN.ja.md (Japanese). Commits that are not versions are left out.
 
+## 0.93.2 (2026-12-23)
+
+The other usage messages of more than 1000 characters, read by the same rule: a
+usage keeps the calling forms, the result, the formulas and conventions that
+define it, notes on accuracy and the conditions for $Failed; sentences on
+results found with the function and on how it is computed are taken out where
+the guides have them. Eight usages are shorter (ChernSimonsMaxwellLayerPhases,
+ChernSimonsMaxwellWilsonLoop, ChernSimonsMaxwellKernel, DisplacedLinkingNumber,
+SU2SaddleCharge, SU2SaddleExtrapolation, SU2SaddlePhase,
+StiefelWhitneyAdmissibleQ); the other seventeen stay as they were. No change in
+the functions, the tests or the guides.
+
 ## 0.93.1 (2026-12-22)
 
 The usage messages of ChernSimonsMaxwellCyclePhases, SU2SaddleTerms and
