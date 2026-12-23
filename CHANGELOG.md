@@ -5,6 +5,13 @@ message. A version is committed after all tests have passed in the Wolfram
 Language; the record of the runs, with the number of tests, is in Section 9 of
 docs/DESIGN.ja.md (Japanese). Commits that are not versions are left out.
 
+## 0.93.5 (2026-12-23)
+
+Scripts/RunGuides.wls evaluates the 71 code blocks of the guides in a plain
+kernel, each guide in a context of its own, and reports the blocks that produce
+messages (the values in the comments of the guides are not compared).
+CITATION.cff. No change in the functions or the tests.
+
 ## 0.93.4 (2026-12-23)
 
 Section headings in the three long guides (docs/guide/chern-simons.md,

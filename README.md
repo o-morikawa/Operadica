@@ -140,6 +140,13 @@ wolframscript -file Scripts/RunTests.wls Gauge      # one test file
 The runner first checks that a single layer loads on its own, then runs
 `Tests/*.wlt` and prints the failing test IDs with actual and expected output.
 
+`wolframscript -file Scripts/RunExamples.wls` evaluates the input cells of the
+notebooks in `Examples/` and `Templates/`, and
+`wolframscript -file Scripts/RunGuides.wls` the code blocks of the guides in
+`docs/guide/`, in a plain kernel. Both report the cells or blocks that produce
+messages: they check that the code runs with the current package, not the
+values.
+
 Formulas that involve signs or conventions are fixed first by independent
 pure-Python references in `reference/` (exact integer and rational arithmetic
 for identities, floating point for numerical values);
@@ -181,6 +188,7 @@ Kernel/Bridge.wl
 Tests/*.wlt               one VerificationTest file per file of Kernel/
 Scripts/RunTests.wls      test runner
 Scripts/RunExamples.wls   evaluates the input cells of Examples/*.nb and Templates/*.nb in a plain kernel
+Scripts/RunGuides.wls     evaluates the code blocks of docs/guide/*.md in a plain kernel
 Scripts/Benchmark.wls     timings of the evaluation on arrays
 Scripts/ExtractTemplates.wls   writes the .wl copies of Templates/*.nb
 Examples/*.nb             notebooks: start with Operadica-Tour.nb
@@ -191,6 +199,7 @@ docs/guide/*.md           what the functions of each layer do, with examples and
 docs/DESIGN.ja.md         design and roadmap
 docs/DISCREPANCIES.md     differences between papers and the computations here
 CHANGELOG.md              one entry for each version
+CITATION.cff              how to cite the package
 ```
 
 ## How this is developed

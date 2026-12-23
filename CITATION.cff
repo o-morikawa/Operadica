@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata from this file."
+title: "Operadica"
+abstract: "Operads, E_n-monoidal categories and lattice cochains, computed in the Wolfram Language."
+type: software
+authors:
+  - family-names: "Morikawa"
+    given-names: "Okuto"
+    affiliation: "RIKEN iTHEMS"
+    orcid: "https://orcid.org/0000-0002-0044-4491"
+repository-code: "https://github.com/o-morikawa/Operadica"
+license: MIT

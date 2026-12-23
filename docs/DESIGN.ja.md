@@ -1,6 +1,6 @@
 # Operadica 設計文書
 
-最終更新: 2026-12-23(v0.93.4)
+最終更新: 2026-12-23(v0.93.5)
 
 ## 1. 目的
 
@@ -3456,6 +3456,10 @@ operad の側の候補:
   公開の関数を足す・消す・名前を変えるときは、この一覧も変える。内部の補助関数は、``Begin["`Private`"]`` の後で初めて現れるようにする(前に現れると、公開の context に入る)。
 - usage の書き方(2026-12-23 に利用者が選んだ):usage には、呼び出しの形、返り値、それを定める式と規約、精度の注意、`$Failed` の条件を書く(`?関数名` で読める説明は usage だけなので、式と規約は残す)。
   その関数で調べた結果(値、極限、読み方)と計算法は、その層の `docs/guide/` のファイルに書く。
+- guide のコード例(v0.93.5 から):実行できる入力は、`wolfram` と書いた fence(バッククォート 3 つの行)で始まるブロックに書く。`Scripts/RunGuides.wls` が、guide ごとに別の context で、上から順に評価して、メッセージの出たブロックを報告する(コメントに書いた値とは比べない)。
+  式だけを書くブロックには `wolfram` を付けない(評価されない)。
+- 名前(2026-12-23 に利用者が決めた):次の 4 点は、いまのまま変えない。`ModifiedVillainCS`(Gauge の層)と `VillainChernSimons`(Villain の層)の並立。Villain の層にある接頭辞のない関数(`WilsonLoopAngles`、`PolyakovLoopAngles`、`LinkPathAngle`、`UniformFluxLinks`、`RectangleSurface`)。
+  層を移したテストの TestID(`Villain-chern-simons-maxwell-…`)。NonAbelian の層の中の、面の holonomy の積の 2 通りの順序。
 - 役割分担:目的と方針は著者が決める。`Kernel/` と `Scripts/` のコード、テスト、Python の参照実装、文書は、
   Claude(Anthropic)が著者との対話の中で書く。Wolfram Language でのテストの実行とコミットは、著者の環境で
   Claude Code が行い、全テストが通ってからコミットする。著者は `Examples/` のノートブックで結果を確かめる。
@@ -3654,6 +3658,7 @@ operad の側の候補:
 - v0.93.2 は usage の整理の 2 回め(関数の定義、テスト、guide の変更はない。合計 473、層は 19):1000 字を超える残りの 25 個を、上の 8 節の書き方で読んだ。8 個から、結果と計算法の文を外した(字数:`ChernSimonsMaxwellLayerPhases` 1909 → 1158、`ChernSimonsMaxwellWilsonLoop` 1808 → 1715、`ChernSimonsMaxwellKernel` 1453 → 1342、`DisplacedLinkingNumber` 1095 → 840、`SU2SaddleCharge` 1549 → 1106、`SU2SaddleExtrapolation` 1373 → 1135、`SU2SaddlePhase` 1293 → 1185、`StiefelWhitneyAdmissibleQ` 1021 → 742)。削除と、guide を指す最後の 1 文だけで、残した文は変えていない。外した文の内容は、どれも `docs/guide/chern-simons.md` か `docs/guide/nonabelian.md` にある(1 つずつ確かめた。guide にない文は usage に残した)。残りの 17 個(Villain の層の 6 個を含む)は、定義の式と規約、恒等式なので、そのままにした(`ChernSimonsMaxwellSlowChangeRate` の極限の 1 文は、guide を指す文に替えても短くならないので残した)。`wolframscript -file Scripts/RunTests.wls` で 473/473 が通過(2026-12-23、Wolfram Language 15.0.1、利用者の環境)。
 - v0.93.3 は usage の整理の 3 回め(関数の定義とテストの変更はない。合計 473、層は 19):600〜1000 字の 61 個を、8 節の書き方で読んだ。3 個から、結果の文を外した(字数:`ChernSimonsMaxwellSlowChangePhases` 972 → 751、`ChernSimonsMaxwellEdgePhase` 937 → 763、`ChernSimonsMaxwellBulkRoot` 730 → 626)。外した内容は `docs/guide/chern-simons.md` にある。残りの 58 個は、定義の式、規約、恒等式で、そのままにした(結果や計算法の短い断片(100〜160 字)が 6 個にあるが、guide を指す文に替えても短くならないので残した)。v0.93.2 で `SU2SaddleCharge` の usage から外した 2 つの値(大きさ 0.3、0.7 の instanton での 0.00002、0.002)は、guide には「大きさ 0.90 までは 0.01 未満」とまとめた形でしか残っていなかった(Code の指摘)。`docs/guide/nonabelian.md` に戻した。`wolframscript -file Scripts/RunTests.wls` で 473/473 が通過(2026-12-23、Wolfram Language 15.0.1、利用者の環境)。
 - v0.93.4 は guide の整理の 1 回め(Kernel とテストの変更はない。合計 473、層は 19):題のほかに見出しのなかった長い 3 つの guide に、見出しを 46 個足した(`docs/guide/chern-simons.md` 13、`nonabelian.md` 17、`villain.md` 16)。どの見出しも、もとからある段落の前に置いた。本文は 1 字も変えていない(見出しの行と、その次の空行を除くと、もとのファイルと同じ)。太字の小見出しで始まる段落は、そのまま残した。v0.93.3 の実行の記録について:Code は `Scripts/RunTests.wls` に層の名前を渡して 3 つのカーネルに分けて実行した(合計は同じ 473。どのファイルも 1 回ずつ)。`wolframscript -file Scripts/RunTests.wls` で 473/473 が通過(2026-12-23、Wolfram Language 15.0.1、利用者の環境。層の名前を渡して 3 つのカーネルに分けて実行)。
+- v0.93.5 で加えたもの(Kernel とテストの変更はない。合計 473、層は 19):`Scripts/RunGuides.wls`(guide のコード例 71 個(bridge 9、categories 2、chern-simons 9、lattice 8、nonabelian 11、operads 7、villain 25)を評価するスクリプト。`RunExamples.wls` と同じ作りで、guide ごとに別の context を使う。書く前に、71 個のブロックの括弧・文字列・コメントの対応と、大文字で始まる名前が公開の記号か System の記号か 1〜2 文字の変数であることを、静的に確かめた)と、`CITATION.cff`(著者、所属、ORCID、レポジトリ、ライセンス。版と日付は入れていない)。`wolframscript -file Scripts/RunTests.wls` で 473/473 が通過(2026-12-23、Wolfram Language 15.0.1、利用者の環境。層の名前を渡して 2 つのカーネルに分けて実行)。`Scripts/RunGuides.wls` の最初の実行では、71 ブロックのうち 69 が ok。
 
 ### Python 参照実装(整数・有理数の厳密計算)
 
