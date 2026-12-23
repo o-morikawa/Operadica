@@ -234,6 +234,16 @@ CHANGELOG.md              one entry for each version
 CITATION.cff              how to cite the package
 ```
 
+## Versions
+
+From version 1.0.0 on, the names of the public functions, their arguments, and
+the conventions stated in their usage messages are not changed within a major
+version. A change that breaks them raises the first number of the version; new
+functions raise the second, and corrections the third. This is a statement about
+the interface. It does not say that the research is finished; the results and
+their limits are in the guides, and the changes of each version are in
+[CHANGELOG.md](CHANGELOG.md).
+
 ## How this is developed
 
 The aims and the direction are set by the author. The code in `Kernel/` and

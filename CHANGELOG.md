@@ -5,6 +5,16 @@ message. A version is committed after all tests have passed in the Wolfram
 Language; the record of the runs, with the number of tests, is in Section 9 of
 docs/DESIGN.ja.md (Japanese). Commits that are not versions are left out.
 
+## 1.0.0 (2026-12-23)
+
+The first version with a stable interface. From here on, the names of the public
+functions (387 symbols, fixed by the test Operadica-public-symbols), their
+arguments and the conventions of their usage messages are not changed within a
+major version; this is stated in the README. No change in the functions or the
+tests since 0.93.11. CITATION.cff has the version and its date. Two sentences on
+formulas that were derived here are reworded, in docs/guide/chern-simons.md and
+docs/DESIGN.md.
+
 ## 0.93.11 (2026-12-23)
 
 A new example notebook, Examples/Bridge.nb, for the layers EInfinity and Bridge:

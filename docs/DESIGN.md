@@ -7,8 +7,9 @@ record of each comparison with a paper, the roadmap and the record of the test
 runs. What the functions of each layer do is described in the guides in
 [guide/](guide/).
 
-State at version 0.93.10: 19 layers, 387 public symbols, 473 tests in 20
-files, 84 Python references.
+State at version 1.0.0: 19 layers, 387 public symbols, 473 tests in 20 files, 84
+Python references. From this version on the names, the arguments and the
+conventions of the public functions are not changed within a major version.
 
 ## 1. Aim
 
@@ -190,8 +191,8 @@ example without a value in the text, only the absence of messages is known.
   written by Claude in conversation with the author (see the README). The
   agreement of the two implementations is not an independent check of how a
   paper was read; the checks of class A are. Some formulas were derived here and
-  are not taken from a paper, and DESIGN.ja.md marks derivations that the author
-  has not yet checked.
+  are not taken from a paper, for example the weights of the framing, the bound
+  for the monopoles, and the condition on the mesh of a band model.
 - Lattices. The lattice layers are written for hypercubic lattices, periodic
   ones where fields are evaluated on arrays. Cochain expressions can also be
   evaluated on simplices, and the NonAbelian layer has functions for simplicial

@@ -119,8 +119,8 @@ each of the two quadrants of the diagonal and 0.1838 in each of the two others
 (in units of the total flux). The two pairs off the diagonal carry 0.3676, and
 the phase of the curve with the numbers 0, 0, -1, -1 times `k / Pi` is 0.3680
 on the 28^3 lattice. At `beta / k = 0.25` they carry 0.457: the value 0.5 of
-the writhe is approached only slowly when `beta / k` grows. The derivation of
-the weights has not been checked independently.
+the writhe is approached only slowly when `beta / k` grows. The formula of the
+weights was derived here.
 
 `ChernSimonsMaxwellWilsonLoop[beta, k, s, sigma, dims]` uses the cup product
 displaced along `sigma` in the Chern-Simons term (`{1, 1, 1}` is the cup
