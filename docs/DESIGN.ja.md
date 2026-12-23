@@ -1,6 +1,6 @@
 # Operadica 設計文書
 
-最終更新: 2026-12-23(v0.93.6)
+最終更新: 2026-12-23(v0.93.7)
 
 ## 1. 目的
 
@@ -3458,8 +3458,11 @@ operad の側の候補:
   その関数で調べた結果(値、極限、読み方)と計算法は、その層の `docs/guide/` のファイルに書く。
 - guide のコード例(v0.93.5 から):実行できる入力は、`wolfram` と書いた fence(バッククォート 3 つの行)で始まるブロックに書く。`Scripts/RunGuides.wls` が、guide ごとに別の context で、上から順に評価して、メッセージの出たブロックを報告する(コメントに書いた値とは比べない)。
   式だけを書くブロックと、場を定義していない例(そのままでは評価できないもの)には `wolfram` を付けない(評価されない)。
-  `RunGuides.wls` の ok は「メッセージが出なかった」という意味で、関数が評価されたことや値は確かめない。定義していない名前や、前の例が残した変数を使った例は、別の計算をしても、評価されないまま返っても、ok になる(v0.93.5 の最初の実行で分かった)。guide を書き換えたら、定義より前に使っている名前がないことを静的に確かめる。
+  `RunGuides.wls` は、メッセージの出たブロックを報告し、コメントに書いた値と結果を比べる(値は v0.93.7 から。下の規則)。値を書いていない式については、評価されたことも確かめない:定義していない名前や、前の例が残した変数を使った例は、値のコメントがなければ ok になる(v0.93.5 の最初の実行で分かった)。guide を書き換えたら、定義より前に使っている名前がないことを静的に確かめる。
+  値の規則(`RunGuides.wls` と `RunExamples.wls` に同じ定義がある):式の後の最初のコメント(同じ行か、次の式までの行)が値で始まるとき、その式の結果がその値であること。値とみなすのは、数字、括弧、演算の記号、文字列、`True`、`False`、`Infinity`、`Pi`、`I`、`$Failed` だけで書けて、コメントの終わりか `:`、`;`、`,`、`. `、` to rounding` の前で終わる、いちばん長い書き出し。
+  数は、書いてある最後の桁の 0.6 までの違いを許す(小数点以下の桁がいちばん少ない数に合わせる。`4.` は有効 6 桁とみなす)。厳密な数どうしは同じであること。語で始まるコメント、記号を含む値(`fa[…]`、`LBasis[…]`)、結果が Null の式(`;` で終わる)は比べない。値を確かめさせたいコメントは、値から書き始める。
 - 例のノートブック(`Examples/`。v0.93.6 から):本文に書く値は、テストが確かめている式と値にする。`RunExamples.wls` はすべてのノートブックを 1 つのカーネルの同じ context で順に評価するので、新しいノートブックが代入・定義する名前は、ほかのノートブックに出てくる名前と重ねない(`dims` は例外:どのノートブックも使う前に代入している)。
+  `RunExamples.wls` は、入力セルの直後の Text のセルが値で始まるとき、その入力セルの最後の式の結果と比べる(v0.93.7 から。上の値の規則)。新しいノートブックの本文は、値から書き始める。
 - 名前(2026-12-23 に利用者が決めた):次の 4 点は、いまのまま変えない。`ModifiedVillainCS`(Gauge の層)と `VillainChernSimons`(Villain の層)の並立。Villain の層にある接頭辞のない関数(`WilsonLoopAngles`、`PolyakovLoopAngles`、`LinkPathAngle`、`UniformFluxLinks`、`RectangleSurface`)。
   層を移したテストの TestID(`Villain-chern-simons-maxwell-…`)。NonAbelian の層の中の、面の holonomy の積の 2 通りの順序。
 - 役割分担:目的と方針は著者が決める。`Kernel/` と `Scripts/` のコード、テスト、Python の参照実装、文書は、
@@ -3662,6 +3665,7 @@ operad の側の候補:
 - v0.93.4 は guide の整理の 1 回め(Kernel とテストの変更はない。合計 473、層は 19):題のほかに見出しのなかった長い 3 つの guide に、見出しを 46 個足した(`docs/guide/chern-simons.md` 13、`nonabelian.md` 17、`villain.md` 16)。どの見出しも、もとからある段落の前に置いた。本文は 1 字も変えていない(見出しの行と、その次の空行を除くと、もとのファイルと同じ)。太字の小見出しで始まる段落は、そのまま残した。v0.93.3 の実行の記録について:Code は `Scripts/RunTests.wls` に層の名前を渡して 3 つのカーネルに分けて実行した(合計は同じ 473。どのファイルも 1 回ずつ)。`wolframscript -file Scripts/RunTests.wls` で 473/473 が通過(2026-12-23、Wolfram Language 15.0.1、利用者の環境。層の名前を渡して 3 つのカーネルに分けて実行)。
 - v0.93.5 で加えたもの(Kernel とテストの変更はない。合計 473、層は 19):`Scripts/RunGuides.wls`(guide のコード例 71 個(bridge 9、categories 2、chern-simons 9、lattice 8、nonabelian 11、operads 7、villain 25)を評価するスクリプト。`RunExamples.wls` と同じ作りで、guide ごとに別の context を使う。書く前に、71 個のブロックの括弧・文字列・コメントの対応と、大文字で始まる名前が公開の記号か System の記号か 1〜2 文字の変数であることを、静的に確かめた)と、`CITATION.cff`(著者、所属、ORCID、レポジトリ、ライセンス。版と日付は入れていない)。`wolframscript -file Scripts/RunTests.wls` で 473/473 が通過(2026-12-23、Wolfram Language 15.0.1、利用者の環境。層の名前を渡して 2 つのカーネルに分けて実行)。`Scripts/RunGuides.wls` の最初の実行では、71 ブロックのうち 69 が ok。
 - v0.93.6 は例の充実(Kernel とテストの変更はない。合計 473、層は 19):ノートブックを 2 本足した(`Examples/NonAbelian.nb`:入力セル 14。SO(3) の場の中心の flux と Z_2 monopole、O(2) の 2 つの場の Whitney 和の公式、band model の第 2 Stiefel-Whitney 数、SU(2) の鞍点の 2 項と charge、instanton。`Examples/ChernSimonsMaxwell.nb`:入力セル 15。基底状態の縮退度、絡んだ 2 つの Wilson loop の位相、1 つの loop の位相と spin、ずらした写しの重み、cup 積による違い、場所によって変わる積、edge mode)。どのセルも、テストにある構成と式を使い(`NonAbelian-center-monopoles`、`NonAbelian-whitney-sum`、`NonAbelian-band-model`、`NonAbelian-su2-saddle-abelian`、`NonAbelian-su2-saddle-extrapolation`、`NonAbelian-su2-saddle-charge`、`NonAbelian-su2-instanton-phases`、`NonAbelian-su2-instanton-charge`、`Villain-chern-simons-maxwell` で始まる 6 個と `Villain-displaced-linking-number`)、本文の値はテストの期待値(edge mode の図には値を書いていない)。guide では、v0.93.5 の `RunGuides.wls` の最初の実行で分かったことを直した:メッセージの出た 2 個(`nonabelian.md` の `links1`、`links2`、`villain.md` の Cech-de Rham の例)は、場を定義していない例で、同じ形の 3 個(`nonabelian.md` の `links`、`villain.md` の続く 2 個)と合わせて 5 個の fence から `wolfram` を外した(評価されるのは 66 個:bridge 9、categories 2、chern-simons 9、lattice 8、nonabelian 9、operads 7、villain 22)。ok と数えられていたが、定義していない名前か前の例の変数を使っていた 4 か所は、使うものを定義する形にした(`villain.md`:spin structure の等式は flux tube と 8 個の spin structure で確かめる形に、`LinkPathAngle` の例は記号 `fa` に、`ChernSimonsLargeGaugeAnomaly` の例は `dims = {3, 3, 3}` を前に置いた。`bridge.md`:flux の行列 `z` を定義した。後の 2 つの値はテスト `Villain-framed-Wilson-loop-spin`、`Bridge-flux-braiding-unit` の期待値)。見つけ方:guide ごとに、どのブロックよりも前に代入も束縛もされていない名前を静的に並べ、71 個のブロックを読んだ。記号のまま使う名前(`fa`、`A`、`k` など)は、そのままにした。`wolframscript -file Scripts/RunTests.wls` で 473/473 が通過(2026-12-23、Wolfram Language 15.0.1、利用者の環境。層の名前を渡して 2 つのカーネルに分けて実行)。`Scripts/RunGuides.wls` は 66 ブロックが ok。`Scripts/RunExamples.wls` で新しい 2 本はメッセージなし、出力は本文の値のとおり。
+- v0.93.7 で加えたもの(Kernel とテストの変更はない。合計 473、層は 19):`Scripts/RunGuides.wls` と `Scripts/RunExamples.wls` が、本文に書いた値と結果を比べる(8 節の値の規則。v0.93.6 では Code が手で照合した)。Wolfram Language のない所で書いたので、同じ規則を Python で書いて、どのコメント・どの Text のセルが値として読まれるかを先に並べた:guide は 151 個(bridge 35、categories 11、chern-simons 10、lattice 6、nonabelian 16、operads 28、villain 45)、ノートブックは 27 個(`ChernSimonsMaxwell.nb` 13、`NonAbelian.nb` 11、`01-LatticeAction.nb` 2、`02-BackgroundAnomaly.nb` 1)。一覧を読んで、別の式のコメントが値として読まれている所がないことを確かめた。式の切れ目は、Python では行と括弧で近似し、スクリプトでは stream の位置を使うので、数は少し違うかもしれない。`Templates/` の 5 つのノートブックで、README を指していた 6 つの文を、説明の移った `docs/guide/` のファイルを指すようにした(利用者の決定、2026-12-23。`.wl` の写しにも同じ置き換えをした。`ExtractTemplates.wls check` で確かめる)。`Examples/NonAbelian.nb` の 1 文を、値から始まる形にした(「1.01358: with 4 intervals; …」)。`wolframscript -file Scripts/RunTests.wls` で 473/473 が通過(2026-12-23、Wolfram Language 15.0.1、利用者の環境。層の名前を渡して 2 つのカーネルに分けて実行)。`Scripts/RunGuides.wls` は 66 ブロック、値 151 個のうち 151 個が一致。`Scripts/RunExamples.wls` は値 27 個のうち 27 個が一致。
 
 ### Python 参照実装(整数・有理数の厳密計算)
 

@@ -202,7 +202,7 @@ Grid[
 (*4.1 gives a term that is not a coboundary, not 2 Pi times an integer and does not depend on the background alone: look for a counterterm whose change is that term (4.2). If there is none, the coupling to the background is not the right one.*)
 
 (* ::Item:: *)
-(*4.2 or 4.3 gives False: compare the signs with section 2 and with the conventions of the README.*)
+(*4.2 or 4.3 gives False: compare the signs with section 2 and with the conventions of docs/guide/lattice.md and docs/guide/villain.md.*)
 
 (* ::Item:: *)
 (*A term that depends on the background and the parameter alone, and that no local counterterm of the background removes, is the anomaly. 4.3 shows that it comes from a term in one dimension more; 4.5 tells whether its class is trivial.*)

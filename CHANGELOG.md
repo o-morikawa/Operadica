@@ -5,6 +5,17 @@ message. A version is committed after all tests have passed in the Wolfram
 Language; the record of the runs, with the number of tests, is in Section 9 of
 docs/DESIGN.ja.md (Japanese). Commits that are not versions are left out.
 
+## 0.93.7 (2026-12-23)
+
+Scripts/RunGuides.wls and Scripts/RunExamples.wls compare the values that the
+text gives with the results: in a guide the first comment after an expression,
+in a notebook the text cell after an input cell, when it begins with a value
+(numbers, True, False, lists and associations of them), within the digits that
+are written. In the five notebooks of Templates/, six sentences that pointed to
+the README point to the files of docs/guide/ where the text is now. One sentence
+of Examples/NonAbelian.nb begins with its value. No change in the functions or
+the tests.
+
 ## 0.93.6 (2026-12-23)
 
 Two new example notebooks, Examples/NonAbelian.nb and

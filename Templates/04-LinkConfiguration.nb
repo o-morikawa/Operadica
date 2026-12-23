@@ -44,5 +44,5 @@ Cell["5. Reading the results","Section"],
 Cell["4.1 gives $Failed for the field: theta is not an ArrayCochain of the dimensions dims with one array for every direction. ArrayCochainQ[theta] tells.","Item"],
 Cell["The charge is not an integer: there are monopoles (4.1), or the lattice does not have four directions.","Item"],
 Cell["The fluxes of 4.3 are defined for closed n only. With monopoles the sum over a plane depends on the position of the plane.","Item"],
-Cell["Timings: Scripts/Benchmark.wls. A 16^4 lattice takes about one second for the field, the admissibility test, the monopoles and the charge together (README).","Item"]
+Cell["Timings: Scripts/Benchmark.wls. A 16^4 lattice takes about one second for the field, the admissibility test, the monopoles and the charge together (docs/guide/villain.md).","Item"]
 }, TrackCellChangeTimes -> False]

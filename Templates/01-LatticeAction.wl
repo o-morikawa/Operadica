@@ -40,7 +40,7 @@ Needs["Operadica`"];
 (*2. Conventions*)
 
 (* ::Text:: *)
-(*Cochain[p, f] is a p-cochain with the value f[x, {mu1, ..., mup}] on the cell at the site x in the directions mu1 < ... < mup. With an undefined symbol f it is a generic cochain. Coboundary[c] is the lattice coboundary d, Cup[a, b] the cup product, and HigherCup[i][a, b] the cup-i product with the signs of eq. (A3) of arXiv:2303.06160. Numbers and symbols multiply cochains. The formulas are in the README, section 'Lattice gauge theory layer'.*)
+(*Cochain[p, f] is a p-cochain with the value f[x, {mu1, ..., mup}] on the cell at the site x in the directions mu1 < ... < mup. With an undefined symbol f it is a generic cochain. Coboundary[c] is the lattice coboundary d, Cup[a, b] the cup product, and HigherCup[i][a, b] the cup-i product with the signs of eq. (A3) of arXiv:2303.06160. Numbers and symbols multiply cochains. The formulas are in docs/guide/lattice.md.*)
 
 (* ::Section:: *)
 (*3. Your input*)
@@ -182,7 +182,7 @@ empty = PeriodicCochain[2, dims, <||>];
 CochainIntegrate[largeInteger /. {m -> corner, n -> empty}, dims]
 
 (* ::Text:: *)
-(*Expected: 1. So at odd k the weight changes sign, and the obstruction of 4.4 is real. The remedy is a sign that depends on a spin structure: SpinStructureSign and GuWenGrassmannSign, in the README under 'Odd level'.*)
+(*Expected: 1. So at odd k the weight changes sign, and the obstruction of 4.4 is real. The remedy is a sign that depends on a spin structure: SpinStructureSign and GuWenGrassmannSign, in docs/guide/villain.md under 'staggered modes and odd level'.*)
 
 (* ::Section:: *)
 (*5. Reading the results*)

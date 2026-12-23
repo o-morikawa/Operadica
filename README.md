@@ -153,8 +153,9 @@ The runner first checks that a single layer loads on its own, then runs
 notebooks in `Examples/` and `Templates/`, and
 `wolframscript -file Scripts/RunGuides.wls` the code blocks of the guides in
 `docs/guide/`, in a plain kernel. Both report the cells or blocks that produce
-messages: they check that the code runs with the current package, not the
-values.
+messages, and they compare the values that the text gives with the results: in a
+guide the first comment after an expression, in a notebook the text cell after
+an input cell, when it begins with a value.
 
 Formulas that involve signs or conventions are fixed first by independent
 pure-Python references in `reference/` (exact integer and rational arithmetic

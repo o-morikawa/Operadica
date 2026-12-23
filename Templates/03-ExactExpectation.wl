@@ -34,7 +34,7 @@ Needs["Operadica`"];
 (*The original Villain model, where n is summed freely, enters only through sums over sectors with one pair of monopoles. These mean something only where the pair weight of 4.5 is small. Generating configurations (Monte Carlo) is not part of the package.*)
 
 (* ::Item:: *)
-(*In four and more dimensions the values of the Wilson loops have not been compared with an independent computation (README).*)
+(*In four and more dimensions the values of the Wilson loops have not been compared with an independent computation (docs/guide/villain.md).*)
 
 (* ::Section:: *)
 (*2. Conventions*)

@@ -37,7 +37,7 @@ Cell["fluxLinks = Association[Flatten[Table[\n  With[{phase = (Pi / 2) Which[mu 
 Cell["{2.05255, 1.99971}: with 4 intervals, and extrapolated from 4 intervals.","Text"],
 Cell["SU2InstantonLinks[dims, centre, rho] gives the links of the instanton of the size rho, cut at the boundary of the lattice. On the 4^4 lattice, with the centre at the centre of a hypercube and the size 6/5:","Text"],
 Cell["dims = {4, 4, 4, 4};\nSU2SaddleCharge[SU2InstantonLinks[dims, {3/2, 3/2, 3/2, 3/2}, 6/5], <||>, dims, 4]","Input"],
-Cell["1.01358 with 4 intervals; it goes to 1. The charge depends on the size: the phase of the hypercube that holds the centre passes Pi between the sizes 9/10 and 19/20, and the charge is 0 below and 1 above.","Text"],
+Cell["1.01358: with 4 intervals; it goes to 1. The charge depends on the size: the phase of the hypercube that holds the centre passes Pi between the sizes 9/10 and 19/20, and the charge is 0 below and 1 above.","Text"],
 Cell["Table[SU2SaddlePhase[SU2InstantonLinks[dims, {3/2, 3/2, 3/2, 3/2}, rho], <||>, dims,\n  {{1, 1, 1, 1}, {1, 2, 3, 4}}, 8], {rho, {9/10, 19/20}}]","Input"],
 Cell["{-3.04567, 2.80168}.","Text"]
 }]

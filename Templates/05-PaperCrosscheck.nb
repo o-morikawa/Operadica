@@ -9,7 +9,7 @@ Cell["4.1 and 4.2 are identities of cochains for generic fields: a proof that tw
 Cell["An identity says nothing about the conventions around the formula: the weight Exp[I S] or Exp[-S], the orientation, the measure. Write them in the dictionary.","Item"],
 Cell["4.3 compares numbers. Agreement of a number is evidence, not a proof; say in the notes how the number was obtained.","Item"],
 Cell["2. Conventions","Section"],
-Cell["Here the Villain field is VillainField[a, n] with the curvature da - 2 Pi n, and the weight is Exp[I S]. The conventions of the cup products are in the README. SteenrodCupSign[p, q, i] is the sign between the cup-i product of Steenrod and HigherCup[i].","Text"],
+Cell["Here the Villain field is VillainField[a, n] with the curvature da - 2 Pi n, and the weight is Exp[I S]. The conventions of the cup products are in docs/guide/lattice.md. SteenrodCupSign[p, q, i] is the sign between the cup-i product of Steenrod and HigherCup[i].","Text"],
 Cell["3. Your input","Section"],
 Cell["The paper, the dictionary of the notation, and the fields.","Text"],
 Cell["ClearAll[k, fa, fn, fm, fp, paperLagrangian];      (* symbols that stay without values *)\n\npaper = \"arXiv:2410.11034\";\n\ndictionary = {\n   \"the integer field s\" -> \"n, the flux of VillainField[a, n]\",\n   \"the parameter n of the 1-form gauge transformation\" -> \"m of VillainLargeGaugeTransform\",\n   \"the Lagrange multiplier\" -> \"phi\"};\n\na = Cochain[1, fa];  n = Cochain[2, fn];  m = Cochain[1, fm];  phi = Cochain[0, fp];","Input"],

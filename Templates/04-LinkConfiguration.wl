@@ -174,4 +174,4 @@ field3 = VillainFromLinks[theta3, dims3];
 (*The fluxes of 4.3 are defined for closed n only. With monopoles the sum over a plane depends on the position of the plane.*)
 
 (* ::Item:: *)
-(*Timings: Scripts/Benchmark.wls. A 16^4 lattice takes about one second for the field, the admissibility test, the monopoles and the charge together (README).*)
+(*Timings: Scripts/Benchmark.wls. A 16^4 lattice takes about one second for the field, the admissibility test, the monopoles and the charge together (docs/guide/villain.md).*)

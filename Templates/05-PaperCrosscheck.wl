@@ -37,7 +37,7 @@ Needs["Operadica`"];
 (*2. Conventions*)
 
 (* ::Text:: *)
-(*Here the Villain field is VillainField[a, n] with the curvature da - 2 Pi n, and the weight is Exp[I S]. The conventions of the cup products are in the README. SteenrodCupSign[p, q, i] is the sign between the cup-i product of Steenrod and HigherCup[i].*)
+(*Here the Villain field is VillainField[a, n] with the curvature da - 2 Pi n, and the weight is Exp[I S]. The conventions of the cup products are in docs/guide/lattice.md. SteenrodCupSign[p, q, i] is the sign between the cup-i product of Steenrod and HigherCup[i].*)
 
 (* ::Section:: *)
 (*3. Your input*)
