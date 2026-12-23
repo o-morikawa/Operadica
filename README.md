@@ -49,6 +49,13 @@ after a cell says what the cell gives; the numbers are those of the tests.
 theta term and the topological charge, the signs of the odd levels, Z_n duality,
 exact expectation values and the duality of the partition function, monopoles.
 
+[Examples/Operads.nb](Examples/Operads.nb) has examples for the operad side: the
+axioms of an operad checked by the same functions for words and for little
+cubes, relations as rewriting rules, the A-infinity operad and the associahedra,
+the Lie, Poisson and Gerstenhaber operads, little cubes acting on loops and
+paths of two squares as braids, the Barratt-Eccles operad, and the bar
+construction with the homology of Eilenberg-MacLane spaces.
+
 ## Templates
 
 `Templates/` has five notebooks to start from: a lattice action and its gauge

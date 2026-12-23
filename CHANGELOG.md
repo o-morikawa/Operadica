@@ -5,6 +5,14 @@ message. A version is committed after all tests have passed in the Wolfram
 Language; the record of the runs, with the number of tests, is in Section 9 of
 docs/DESIGN.ja.md (Japanese). Commits that are not versions are left out.
 
+## 0.93.9 (2026-12-23)
+
+A new example notebook, Examples/Operads.nb, for the operad side of the package:
+the axioms of an operad, rewriting, little cubes and loop spaces, the
+A-infinity, Lie, Poisson, Gerstenhaber and Barratt-Eccles operads, and the bar
+construction. It is built from the examples of docs/guide/operads.md and from
+tests, with the values in the text. No change in the functions or the tests.
+
 ## 0.93.8 (2026-12-23)
 
 A new example notebook, Examples/Villain.nb, built from the examples of
