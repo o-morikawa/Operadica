@@ -5,6 +5,13 @@ message. A version is committed after all tests have passed in the Wolfram
 Language; the record of the runs, with the number of tests, is in Section 9 of
 docs/DESIGN.ja.md (Japanese). Commits that are not versions are left out.
 
+## 1.0.1 (2026-12-23)
+
+The tutorial is public: Operadica: operads, E_n-monoidal categories and lattice
+cochains in the Wolfram Language, https://doi.org/10.5281/zenodo.25563844.
+CITATION.cff gives it as the preferred citation and the README links to it. No
+change in the functions or the tests.
+
 ## 1.0.0 (2026-12-23)
 
 The first version with a stable interface. From here on, the names of the public

@@ -1,6 +1,6 @@
 # Operadica 設計文書
 
-最終更新: 2026-12-23(v1.0.0)
+最終更新: 2026-12-23(v1.0.1)
 
 ## 1. 目的
 
@@ -3675,6 +3675,7 @@ operad の側の候補:
 - v0.93.10 で加えたもの(Kernel とテストの変更はない。合計 473、層は 19):英語の設計の概観 `docs/DESIGN.md`(利用者の決定、2026-12-23:訳ではなく、短い概観にする。5 節:目的、層と依存関係、方針、確かめ方、分かっている限界)。中身は、この文書の 1 節、2 節、4.1〜4.3 節、7 節の表、8 節と、README、guide の文から取った。新しい主張は足していない。層の依存の表は `Kernel/*.wl` の `BeginPackage` と照らした。README の導入と Layout に、概観を指す行を足した。`wolframscript -file Scripts/RunTests.wls` で 473/473 が通過(2026-12-23、Wolfram Language 15.0.1、利用者の環境。層の名前を渡して 2 つのカーネルに分けて実行)。
 - v0.93.11 は例の充実の 5 回め(Kernel とテストの変更はない。合計 473、層は 19):`Examples/Bridge.nb`(入力セル 22。E-infinity operad の cochain への作用と Hirsch の公式、層をつなぐ主張、bar 構成の cocycle としての E_n 構造、近似定理と braid 群のホモロジー、little squares の道からの braiding、K(Z_N, n) の cocycle としての格子の作用)。セルは `docs/guide/bridge.md` のコード例(`RunGuides.wls` が値まで確かめているもの)の変数名を替えたもの。ガイドの実行が値を比べていない 9 個の値は、テストの式と期待値による(`EInfinity-higher-cup`、`Bridge-cup-algebra-over-As`、`Bridge-E-infinity-arity-two`、`Bridge-MacLane-coherence`、`Bridge-flux-braiding-unit`(2 個)、`BarConstruction-loop-suspension`、`BarConstruction-Kudo-Araki`、`Bridge-flat-field-cochain`)。22 個の入力セルのうち 20 個が `RunExamples.wls` で比べられる(残りは、読み込みのセルと、記号を含む結果の 1 個)。このノートブックは、ファイル名の順で `Examples/` の最初に評価されるので、代入する名前(`cochU`、`cochV`、`cochW`、`planeFlux`、`squareRow`、`flatZ4`)は後のすべてのノートブックに残る。どれも、ほかのノートブックに出てこない。記号のまま使う名前は `fu`、`fv`、`fw`、`x1`、`x2`(`x1`、`x2` は `Operadica-Tour.nb` と `Villain.nb` も記号のまま使い、どのノートブックも代入しない)。例に出てくる関数は、Bridge の層が 6 個から 28 個(33 個のうち)、EInfinity が 3 個から 4 個(7 個のうち)、全体では 192 個から 223 個(387 個のうち)になる。`wolframscript -file Scripts/RunTests.wls` で 473/473 が通過(2026-12-23、Wolfram Language 15.0.1、利用者の環境。層の名前を渡して 2 つのカーネルに分けて実行)。`Scripts/RunGuides.wls` は値 151 個のうち 151 個が一致。`Scripts/RunExamples.wls` は値 84 個のうち 84 個が一致(`Bridge.nb` は 20 個)。
 - v1.0.0(Kernel とテストの変更はない。合計 473、層は 19):公開している関数の名前と規約を、第 1 位が同じ版の間では変えない、と決めた最初の版(利用者の決定、2026-12-23。8 節)。v0.93.11 で、チュートリアル論文のセル 113 個の出力がすべて一致し(メッセージ 0)、格子の図のデータ 16 組も計算し直せたことを受けたもの。変えたのは、版、README の「Versions」の段落、CHANGELOG、`CITATION.cff`(版と日付)、`docs/DESIGN.md` の冒頭の行と 1 文、`docs/guide/chern-simons.md` の 1 文(framing の重みの導出について)、4.3 節の 1 項目(著者による確認)。`wolframscript -file Scripts/RunTests.wls` で 473/473 が通過(2026-12-23、Wolfram Language 15.0.1、利用者の環境。層の名前を渡して 2 つのカーネルに分けて実行)。`Scripts/RunGuides.wls` は値 151 個のうち 151 個が一致。`Scripts/RunExamples.wls` は値 84 個のうち 84 個が一致。
+- v1.0.1(Kernel とテストの変更はない。合計 473、層は 19):チュートリアルが Zenodo で公開された(2026-12-23。doi:10.5281/zenodo.25563844。表題は「Operadica: operads, E_n-monoidal categories and lattice cochains in the Wolfram Language」)。`CITATION.cff` に、`preferred-citation` としてチュートリアルを書いた(型は generic、発行者は Zenodo)。README の冒頭に、チュートリアルへのリンクの 1 段落を足した。ほかに、版と CHANGELOG。`wolframscript -file Scripts/RunTests.wls` で 473/473 が通過(2026-12-23、Wolfram Language 15.0.1、利用者の環境。層の名前を渡して 2 つのカーネルに分けて実行)。`Scripts/RunGuides.wls` は値 151 個のうち 151 個が一致。`Scripts/RunExamples.wls` は値 84 個のうち 84 個が一致。
 
 ### Python 参照実装(整数・有理数の厳密計算)
 

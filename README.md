@@ -22,6 +22,12 @@ lattice Chern-Simons-Maxwell theory, on the lift of SO(3), PSU(N) and O(r)
 lattice gauge fields to SU(2), SU(N) and Pin+(r), and on the interpolation of
 SU(2) lattice fields; what was compared, and how far, is written in the guides.
 
+The package is described in the tutorial *Operadica: operads, E_n-monoidal
+categories and lattice cochains in the Wolfram Language*,
+[doi:10.5281/zenodo.25563844](https://doi.org/10.5281/zenodo.25563844). To cite
+the package, cite the tutorial; the metadata are in
+[CITATION.cff](CITATION.cff).
+
 A short overview of the design is in [docs/DESIGN.md](docs/DESIGN.md). The full
 design document and the roadmap are in [docs/DESIGN.ja.md](docs/DESIGN.ja.md)
 (Japanese).

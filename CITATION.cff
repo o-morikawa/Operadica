@@ -3,7 +3,7 @@ message: "If you use this software, please cite it using the metadata from this 
 title: "Operadica"
 abstract: "Operads, E_n-monoidal categories and lattice cochains, computed in the Wolfram Language."
 type: software
-version: "1.0.0"
+version: "1.0.1"
 date-released: "2026-12-23"
 authors:
   - family-names: "Morikawa"
@@ -12,3 +12,17 @@ authors:
     orcid: "https://orcid.org/0000-0002-0044-4491"
 repository-code: "https://github.com/o-morikawa/Operadica"
 license: MIT
+preferred-citation:
+  type: generic
+  title: "Operadica: operads, E_n-monoidal categories and lattice cochains in the Wolfram Language"
+  authors:
+    - family-names: "Morikawa"
+      given-names: "Okuto"
+      affiliation: "RIKEN iTHEMS"
+      orcid: "https://orcid.org/0000-0002-0044-4491"
+  year: 2026
+  month: 12
+  publisher:
+    name: "Zenodo"
+  doi: "10.5281/zenodo.25563844"
+  url: "https://doi.org/10.5281/zenodo.25563844"
