@@ -22,7 +22,9 @@ lattice Chern-Simons-Maxwell theory, on the lift of SO(3), PSU(N) and O(r)
 lattice gauge fields to SU(2), SU(N) and Pin+(r), and on the interpolation of
 SU(2) lattice fields; what was compared, and how far, is written in the guides.
 
-The design and the roadmap are in [docs/DESIGN.ja.md](docs/DESIGN.ja.md) (Japanese).
+A short overview of the design is in [docs/DESIGN.md](docs/DESIGN.md). The full
+design document and the roadmap are in [docs/DESIGN.ja.md](docs/DESIGN.ja.md)
+(Japanese).
 
 ## Start here
 
@@ -218,7 +220,8 @@ Templates/*.nb            notebooks to start from, with .wl copies
 reference/*.py            Python references for the conventions
 reference/README.md       the list of the Python references
 docs/guide/*.md           what the functions of each layer do, with examples and limits
-docs/DESIGN.ja.md         design and roadmap
+docs/DESIGN.md            overview of the design
+docs/DESIGN.ja.md         design and roadmap (Japanese)
 docs/DISCREPANCIES.md     differences between papers and the computations here
 CHANGELOG.md              one entry for each version
 CITATION.cff              how to cite the package

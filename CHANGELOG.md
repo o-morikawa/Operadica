@@ -5,6 +5,14 @@ message. A version is committed after all tests have passed in the Wolfram
 Language; the record of the runs, with the number of tests, is in Section 9 of
 docs/DESIGN.ja.md (Japanese). Commits that are not versions are left out.
 
+## 0.93.10 (2026-12-23)
+
+A short overview of the design in English, docs/DESIGN.md: the aim, the layers
+and their dependencies, the principles, how results are checked (tests, Python
+references, the strength and the independence of a check, examples), and the
+known limits. The full design document is still docs/DESIGN.ja.md. No change in
+the functions or the tests.
+
 ## 0.93.9 (2026-12-23)
 
 A new example notebook, Examples/Operads.nb, for the operad side of the package:
