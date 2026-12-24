@@ -3,8 +3,8 @@ message: "If you use this software, please cite it using the metadata from this 
 title: "Operadica"
 abstract: "Operads, E_n-monoidal categories and lattice cochains, computed in the Wolfram Language."
 type: software
-version: "1.0.1"
-date-released: "2026-12-23"
+version: "1.0.2"
+date-released: "2026-12-24"
 authors:
   - family-names: "Morikawa"
     given-names: "Okuto"

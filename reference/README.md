@@ -69,6 +69,7 @@ python3 reference/su2secondway_reference.py  # SU(2): the second way of interpol
 python3 reference/su2singular_reference.py  # SU(2): the places where the interpolation into a cube is not defined (Eqs. (54)-(57)), and how often the phases of the two hypercubes turn around them
 python3 reference/su2axes_reference.py  # SU(2): Eq. (49) with the axes relabelled and reflected, the closed form for abelian links, and the sum of terms of the boundary cubes (Eq. (73))
 python3 reference/su2abelian_reference.py  # SU(2): Eq. (49) for abelian links against the cup products (the mean over the 16 conventions minus the coboundary of a term of the cubes), and Eqs. (24)-(26) of arXiv:2406.06673 in the Villain layer
+python3 reference/su2luescher_reference.py  # SU(2): Eq. (49) against the construction of Luescher as written out in arXiv:2303.10977: the density around a hypercube, the sums over a closed lattice, the size of an instanton at which the construction is not defined (40 s)
 python3 reference/meshcondition_reference.py  # when the mesh of a band model is fine enough: where the Chern number of the mesh changes, and a sufficient condition (7 s)
 python3 reference/geodesic_reference.py     # the links as parallel transport and the angle of a triangle as its solid angle; when a triangulation of the sphere is fine enough
 python3 reference/tangent_reference.py      # bundles that are not sums of line bundles: the tangent bundle and the spin-1/2 bundle on the sphere, the planes orthogonal to the lines of RP^2

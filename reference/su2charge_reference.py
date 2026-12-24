@@ -20,7 +20,7 @@ W + P of su2saddle_reference.py.  The charge at the saddle point is
 By Eq. (53) it is an integer when the integrals are exact.  The paper says
 (p. 11) that the geometric construction of Luescher is this saddle point
 for fields with plaquettes near 1; that construction is not implemented
-here and was not compared.
+here, and su2luescher_reference.py compares the two.
 
 The fields.
   - Constant abelian flux on the torus L^4: links exp(i a sigma_3) with

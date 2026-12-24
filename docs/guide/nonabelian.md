@@ -433,8 +433,8 @@ lattice 2^4, and the plaquettes of the second way were placed in two ways only:
 around one link, and by a rule on a third of the plaquettes. The paper has no
 numbers for Eq. (49), and the reading of its figures was not confirmed with the
 authors. Not done: the function `|nu_c|` (Eqs. (54)-(57)), the weights and the
-integers on the hypercubes, the comparison with the construction of Luescher,
-and SU(N) for `N >= 3`.
+integers on the hypercubes, and SU(N) for `N >= 3`. The comparison with the
+construction of Luescher is in a subsection below (a Python reference only).
 
 ## SU(2): the charge at the saddle point
 
@@ -484,9 +484,9 @@ normalization of Eq. (49) by a quantity of the whole lattice.
 Limits: the instanton is cut at the boundary of the lattice, without images; all
 plaquettes were interpolated in the first way; other positions of the centre are
 in the next paragraphs; the paper says that the construction of Luescher is this
-saddle point for fields with plaquettes near 1, and that construction was not
-compared; the test of `SU2SaddleCharge` in the Wolfram Language is on 2^4 with
-the abelian flux.
+saddle point for fields with plaquettes near 1, and the comparison is in a
+subsection below; the test of `SU2SaddleCharge` in the Wolfram Language is on
+2^4 with the abelian flux.
 
 ### An instanton on the lattice, and where its charge jumps
 
@@ -546,8 +546,8 @@ and what the second way gives where the first is not defined is in the next
 paragraphs; the field is the singular gauge cut to the lattice, without images;
 the sizes 0.755 and 0.908 and the jumps by Pi and `Pi / 2` are read from the
 numbers (the jumps to within 0.5 percent); on a site the value depends on taking
-the eight links there as 1; the sizes at which an instanton falls through the
-lattice with the construction of Luescher were not compared.
+the eight links there as 1; the sizes at which the construction of Luescher is
+not defined, for two of these positions, are in a subsection below.
 
 ### The two values of the charge on the two branches of the second way
 
@@ -615,6 +615,71 @@ was interpolated in the second way, and the places where the interpolation into
 a cube with such faces is not defined (Eqs. (55)-(57)) are in the next
 paragraphs; the 252 other hypercubes are taken with 8 intervals; the winding was
 looked at around one point in one plane.
+
+### The comparison with the construction of Luescher
+
+**SU(2) lattice gauge fields: Eq. (49) against the construction of Luescher** (a
+Python reference only, `reference/su2luescher_reference.py`; no function was
+added; the predictions were written first, and two of them failed). The paper
+says that the geometric construction of Luescher is the saddle point for fields
+with plaquettes near 1. Its Appendix A writes the density of Luescher around a
+hypercube as a sum of terms of the eight cubes of the boundary (Eq. (64)), which
+is equal to Eq. (49) up to a multiple of `2 Pi` that depends on a choice of
+gauge. The reference takes the construction as it is written out by Abe,
+Morikawa, Onoda, Suzuki and Tanizaki (arXiv:2303.10977, Secs. 3 and 4, here with
+`B_p = 0`): the links in the complete axial gauge of a cell, the interpolation
+`S` of their Eq. (3.17), which uses powers `u^y` that are not defined at
+`u = -1`, the transition functions, and the density `q(n)` at a site of their
+Eq. (4.2). The paper of Luescher itself was not opened.
+
+For fields that stay away from the places where a power is not defined, Eq. (64)
+computed with these functions agrees with Eq. (49) on each hypercube. For the
+field of the tests on 2^4 with link angles up to 0.1 the largest difference over
+the 16 hypercubes is 8.7e-5, 1.6e-5 and 2.7e-6 with 4, 8 and 16 intervals; with
+angles up to 0.3 it is 5.0e-3, 7.0e-4 and 1.7e-4. The result does not depend on
+the order of the directions in the standard transporter of the axial gauge: Abe
+et al. take 4, 3, 2, 1, and the order 1, 2, 3, 4 gives the same limit. The
+density `q(n)` of Eq. (4.2) is another distribution of the same charge. It uses
+the four cubes through a site, each in the gauges of its two cells; Eq. (64)
+uses the eight cubes of one cell, all in the gauge of that cell. With angles up
+to 0.3 the density `q(n)` differs from Eq. (64) by up to 7.3e-3 and changes by
+up to 1.1e-2 with the order of the directions in the transporter, where its
+largest value is 6.2e-3. The sums over a closed lattice agree. For the constant
+abelian flux (1, 1) on 4^4 the sums of `q`, of Eq. (64) and of Eq. (49), over
+`2 Pi`, are 1.99997, 1.99989 and 1.99998 (extrapolated from 2 and 4 intervals);
+for the instanton of the size 1.2 at the centre of a hypercube of 4^4 they
+are 0.996, 1.001 and 1.003 (8 intervals); for the field of the tests they go
+to 0.
+
+The multiple of `2 Pi` changes where an element that is raised to a power
+passes -1. For the instanton this happens for one element, the `l` of Eq. (3.17)
+on the cube of Eq. (49), in the gauge of the cell that holds the centre: at the
+size 0.907698 when the centre is the centre of a hypercube, and at the
+size 0.827559 for the centre (1.7, 1.6, 1.55, 1.8). For the second centre the
+volume that `S` sweeps on that cube was computed as an integral over the cube:
+it drops by `2 Pi^2` at that size, which lowers the density of the hypercube
+by 1, while Eq. (49) is continuous there. The phase of Eq. (49) passes Pi, where
+the charge at the saddle point jumps, at the size 0.82495. The two sizes differ
+by 0.0026, and between them the sum of Eq. (64) should be 0 where the charge at
+the saddle point is 1. For the centre of a hypercube the phase of Eq. (49) at
+the size 0.907698 is Pi to the accuracy reached (it passes Pi between 0.90771
+and 0.90781); no reason is known here why the two sizes should agree in that
+position.
+
+Limits: all plaquettes were interpolated in the first way (the construction of
+Luescher has no second way). The volumes in the sums above are computed from the
+faces of the cubes, which gives them up to a multiple of `2 Pi^2`, so these sums
+do not show the integer of the construction of Luescher near the sizes of the
+last paragraph; the sum of `q(n)` between the two sizes was not computed with
+integrals over the cubes. The weakest field has link angles up to 0.1, far
+rougher than the bound on the plaquettes that Abe et al. give for the
+construction to be defined; with link angles up to 1.0, Eq. (64) and Eq. (49) on
+the one hypercube looked at still differ by 0.013 times `2 Pi`, modulo `2 Pi`,
+with 16 intervals. The two predictions that failed: that `q(n)` is a regrouping
+of the terms of Eq. (64) (terms on the plaquettes that mix the gauges of two
+cells were left out), and that the multiple of `2 Pi` is not 0 near the centre
+of the instanton of the size 1.2. The sizes at which an instanton falls through
+the lattice in the literature were not compared, and the authors were not asked.
 
 ## SU(2): the places where the interpolation into a cube is not defined
 

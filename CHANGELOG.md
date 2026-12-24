@@ -5,6 +5,17 @@ message. A version is committed after all tests have passed in the Wolfram
 Language; the record of the runs, with the number of tests, is in Section 9 of
 docs/DESIGN.ja.md (Japanese). Commits that are not versions are left out.
 
+## 1.0.2 (2026-12-24)
+
+A Python reference for the comparison with the geometric construction of
+Luescher, reference/su2luescher_reference.py, and a subsection on it in
+docs/guide/nonabelian.md. The construction is taken as it is written out by Abe
+et al. (arXiv:2303.10977). Eq. (64) of Zhang and Chen (arXiv:2411.07195),
+computed with it, agrees with Eq. (49) on each hypercube for smooth fields, and
+the sums over a closed lattice agree with the charge of Luescher; the multiple
+of 2 Pi between the two changes where a power in the construction of Luescher is
+not defined. No change in the functions or the tests.
+
 ## 1.0.1 (2026-12-23)
 
 The tutorial is public: Operadica: operads, E_n-monoidal categories and lattice
