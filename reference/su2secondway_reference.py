@@ -52,7 +52,8 @@ u_c(y) grows with the square of the distance from the point.  So a function
 nu_c with the phase of the cube that is continuous there has a zero with a
 winding phase, and |nu_c| proportional to the distance is the smooth choice,
 e.g. sqrt(2 + min tr u_c) (the paper asks only for |nu_c| -> 0, Eq. (54)).
-This last sentence is a reading, not a check.
+This last sentence is a reading, not a check; su2nuc_reference.py tries it
+with numbers.
 
 Checked here:
  a. the path of the second way on p0: with k = +t the angle along t grows

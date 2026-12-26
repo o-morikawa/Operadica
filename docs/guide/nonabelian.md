@@ -432,9 +432,11 @@ of the weight were not tuned. Only the six fields named above were tried, on one
 lattice 2^4, and the plaquettes of the second way were placed in two ways only:
 around one link, and by a rule on a third of the plaquettes. The paper has no
 numbers for Eq. (49), and the reading of its figures was not confirmed with the
-authors. Not done: the function `|nu_c|` (Eqs. (54)-(57)), the weights and the
-integers on the hypercubes, and SU(N) for `N >= 3`. The comparison with the
-construction of Luescher is in a subsection below (a Python reference only).
+authors. Not done: functions for `|nu_c|` (Eqs. (54)-(57)), for the weights and
+for the integers on the hypercubes, and SU(N) for `N >= 3`. The comparison with
+the construction of Luescher, how fast `|nu_c|` has to vanish, and weights
+chosen here with the sums over the other variables are in two subsections and a
+section below (Python references only).
 
 ## SU(2): the charge at the saddle point
 
@@ -595,7 +597,8 @@ variables of the plaquettes as well as on the links. In the paper the weight of
 a plaquette is zero for the second way at 1 and for the first way at -1 (Eq.
 (14)); the plaquette here is near 1 for small and for large sizes, so the first
 way, with the charges 0 and 1, is favoured at the two ends, and both branches of
-the second way matter near the size 0.558. No weights were put in here.
+the second way matter near the size 0.558. No weights were put in here; the
+section on the weights below sums the two ways with a weight chosen there.
 
 The phase around the place where the loop of a cube is -1 (all plaquettes in the
 first way). With the centre at `{c1, 3/2, 3/2, 3/2}` the loop of the cube
@@ -614,7 +617,8 @@ it is to be smooth, `|nu_c|` vanishes in proportion to the distance, as
 was interpolated in the second way, and the places where the interpolation into
 a cube with such faces is not defined (Eqs. (55)-(57)) are in the next
 paragraphs; the 252 other hypercubes are taken with 8 intervals; the winding was
-looked at around one point in one plane.
+looked at around one point in one plane. The reading is tried with numbers in
+the subsection on `|nu_c|` below.
 
 ### The comparison with the construction of Luescher
 
@@ -728,6 +732,238 @@ heights 0, 1/2 and 1, where the pieces of the function meet); the turns are
 counted from 8, 12 or 16 points on a circle; the 14 other hypercubes were not
 followed; that the phase is continuous where it does not turn is read from three
 radii.
+
+### How fast `|nu_c|` has to vanish
+
+**SU(2) lattice gauge fields: how fast `|nu_c|` has to vanish** (a Python
+reference only, `reference/su2nuc_reference.py`; no function was added; the
+predictions were written first, and three of them failed, wholly or in part).
+The paper asks the factor `|nu_c|` of a cube to go to zero at the places of the
+list above and gives no form for it. The reading above, that a smooth `nu_c`
+vanishes in proportion to the distance from a place around which the phase
+winds, is tried here with numbers. Three factors are used, which are a choice
+made here and not the paper's: `m- = Sqrt[(2 + min tr u_c)/4]`, with the
+smallest trace of the loop of the cube over a range of heights, which is 0 where
+the loop is -1; `m+ = Sqrt[(2 - max tr u_c)/4]`, which is 0 where the loop is 1;
+and `d = Sqrt[(1 + Cos[theta])/2]` for the angle `theta` between two directions,
+which is 0 where they are opposite. On a closed curve around a place, the
+product `G` of the power `2 p` of a factor and `Exp[I phase]`, with the phase of
+Eq. (49) of a hypercube next to the cube, is expanded in harmonics of the
+parameter of the curve, and `R` is the size of the harmonics other than 1 and -1
+over the size of the harmonics 1 and -1. If `G` is a linear function of the two
+variables of the plane, with a simple zero, `R` falls in proportion to the size
+of the curve. The curves are ellipses with radii in the ratio 2, because on a
+circle the factor can be constant, and then the power does not show.
+
+Both faces in the first way: the instanton, the cube and the plane (the size and
+`c1`) of the subsection on the two branches above. The loop of the cube is -1 at
+the size 0.7551001 and `c1 = 2`, and `m-` is 2.80 to 2.83 times the distance
+from that point, in every direction. `R` on ellipses with the radii `2 r` in the
+size and `r` in `c1` (32 points):
+
+| `r` | `p = 1/4` | `p = 1/2` | `p = 1` |
+|---|---|---|---|
+| 0.04 | 0.233 | 0.227 | 0.285 |
+| 0.02 | 0.135 | 0.113 | 0.186 |
+| 0.01 | 0.097 | 0.056 | 0.151 |
+
+`R` falls in proportion to `r` for `p = 1/2` only, that is, for the factor
+itself. The two hypercubes next to the cube give the same `R`, and their phases
+turn by `-2 Pi` and `2 Pi`. On the smallest ellipse `m- Exp[I phase]` is fitted
+by `alpha ((size - 0.7551001) -+ I kappa (c1 - 2))` with `kappa = 1.006`, the
+two signs for the two hypercubes, up to a rest of 0.056 of its size. The same is
+found with the ellipse turned by a quarter (at `r = 0.01`: 0.087, 0.033
+and 0.143 for the three powers) and with the centre of the instanton in a
+general position, `{c1, 1.56, 1.47, 1.62}` (0.096, 0.057 and 0.149). On circles
+the three powers give nearly the same `R` (0.026, 0.027 and 0.028 at
+`r = 0.01`), because `m-` is nearly constant on them.
+
+A face in the second way: the field and the cube of the table above. In that
+field the numerical integral of the phase converges slowly near the places, and
+the range in which `G` is linear is small. So the curves are drawn in
+coordinates in which the factor is the distance, their size is the value `m0` of
+the factor (ellipses with the radii `2 m0` and `m0`, 24 points), and the phases
+are extrapolated from 32 intervals. `R` with `p = 1/2` at the six places where
+the phase turns (bottom, top; the loop; `m0`):
+
+| bottom, top; the loop | `m0 = 0.05` | 0.025 | 0.0125 | 0.00625 |
+|---|---|---|---|---|
+| second, second; 1 at 1/4 | 0.563 | 0.299 | 0.147 | 0.070 |
+| second, second; 1 at 3/4 | 0.138 | 0.065 | 0.031 | 0.015 |
+| second, first; -1 at 3/4 | 0.430 | 0.203 | 0.088 | 0.037 |
+| second, first; 1 at 1/4 | 1.466 | 0.644 | 0.301 | 0.145 |
+| first, second; -1 at 1/4 | 0.419 | 0.165 | 0.078 | 0.038 |
+| first, second; 1 at 3/4 | 0.072 | 0.032 | 0.014 | 0.006 |
+
+At every place `R` with `p = 1/2` falls in proportion to the size once the curve
+is small enough (at four of the places, from `m0 = 0.0125` on). At five of the
+places, on the smallest curves, `R` is 0.006 to 0.070 with `p = 1/2`,
+against 0.08 to 0.10 with `p = 1/4` and 0.14 to 0.16 with `p = 1`, the values at
+which these two stay for the cube above. At the sixth (second, first; the loop 1
+at 1/4) the three powers separate only on a smaller curve: for
+`m0 = 0.003125`, 0.070 with `p = 1/2` against 0.104 and 0.159. Around the three
+opposite directions of the list, on ellipses with the radii `2 e0` and `e0` in
+the tangent plane of the sphere of directions and with the factor `d`, `R` with
+`p = 1/2` goes to zero more slowly than in proportion: for `e0` equal
+to 0.1, 0.05, 0.025 and 0.0125 it is 0.136, 0.105, 0.073 and 0.047 for the top
+face when both faces are in the second way, 0.137, 0.087, 0.053 and 0.032 for
+the bottom face of the kind second, first, and 0.130, 0.083, 0.051 and 0.031 for
+the top face of the kind first, second, a factor 1.3 to 1.7 for each halving.
+The other two powers do not go to zero there either (0.08 to 0.09 with `p = 1/4`
+and 0.14 to 0.15 with `p = 1` on the smallest ellipses).
+
+The item of the list around which the phase does not turn (in a mixed cube, the
+loop equal to 1 on the half next to the face in the first way). On curves on
+which `m+` is constant, of the values 0.05, 0.025 and 0.0125, the first harmonic
+of the phase is 0.159, 0.079 and 0.040 and the second 0.0179, 0.0044 and 0.0013
+in the kind second, first (the loop 1 at 3/4), and 0.462, 0.245 and 0.124
+with 0.0513, 0.0133 and 0.0034 in the kind first, second (the loop 1 at 1/4).
+The first harmonic falls in proportion to the size and the second with its
+square, as they do at the same places when both faces are in the first way,
+where the places are not in the list (0.056, 0.028 and 0.014
+with 0.00100, 0.00025 and 0.00006 at the first place). So the phase is
+differentiable there, to the accuracy reached. A reading, not a check: a factor
+proportional to the distance would give `nu_c` a cone at such a place and its
+square would not, so a `|nu_c|` that is zero at every place of the list and
+differentiable would take the factor itself at the items around which the phase
+turns and its square at this one. No such product was built or tried.
+
+Limits: planes of two variables in the space of the fields (two for the first
+cube, one at each place of the second), one cube of one instanton and one cube
+of one field of the tests; the factors are a choice, and the paper has nothing
+to compare them with; products of factors, the heights 0, 1/2 and 1 where the
+pieces of the interpolation meet, and the places where the height of the
+smallest trace jumps were not looked at; the second hypercube was followed for
+the instanton only; with a face in the second way, 16 intervals are not enough
+on the smallest curves, and the values from 32 intervals were compared with 64
+intervals on three curves only, when this was explored (one of them, on a
+smaller ellipse of directions than those above, was wrong with 32). The
+predictions that failed: that the six places show the proportionality for `m0`
+from 0.1 to 0.025 (two do; all six on smaller curves), that the opposite
+directions show it in the same way, and a guess that the phase has a cone at the
+item without a turn. The authors were not asked.
+
+## SU(2): weights, and the variables beyond the links
+
+**SU(2) lattice gauge fields: weights, and the sums over the variables beyond
+the links** (a Python reference only, `reference/su2weights_reference.py`; no
+function was added; the predictions were written first, and seven of them
+failed, wholly or in part). In the paper the links come with further variables:
+for each plaquette the way `xi` of interpolating it and, for the second way, a
+direction `k`; for each cube an angle `beta_c`, the deviation of its
+Chern-Simons phase from the saddle point; for each hypercube an integer `s_h`.
+The weight is a product of `W2(tr u_p, xi_p)` over the plaquettes,
+`W3(2 |nu_c| Cos[beta_c])` over the cubes and `W4(q_h)` over the hypercubes,
+with `q_h = ((d beta)_h + phase_h)/(2 Pi) + s_h`, where the phase is that of
+Eq. (49) (this is the path integral of the paper, Eqs. (4) and (16)). The charge
+is the sum of the `q_h`, which is the sum of the `s_h`. The paper asks `W2` to
+vanish for the first way at `u_p = -1` and for the second way at `u_p = 1` and
+to add up to about the Wilson weight, `W3` to be positive and increasing, `W4`
+to be positive and decreasing in `|q_h|`, and `|nu_c|` to vanish where the
+interpolation into the cube is not defined. It gives no forms and no numbers,
+and says that the forms are to be optimized numerically.
+
+The forms used here are a choice and were not optimized: `W4 = Exp[-kappa q^2]`;
+`W3 = Exp[2 lambda |nu_c| Cos[beta_c]]` with `|nu_c| = (m-)^(2 p)` and the
+factor `m-` of the subsection on `|nu_c|` above; `W2` the Wilson weight times
+`(2 + tr u_p)/4` for the first way and times `c (2 - tr u_p)/4` for the second,
+which add up to the Wilson weight for `c = 1`; `kappa = lambda = 20` unless said
+otherwise. The links are fixed, an instanton on 4^4, and what is computed is the
+probability `P(Q = 1)` of the charge 1 when the other variables are summed. The
+centre is put in three positions. In each of them the charge at the saddle point
+jumps from 1 to 0 at one size (the subsections on the instanton above): at the
+centre of a hypercube, whose phase passes `Pi` there; at the centre of a cube,
+whose loop passes -1; at the centre of a plaquette, which passes -1.
+
+The sums. Around a minimum (integers `s`, angles near 0) `W3` is replaced by a
+Gaussian; the integral over the angles of the 1024 cubes then gives
+`Exp[-kappa a.M.a]` with `a = phase/(2 Pi) + s` and `M` the inverse of
+`1 + (kappa/(4 Pi^2)) D.Inverse[Lambda].Transpose[D]`, where `Lambda` is
+diagonal with the entries `lambda |nu_c|` and `D` is the divergence from the
+cubes to the hypercubes. The saddle point and the changes of one integer by 1
+or -1 are added. The angle of a cube with `|nu_c|` near 0 is not Gaussian and is
+integrated on a grid. For the plaquette the direction is summed on a grid of the
+sphere, with the angles of the cubes kept at the saddle point.
+
+Centre of a hypercube (the jump is at the size 0.9078; `p = 1/2`). `P(Q = 1)`
+rises through that size without a jump:
+
+| size | charge at the saddle point | `P(Q = 1)` for `(kappa, lambda) = (20, 20)` | `(80, 20)` | `(20, 5)` |
+|---|---|---|---|---|
+| 0.82 | 0 | 0.027 | 0.0000 | 0.077 |
+| 0.875 | 0 | 0.195 | 0.011 | 0.246 |
+| 0.9025 | 0 | 0.411 | 0.144 | 0.391 |
+| 0.9125 | 1 | 0.503 | 0.306 | 0.448 |
+| 0.94 | 1 | 0.736 | 0.857 | 0.608 |
+| 0.99 | 1 | 0.941 | 0.9982 | 0.824 |
+| 1.08 | 1 | 0.9960 | 1.0000 | 0.961 |
+
+It is 1/2 a little above the size of the jump. The form of `|nu_c|` hardly
+enters in this position: `m-` is at least 0.866 on every cube.
+
+Centre of a cube (its loop is -1 at the size 0.7551, where `m- = 0`, and the
+phases of the two hypercubes next to it jump by `Pi`). Close to that zero, the
+weight of the two hypercubes with the angle of their cube integrated has no
+limit at the zero when `|nu_c|` stays 1: on ellipses around it, of the
+sizes 0.02 and 0.01, its spread (the largest minus the smallest value, over the
+mean) stays at 2.16 and 2.08, while it is 0.81 and 0.41 for `p = 1/2`
+(`lambda = 1` in this one check). `P(Q = 1)` on the whole lattice:
+
+| size | `\|nu_c\| = 1` | `p = 1/4` | `p = 1/2` | `p = 1` |
+|---|---|---|---|---|
+| 0.735 | 0.00003 | 0.00004 | 0.0011 | 0.0220 |
+| 0.75 | 0.00003 | 0.00019 | 0.0146 | 0.0341 |
+| 0.753 | 0.00003 | 0.00065 | 0.0253 | 0.0364 |
+| 0.757 | 0.9855 | 0.653 | 0.0517 | 0.0391 |
+| 0.76 | 0.9863 | 0.878 | 0.0865 | 0.0415 |
+| 0.775 | 0.9895 | 0.9701 | 0.545 | 0.0630 |
+| 0.81 | 0.9944 | 0.9903 | 0.9669 | 0.277 |
+
+With `|nu_c| = 1` the probability jumps from 0.00003 to 0.986, so the weight is
+not continuous in the links. With a `|nu_c|` that vanishes at the zero it does
+not jump, and the power shows in the slope of `Log[P(1)/P(0)]` against the size.
+In the three intervals around the zero (0.750 to 0.753, 0.753 to 0.757, 0.757
+to 0.760) the slope is 186, 186 and 184 for `p = 1/2`, a straight line through
+the zero; 417, 1991 and 448 for `p = 1/4`, where it grows without bound at the
+zero; and 22, 19 and 21 for `p = 1`, where it is smallest at the zero.
+
+Centre of a plaquette (it is -1 at the size 0.5580; the setting of the
+subsection on the two branches above). With the first way alone `P(Q = 1)` jumps
+from 0 to 1 at that size. With the two ways of that plaquette and the direction
+of the second way summed (104 directions) it does not: it is 0.0024 just below
+and 0.0027 just above. How large it is depends on choices that the paper leaves
+open. At the size 0.70 it is 0.035 for `c = 1` and 0.18, 0.67 and 0.95 for `c`
+equal to 0.1, 0.01 and 0.001: with a second way as heavy as the first, this
+instanton has the charge 0 with the probability 0.965 well above the jump, and
+with a light second way it has the charge 1 again. The factors `m-` of the four
+cubes that hold the plaquette are not continuous at the jump in the first way:
+their sum drops from 3.68 to 1.60 (the weight of the first way is zero there, so
+the total weight stays continuous). With the value of `W3` at the saddle point
+included, these factors take part in deciding which way has the larger weight;
+`P(Q = 1)` is then at most 0.012 for `lambda = 1` and below 0.00005 for
+`lambda = 5`, at the sizes tried.
+
+A reading: at the three kinds of sizes where the charge at the saddle point
+jumps (for smooth fields that charge is the one of the construction of
+Luescher), the distribution with the other variables summed is continuous, and
+what makes it so is, in turn, the integer of the hypercube, `|nu_c|` going to
+zero, and the zero of `W2`: three of the conditions of the paper. Everything
+beyond the continuity is set by choices made here. Limits: one instanton on 4^4
+(no images) in three positions; three pairs `(kappa, lambda)` in the first
+position and one in the others; the Gaussian in place of `W3` was compared with
+the exact `W3`, by sampling the angles, only when this was explored (the
+logarithm of the ratio of the two main weights changed by at most 0.01 for
+`lambda = 20` and 0.04 for `lambda = 5`), and that check is not in the
+reference; changes of two or more integers are not added; for the plaquette the
+angles of the cubes are not integrated, only that one plaquette is summed, and
+for directions near which the loop of a cube is close to -1 the phases are poor
+(up to 3 percent of the sphere); the phases of the hypercubes far from the
+centre are taken with 8 equal intervals. No configurations were generated. The
+predictions that failed: in the first position, that `P(Q = 1)` is 1/2 below the
+jump (it is above), how soon it is near 1 above the jump, and how the width
+changes with `kappa`; in the second, how close to the zero it is 1/2, and the
+slopes for `p = 1`; in the third, its values at the jump and at the size 0.70.
+The authors were not asked.
 
 ## SU(2): Eq. (49) for another orientation of the axes
 

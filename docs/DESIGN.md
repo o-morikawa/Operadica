@@ -7,7 +7,7 @@ record of each comparison with a paper, the roadmap and the record of the test
 runs. What the functions of each layer do is described in the guides in
 [guide/](guide/).
 
-State at version 1.0.2: 19 layers, 387 public symbols, 473 tests in 20 files, 85
+State at version 1.0.3: 19 layers, 387 public symbols, 473 tests in 20 files, 87
 Python references. From version 1.0.0 on the names, the arguments and the
 conventions of the public functions are not changed within a major version.
 
@@ -200,10 +200,12 @@ example without a value in the text, only the absence of messages is known.
 - Nonabelian fields. For SO(3), PSU(N) and O(r) the package has the lifts and
   the cochains with values in the center, away from the places where the lift is
   not determined. For SU(2) it has the interpolation of Zhang and Chen and the
-  saddle point of the Chern-Simons phase, by numerical integration; a Python
-  reference compares that saddle point with the construction of Luescher. Not
-  done: the function `|nu_c|`, the weights and the integers on the hypercubes,
-  and SU(N) for `N >= 3`.
+  saddle point of the Chern-Simons phase, by numerical integration. Python
+  references compare that saddle point with the construction of Luescher, and
+  explore how `|nu_c|` has to vanish and what the sums over the variables
+  beyond the links do, with weights chosen there. Not done: functions for
+  `|nu_c|`, the weights and the integers on the hypercubes, the generation of
+  configurations, and SU(N) for `N >= 3`.
 - Operads. The composition of the surjection operad, the two-sided bar
   construction as a simplicial object, and the operad of parenthesized braids
   are not implemented. The approximation theorem is checked through the equality

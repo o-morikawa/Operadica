@@ -5,6 +5,21 @@ message. A version is committed after all tests have passed in the Wolfram
 Language; the record of the runs, with the number of tests, is in Section 9 of
 docs/DESIGN.ja.md (Japanese). Commits that are not versions are left out.
 
+## 1.0.3 (2026-12-27)
+
+Two Python references on the weights of Zhang and Chen (arXiv:2411.07195),
+reference/su2nuc_reference.py and reference/su2weights_reference.py, with a
+subsection and a section on them in docs/guide/nonabelian.md. The paper states
+conditions on the weights and on the factor |nu_c| and gives no forms; the forms
+used are a choice made here. Around the places where the interpolation into a
+cube is not defined and the phase of Eq. (49) turns, a factor proportional to
+the distance, times that phase, is a linear function, and other powers of the
+factor are not. For fixed links (an instanton on 4^4), with the angles of the
+cubes, the integers of the hypercubes and the two ways of a plaquette summed,
+the probability of the charge 1 is continuous through the three kinds of sizes
+at which the charge at the saddle point jumps. No change in the functions or the
+tests.
+
 ## 1.0.2 (2026-12-24)
 
 A Python reference for the comparison with the geometric construction of
