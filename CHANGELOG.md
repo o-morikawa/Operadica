@@ -5,6 +5,26 @@ message. A version is committed after all tests have passed in the Wolfram
 Language; the record of the runs, with the number of tests, is in Section 9 of
 docs/DESIGN.ja.md (Japanese). Commits that are not versions are left out.
 
+## 1.0.4 (2026-12-29)
+
+Two Python references, reference/su2nucproduct_reference.py and
+reference/su2thooft_reference.py, with two subsections on them in
+docs/guide/nonabelian.md. The first tries the product of factors that
+version 1.0.3 suggested for |nu_c| of Zhang and Chen (arXiv:2411.07195): at the
+places where the interpolation into a cube is not defined and the phase of
+Eq. (49) turns, the product with that phase is a linear function; at the item of
+the list without a turn it vanishes with the square of the distance; near the
+height 1/2 of a mixed cube, where three sets of its zeros meet, the range in
+which it is linear shrinks; away from its zeros it has kinks. The second puts a
+cochain with the values 0 and 1 on the plaquettes, with 't Hooft lines, on the
+lattice (a setting chosen here) and, for commuting links, writes the sum of the
+phases of Eq. (49) over the hypercubes away from the lines with the cup
+products: minus the holonomies along the lines, averaged over the corners of
+their cubes, minus a term of the hypercubes at the lines. So a line with dB = q
+carries the charge -q theta/(2 pi) of the U(1) of the links (the Witten effect),
+in every convention of the cup product. The product and the setting are choices
+made here. No change in the functions or the tests.
+
 ## 1.0.3 (2026-12-27)
 
 Two Python references on the weights of Zhang and Chen (arXiv:2411.07195),

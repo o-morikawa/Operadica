@@ -434,9 +434,10 @@ around one link, and by a rule on a third of the plaquettes. The paper has no
 numbers for Eq. (49), and the reading of its figures was not confirmed with the
 authors. Not done: functions for `|nu_c|` (Eqs. (54)-(57)), for the weights and
 for the integers on the hypercubes, and SU(N) for `N >= 3`. The comparison with
-the construction of Luescher, how fast `|nu_c|` has to vanish, and weights
-chosen here with the sums over the other variables are in two subsections and a
-section below (Python references only).
+the construction of Luescher, how fast `|nu_c|` has to vanish and a product of
+factors for it, weights chosen here with the sums over the other variables, and
+'t Hooft lines for abelian links are in subsections and a section below (Python
+references only).
 
 ## SU(2): the charge at the saddle point
 
@@ -826,14 +827,15 @@ differentiable there, to the accuracy reached. A reading, not a check: a factor
 proportional to the distance would give `nu_c` a cone at such a place and its
 square would not, so a `|nu_c|` that is zero at every place of the list and
 differentiable would take the factor itself at the items around which the phase
-turns and its square at this one. No such product was built or tried.
+turns and its square at this one. The product is tried in the next subsection.
 
 Limits: planes of two variables in the space of the fields (two for the first
 cube, one at each place of the second), one cube of one instanton and one cube
 of one field of the tests; the factors are a choice, and the paper has nothing
 to compare them with; products of factors, the heights 0, 1/2 and 1 where the
 pieces of the interpolation meet, and the places where the height of the
-smallest trace jumps were not looked at; the second hypercube was followed for
+smallest trace jumps were not looked at (the next subsection looks at some of
+them); the second hypercube was followed for
 the instanton only; with a face in the second way, 16 intervals are not enough
 on the smallest curves, and the values from 32 intervals were compared with 64
 intervals on three curves only, when this was explored (one of them, on a
@@ -842,6 +844,113 @@ predictions that failed: that the six places show the proportionality for `m0`
 from 0.1 to 0.025 (two do; all six on smaller curves), that the opposite
 directions show it in the same way, and a guess that the phase has a cone at the
 item without a turn. The authors were not asked.
+
+### A product of the factors for `|nu_c|`
+
+**SU(2) lattice gauge fields: a product of the factors for `|nu_c|`** (a Python
+reference only, `reference/su2nucproduct_reference.py`; no function was added;
+the predictions were written first, and two of them failed in part). The
+subsection above ends with a reading: a `|nu_c|` that is zero at every place of
+the list and differentiable would take a factor proportional to the distance at
+the items around which the phase turns and its square at the item without a
+turn. Written out for the four kinds of a cube, with `m-(a, b)` and `m+(a, b)`
+the factors of the subsection above for the heights from `a` to `b`, `k1` the
+direction of the bottom face, `k2'` that of the top face carried to the bottom,
+`t` the axis of the loop at the height 1/2, and `d(x, y) = Sqrt[(1 + x . y)/2]`:
+
+| bottom, top | the product |
+|---|---|
+| first, first | `m-(0, 1)` |
+| second, second | `m+(0, 1) d(k1, k2')` |
+| second, first | `m+(0, 1/2) m+(1/2, 1)^2 m-(1/2, 1) d(k1, t)` |
+| first, second | `m+(1/2, 1) m+(0, 1/2)^2 m-(0, 1/2) d(k2', t)` |
+
+This product is an inference made here, not the paper's, and it is not a
+function of the package. It is tried on the field and the cube of the table of
+the places above, on curves drawn as in the subsection above: in the coordinates
+in which the factor that vanishes at the place (the single factor, below) is the
+distance, ellipses with the radii `2 m0` and `m0`, 24 points, phases
+extrapolated from 32 intervals, the first of the two hypercubes. `R` of the
+single factor and of the product, each with the phase, at the eight places where
+the phase turns:
+
+| bottom, top; the loop | single, `m0 = 0.0125` | product | single, 0.00625 | product | the other factors |
+|---|---|---|---|---|---|
+| first, first; -1 at 1/4 | 0.0676 | 0.0676 | 0.0334 | 0.0334 | 1 |
+| first, first; -1 at 3/4 | 0.0454 | 0.0454 | 0.0210 | 0.0210 | 1 |
+| second, second; 1 at 1/4 | 0.1472 | 0.1472 | 0.0704 | 0.0704 | 0.7480 |
+| second, second; 1 at 3/4 | 0.0310 | 0.0310 | 0.0148 | 0.0148 | 0.7480 |
+| second, first; -1 at 3/4 | 0.0882 | 0.0885 | 0.0366 | 0.0368 | 0.3945 to 0.4000 |
+| second, first; 1 at 1/4 | 0.3007 | 0.4245 | 0.1447 | 0.2130 | 0.0153 to 0.0227 |
+| first, second; -1 at 1/4 | 0.0784 | 0.0788 | 0.0383 | 0.0385 | 0.2449 to 0.2469 |
+| first, second; 1 at 3/4 | 0.0137 | 0.0329 | 0.0062 | 0.0162 | 0.1017 to 0.1056 |
+
+The last column is the product over the single factor on the smaller curve. At
+every place `R` of the product falls in proportion to the size (by 1.99 to 2.40
+for each halving), and the phase turns by `-2 Pi`. At six places it is `R` of
+the single factor, to 0.5 percent. At the other two the other factors are small
+and change along the curve, which adds harmonics; the change halves with the
+curve (at the sixth place of the table a third size, `m0 = 0.003125`,
+gives 0.0695 and 0.1051, with the other factors from 0.0168 to 0.0205), so the
+zero of the product stays a simple one.
+
+At the two places of the list without a turn, on curves on which `m+` is
+constant and equal to `m0`, with `m0` equal to 0.05, 0.025 and 0.0125: the
+harmonic 0 of `G` over `m0^2` is 0.09654, 0.09655 and 0.09656 in the kind
+second, first (the loop 1 at 3/4) and 0.0879, 0.0800 and 0.0782 in the kind
+first, second (the loop 1 at 1/4), and the other harmonics over the harmonic 0
+are 0.1733, 0.0868 and 0.0435, and 0.4602, 0.2423 and 0.1228. So the product
+vanishes with the square of the distance there and is differentiable, to the
+accuracy reached. With the factor not squared the harmonic 0 is proportional to
+`m0` (0.0966 times `m0` at the first place, 0.0832, 0.0789 and 0.0780 times `m0`
+at the second): a cone.
+
+The height 1/2 of a mixed cube, where the two pieces of the interpolation meet.
+In the kind second, first, following the places with the loop 1 from the
+height 1/4 to larger heights with the same link, the loop at the height 1/2 is 1
+at one point, and its axis `t` is not defined there. Three sets of zeros of the
+product meet at this point: the curve of the places with the loop 1 at a height
+below 1/2, around which the phase turns; the same curve at the heights
+above 1/2, around which it does not; and a ray on which `t` is opposite to `k1`,
+around which it turns. On circles of the radii 0.02 and 0.01 the phases of the
+two hypercubes turn by `-2 Pi` and `2 Pi` around the curve at the height 0.45,
+not at all around it at the height 0.55, and by `-2 Pi` and `2 Pi` around the
+ray (at the point where the loop at the height 1/2 has the angle 0.1); with both
+faces in the first way they do not turn on any of these circles. So the turn
+goes from the curve into the ray, and the powers in the product agree with that.
+On the ray, 0.36 from the meeting point, `R` of the product is 0.107, 0.055
+and 0.028 on ellipses of the sizes 0.02, 0.01 and 0.005 of `d` (0.069, 0.036
+and 0.019 for `d` alone). On the curve at the height 0.45, 0.14 from the meeting
+point, it is 1.109, 0.914 and 0.601 for `m0` equal to 0.0125, 0.00625
+and 0.003125 (1.251, 0.437 and 0.180 for the single factor): the product is not
+yet linear on these curves. The other factors change by a factor 6 around the
+smallest of them (from 0.0003 to 0.0018), because `m+(1/2, 1)`, which enters
+squared, is zero at the meeting point. On the curve at the height 0.55, with
+`m0` equal to 0.02, 0.01 and 0.005, the harmonic 0 over `m0^2` is 0.0403, 0.0372
+and 0.0367, and the other harmonics over it are 0.499, 0.292 and 0.150.
+
+Kinks. The product is continuous, and it is not differentiable where the height
+of a smallest or largest trace jumps. On the straight segment of `v` from 0 to
+the place with the loop -1 at 1/4, the height of `m+(0, 1/2)` jumps from 1/2
+to 0 at 0.771 of the way, where the factor is 0.854, and its slope along the
+segment goes from 0.124 to 0.069. On the segment to the place with the loop 1
+at 3/4, the height of `m-(1/2, 1)` jumps from 1/2 to 1 at 0.876 of the way (the
+factor is 0.879), and the slope goes from 0.119 to -0.164. On both segments the
+extrema of these two factors are at an end of their range of heights at every
+point.
+
+Limits: one cube of one field of the tests, planes of two variables, the first
+hypercube (the second for the turns only); phases from 32 intervals, not
+compared with 64; one meeting point of one mixed kind, and neither that point
+itself nor smaller curves near it; a meeting point with the loop -1 at the
+height 1/2 was not found (Newton's method with the link of the top face did not
+converge to it); the three opposite directions were not computed (with the links
+fixed the other factors are constants there); two segments for the kinks, and
+neither what a kink does to a weight nor a smooth replacement of the smallest
+and the largest trace. The predictions that failed: that `R` of the product is
+within 20 percent of `R` of the single factor at all eight places (at six), and
+that the product is linear on the curves near the meeting point at these sizes.
+The authors were not asked.
 
 ## SU(2): weights, and the variables beyond the links
 
@@ -1121,3 +1230,94 @@ nearest integer, and at least 0.12 (in units of `2 Pi`) away from the fold; `M`
 was found by exact linear algebra from the closed form, not derived, and what it
 is for non-abelian links was not looked at; nothing of this was checked with the
 authors.
+
+### 't Hooft lines, for abelian links
+
+**SU(2) lattice gauge fields: 't Hooft lines, for abelian links** (a Python
+reference only, `reference/su2thooft_reference.py`; no function was added; the
+predictions were written first, and one of them failed in part). A setting
+chosen here, which is not in the paper: let `B` be a cochain with the values 0
+and 1 on the plaquettes. A cube where its coboundary is odd is a Z_2 monopole,
+as in the first section, and a line of such cubes is a 't Hooft line, with
+`q = dB` on its cubes. Call a hypercube flat when `dB` is even on its eight
+cubes. There `B` is the coboundary mod 2 of signs on the 32 links, the links are
+multiplied by these signs, and the phase of Eq. (49) is computed as before
+(other signs differ by a gauge transformation). Let `F` be the sum of these
+phases over the flat hypercubes, mod `2 Pi`. A weight `Exp[I theta F / (2 Pi)]`
+is a theta term away from the lines. The hypercubes that are not flat have no
+phase in this setting.
+
+For links `Exp[I a sigma_3]` the multiplied links have the plaquette angles
+`f = da + Pi B` (with no folding while `|f| < Pi`), and the phase of a flat
+hypercube `h` is the formula of this section: `Phi_h(f)`, which is `1 / (2 Pi)`
+times the mean over the 16 conventions of `f cup f`, minus the coboundary of
+`M`. On a periodic lattice the coboundary of `M` adds up to zero. By the Leibniz
+rule, for each convention, `1 / (2 Pi)` times the sum of `f cup f` over all
+hypercubes is `1/2` times the sum of `a cup dB - dB cup a` plus `Pi / 2` times
+the sum of `B cup B`. Now `a cup dB` and `dB cup a` are the links of `a` across
+a cube of a line, at two opposite corners of the cube. For straight lines in the
+direction 4 they add up to the holonomies `H` (the sum of `a_4` along the
+direction 4) at these two corners, and the first term is minus the sum over the
+lines of `q` times the mean of the two `H`. The mean over the conventions is the
+mean over the 8 corners of the cube. So `F` is `W` minus the sum of `Phi_h(f)`
+over the hypercubes that are not flat, where `W` is minus the sum over the lines
+of `q` times the mean of `H` over the 8 corners, plus `Pi / 2` times the mean of
+the sums of `B cup B`; and the sum that is taken off depends on the plaquette
+angles of those hypercubes only. This was derived here, by hand, before the
+numbers; it is not in the paper. The Villain layer has the same statement for
+the theta term of the U(1) theory with one cup product (`VillainWittenSurface`:
+half of the charge on each of two copies of the line).
+
+The field: 4^4, with `B = 1` on the plaquettes in the directions 2, 3 at
+`x1 = 1` and `x1 = 2`, `x2 = x3 = 1` and every `x4`. Then `dB` is 1 on the cubes
+in the directions 1, 2, 3 at `{0, 1, 1, t}` (line 1) and -1 at `{2, 1, 1, t}`
+(line 2), and 8 of the 256 hypercubes are not flat. `a` is the minimum of the
+sum of `(da + Pi B)^2` plus a noise of the size 0.15; the largest `|f|` is 0.95,
+and `B cup B` is zero in every convention. On the 248 flat hypercubes the
+phases, computed with the grids that follow the field and extrapolated from 8
+intervals, agree with `Phi_h(f)` to 5.9e-8. The sum of `Phi_h(f)` over them
+is -0.084004529, and `W` minus the sum over the 8 others is -0.080861822
+minus 0.003142707. Among the 16 conventions, `1 / (2 Pi)` times the sum of
+`f cup f` over all hypercubes takes four values, -0.217044, -0.159008, -0.047594
+and 0.100198, each of them equal to minus the sum over the lines of `q` times
+the mean of `H` at two opposite corners (to 1e-15): the conventions differ in
+the corners through which the Wilson line goes, and not in its charge.
+
+Holonomies. Adding `phi1 / 4` to `a_4` for `x1 = 0, 1` and `phi2 / 4` for
+`x1 = 2, 3` changes `F` by `-(phi1 - phi2)`: exactly in the formula, where the
+terms of the 8 hypercubes do not change, and to six digits in the phases (for
+`{phi1, phi2}` equal to `{0.6, 0}`, `{1, 0}` and `{0.4, -0.4}`). With the weight
+above, a line with `q` carries the charge `-q theta / (2 Pi)` of the U(1) of the
+links, one unit at `theta = 2 Pi`: the Witten effect.
+
+Links that do not commute were tried in two ways. First, the links in the
+direction 4 on the 8 columns through the corners of the cubes of line 1 are
+multiplied by `Exp[I (phi / 4) n . sigma]` with
+`n = {Sin[gamma], 0, Cos[gamma]}`. The change of `F`:
+
+| `gamma` | `phi = 0.2` | 0.4 | 0.8 |
+|---|---|---|---|
+| 0 | -0.200000 | -0.400000 | -0.800000 |
+| `Pi / 3` | -0.100018 | -0.200596 | -0.404730 |
+| `Pi / 2` | -0.000063 | -0.000255 | -0.000996 |
+| `2 Pi / 3` | 0.100002 | 0.200321 | 0.403263 |
+
+It stays within 0.005 of `-phi Cos[gamma]`, as if the charge were coupled to the
+part of the holonomy along `sigma_3`, the direction of the flux around the line.
+At `gamma = Pi / 2` it is even in `phi` (-0.000242 for `phi = -0.4` and for 0.4,
+from 16 intervals). Second, with an SU(2) noise of an angle up to 0.3 on every
+link, multiplying one link far from the lines by a rotation of the angle 0.5
+changes `F` by 3.3e-5 from 8 intervals and by 2e-6 from 16, and one link of a
+cube of line 1 by 0.00222 and 0.00225: as far as these two links show, `F`
+depends on the links at the lines only.
+
+Limits: abelian links, but for the last paragraph; one lattice, one `B` with two
+straight lines, one field, and one way of turning the holonomy. For links that
+do not commute no term is defined on the hypercubes that are not flat, so this
+is not a construction of a theta term with 't Hooft lines. For this `B` the
+terms through which a framing of the lines could enter, `B cup B` and the cup-1
+product of `B` and `dB`, are zero, and nothing is said about them; curved or
+crossing lines were not tried. That the formula does not change when `a` is
+changed by multiples of `2 Pi` and the folding is put back was checked by hand
+only. The prediction that failed in part: that a link of a cube of a line
+changes `F` by more than 0.01. The authors were not asked.
