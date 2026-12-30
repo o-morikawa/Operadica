@@ -7,7 +7,7 @@ record of each comparison with a paper, the roadmap and the record of the test
 runs. What the functions of each layer do is described in the guides in
 [guide/](guide/).
 
-State at version 1.0.4: 19 layers, 387 public symbols, 473 tests in 20 files, 89
+State at version 1.0.5: 19 layers, 387 public symbols, 473 tests in 20 files, 90
 Python references. From version 1.0.0 on the names, the arguments and the
 conventions of the public functions are not changed within a major version.
 
@@ -204,7 +204,7 @@ example without a value in the text, only the absence of messages is known.
   references compare that saddle point with the construction of Luescher,
   explore how `|nu_c|` has to vanish (with a product of factors for it) and
   what the sums over the variables beyond the links do, with weights chosen
-  there, and write the phases away from 't Hooft lines with the cup products
+  there, and write the phases away from 't Hooft loops with the cup products
   when the links commute. Not done: functions for `|nu_c|`, the weights and
   the integers on the hypercubes, the generation of configurations, a theta
   term with 't Hooft lines for links that do not commute, and SU(N) for

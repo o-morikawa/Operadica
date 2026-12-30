@@ -5,6 +5,26 @@ message. A version is committed after all tests have passed in the Wolfram
 Language; the record of the runs, with the number of tests, is in Section 9 of
 docs/DESIGN.ja.md (Japanese). Commits that are not versions are left out.
 
+## 1.0.5 (2026-12-30)
+
+A Python reference, reference/su2thooftloops_reference.py, with a subsection on
+it in docs/guide/nonabelian.md. It continues version 1.0.4 with 't Hooft loops
+that are not straight lines, for commuting links: a planar rectangle, loops that
+no reflection maps to themselves, and a closed sheet with a strip between two
+lines. In each of the 16 conventions of the cup product the Wilson line of the
+Witten effect lies on two translates of the loop, by plus and minus half the
+diagonal of a hypercube, with half the charge on each. For the field of the loop
+itself (the minimum of the sum of the squares of the plaquette angles) the sum
+of the cup products over the lattice is pi Pf(n) / L^4 in every convention, with
+n the sums of B over the six planes: no term depends on the shape of the loop or
+on the convention, so no framing of the loop enters there. What depends on the
+shape is the part of the hypercubes at the loop, which the sum of the phases of
+Eq. (49) leaves out; a piece of it depends on the order of the axes, so that two
+copies of one loop that differ by a rotation give different sums. With a twist
+of the boundary conditions the sum grows with the width of the strip, up to the
+half-integer charge. The setting is a choice made here. No change in the
+functions or the tests.
+
 ## 1.0.4 (2026-12-29)
 
 Two Python references, reference/su2nucproduct_reference.py and

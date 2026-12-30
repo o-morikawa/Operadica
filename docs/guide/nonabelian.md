@@ -1316,8 +1316,99 @@ straight lines, one field, and one way of turning the holonomy. For links that
 do not commute no term is defined on the hypercubes that are not flat, so this
 is not a construction of a theta term with 't Hooft lines. For this `B` the
 terms through which a framing of the lines could enter, `B cup B` and the cup-1
-product of `B` and `dB`, are zero, and nothing is said about them; curved or
-crossing lines were not tried. That the formula does not change when `a` is
-changed by multiples of `2 Pi` and the folding is put back was checked by hand
-only. The prediction that failed in part: that a link of a cube of a line
-changes `F` by more than 0.01. The authors were not asked.
+product of `B` and `dB`, are zero, and nothing is said about them there; loops
+of other shapes are in the next subsection, and crossing lines were not tried.
+That the formula does not change when `a` is changed by multiples of `2 Pi` and
+the folding is put back was checked by hand only. The prediction that failed in
+part: that a link of a cube of a line changes `F` by more than 0.01. The authors
+were not asked.
+
+### 't Hooft loops of other shapes
+
+**SU(2) lattice gauge fields: 't Hooft loops of other shapes, for abelian
+links** (a Python reference only, `reference/su2thooftloops_reference.py`; no
+function was added; the predictions were written first, three of them failed,
+and the second statement below was not among them). The setting is that of the
+previous subsection. `B` is now built from a closed word of steps of the dual
+lattice: the dual plaquettes that the word sweeps while it is reduced to nothing
+form a sheet, and `B` is 1 or -1 on the plaquettes that they cross, with the
+signs for which `dB` is 1 or -1 on the cubes of the loop and 0 elsewhere. The
+links are `Exp[I a sigma_3]` with `a` the minimum of the sum of `f^2`,
+`f = da + Pi B`: the field of the loop itself. The lattice is `4^4`, and `6^4`
+for one loop.
+
+Write `W_eps` for `1 / (2 Pi)` times the sum over all hypercubes of `f cup f` in
+the convention `eps` (16 conventions, a sign for each direction), and `n` for
+the six sums of `B` over the lattice, one for each plane, with
+`Pf = n12 n34 - n13 n24 + n14 n23`. Three statements hold for the 26
+configurations of the reference, to rounding.
+
+First, the Leibniz rule gives `W_eps` as a term with `a` and `dB` plus `Pi / 2`
+times the sum of `B cup B`, and the term with `a` is half the sum of the
+holonomies of `a` along the loop moved by `-eps / 2` and by `eps / 2`. So for
+each convention the Wilson line of the previous subsection lies on two
+translates of the loop, by half the diagonal of a hypercube, with half the
+charge on each.
+
+Second, `W_eps = Pi Pf / L^4` for every `eps`. The field of the loop itself
+gives no term that depends on the shape of the loop or on the convention; what
+is left comes from the constant part of `f` and falls with the volume. The
+reason, found after the numbers: the sum of `f cup g` in the convention `eps` is
+the inner product of `f` with the dual of `g` moved by `eps / 2`; a minimum is a
+co-exact cochain plus a constant; the dual of a co-exact cochain is exact, and
+exact and co-exact cochains are orthogonal. For the octagon below, the sum of
+`B cup B` is 1 for two conventions and 0 for the other 14, and the half the sum
+of the holonomies along the two moved loops is smaller by `Pi / 2` for these
+two.
+
+Third, with a smooth `alpha` added to `a`, `W_eps` is `Pi Pf / L^4` plus half
+the sum of the holonomies of `alpha` along the two moved loops, and the 16
+conventions take 8 values (from -0.531824 to 0.561878 for the octagon). So the
+conventions differ in where the charge of the Witten effect sits, by half a
+diagonal, and not by a term of the loop with itself: no framing of the loop
+enters.
+
+The sum `F` of the phases over the flat hypercubes leaves out the hypercubes at
+the loop: `F = Pi Pf / L^4 - Cnf + Mnf`, where `Cnf` and `Mnf` are `1 / (2 Pi)`
+times the mean cup product and the coboundary of `M`, summed over the hypercubes
+that are not flat. For the field of the loop itself:
+
+| loop (steps of the dual lattice) | `Pf` | `Cnf` | `Mnf` | `F` |
+|---|---|---|---|---|
+| rectangle, 1 1 4 4 -1 -1 -4 -4 | 0 | 0 | 0 | 0 |
+| octagon, 1 2 3 4 -1 -2 -3 -4 | 1 | 0.056527 | 0 | -0.044255 |
+| A, 1 2 3 -1 4 -2 -3 -4 | 0 | 0 | 0 | 0 |
+| B, 1 1 2 3 3 4 -1 -2 -1 -3 -4 -3 | 1 | 0.009660 | 0.022194 | 0.024806 |
+| C, 1 2 -1 3 4 -2 -3 -4 | 1 | 0.051208 | -0.006302 | -0.045239 |
+| octagon of twice the size, `6^4` | 16 | 0.029154 | 0 | 0.009631 |
+
+No reflection maps the octagon to itself. Under the reflections of the
+directions 1 and 4, `Cnf` and `Mnf` change sign. Under the exchange of the
+directions 1 and 2 `Cnf` changes sign, and under the rotations (1 2)(3 4) and
+(1 2 3) it stays. `Mnf` does neither: for loop C it is 0.005615 after the
+exchange, and -0.005615 and -0.025511 after the two rotations (for loop
+B 0.022245, 0.020220 and 0.002347; for the octagon 0 in every case). This is the
+dependence of Eq. (49) on the order of the axes, now in a sum: the phases of
+the 248 flat hypercubes around loop C add to -0.045239, and around its copy
+rotated by (1 2 3) to -0.064448, also in the functions of the SU(2) references
+(8 intervals; they agree with the formula to 2e-8).
+
+A closed sheet and a strip. `B = 1` on the (1, 2) plaquettes at `x1 = x2 = 1` (a
+twist of the boundary conditions) and on the (3, 4) plaquettes at `x3 = x4 = 1`
+for `x1` in a set `S`, with two straight lines when `S` is neither empty nor
+everything. Then `W_eps = Pi |S| / 4` for every `eps`, and `F`
+is 0, 0.608684, 1.521709, 2.434734 and `Pi` for `|S|` from 0 to 4:
+`Pi / 2 - Pi / 64` at `|S| = 2`, and the half-integer charge of the two closed
+sheets at `|S| = 4`.
+
+Limits: abelian links; the field of the loop itself, and one smooth `alpha`;
+`4^4` but for one loop; 8 intervals. `Cnf` and `Mnf` are sums over the
+hypercubes that have no phase in this setting, so they are the freedom that a
+definition on those hypercubes has; if the formula is used there too, the whole
+sum is `Pi Pf / L^4`. For links that do not commute nothing is defined there.
+What `Cnf` is for large loops, why `Mnf` vanishes for the octagon and for loop
+A, and crossing lines were not looked at. The framing anomaly of Chern-Simons
+theory is another object and was not looked at. The predictions that failed: a
+size for the rectangle (every `W_eps` is zero there), that the `W_eps` of the
+octagon differ, and that the sums of `B cup B` of the strip depend on the
+convention. The authors were not asked.
