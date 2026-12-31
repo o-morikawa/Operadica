@@ -1535,8 +1535,11 @@ the 96 sums is 1.5e-4 at 8 intervals and 1.7e-5 at 16. For `gamma` = 0 the
 change is `-phi`, and for `gamma = Pi / 2` it is 0 (-0.400000 and 0.000000 at 8
 intervals, for `phi` = 0.4). Version 1.0.6 said here that what is left after
 `-phi Cos[gamma]` is neither of the two closed formulas. That was the error of
-the integration; that the versions agree with one another to 4e-5 at 8 intervals
-did not show it.
+the integration. At 8 intervals the mean over the versions and the list 1 2 3 4
+agree to 3e-5, and the four means over the 24 lists to 2e-5 (`phi` = 0.4). That
+did not show the error: the sums of the 96 versions scatter by 1.5e-4 around a
+mean that is itself 1.9e-4 off. Version 1.0.7 said here that the versions agree
+with one another to 4e-5, which they do not.
 
 More intervals with the noise 0.1 on loop C. The four means over the 24 lists
 (the roles 2 and 3 reflected or not) differ by 1.1e-4, 4.0e-5 and 4.9e-5 at 4, 8
@@ -1545,6 +1548,33 @@ than 5e-6. So the 24 lists alone do not do, which version 1.0.6 left open: at 16
 intervals the reflection of the role 2 moves the mean over the 24 lists
 by -2.5e-5 and that of the role 3 by -2.4e-5, and the reflections are needed in
 the mean. `S` moves by 4e-7 from 8 to 16 intervals, and `S - S1` stays 0.002990.
+
+Two closed formulas, for comparison. Both are `S1` to first order in the noise.
+`D` is `S1` with the phase of the diagonal element of the noise factor of each
+link, in the basis of `sigma_3`, in place of the `sigma_3` component of its
+exponent; it differs from `S1` at third order only (4e-5 at most for the five
+configurations of the table of `S1`). `KA` is the sum of `K` over all
+hypercubes, flat or not: the cup product of the flux vectors everywhere.
+
+| configuration | `S - S1` | `S - KA` |
+|---|---|---|
+| loop C, noise 0.1 | 0.002990 | 0.002646 |
+| loop C, noise 0.05 | 0.000786 | 0.000533 |
+| loop C, noise 0.1, a second seed | -0.000765 | 0.001398 |
+| loop C, noise 0.1, a third seed | -0.000526 | -0.001467 |
+| loop B, noise 0.1 | -0.004257 | 0.001167 |
+
+Halving the noise divides `S - KA` by 4.96. So `KA` is not `S` beyond first
+order, and neither is `D`. Under the turn of the holonomy above
+(`gamma = Pi / 3`, `phi` = 0.4) `KA` changes by `-phi Cos[gamma]`, -0.200000
+(to 1e-9), without the third order of the link-by-link formula; `D` changes by
+the link-by-link formula, by its construction. So the third order comes from
+Eq. (49) on the flat hypercubes, and not from the cup product of the flux
+vectors. No closed formula for `S` beyond first order is known. Formulas that
+project the links on a direction of the flux taken site by site from the
+plaquettes were worse than `S1` in an exploration (not in the reference): at
+corners of the hypercubes of the loop where the flux of the loop is weaker than
+the noise, that direction came out 1.3 to 1.6 rad from `sigma_3`.
 
 Limits: one lattice, `4^4`; 8 intervals where nothing else is said; three seeds,
 and two loops with a noise; nothing is proven. That every version of Eq. (49) is

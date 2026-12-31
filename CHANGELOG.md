@@ -5,6 +5,28 @@ message. A version is committed after all tests have passed in the Wolfram
 Language; the record of the runs, with the number of tests, is in Section 9 of
 docs/DESIGN.ja.md (Japanese). Commits that are not versions are left out.
 
+## 1.0.8 (2027-01-01)
+
+A correction of one sentence of version 1.0.7, and a comparison of the sum with
+two closed formulas, in reference/su2thooftversions_reference.py and in the
+subsection on 't Hooft loops for links that do not commute of
+docs/guide/nonabelian.md. Version 1.0.7 said that at 8 intervals of the
+integration the versions of Eq. (49) agree with one another to 4e-5 after the
+turn of the holonomy. They do not: the sums of the 96 versions scatter by 1.5e-4
+there. What agrees is the mean over the versions with the list 1 2 3 4 of the
+axes (3e-5), and the four means over the 24 lists with one another (2e-5). The
+paragraph of version 1.0.7 below has the same loose wording. Its conclusion
+stands: at 8 intervals the numbers of the turn are 2e-4 off, and that agreement
+did not show it. The comparison: the sum over all hypercubes, flat or not, of
+the covariant term of the hypercubes of the loop (the cup product of the flux
+vectors) agrees with the sum of version 1.0.6 to first order in the noise and
+not to second order, and under the turn it changes by -phi cos(gamma) to 1e-9,
+without the third order of the link-by-link formula. So that part comes from
+Eq. (49) on the flat hypercubes. Putting the phase of the diagonal element of
+each link in place of the component of its exponent changes the first-order
+formula at third order only. No closed formula for the sum beyond first order is
+known. No change in the functions or the tests.
+
 ## 1.0.7 (2026-12-31)
 
 A correction of the subsection on 't Hooft loops for links that do not commute

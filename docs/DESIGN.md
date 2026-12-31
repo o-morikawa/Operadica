@@ -7,7 +7,7 @@ record of each comparison with a paper, the roadmap and the record of the test
 runs. What the functions of each layer do is described in the guides in
 [guide/](guide/).
 
-State at version 1.0.7: 19 layers, 387 public symbols, 473 tests in 20 files, 91
+State at version 1.0.8: 19 layers, 387 public symbols, 473 tests in 20 files, 91
 Python references. From version 1.0.0 on the names, the arguments and the
 conventions of the public functions are not changed within a major version.
 

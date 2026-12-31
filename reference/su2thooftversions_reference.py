@@ -25,6 +25,9 @@ What is tried here (both choices are made here; neither is in the paper):
   S1        = pi Pf / L^4 + the mean over the 16 conventions of half the holonomies, along the loop moved by
             -eps / 2 and by +eps / 2, of the component along sigma_3 of the exponent of the noise: what S should
             be to first order in the noise, from the formula for commuting links (v1.0.5).
+  D, KA     (v1.0.8) two other formulas that are S1 to first order, for comparison.  D is S1 with the phase of the
+            diagonal element of the noise factor of each link, in the basis of sigma_3, in place of the sigma_3
+            component of its exponent.  KA is the sum of K_h over all hypercubes, flat or not.
 The fields: links exp(i a sigma_3) with a the minimum of the sum of (da + pi B)^2 ("the field of the loop itself"),
 every link multiplied from the left by exp(i s r n.sigma), r uniform in [-1, 1], n a random direction ("noise s").
 The loops A, B, C, the octagon and the rectangle are those of su2thooftloops_reference.py, on 4^4.
@@ -52,7 +55,10 @@ written first):
  e. The versions with the noise 0.1.  On one flat hypercube the 96 versions differ; the reflection of the role 1
     changes nothing (1e-12) and that of the role 4 next to nothing (1e-6), that of the role 2 does.  The sum over
     the 248 flat hypercubes of the list 1 2 3 4 and of the list 3 1 2 4, which is the copy rotated by (1 2 3).
- f. S1.  For a noise along sigma_3 it is W of the formula (1e-11).  Its values for five configurations.
+ f. S1.  For a noise along sigma_3 it is W of the formula (1e-11).  Its values for five configurations.  D differs
+    from S1 at third order (below 4e-5 here), and KA at second order (0.0003 to 0.005 in size).  Neither is S: with
+    the values of S of the argument long, S - S1 is 0.0005 to 0.004 in size and S - KA 0.0005 to 0.003, and both
+    fall by 4 to 5 when the noise is halved.
  g. Turning the holonomy.  Two straight lines (su2thooft_reference.py); the links in the direction 4 on the eight
     columns of the corners of the cubes of line 1 are multiplied by exp(i (phi / 4) n.sigma), n at the angle gamma
     from sigma_3.  Before the turn every phase is 0.  The change of the sum of the list 1 2 3 4 for gamma = pi / 3,
@@ -60,7 +66,10 @@ written first):
     which the three are 3.5e-4, 1.6e-4 and 2.1e-5.  The formula is minus the sum, over the four turned links of a
     column, of the phase of the diagonal element of the link in the basis in which sigma_3 is diagonal; its first
     order is -phi cos gamma.  (Until v1.0.6 only the 8 intervals were computed, and what was left after
-    -phi cos gamma was read as neither closed formula; that was the error of the integration.)
+    -phi cos gamma was read as neither closed formula; that was the error of the integration.)  Under the same
+    turn KA changes by -phi cos gamma (to 1e-9): the third order of the link-by-link formula is not in the cup
+    product of the flux vectors; it comes from Eq. (49) on the flat hypercubes.  D changes by the link-by-link
+    formula, by its construction.
 
 With the argument long (nothing is asserted there; a number of processes can be given as a second argument,
 python3 reference/su2thooftversions_reference.py long 4: 91 minutes with 4 processes where it was run; one
@@ -91,11 +100,17 @@ Limits.  One lattice, 4^4; 8 intervals where nothing else is said (a: 16 uniform
 with noise; no proof.  That every version is a sum of terms of the cubes is a numerical statement
 (su2axes_reference.py, check 4).  K is one covariant choice, and others agree with it for commuting links.  That
 the 24 lists alone do not do was seen at 16 intervals for one configuration.  At 8 intervals the numbers of the
-turn are 2e-4 off, although the versions agree with one another to 4e-5 there: that agreement does not measure the
-error.  The link-by-link formula was met for one kind of turn (the same on eight columns, the flux of the line
+turn are 2e-4 off, although there the mean over the versions and the list 1 2 3 4 agree to 3e-5 and the four means
+over the 24 lists to 2e-5: such agreement does not measure the error (the 96 sums scatter by 1.5e-4 around a mean
+that is itself off; v1.0.7 said here that the versions agree with one another to 4e-5, which they do not).
+The link-by-link formula was met for one kind of turn (the same on eight columns, the flux of the line
 along one direction everywhere); for turns of 0.8 and 1.2 for each link the list 1 2 3 4 is 1.8e-5 and 6.0e-5 from
 it at 32 intervals, and still approaching.  For rough fields a phase near pi makes the mean over the versions
-ambiguous (here the phases are below 0.07 with the noise).  The cost is 96 times that of one version.
+ambiguous (here the phases are below 0.07 with the noise).  The cost is 96 times that of one version.  No closed
+formula for S beyond first order in the noise is known: D and KA are not it, and formulas that project the links on
+a direction of the flux taken site by site from the plaquettes were worse in an exploration (not in this file):
+at corners of the hypercubes of the loop where the flux of the loop is weaker than the noise, that direction came
+out 1.3 to 1.6 rad from sigma_3.
 
 Run:  python3 reference/su2thooftversions_reference.py      (about 65 seconds)
       python3 reference/su2thooftversions_reference.py long [processes]
@@ -405,6 +420,12 @@ def first_order(setup, alpha):
     return setup.constant()[2] + sum(setup.pushed(alpha, eps) for eps in tl.EPS) / 16
 
 
+def diagonal(links, a):
+    """link by link, the phase of the diagonal element u0 + i u3 of the link (the basis of sigma_3) minus a"""
+    return {k: math.atan2(u[3] * math.cos(a[k]) - u[0] * math.sin(a[k]), u[0] * math.cos(a[k]) + u[3] * math.sin(a[k]))
+            for k, u in links.items()}
+
+
 def tube_links(setup):
     return {link for n in setup.others for link in hypercube_links(setup, n)}
 
@@ -648,7 +669,8 @@ def main(long_run, processes):
     for s, seed in ((0.05, SEED), (0.1, 1), (0.1, 2)):
         s1[("loop C", s, seed)] = first_order(setup, noise_z(clean, s, seed))
     setup_b = setup_of(tl.LOOP_B)
-    clean_b = clean_links(setup_b.minimum())
+    a_b = setup_b.minimum()
+    clean_b = clean_links(a_b)
     s1[("loop B", 0.1, SEED)] = first_order(setup_b, noise_z(clean_b, 0.1, SEED))
     wanted = {("loop C", 0.1, SEED): 0.026382430, ("loop C", 0.05, SEED): 0.019327138, ("loop C", 0.1, 1): 0.056215830,
               ("loop C", 0.1, 2): 0.007004814, ("loop B", 0.1, SEED): -0.037278072}
@@ -657,6 +679,18 @@ def main(long_run, processes):
           "(0.05), %+.9f and %+.9f (0.1, seeds 1 and 2); loop B: %+.9f (0.1)"
           % (s1[("loop C", 0.1, SEED)], s1[("loop C", 0.05, SEED)], s1[("loop C", 0.1, 1)], s1[("loop C", 0.1, 2)],
              s1[("loop B", 0.1, SEED)]))
+    five = (("loop C", 0.1, SEED), ("loop C", 0.05, SEED), ("loop C", 0.1, 1), ("loop C", 0.1, 2), ("loop B", 0.1, SEED))
+    other = []
+    for name, s, seed in five:
+        st, cl, ang = (setup, clean, a) if name == "loop C" else (setup_b, clean_b, a_b)
+        field = noisy(cl, s, seed)
+        other.append((first_order(st, diagonal(field, ang)) - s1[(name, s, seed)], cup_sum(st, field, st.sites) - s1[(name, s, seed)]))
+    wanted_d = (1.85e-05, 2.31e-06, 3.57e-05, 3.69e-06, -2.10e-05)
+    wanted_k = (0.000344, 0.000253, -0.002163, 0.000942, -0.005424)
+    assert all(abs(d - w) < 1e-7 for (d, _), w in zip(other, wanted_d)) and all(close(k, w, 1e-6) for (_, k), w in zip(other, wanted_k))
+    print("   two other formulas, minus S1, for the same five: D, with the phase of the diagonal element of the noise "
+          "factor in place of the component of its exponent, %s; KA, the sum of K over all 256 hypercubes, %s"
+          % (", ".join("%+.2e" % d for d, _ in other), ", ".join("%+.9f" % k for _, k in other)))
 
     # g. turning the holonomy
     setup_s, a_s = straight()
@@ -682,6 +716,11 @@ def main(long_run, processes):
           "from it; -phi cos gamma = %+.9f; the whole holonomy, -atan2(sin phi cos gamma, cos phi) = %+.9f; K stays 0 "
           "(1e-12)" % (change[4], change[SIZE], change[16], formula, change[4] - formula, change[SIZE] - formula,
                        change[16] - formula, -phi * math.cos(gamma), whole))
+    k_turn = cup_sum(setup_s, after, setup_s.sites) - cup_sum(setup_s, clean_s, setup_s.sites)
+    d_turn = first_order(setup_s, diagonal(after, a_s)) - first_order(setup_s, diagonal(clean_s, a_s))
+    assert abs(k_turn + phi * math.cos(gamma)) < 1e-9 and abs(d_turn - formula) < 1e-12
+    print("   the same turn in the two other formulas: KA changes by %+.6f, which is -phi cos gamma (1e-9) and not the "
+          "link-by-link formula; D changes by the link-by-link formula (1e-12)" % k_turn)
     print("ALL CHECKS PASSED")
     if not long_run:
         return
