@@ -5,6 +5,29 @@ message. A version is committed after all tests have passed in the Wolfram
 Language; the record of the runs, with the number of tests, is in Section 9 of
 docs/DESIGN.ja.md (Japanese). Commits that are not versions are left out.
 
+## 1.0.6 (2026-12-31)
+
+A Python reference, reference/su2thooftversions_reference.py, with a subsection
+on it in docs/guide/nonabelian.md. It continues versions 1.0.4 and 1.0.5 with
+'t Hooft loops for links that do not commute. There the sum of the phases of
+Eq. (49) over the flat hypercubes depends on how the loop lies with respect to
+the axes, and nothing was defined on the hypercubes of the loop. Two choices are
+tried: on the flat hypercubes the mean of Eq. (49) over 96 of its versions (the
+lists of the axes, and reflections), and on the hypercubes of the loop a
+covariant term made of the plaquettes of complementary planes at the corner that
+they share. For commuting links the mean over the 24 lists removes the term that
+depends on the order of the axes (exactly, as quadratic forms), and the sum of
+the two parts is the formula of version 1.0.5 on all hypercubes. With a noise
+that does not commute with the field of the loop, this sum agrees to first order
+in the noise with that formula for the component of the noise along the flux of
+the loop, and it is the sum over the flat hypercubes plus a function of the
+links of the hypercubes of the loop. When the holonomy along a line is turned by
+an angle phi about an axis at the angle gamma from the flux, it changes
+by -phi cos(gamma) to first order. The covariance of the sum holds by
+construction and is not a result; nothing is proven, and both choices are made
+here. One superfluous word is removed from the subsection on 't Hooft loops of
+other shapes. No change in the functions or the tests.
+
 ## 1.0.5 (2026-12-30)
 
 A Python reference, reference/su2thooftloops_reference.py, with a subsection on

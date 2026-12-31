@@ -1314,14 +1314,15 @@ depends on the links at the lines only.
 Limits: abelian links, but for the last paragraph; one lattice, one `B` with two
 straight lines, one field, and one way of turning the holonomy. For links that
 do not commute no term is defined on the hypercubes that are not flat, so this
-is not a construction of a theta term with 't Hooft lines. For this `B` the
-terms through which a framing of the lines could enter, `B cup B` and the cup-1
-product of `B` and `dB`, are zero, and nothing is said about them there; loops
-of other shapes are in the next subsection, and crossing lines were not tried.
-That the formula does not change when `a` is changed by multiples of `2 Pi` and
-the folding is put back was checked by hand only. The prediction that failed in
-part: that a link of a cube of a line changes `F` by more than 0.01. The authors
-were not asked.
+is not a construction of a theta term with 't Hooft lines (a sum that includes
+those hypercubes is tried in the subsection on links that do not commute). For
+this `B` the terms through which a framing of the lines could enter, `B cup B`
+and the cup-1 product of `B` and `dB`, are zero, and nothing is said about them
+there; loops of other shapes are in the next subsection, and crossing lines were
+not tried. That the formula does not change when `a` is changed by multiples of
+`2 Pi` and the folding is put back was checked by hand only. The prediction that
+failed in part: that a link of a cube of a line changes `F` by more than 0.01.
+The authors were not asked.
 
 ### 't Hooft loops of other shapes
 
@@ -1357,9 +1358,8 @@ reason, found after the numbers: the sum of `f cup g` in the convention `eps` is
 the inner product of `f` with the dual of `g` moved by `eps / 2`; a minimum is a
 co-exact cochain plus a constant; the dual of a co-exact cochain is exact, and
 exact and co-exact cochains are orthogonal. For the octagon below, the sum of
-`B cup B` is 1 for two conventions and 0 for the other 14, and the half the sum
-of the holonomies along the two moved loops is smaller by `Pi / 2` for these
-two.
+`B cup B` is 1 for two conventions and 0 for the other 14, and half the sum of
+the holonomies along the two moved loops is smaller by `Pi / 2` for these two.
 
 Third, with a smooth `alpha` added to `a`, `W_eps` is `Pi Pf / L^4` plus half
 the sum of the holonomies of `alpha` along the two moved loops, and the 16
@@ -1405,10 +1405,124 @@ Limits: abelian links; the field of the loop itself, and one smooth `alpha`;
 `4^4` but for one loop; 8 intervals. `Cnf` and `Mnf` are sums over the
 hypercubes that have no phase in this setting, so they are the freedom that a
 definition on those hypercubes has; if the formula is used there too, the whole
-sum is `Pi Pf / L^4`. For links that do not commute nothing is defined there.
-What `Cnf` is for large loops, why `Mnf` vanishes for the octagon and for loop
-A, and crossing lines were not looked at. The framing anomaly of Chern-Simons
-theory is another object and was not looked at. The predictions that failed: a
-size for the rectangle (every `W_eps` is zero there), that the `W_eps` of the
-octagon differ, and that the sums of `B cup B` of the strip depend on the
-convention. The authors were not asked.
+sum is `Pi Pf / L^4`. For links that do not commute nothing is defined there in
+this subsection; the next one tries a definition. What `Cnf` is for large loops,
+why `Mnf` vanishes for the octagon and for loop A, and crossing lines were not
+looked at. The framing anomaly of Chern-Simons theory is another object and was
+not looked at. The predictions that failed: a size for the rectangle (every
+`W_eps` is zero there), that the `W_eps` of the octagon differ, and that the
+sums of `B cup B` of the strip depend on the convention. The authors were not
+asked.
+
+### 't Hooft loops, for links that do not commute
+
+**SU(2) lattice gauge fields: 't Hooft loops when the links do not commute** (a
+Python reference only, `reference/su2thooftversions_reference.py`; no function
+was added; the predictions were written first, and two of them failed). The
+setting is that of the two previous subsections. The links are now the field of
+the loop itself with every link multiplied from the left by
+`Exp[I s r n.sigma]`, with `r` uniform between -1 and 1 and `n` a random
+direction ("the noise `s`"). The lattice is `4^4`.
+
+The sum `F` of the phases over the flat hypercubes depends on how the loop lies
+with respect to the axes, and with a noise more so: around loop C with the
+noise 0.1 it is 0.000182, and around the copy rotated by (1 2 3) it
+is -0.054946. And for links that do not commute the previous subsections have
+nothing for the hypercubes of the loop.
+
+Eq. (49) cannot simply be used there. In a hypercube where the loop turns, its
+two cubes share a plaquette, the six other cubes form a ball, and signs exist
+whose coboundary is `B` off that plaquette. Where the loop goes straight
+through, the six other cubes form a ring and no single plaquette will do (loop B
+has two such hypercubes, the rectangle four). The term `P` of Eq. (49) is made
+of lines in five cubes, but the term `W` uses all eight. With those signs `W`
+is 0 for commuting links; with the noise 0.1 it changes by -0.197159 when the
+shared plaquette is interpolated in the second way, while `P` does not change.
+So Eq. (49) on a hypercube of the loop would be a number that depends on one
+more choice. This way was not taken.
+
+For commuting links two statements are exact. The mean, over the 24 lists of the
+axes, of the sign of the list times the limit of Eq. (49) is `1 / (2 Pi)` times
+the mean of the cup product over its 16 conventions: the terms `dM` cancel (as
+quadratic forms in the 32 links, with fractions; no reflection is needed). So
+the sum of this mean over the flat hypercubes is `Pi Pf / L^4 - Cnf`, the same
+for a loop and for its rotated copy: -0.038936 for loop C, where the
+list 1 2 3 4 alone gives -0.045239 and -0.064448. And the formula of a hypercube
+is affine in each plaquette angle.
+
+Two choices are made here; neither is in the paper. For a flat hypercube, take
+the mean of the sign times Eq. (49) over 96 versions: the 24 lists, with the
+roles 2 and 3 reflected or not (the reflections of the roles 1 and 4 change
+nothing). The sum of this mean over the flat hypercubes is covariant under the
+rotations and reflections of the lattice by construction; that is not a result.
+For a hypercube of the loop, take `K`: `1 / (16 Pi)` times the sum, over the
+three pairs of complementary planes (with the signs plus, minus, plus) and over
+the 16 pairs of plaquettes `p`, `p'` of the two planes, of `v_p . v_p'` at the
+corner that `p` and `p'` share, where `v_p` is the logarithm there of the
+holonomy of `p` times `(-1)^B`. Two such plaquettes share exactly one corner,
+and a holonomy carried around its own plaquette does not change, so no path is
+chosen. `S` is the sum of the mean over the flat hypercubes plus the sum of `K`
+over the hypercubes of the loop.
+
+`K` does not change under an SU(2) gauge transformation or under the rotation
+(1 2 3), and it changes sign under the exchange of the directions 1 and 2 (to
+rounding). For commuting links it is the mean cup product over `2 Pi` on every
+hypercube, so `S` is then the sum of the formula over all hypercubes:
+`Pi Pf / L^4` for the field of the loop itself.
+
+With the noise 0.1 around loop C, the sums of the 96 versions over the flat
+hypercubes run from -0.092116 to 0.038526; their mean is -0.026818, the sum of
+`K` is 0.056191, and `S = 0.029372` (`Pi / 256`, which is 0.012272, without the
+noise). When every link that is not a link of one of the 8 hypercubes of the
+loop is set to 1 (871 of the 1024 links), each of the 96 sums changes by less
+than 1e-4. So `S` is `F` plus a function of the links of the hypercubes of the
+loop alone.
+
+To first order in the noise, `S` should be the formula of the previous
+subsection with the component of the noise along `sigma_3`, the direction of the
+flux of the loop. Write `S1` for `Pi Pf / L^4` plus the mean over the 16
+conventions of half the sum of the holonomies of that component along the two
+moved loops:
+
+| configuration | `S` | `S1` | `S - S1` |
+|---|---|---|---|
+| loop C, noise 0.1 | 0.029372 | 0.026382 | 0.002990 |
+| loop C, noise 0.05 | 0.020113 | 0.019327 | 0.000786 |
+| loop C, noise 0.1, a second seed | 0.055451 | 0.056216 | -0.000765 |
+| loop C, noise 0.1, a third seed | 0.006479 | 0.007005 | -0.000526 |
+| loop B, noise 0.1 | -0.041535 | -0.037278 | -0.004257 |
+
+Halving the noise divides `S - S1` by 3.80; a term of second order would give 4.
+
+Turning the holonomy along a line. Take the two straight lines of the subsection
+on 't Hooft lines, with the field of the lines themselves (no phase and no `K`
+anywhere), and multiply the links in the direction 4 on the 8 columns through
+the corners of the cubes of one line by `Exp[I (phi / 4) n.sigma]`, with `n` at
+the angle `gamma` from `sigma_3`:
+
+| `gamma`, `phi` | change of `S` | `-phi Cos[gamma]` | link by link | whole holonomy |
+|---|---|---|---|---|
+| 0, 0.4 | -0.400000 | -0.4 | -0.4 | -0.4 |
+| `Pi / 3`, 0.4 | -0.200314 | -0.2 | -0.200501 | -0.208329 |
+| `Pi / 3`, 0.8 | -0.403833 | -0.4 | -0.404040 | -0.475433 |
+| `Pi / 2`, 0.4 | 0.000000 | 0 | 0 | 0 |
+
+The last two columns are `-4 ArcTan[Tan[phi / 4] Cos[gamma]]` and
+`-ArcTan[Cos[phi], Sin[phi] Cos[gamma]]`. To first order the change is
+`-phi Cos[gamma]`. What is left, -0.000314 and -0.003833, is not made by the
+choice of the version (the list 1 2 3 4 alone gives -0.200343 and -0.403869),
+and it is neither of the two closed formulas.
+
+Limits: one lattice, `4^4`; 8 intervals; three seeds, and two loops with a
+noise; nothing is proven. That every version of Eq. (49) is a sum of terms of
+the cubes is a numerical statement (the section on another orientation of the
+axes). The mean over the versions and `K` are choices; `K` is one covariant
+term, and others agree with it for commuting links. The covariance of `S` holds
+by construction and was not tested. Whether the 24 lists alone would do is open:
+the four means over the 24 lists differ by 5e-5 at most with a noise, and
+by 1e-10 after a commuting turn. For rough fields a phase near `Pi` makes the
+mean over the versions ambiguous. The cost is 96 times that of one version. The
+predictions that failed: that the four means differ by more than 1e-4, and that
+what is left of the turn grows by a factor between 6 and 10 when `phi` is
+doubled (it grows by 12.2). The first `S1` of the table was computed after its
+`S`. The authors were not asked.

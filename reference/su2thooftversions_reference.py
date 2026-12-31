@@ -1,0 +1,648 @@
+"""SU(2): the hypercubes of a 't Hooft loop when the links do not commute.  The mean of Eq. (49) of Zhang and Chen
+(arXiv:2411.07195) over its versions, a covariant term on the hypercubes of the loop, and the sum S of the two.
+A reference by exploration: no function of the package computes these numbers.
+
+Setting, as in su2thooft_reference.py and su2thooftloops_reference.py (chosen here; not in the paper).  B is a
+cochain with integer values on the plaquettes; a closed line of cubes with dB odd is a 't Hooft loop.  A hypercube
+is flat when dB is even on its eight cubes; there the links are multiplied by signs whose coboundary is B mod 2 and
+the phase of Eq. (49) is computed.  The sum of these phases over the flat hypercubes depends on how the loop lies
+with respect to the axes (v1.0.5), because Eq. (49) depends on its version: the order of the axes and their
+orientations (su2axes_reference.py: 384 versions in 96 sets).  For commuting links the formula Phi_h of
+su2abelian_reference.py can be used on the hypercubes of the loop too, and the sum over all hypercubes is then
+W = pi Pf / L^4 + Wilson lines on translates of the loop.  For links that do not commute nothing was defined there.
+
+What is tried here (both choices are made here; neither is in the paper):
+  the mean  for a flat hypercube, the mean over 96 versions (the 24 lists of the axes, with the roles 2 and 3
+            reflected or not; the reflections of the roles 1 and 4 change nothing) of det x Eq. (49).  Its sum over
+            the flat hypercubes is covariant under the rotations and reflections of the lattice by construction;
+            that is not a result and is not tested.
+  K_h       on a hypercube of the loop: (1 / 16 pi) times the sum, over the three pairs of complementary planes with
+            the signs + - + and over the 16 pairs of plaquettes (p, p') of the two planes, of v_p . v_p' at the
+            corner that p and p' share; v_p is the logarithm there of the holonomy of p times (-1)^B.  Two
+            plaquettes of complementary planes of a hypercube share exactly one corner, and a holonomy carried
+            around its own plaquette does not change, so no path is chosen.
+  S         = (the sum of the mean over the flat hypercubes) + (the sum of K over the hypercubes of the loop).
+  S1        = pi Pf / L^4 + the mean over the 16 conventions of half the holonomies, along the loop moved by
+            -eps / 2 and by +eps / 2, of the component along sigma_3 of the exponent of the noise: what S should
+            be to first order in the noise, from the formula for commuting links (v1.0.5).
+The fields: links exp(i a sigma_3) with a the minimum of the sum of (da + pi B)^2 ("the field of the loop itself"),
+every link multiplied from the left by exp(i s r n.sigma), r uniform in [-1, 1], n a random direction ("noise s").
+The loops A, B, C, the octagon and the rectangle are those of su2thooftloops_reference.py, on 4^4.
+
+What is checked (floating point but for c (i); the numbers are those of an exploration whose predictions were
+written first):
+ a. Which cubes Eq. (49) uses.  In a hypercube where the loop turns, its two cubes share a plaquette p*, and signs
+    exist whose coboundary is B off p*.  With these signs, for commuting links W = 0, and for the noise 0.1 W is not
+    0; when p* is interpolated in the second way, P does not change and W does.  The same on a flat hypercube for
+    the plaquette (n; 1 3).  So P is made of lines in five cubes, and W uses all eight: Eq. (49) with such signs is
+    a number that depends on how p* is interpolated.
+ b. Where the loop turns in a hypercube the six other cubes are a ball, and the signs of a exist off p* and off no
+    other single plaquette; where it goes straight through, the six other cubes are a ring, no single plaquette will
+    do, and six pairs of plaquettes will.  The counts for five loops.
+ c. Commuting links.  (i) As quadratic forms in the 32 links, with fractions: the mean over the 24 lists of
+    sign x [the limit of Eq. (49) for the list] is the multilinear form (1 / pi)(F12 F34 - F13 F24 + F14 F23), which
+    is 1 / (2 pi) times the mean of the cup product over its 16 conventions; the terms dM cancel, and no reflection
+    is needed.  (ii) Phi_h is affine in each plaquette angle, so Phi_h(f) is the mean of Phi_h(f + pi e_p) and
+    Phi_h(f - pi e_p) (1e-12).  (iii) The sum of the mean over the flat hypercubes is W - Cnf, the same for loop C
+    and for its copy rotated by (1 2 3) (1e-9), while the sums F of the list 1 2 3 4 differ; the same for loop B.
+ d. K_h.  For commuting links it is the mean cup product over 2 pi on every hypercube (1e-12); its sum over the
+    hypercubes of loop C is Cnf and over all hypercubes pi / 256 (1e-9).  With the noise it does not change under a
+    random SU(2) gauge transformation and under the rotation (1 2 3), and it changes sign under the exchange of the
+    directions 1 and 2 (1e-12).
+ e. The versions with the noise 0.1.  On one flat hypercube the 96 versions differ; the reflection of the role 1
+    changes nothing (1e-12) and that of the role 4 next to nothing (1e-6), that of the role 2 does.  The sum over
+    the 248 flat hypercubes of the list 1 2 3 4 and of the list 3 1 2 4, which is the copy rotated by (1 2 3).
+ f. S1.  For a noise along sigma_3 it is W of the formula (1e-11).  Its values for five configurations.
+ g. Turning the holonomy.  Two straight lines (su2thooft_reference.py); the links in the direction 4 on the eight
+    columns of the corners of the cubes of line 1 are multiplied by exp(i (phi / 4) n.sigma), n at the angle gamma
+    from sigma_3.  Before the turn every phase is 0.  The change of the sum of the list 1 2 3 4 for gamma = pi / 3,
+    phi = 0.4, against -phi cos gamma and two closed formulas.
+
+With the argument long (nothing is asserted there; a number of processes can be given as a second argument,
+python3 reference/su2thooftversions_reference.py long 4: 48 minutes with 4 processes where it was run; one
+process was not timed):
+all 96 versions on all flat hypercubes, and so S, for loop C with the noise 0.1 and 0.05 and two more seeds, for
+loop B, for loop C with every link that is not a link of a hypercube of the loop set to 1, and for four turns of
+the holonomy (there only the hypercubes that hold a turned link).  The numbers of the documents are from that run:
+  loop C, noise 0.1 (seed 20261230): the 96 sums run from -0.092116 to +0.038526; their mean is -0.026818374, the
+  sum of K +0.056190716, S = +0.029372342; S1 = +0.026382430.  With the noise 0.05: S - S1 = +0.000786, against
+  +0.002990: the ratio is 3.80, and second order would give 4.  Seeds 1 and 2: S - S1 = -0.000765 and -0.000526;
+  loop B: -0.004257.  With the links off the hypercubes of the loop set to 1 every one of the 96 sums changes by
+  less than 1e-4: the mean minus the list 1 2 3 4 is a function of the links of the hypercubes of the loop.
+  The turn: S changes by -0.399999993 (gamma = 0, phi = 0.4), -0.200313953 and -0.403832808 (gamma = pi / 3,
+  phi = 0.4 and 0.8), +0.000000022 (gamma = pi / 2).
+
+Limits.  One lattice, 4^4; 8 intervals (a: 16 uniform intervals); three seeds, two loops with noise; no proof.  That
+every version is a sum of terms of the cubes is a numerical statement (su2axes_reference.py, check 4).  K is one
+covariant choice, and others agree with it for commuting links.  Whether the 24 lists alone would do is not
+settled: the four means over the 24 lists differ by 5e-5 at most with the noise, and by 1e-10 after a commuting
+turn.  For rough fields a phase near pi makes the mean over the versions ambiguous (here the phases are below 0.07).
+The cost is 96 times that of one version.  What S is beyond first order was not looked at.
+
+Run:  python3 reference/su2thooftversions_reference.py      (about 45 seconds)
+      python3 reference/su2thooftversions_reference.py long [processes]
+
+Standard library only; floating point, and fractions for c (i).  Prints ALL CHECKS PASSED.
+"""
+import itertools
+import math
+import random
+import sys
+import time
+
+import cubical_reference as cr
+import su2abelian_reference as ab
+import su2axes_reference as ax
+import su2saddle_reference as sad
+import su2thooftloops_reference as tl
+from su2interpolation_reference import ONE, qexp, qinv, qmul, unit
+
+PI = math.pi
+DIRS = (1, 2, 3, 4)
+PLANES = list(itertools.combinations(DIRS, 2))
+PAIRS = (((1, 2), (3, 4), 1), ((1, 3), (2, 4), -1), ((1, 4), (2, 3), 1))
+CORNERS = list(itertools.product((0, 1), repeat=4))
+BITS = list(itertools.product((0, 1), repeat=2))
+LOOPS = (("octagon", tl.OCTAGON), ("loop A", tl.LOOP_A), ("loop B", tl.LOOP_B), ("loop C", tl.LOOP_C),
+         ("rectangle", tl.RECTANGLE))
+ROT = {1: 2, 2: 3, 3: 1, 4: 4}            # the rotation (1 2 3): the new direction of each old one
+SWAP = {1: 2, 2: 1, 3: 3, 4: 4}
+ROT_LIST = (3, 1, 2, 4)                   # the list whose version is the standard one on the copy moved by ROT
+BLOCKS = ((1, 1), (1, -1), (-1, 1), (-1, -1))
+VERSIONS = [(d, (1, s2, s3, 1)) for s2, s3 in BLOCKS for d in ax.LISTS]
+SEED = 20261230
+SIZE = 8
+COLUMNS = [(e[0], 1 + e[1], 1 + e[2]) for e in itertools.product((0, 1), repeat=3)]
+COLUMN_LINKS = [((c[0], c[1], c[2], t), 4) for c in COLUMNS for t in range(4)]
+_JOB = {}
+
+
+def close(x, y, tol=1e-8):
+    return abs(x - y) <= tol
+
+
+# ------------------------------------------------------------ configurations
+
+def setup_of(word, L=4):
+    return tl.Setup(L, tl.sheet_of(L, word))
+
+
+def clean_links(a):
+    return {k: qexp(v, (0.0, 0.0, 1.0)) for k, v in a.items()}
+
+
+def noisy(clean, s, seed):
+    """every link multiplied from the left by exp(i s r n.sigma)"""
+    rng = random.Random(seed)
+    links = {}
+    for key in sorted(clean):
+        axis = unit((rng.gauss(0, 1), rng.gauss(0, 1), rng.gauss(0, 1)))
+        links[key] = qmul(qexp(s * rng.uniform(-1, 1), axis), clean[key])
+    return links
+
+
+def noise_z(clean, s, seed):
+    """the component along sigma_3 of the exponent of the noise, link by link"""
+    rng = random.Random(seed)
+    out = {}
+    for key in sorted(clean):
+        axis = unit((rng.gauss(0, 1), rng.gauss(0, 1), rng.gauss(0, 1)))
+        out[key] = s * rng.uniform(-1, 1) * axis[2]
+    return out
+
+
+def moved_site(x, perm):
+    y = [0] * 4
+    for mu in DIRS:
+        y[perm[mu] - 1] = x[mu - 1]
+    return tuple(y)
+
+
+def moved_config(setup, links, perm):
+    """the configuration in the coordinates y_perm[mu] = x_mu"""
+    B = {}
+    for (x, (mu, nu)), b in setup.B.items():
+        p, q = perm[mu], perm[nu]
+        B[(moved_site(x, perm), (min(p, q), max(p, q)))] = b if p < q else -b
+    return tl.Setup(setup.L, B), {(moved_site(x, perm), perm[mu]): u for (x, mu), u in links.items()}
+
+
+def gauged(setup, links, rng):
+    g = {x: qexp(rng.uniform(0, PI), unit((rng.gauss(0, 1), rng.gauss(0, 1), rng.gauss(0, 1)))) for x in setup.sites}
+    return {(x, mu): qmul(qmul(g[x], u), qinv(g[setup.lat.shift(x, [mu])])) for (x, mu), u in links.items()}
+
+
+def straight():
+    """the two straight lines of su2thooft_reference.py"""
+    B = {(x, (2, 3)): 1 for x in itertools.product(range(4), repeat=4) if x[0] in (1, 2) and x[1] == 1 and x[2] == 1}
+    setup = tl.Setup(4, B)
+    return setup, setup.minimum()
+
+
+def turned(clean, phi, gamma):
+    axis = (math.sin(gamma), 0.0, math.cos(gamma))
+    links = dict(clean)
+    for key in COLUMN_LINKS:
+        links[key] = qmul(qexp(phi / 4, axis), clean[key])
+    return links
+
+
+# ------------------------------------------------------- hypercubes and signs
+
+def at(setup, n, y):
+    return tuple((p + q) % setup.L for p, q in zip(n, y))
+
+
+def hypercube_links(setup, n):
+    return [(at(setup, n, y), mu) for y in CORNERS for mu in DIRS if not y[mu - 1]]
+
+
+def cube_plaquettes(setup, x, rest):
+    out = []
+    for k, mu in enumerate(rest):
+        face = rest[:k] + rest[k + 1:]
+        out += [(x, face), (setup.lat.shift(x, [mu]), face)]
+    return out
+
+
+def hypercube_plaquettes(setup, n):
+    return [(at(setup, n, y), s) for s in PLANES for y in CORNERS if not y[s[0] - 1] and not y[s[1] - 1]]
+
+
+def loop_cubes(setup, n):
+    return [c for c in setup.cubes_of(n) if setup.DB(*c) % 2]
+
+
+def shared(setup, n):
+    """the plaquette that the two cubes of the loop in the hypercube share; None where the loop goes straight through"""
+    one, two = loop_cubes(setup, n)
+    both = set(cube_plaquettes(setup, *one)) & set(cube_plaquettes(setup, *two))
+    return both.pop() if both else None
+
+
+def signs_with(setup, n, odd):
+    """signs on the 32 links of the hypercube at n whose coboundary is B + (1 on the plaquettes of odd), mod 2, by
+    the axial rule of Setup.signs; None if the rule leaves a plaquette wrong (then there are none)"""
+    def b2(p):
+        return (setup.B.get(p, 0) + (p in odd)) % 2
+
+    lam = {}
+
+    def value(y, mu):
+        if (y, mu) not in lam:
+            later = [nu for nu in DIRS if nu > mu and y[nu - 1]]
+            if not later:
+                lam[(y, mu)] = 0
+            else:
+                nu = later[-1]
+                y0 = tuple(c - (i == nu - 1) for i, c in enumerate(y))
+                y1 = tuple(c + (i == mu - 1) for i, c in enumerate(y0))
+                lam[(y, mu)] = (value(y0, mu) + value(y0, nu) + value(y1, nu) + b2((at(setup, n, y0), (mu, nu)))) % 2
+        return lam[(y, mu)]
+
+    out = {(at(setup, n, y), mu): value(y, mu) for y in CORNERS for mu in DIRS if not y[mu - 1]}
+    for p in hypercube_plaquettes(setup, n):
+        if (sum(out[link] for link, _ in setup.boundary(*p)) - b2(p)) % 2:
+            return None
+    return out
+
+
+def signed(links, lam):
+    return {k: tuple(-t for t in links[k]) if s else links[k] for k, s in lam.items()}
+
+
+def string_terms(setup, links, n, size, label=None):
+    """(W, P) of Eq. (49), uniform grid, on a hypercube where the loop turns: signs with the coboundary B off the
+    shared plaquette p*; label = a direction for the second interpolation of p*"""
+    p = shared(setup, n)
+    local = signed(links, signs_with(setup, n, {p}))
+    return sad.saddle_terms(sad.Cached((setup.L,) * 4, local, {} if label is None else {p: label}), n, DIRS, size)
+
+
+# ----------------------------------------------------------------- the term K
+
+def qlog(q):
+    """v with q = exp(i v.sigma), |v| <= pi"""
+    norm = math.sqrt(q[1] ** 2 + q[2] ** 2 + q[3] ** 2)
+    if norm < 1e-300:
+        return (0.0, 0.0, 0.0)
+    angle = math.atan2(norm, q[0])
+    return tuple(angle * c / norm for c in q[1:])
+
+
+def twisted_at(setup, links, m, s, corner):
+    """the holonomy of the plaquette (m; s) times (-1)^B, based at its corner m + corner"""
+    a, b = s
+    sh = setup.lat.shift
+    h = qmul(qmul(links[(m, a)], links[(sh(m, [a]), b)]), qmul(qinv(links[(sh(m, [b]), a)]), qinv(links[(m, b)])))
+    if setup.B.get((m, s), 0) % 2:
+        h = tuple(-c for c in h)
+    if corner[0]:
+        u = links[(m, a)]
+        h = qmul(qmul(qinv(u), h), u)
+        if corner[1]:
+            u = links[(sh(m, [a]), b)]
+            h = qmul(qmul(qinv(u), h), u)
+    elif corner[1]:
+        u = links[(m, b)]
+        h = qmul(qmul(qinv(u), h), u)
+    return h
+
+
+def cup_term(setup, links, n):
+    """K_h"""
+    total = 0.0
+    for s, t, sign in PAIRS:
+        for inner in BITS:           # where p' sits, in the directions of s: the corner of p
+            for outer in BITS:       # where p sits, in the directions of t: the corner of p'
+                mp = setup.lat.shift(n, [d for d, bit in zip(t, outer) if bit])
+                mq = setup.lat.shift(n, [d for d, bit in zip(s, inner) if bit])
+                v = qlog(twisted_at(setup, links, mp, s, inner))
+                w = qlog(twisted_at(setup, links, mq, t, outer))
+                total += sign * sum(x * y for x, y in zip(v, w))
+    return total / (16 * PI)
+
+
+def cup_sum(setup, links, sites=None):
+    return sum(cup_term(setup, links, n) for n in (setup.others if sites is None else sites))
+
+
+# --------------------------------------------------------------- the versions
+
+def mini_field(setup, links, n):
+    """the 32 links of the flat hypercube at n, with the signs of Setup.signs, as the hypercube at the origin of 2^4"""
+    lam = setup.signs(n)
+    out = {}
+    for y in CORNERS:
+        for mu in DIRS:
+            if y[mu - 1]:
+                out[(y, mu)] = ONE
+            else:
+                key = (at(setup, n, y), mu)
+                out[(y, mu)] = tuple(-t for t in links[key]) if lam[key] else links[key]
+    return sad.Cached(ax.DIMS, out, {})
+
+
+def versions_at(setup, links, n, size, versions=VERSIONS):
+    """det x Eq. (49) on the flat hypercube at n for each version"""
+    field, phase = mini_field(setup, links, n), ax.best(size)
+    return [ax.version(field, ax.ORIGIN, g, phase) for g in versions]
+
+
+def list_sum(setup, links, d, size, sites=None):
+    return sum(versions_at(setup, links, n, size, [(d, ax.PLAIN)])[0] for n in (setup.flat if sites is None else sites))
+
+
+def _work(i):
+    return i, versions_at(_JOB["setup"], _JOB["links"], _JOB["sites"][i], _JOB["size"])
+
+
+def all_versions(setup, links, size, processes=1, only=None):
+    """for every flat hypercube the 96 versions; only = the indices of the flat hypercubes to compute (the others
+    get zeros)"""
+    _JOB.update(setup=setup, links=links, size=size, sites=list(setup.flat))
+    todo = list(range(len(setup.flat))) if only is None else list(only)
+    pool = None
+    if processes > 1:
+        try:
+            import multiprocessing
+            pool = multiprocessing.get_context("fork").Pool(processes)
+        except (ImportError, ValueError, OSError):
+            pool = None
+    if pool is None:
+        table = dict(_work(i) for i in todo)
+    else:
+        with pool:
+            table = dict(pool.imap_unordered(_work, todo, chunksize=2))
+    return [table.get(i, [0.0] * len(VERSIONS)) for i in range(len(setup.flat))]
+
+
+def summary(table):
+    """the 96 sums over the flat hypercubes, and the four means over the 24 lists"""
+    sums = [sum(row[j] for row in table) for j in range(len(VERSIONS))]
+    return sums, [sum(sums[24 * k:24 * k + 24]) / 24 for k in range(4)]
+
+
+def candidate(setup, links, size, processes, only=None, base=None):
+    table = all_versions(setup, links, size, processes, only)
+    if base is not None:
+        done = set(only)
+        table = [row if i in done else base[i] for i, row in enumerate(table)]
+    sums, blocks = summary(table)
+    mean = sum(sums) / len(sums)
+    k = cup_sum(setup, links)
+    return {"table": table, "sums": sums, "blocks": blocks, "plain": sums[0], "mean": mean, "K": k, "S": mean + k,
+            "largest": max(abs(v) for row in table for v in row)}
+
+
+def first_order(setup, alpha):
+    """S1"""
+    return setup.constant()[2] + sum(setup.pushed(alpha, eps) for eps in tl.EPS) / 16
+
+
+def tube_links(setup):
+    return {link for n in setup.others for link in hypercube_links(setup, n)}
+
+
+def holding(setup, keep):
+    """the indices of the flat hypercubes that hold one of the links of keep"""
+    return [i for i, n in enumerate(setup.flat) if any(link in keep for link in hypercube_links(setup, n))]
+
+
+def phi_of(setup, table, n):
+    f = cr.Cochain(setup.lat, 2, lambda x, s: table[(x, s)])
+    return (ab.mean_cup(f)(n, DIRS) - cr.delta(ab.middle(f))(n, DIRS)) / (2 * PI)
+
+
+def moved_angles(a, perm):
+    return {(moved_site(x, perm), perm[mu]): v for (x, mu), v in a.items()}
+
+
+# ------------------------------------------------------------------ checks
+
+def main(long_run, processes):
+    t_start = time.time()
+    setup = setup_of(tl.LOOP_C)
+    a = setup.minimum()
+    clean = clean_links(a)
+    links = noisy(clean, 0.1, SEED)
+    kdir = unit((0.3, -0.5, 0.8))
+
+    # a. which cubes Eq. (49) uses
+    n = (1, 2, 2, 2)
+    star = shared(setup, n)
+    assert sorted(loop_cubes(setup, n)) == [((1, 2, 2, 2), (1, 2, 3)), ((1, 2, 2, 2), (1, 3, 4))] and star == (n, (1, 3))
+    w0, p0 = string_terms(setup, clean, n, 16)
+    w1, p1 = string_terms(setup, links, n, 16)
+    w2, p2 = string_terms(setup, links, n, 16, kdir)
+    assert abs(w0) < 1e-9 and close(p0, -0.005661567) and close(w1, 0.000203357) and close(p1, -0.007508040)
+    assert abs(p2 - p1) < 1e-12 and close(sad.wrap(w2 - w1), -0.197159, 1e-6)
+    print("a. loop C on 4^4, the hypercube %s: its two cubes of the loop share the plaquette (n; 1 3) = p*; signs with "
+          "the coboundary B off p*, 16 intervals" % (n,))
+    print("   commuting links: |W| < 1e-9, P = %+.9f; the noise 0.1 (seed %d): W = %+.9f, P = %+.9f"
+          % (p0, SEED, w1, p1))
+    print("   the same with p* interpolated in the second way: the change of P is below 1e-12, that of W is %+.6f"
+          % sad.wrap(w2 - w1))
+    flat = (1, 2, 2, 0)
+    assert flat in setup.flat
+    local = signed(links, setup.signs(flat))
+    w3, p3 = sad.saddle_terms(sad.Cached((4,) * 4, local, {}), flat, DIRS, 16)
+    w4, p4 = sad.saddle_terms(sad.Cached((4,) * 4, local, {(flat, (1, 3)): kdir}), flat, DIRS, 16)
+    assert abs(p4 - p3) < 1e-12 and close(sad.wrap(w4 - w3), -0.062627, 1e-6) and close(w3, -0.000013921)
+    print("   the flat hypercube %s with the noise: W = %+.9f, P = %+.9f; with (n; 1 3) in the second way the change "
+          "of P is below 1e-12, that of W is %+.6f" % (flat, w3, p3, sad.wrap(w4 - w3)))
+
+    # b. where the loop turns, and where it goes straight through
+    print("b. hypercubes of the loop (turning, straight); signs off one plaquette, and off a pair of plaquettes")
+    want = {"octagon": (8, 0), "loop A": (8, 0), "loop B": (10, 2), "loop C": (8, 0), "rectangle": (4, 4)}
+    for name, word in LOOPS:
+        st = setup_of(word)
+        turning = straight_count = found = single = pairs = 0
+        for m in st.others:
+            assert len(loop_cubes(st, m)) == 2
+            p = shared(st, m)
+            plaqs = hypercube_plaquettes(st, m)
+            good = [q for q in plaqs if signs_with(st, m, {q}) is not None]
+            if p is None:
+                straight_count += 1
+                single += len(good)
+                pairs += sum(signs_with(st, m, {q, r}) is not None for q, r in itertools.combinations(plaqs, 2))
+            else:
+                turning += 1
+                found += good == [p]
+        assert (turning, straight_count) == want[name] and found == turning and single == 0 and pairs == 6 * straight_count
+        print("   %-9s (%2d, %d): off the shared plaquette alone in %2d; where straight, off no single plaquette, "
+              "and off %2d pairs" % (name, turning, straight_count, found, pairs))
+
+    # c. commuting links
+    def mean_roles(ang):
+        return sum(cr.perm_sign(tuple(d)) * ab.role_formula(ang, ax.ORIGIN, d) for d in ax.LISTS) / 24
+
+    def mean_closed(ang):
+        return sum(ax.signature(d) * ax.closed_form(ang, ax.ORIGIN, d) for d in ax.LISTS) / 24
+
+    def multilinear(ang):
+        return ax.multilinear(ang, ax.ORIGIN)
+
+    def plain(ang):
+        return ax.closed_form(ang, ax.ORIGIN, DIRS)
+
+    forms = (ab.identity(mean_roles, multilinear), ab.identity(mean_closed, multilinear), ab.identity(plain, multilinear))
+    assert forms == (True, True, False)
+    print("c. commuting links, as quadratic forms in the 32 links (fractions): the mean over the 24 lists of sign x "
+          "Eq. (49) is the multilinear form: %s (from the formula with dM) and %s (from the closed form); the list "
+          "1 2 3 4 alone: %s" % forms)
+    values = {}
+    for name, word in (("loop C", tl.LOOP_C), ("loop B", tl.LOOP_B)):
+        st = setup if name == "loop C" else setup_of(word)
+        b = a if name == "loop C" else st.minimum()
+        f = st.flux(b)
+        table = {p: f(*p) for p in st.plaqs}
+        worst = 0.0
+        for m in st.others[:2] + st.flat[:2]:
+            base = phi_of(st, table, m)
+            for p in hypercube_plaquettes(st, m):
+                up, down = dict(table), dict(table)
+                up[p] += PI
+                down[p] -= PI
+                worst = max(worst, abs(phi_of(st, up, m) + phi_of(st, down, m) - 2 * base))
+        assert worst < 1e-12
+        res = st.parts(b)
+        turned_setup, _ = moved_config(st, clean_links(b), ROT)
+        res_turned = turned_setup.parts(moved_angles(b, ROT))
+        assert close(res["W"] - res["Cnf"], res_turned["W"] - res_turned["Cnf"], 1e-9) and close(res["W"], PI / 256, 1e-9)
+        values[name] = (res, res_turned)
+        print("   %s: Phi_h(f + pi e_p) + Phi_h(f - pi e_p) = 2 Phi_h(f) on 4 hypercubes x 24 plaquettes (1e-12); "
+              "W - Cnf = %+.9f, and for the copy rotated by (1 2 3) the same (1e-9); F = %+.9f and %+.9f"
+              % (name, res["W"] - res["Cnf"], res["F"], res_turned["F"]))
+    res_c = values["loop C"][0]
+    assert close(res_c["W"] - res_c["Cnf"], -0.038936267) and close(res_c["F"], -0.045238737)
+    assert close(values["loop C"][1]["F"], -0.064447737) and close(values["loop B"][0]["W"] - values["loop B"][0]["Cnf"], 0.002611389)
+
+    # d. the term K
+    mean = ab.mean_cup(setup.flux(a))
+    worst = max(abs(cup_term(setup, clean, m) - mean(m, DIRS) / (2 * PI)) for m in setup.sites)
+    k_loop, k_all = cup_sum(setup, clean), cup_sum(setup, clean, setup.sites)
+    assert worst < 1e-12 and close(k_loop, res_c["Cnf"], 1e-9) and close(k_all, PI / 256, 1e-9)
+    print("d. K_h for commuting links: the mean cup product over 2 pi on all 256 hypercubes (1e-12); the sum over the 8 "
+          "of the loop %+.9f (Cnf), over all 256 %+.9f (pi / 256)" % (k_loop, k_all))
+    k_noise = {}
+    for s in (0.05, 0.1, 0.2):
+        field = links if s == 0.1 else noisy(clean, s, SEED)
+        k = cup_sum(setup, field)
+        rot_setup, rot_links = moved_config(setup, field, ROT)
+        swap_setup, swap_links = moved_config(setup, field, SWAP)
+        assert abs(cup_sum(setup, gauged(setup, field, random.Random(7))) - k) < 1e-12
+        assert abs(cup_sum(rot_setup, rot_links) - k) < 1e-12 and abs(cup_sum(swap_setup, swap_links) + k) < 1e-12
+        k_noise[s] = k
+    assert close(k_noise[0.05], 0.052643488) and close(k_noise[0.1], 0.056190716) and close(k_noise[0.2], 0.068720249)
+    print("   with the noise 0.05, 0.1, 0.2 the sum of K over the loop is %+.9f, %+.9f, %+.9f; unchanged by a random "
+          "SU(2) gauge transformation and by the rotation (1 2 3), and with the other sign after the exchange of 1 and "
+          "2 (1e-12)" % (k_noise[0.05], k_noise[0.1], k_noise[0.2]))
+
+    # e. the versions, with the noise 0.1
+    vals = versions_at(setup, links, flat, SIZE)
+    phase = ax.best(SIZE)
+    field = mini_field(setup, links, flat)
+    rows = []
+    for d in ((1, 2, 3, 4), (3, 1, 2, 4), (2, 4, 1, 3)):
+        base = ax.version(field, ax.ORIGIN, (d, (1, 1, 1, 1)), phase)
+        r1 = ax.version(field, ax.ORIGIN, (d, (-1, 1, 1, 1)), phase)
+        r4 = ax.version(field, ax.ORIGIN, (d, (1, 1, 1, -1)), phase)
+        r2 = ax.version(field, ax.ORIGIN, (d, (1, -1, 1, 1)), phase)
+        assert abs(r1 - base) < 1e-12 and abs(r4 - base) < 1e-6 and abs(r2 - base) > 1e-4
+        rows.append((base, r2 - base))
+    assert close(vals[0], rows[0][0], 1e-12) and close(vals[0], setup.phase(links, flat, SIZE), 1e-12)
+    assert close(vals[0], -0.002553809) and close(sum(vals) / 96, -0.000639292) and close(min(vals), -0.005990, 1e-6)
+    print("e. the noise 0.1, %d intervals.  The flat hypercube %s: the list 1 2 3 4 gives %+.9f; the 96 versions run "
+          "from %+.6f to %+.6f, mean %+.9f" % (SIZE, flat, vals[0], min(vals), max(vals), sum(vals) / 96))
+    print("   the lists 1 2 3 4, 3 1 2 4, 2 4 1 3: the reflection of the role 1 changes less than 1e-12, of the role 4 "
+          "less than 1e-6, of the role 2 by %+.6f, %+.6f, %+.6f" % tuple(r[1] for r in rows))
+    f_plain, f_rot = list_sum(setup, links, DIRS, SIZE), list_sum(setup, links, ROT_LIST, SIZE)
+    rot_setup, rot_links = moved_config(setup, links, ROT)
+    image = moved_site(flat, ROT)
+    assert close(versions_at(setup, links, flat, SIZE, [(ROT_LIST, ax.PLAIN)])[0], rot_setup.phase(rot_links, image, SIZE), 1e-12)
+    assert close(f_plain, 0.000181985) and close(f_rot, -0.054945989)
+    print("   the sum over the 248 flat hypercubes: the list 1 2 3 4 %+.9f; the list 3 1 2 4 (the copy rotated by "
+          "(1 2 3)) %+.9f" % (f_plain, f_rot))
+
+    # f. the first order S1
+    alpha = noise_z(clean, 0.1, SEED)
+    w_formula = setup.parts({k: a[k] + alpha[k] for k in a})["W"]
+    s1 = {("loop C", 0.1, SEED): first_order(setup, alpha)}
+    assert abs(w_formula - s1[("loop C", 0.1, SEED)]) < 1e-11
+    for s, seed in ((0.05, SEED), (0.1, 1), (0.1, 2)):
+        s1[("loop C", s, seed)] = first_order(setup, noise_z(clean, s, seed))
+    setup_b = setup_of(tl.LOOP_B)
+    clean_b = clean_links(setup_b.minimum())
+    s1[("loop B", 0.1, SEED)] = first_order(setup_b, noise_z(clean_b, 0.1, SEED))
+    wanted = {("loop C", 0.1, SEED): 0.026382430, ("loop C", 0.05, SEED): 0.019327138, ("loop C", 0.1, 1): 0.056215830,
+              ("loop C", 0.1, 2): 0.007004814, ("loop B", 0.1, SEED): -0.037278072}
+    assert all(close(s1[key], wanted[key]) for key in wanted)
+    print("f. S1: for the noise along sigma_3 alone it is W of the formula (1e-11).  Loop C: %+.9f (noise 0.1), %+.9f "
+          "(0.05), %+.9f and %+.9f (0.1, seeds 1 and 2); loop B: %+.9f (0.1)"
+          % (s1[("loop C", 0.1, SEED)], s1[("loop C", 0.05, SEED)], s1[("loop C", 0.1, 1)], s1[("loop C", 0.1, 2)],
+             s1[("loop B", 0.1, SEED)]))
+
+    # g. turning the holonomy
+    setup_s, a_s = straight()
+    clean_s = clean_links(a_s)
+    parts_s = setup_s.parts(a_s)
+    todo = holding(setup_s, set(COLUMN_LINKS))
+    sites = [setup_s.flat[i] for i in todo]
+    assert len(setup_s.flat) == 248 and len(todo) == 104 and max(abs(v) for v in parts_s["phi"].values()) < 1e-12
+    assert abs(parts_s["W"]) < 1e-12 and abs(cup_sum(setup_s, clean_s)) < 1e-12
+    gamma, phi = PI / 3, 0.4
+    after = turned(clean_s, phi, gamma)
+    change = list_sum(setup_s, after, DIRS, SIZE, sites)
+    link_by_link = -4 * math.atan(math.tan(phi / 4) * math.cos(gamma))
+    whole = -math.atan2(math.sin(phi) * math.cos(gamma), math.cos(phi))
+    assert close(change, -0.200342929) and abs(cup_sum(setup_s, after)) < 1e-12
+    print("g. two straight lines: before the turn every phase of the formula, W and K are 0 (1e-12); 104 of the 248 "
+          "flat hypercubes hold a turned link")
+    print("   gamma = pi / 3, phi = 0.4: the sum of the list 1 2 3 4 changes by %+.9f; -phi cos gamma = %+.9f; link by "
+          "link, -4 atan(tan(phi / 4) cos gamma) = %+.9f; the whole holonomy, -atan2(sin phi cos gamma, cos phi) = "
+          "%+.9f; K stays 0 (1e-12)" % (change, -phi * math.cos(gamma), link_by_link, whole))
+    print("ALL CHECKS PASSED")
+    if not long_run:
+        return
+
+    # ---------------------------------------------------------------- long
+    def clock():
+        return "%.0f s" % (time.time() - t_start)
+
+    print("long: all 96 versions on all flat hypercubes, %d intervals, %d process%s; nothing is asserted below"
+          % (SIZE, processes, "" if processes == 1 else "es"))
+    sys.stdout.flush()
+    whole_c = candidate(setup, links, SIZE, processes)
+    sums, blocks = whole_c["sums"], whole_c["blocks"]
+    spread = math.sqrt(sum((v - whole_c["mean"]) ** 2 for v in sums) / len(sums))
+    first = s1[("loop C", 0.1, SEED)]
+    print("h. loop C, the noise 0.1 (seed %d): the 96 sums run from %+.6f to %+.6f (standard deviation %.6f); the "
+          "list 1 2 3 4 %+.9f, the list 3 1 2 4 %+.9f, the list 2 1 3 4 %+.9f"
+          % (SEED, min(sums), max(sums), spread, sums[0], sums[ax.LISTS.index(ROT_LIST)], sums[ax.LISTS.index((2, 1, 3, 4))]))
+    print("   the four means over the 24 lists (the roles 2 and 3: ++, +-, -+, --): %s; they differ by %.1e at most"
+          % (", ".join("%+.9f" % b for b in blocks), max(blocks) - min(blocks)))
+    print("   the mean over the 96 %+.9f; the sum of K %+.9f; S = %+.9f; S1 = %+.9f; S - S1 = %+.6f; (the mean minus "
+          "the list 1 2 3 4) + K = %+.9f; the largest phase %.4f   [%s]"
+          % (whole_c["mean"], whole_c["K"], whole_c["S"], first, whole_c["S"] - first,
+             whole_c["mean"] - whole_c["plain"] + whole_c["K"], whole_c["largest"], clock()))
+    sys.stdout.flush()
+    keep = tube_links(setup)
+    cut = {k: (u if k in keep else ONE) for k, u in links.items()}
+    touch = holding(setup, keep)
+    cut_c = candidate(setup, cut, SIZE, processes, only=touch)
+    changes = [x - y for x, y in zip(cut_c["sums"], sums)]
+    print("i. %d of the %d links are links of the 8 hypercubes of the loop; %d of the 248 flat hypercubes hold one.  "
+          "With every other link set to 1: the 96 sums change by %+.2e to %+.2e, their mean by %+.2e, the list "
+          "1 2 3 4 by %+.2e; K is the same   [%s]"
+          % (len(keep), len(links), len(touch), min(changes), max(changes), cut_c["mean"] - whole_c["mean"],
+             cut_c["plain"] - whole_c["plain"], clock()))
+    sys.stdout.flush()
+    print("j. S against S1:")
+    print("   loop C, 0.10, seed %d: S = %+.9f, S1 = %+.9f, S - S1 = %+.6f" % (SEED, whole_c["S"], first, whole_c["S"] - first))
+    for name, st, cl, s, seed in (("loop C", setup, clean, 0.05, SEED), ("loop C", setup, clean, 0.1, 1),
+                                  ("loop C", setup, clean, 0.1, 2), ("loop B", setup_b, clean_b, 0.1, SEED)):
+        res = candidate(st, noisy(cl, s, seed), SIZE, processes)
+        print("   %s, %.2f, seed %d: S = %+.9f (the mean %+.9f, K %+.9f), S1 = %+.9f, S - S1 = %+.6f; the four means "
+              "differ by %.1e; the largest phase %.4f   [%s]"
+              % (name, s, seed, res["S"], res["mean"], res["K"], s1[(name, s, seed)], res["S"] - s1[(name, s, seed)],
+                 max(res["blocks"]) - min(res["blocks"]), res["largest"], clock()))
+        sys.stdout.flush()
+    before = candidate(setup_s, clean_s, SIZE, processes, only=todo)
+    print("k. the turn of the holonomy (the %d hypercubes that hold a turned link; the others do not change): before "
+          "the turn the largest phase is %.1e and S = %+.9f   [%s]" % (len(todo), before["largest"], before["S"], clock()))
+    for label, gamma, phi in (("0", 0.0, 0.4), ("pi / 3", PI / 3, 0.4), ("pi / 3", PI / 3, 0.8), ("pi / 2", PI / 2, 0.4)):
+        res = candidate(setup_s, turned(clean_s, phi, gamma), SIZE, processes, only=todo)
+        c = math.cos(gamma)
+        print("   gamma = %s, phi = %.1f: the change of S %+.9f (of the list 1 2 3 4 %+.9f, of K %+.1e); "
+              "-phi cos gamma %+.9f; link by link %+.9f; the whole holonomy %+.9f; the four means differ by %.1e   [%s]"
+              % (label, phi, res["S"] - before["S"], res["plain"] - before["plain"], res["K"] - before["K"], -phi * c,
+                 -4 * math.atan(math.tan(phi / 4) * c), -math.atan2(math.sin(phi) * c, math.cos(phi)),
+                 max(res["blocks"]) - min(res["blocks"]), clock()))
+        sys.stdout.flush()
+    print("long: done")
+
+
+if __name__ == "__main__":
+    main(len(sys.argv) > 1 and sys.argv[1] == "long", int(sys.argv[2]) if len(sys.argv) > 2 else 1)
