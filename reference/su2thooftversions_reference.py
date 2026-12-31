@@ -56,30 +56,48 @@ written first):
  g. Turning the holonomy.  Two straight lines (su2thooft_reference.py); the links in the direction 4 on the eight
     columns of the corners of the cubes of line 1 are multiplied by exp(i (phi / 4) n.sigma), n at the angle gamma
     from sigma_3.  Before the turn every phase is 0.  The change of the sum of the list 1 2 3 4 for gamma = pi / 3,
-    phi = 0.4, against -phi cos gamma and two closed formulas.
+    phi = 0.4, at 4, 8 and 16 intervals: it goes to the link-by-link formula -4 atan(tan(phi / 4) cos gamma), from
+    which the three are 3.5e-4, 1.6e-4 and 2.1e-5.  The formula is minus the sum, over the four turned links of a
+    column, of the phase of the diagonal element of the link in the basis in which sigma_3 is diagonal; its first
+    order is -phi cos gamma.  (Until v1.0.6 only the 8 intervals were computed, and what was left after
+    -phi cos gamma was read as neither closed formula; that was the error of the integration.)
 
 With the argument long (nothing is asserted there; a number of processes can be given as a second argument,
-python3 reference/su2thooftversions_reference.py long 4: 48 minutes with 4 processes where it was run; one
+python3 reference/su2thooftversions_reference.py long 4: 91 minutes with 4 processes where it was run; one
 process was not timed):
-all 96 versions on all flat hypercubes, and so S, for loop C with the noise 0.1 and 0.05 and two more seeds, for
-loop B, for loop C with every link that is not a link of a hypercube of the loop set to 1, and for four turns of
-the holonomy (there only the hypercubes that hold a turned link).  The numbers of the documents are from that run:
-  loop C, noise 0.1 (seed 20261230): the 96 sums run from -0.092116 to +0.038526; their mean is -0.026818374, the
-  sum of K +0.056190716, S = +0.029372342; S1 = +0.026382430.  With the noise 0.05: S - S1 = +0.000786, against
-  +0.002990: the ratio is 3.80, and second order would give 4.  Seeds 1 and 2: S - S1 = -0.000765 and -0.000526;
-  loop B: -0.004257.  With the links off the hypercubes of the loop set to 1 every one of the 96 sums changes by
-  less than 1e-4: the mean minus the list 1 2 3 4 is a function of the links of the hypercubes of the loop.
-  The turn: S changes by -0.399999993 (gamma = 0, phi = 0.4), -0.200313953 and -0.403832808 (gamma = pi / 3,
-  phi = 0.4 and 0.8), +0.000000022 (gamma = pi / 2).
+at 8 intervals, all 96 versions on all flat hypercubes, and so S, for loop C with the noise 0.1 and 0.05 and two
+more seeds, for loop B, for loop C with every link that is not a link of a hypercube of the loop set to 1, and for
+four turns of the holonomy (there only the hypercubes that hold a turned link); then (v1.0.7) loop C with the
+noise 0.1 at 4 and at 16 intervals, the list 1 2 3 4 for nine turns at 8 and 16 intervals (four of them at 32 too),
+and S for two turns at 16 intervals.  The numbers of the documents are from that run:
+  loop C, noise 0.1 (seed 20261230), 8 intervals: the 96 sums run from -0.092116 to +0.038526; their mean is
+  -0.026818374, the sum of K +0.056190716, S = +0.029372342; S1 = +0.026382430.  With the noise 0.05:
+  S - S1 = +0.000786, against +0.002990: the ratio is 3.80, and second order would give 4.  Seeds 1 and 2:
+  S - S1 = -0.000765 and -0.000526; loop B: -0.004257.  With the links off the hypercubes of the loop set to 1
+  every one of the 96 sums changes by less than 1e-4: the mean minus the list 1 2 3 4 is a function of the links
+  of the hypercubes of the loop.
+  More intervals: the four means over the 24 lists (the roles 2 and 3 reflected or not) differ by 1.1e-4, 4.0e-5
+  and 4.9e-5 at 4, 8 and 16 intervals, and from 8 to 16 intervals each of them moves by less than 5e-6.  The
+  difference is not an error of the integration: the 24 lists alone do not do, and the reflections are needed in
+  the mean.  S moves by 4e-7 from 8 to 16 intervals.
+  The turn at 8 intervals: S changes by -0.399999993 (gamma = 0, phi = 0.4), -0.200313953 and -0.403832808
+  (gamma = pi / 3, phi = 0.4 and 0.8), +0.000000022 (gamma = pi / 2).  The two in the middle carry an error of the
+  integration of 2e-4: at 16 intervals S changes by -0.200479241 and -0.404017358, against -0.200501252 and
+  -0.404040294 of the link-by-link formula, and the list 1 2 3 4 is 2e-6 from the formula at 32 intervals.  After
+  the turn the versions differ from one another only by such errors (the standard deviation of the 96 sums is
+  1.5e-4 at 8 and 1.7e-5 at 16 intervals); with the noise they differ really.
 
-Limits.  One lattice, 4^4; 8 intervals (a: 16 uniform intervals); three seeds, two loops with noise; no proof.  That
-every version is a sum of terms of the cubes is a numerical statement (su2axes_reference.py, check 4).  K is one
-covariant choice, and others agree with it for commuting links.  Whether the 24 lists alone would do is not
-settled: the four means over the 24 lists differ by 5e-5 at most with the noise, and by 1e-10 after a commuting
-turn.  For rough fields a phase near pi makes the mean over the versions ambiguous (here the phases are below 0.07).
-The cost is 96 times that of one version.  What S is beyond first order was not looked at.
+Limits.  One lattice, 4^4; 8 intervals where nothing else is said (a: 16 uniform intervals); three seeds, two loops
+with noise; no proof.  That every version is a sum of terms of the cubes is a numerical statement
+(su2axes_reference.py, check 4).  K is one covariant choice, and others agree with it for commuting links.  That
+the 24 lists alone do not do was seen at 16 intervals for one configuration.  At 8 intervals the numbers of the
+turn are 2e-4 off, although the versions agree with one another to 4e-5 there: that agreement does not measure the
+error.  The link-by-link formula was met for one kind of turn (the same on eight columns, the flux of the line
+along one direction everywhere); for turns of 0.8 and 1.2 for each link the list 1 2 3 4 is 1.8e-5 and 6.0e-5 from
+it at 32 intervals, and still approaching.  For rough fields a phase near pi makes the mean over the versions
+ambiguous (here the phases are below 0.07 with the noise).  The cost is 96 times that of one version.
 
-Run:  python3 reference/su2thooftversions_reference.py      (about 45 seconds)
+Run:  python3 reference/su2thooftversions_reference.py      (about 65 seconds)
       python3 reference/su2thooftversions_reference.py long [processes]
 
 Standard library only; floating point, and fractions for c (i).  Prints ALL CHECKS PASSED.
@@ -334,13 +352,13 @@ def list_sum(setup, links, d, size, sites=None):
 
 
 def _work(i):
-    return i, versions_at(_JOB["setup"], _JOB["links"], _JOB["sites"][i], _JOB["size"])
+    return i, versions_at(_JOB["setup"], _JOB["links"], _JOB["sites"][i], _JOB["size"], _JOB["versions"])
 
 
-def all_versions(setup, links, size, processes=1, only=None):
-    """for every flat hypercube the 96 versions; only = the indices of the flat hypercubes to compute (the others
-    get zeros)"""
-    _JOB.update(setup=setup, links=links, size=size, sites=list(setup.flat))
+def all_versions(setup, links, size, processes=1, only=None, versions=VERSIONS):
+    """for every flat hypercube the 96 versions (or those given); only = the indices of the flat hypercubes to
+    compute (the others get zeros)"""
+    _JOB.update(setup=setup, links=links, size=size, sites=list(setup.flat), versions=versions)
     todo = list(range(len(setup.flat))) if only is None else list(only)
     pool = None
     if processes > 1:
@@ -354,7 +372,7 @@ def all_versions(setup, links, size, processes=1, only=None):
     else:
         with pool:
             table = dict(pool.imap_unordered(_work, todo, chunksize=2))
-    return [table.get(i, [0.0] * len(VERSIONS)) for i in range(len(setup.flat))]
+    return [table.get(i, [0.0] * len(versions)) for i in range(len(setup.flat))]
 
 
 def summary(table):
@@ -372,7 +390,14 @@ def candidate(setup, links, size, processes, only=None, base=None):
     mean = sum(sums) / len(sums)
     k = cup_sum(setup, links)
     return {"table": table, "sums": sums, "blocks": blocks, "plain": sums[0], "mean": mean, "K": k, "S": mean + k,
-            "largest": max(abs(v) for row in table for v in row)}
+            "largest": max(abs(v) for row in table for v in row),
+            "deviation": math.sqrt(sum((v - mean) ** 2 for v in sums) / len(sums))}
+
+
+def link_by_link(phi, gamma):
+    """minus the sum over the four turned links of a column of the phase of cos(phi / 4) + i sin(phi / 4) cos(gamma),
+    the diagonal element of the link"""
+    return -4 * math.atan2(math.sin(phi / 4) * math.cos(gamma), math.cos(phi / 4))
 
 
 def first_order(setup, alpha):
@@ -396,6 +421,75 @@ def phi_of(setup, table, n):
 
 def moved_angles(a, perm):
     return {(moved_site(x, perm), perm[mu]): v for (x, mu), v in a.items()}
+
+
+# --------------------------------------------- long: more intervals (v1.0.7)
+
+TURNS = (("pi / 6", PI / 6, 0.4), ("pi / 4", PI / 4, 0.4), ("5 pi / 12", 5 * PI / 12, 0.4), ("pi / 3", PI / 3, 0.1),
+         ("pi / 3", PI / 3, 0.4), ("pi / 3", PI / 3, 0.8), ("pi / 3", PI / 3, 1.6), ("pi / 3", PI / 3, 3.2),
+         ("pi / 3", PI / 3, 4.8))
+FINEST = (0.4, 0.8, 3.2, 4.8)             # the turns about pi / 3 that are computed at 32 intervals too
+
+
+def long_intervals(setup, links, coarse, first, processes, clock, sizes=(4, 16)):
+    """l: loop C with the noise at other numbers of intervals; coarse is the result at SIZE intervals"""
+    def line(size, res):
+        b = res["blocks"]
+        print("   %2d intervals: the four means %s; they differ by %.2e; the mean over the 96 %+.9f; S = %+.9f; "
+              "S - S1 = %+.6f; the list 1 2 3 4 %+.9f   [%s]"
+              % (size, ", ".join("%+.9f" % v for v in b), max(b) - min(b), res["mean"], res["S"], res["S"] - first,
+                 res["plain"], clock()))
+        sys.stdout.flush()
+
+    print("l. more intervals: loop C, the noise 0.1 (seed %d); the four means over the 24 lists (the roles 2 and 3: "
+          "++, +-, -+, --)" % SEED)
+    line(SIZE, coarse)
+    fine = coarse
+    for size in sizes:
+        fine = candidate(setup, links, size, processes)
+        line(size, fine)
+    b = fine["blocks"]
+    steps = [x - y for x, y in zip(fine["sums"], coarse["sums"])]
+    print("   from %d to %d intervals the four means move by %s, the mean over the 96 by %+.2e, the 96 sums by %+.2e "
+          "to %+.2e; at %d intervals the reflection of the role 2 moves the mean over the 24 lists by %+.2e, that of "
+          "the role 3 by %+.2e, both by %+.2e"
+          % (SIZE, sizes[-1], ", ".join("%+.2e" % (x - y) for x, y in zip(b, coarse["blocks"])),
+             fine["mean"] - coarse["mean"], min(steps), max(steps), sizes[-1], b[2] - b[0], b[1] - b[0], b[3] - b[0]))
+    sys.stdout.flush()
+
+
+def long_turns(setup_s, clean_s, todo, processes, clock, turns=TURNS, sizes=(SIZE, 16), finest=32):
+    """m: the change of the sum of the list 1 2 3 4 under a turn, minus the link-by-link formula"""
+    print("m. the turn, the list 1 2 3 4 alone: its change minus the link-by-link formula "
+          "-4 atan2(sin(phi / 4) cos gamma, cos(phi / 4))")
+    for label, gamma, phi in turns:
+        after = turned(clean_s, phi, gamma)
+        formula = link_by_link(phi, gamma)
+        parts = []
+        for size in tuple(sizes) + ((finest,) if label == "pi / 3" and phi in FINEST else ()):
+            table = all_versions(setup_s, after, size, processes, only=todo, versions=[(DIRS, ax.PLAIN)])
+            parts.append("%d intervals %+.2e" % (size, sum(row[0] for row in table) - formula))
+        print("   gamma = %s, phi = %.1f (%.3f for each link): the formula %+.9f; the change minus it: %s   [%s]"
+              % (label, phi, phi / 4, formula, ", ".join(parts), clock()))
+        sys.stdout.flush()
+
+
+def long_turned(setup_s, clean_s, todo, kept, before, processes, clock, pairs=(("pi / 3", PI / 3, 0.4), ("pi / 3", PI / 3, 0.8)),
+                size=16):
+    """n: S after a turn at more intervals; kept holds the results at SIZE intervals"""
+    print("n. the turn, all 96 versions, at %d intervals against %d:" % (size, SIZE))
+    for label, gamma, phi in pairs:
+        res = candidate(setup_s, turned(clean_s, phi, gamma), size, processes, only=todo)
+        old = kept[(label, phi)]
+        formula = link_by_link(phi, gamma)
+        print("   gamma = %s, phi = %.1f: the change of S %+.9f (%d intervals: %+.9f); link by link %+.9f; S minus it "
+              "%+.2e (%+.2e); the list 1 2 3 4 minus S %+.2e (%+.2e); the four means differ by %.1e (%.1e); the "
+              "standard deviation of the 96 sums %.2e (%.2e)   [%s]"
+              % (label, phi, res["S"] - before["S"], SIZE, old["S"] - before["S"], formula,
+                 res["S"] - before["S"] - formula, old["S"] - before["S"] - formula, res["plain"] - res["S"],
+                 old["plain"] - old["S"], max(res["blocks"]) - min(res["blocks"]),
+                 max(old["blocks"]) - min(old["blocks"]), res["deviation"], old["deviation"], clock()))
+        sys.stdout.flush()
 
 
 # ------------------------------------------------------------------ checks
@@ -574,15 +668,20 @@ def main(long_run, processes):
     assert abs(parts_s["W"]) < 1e-12 and abs(cup_sum(setup_s, clean_s)) < 1e-12
     gamma, phi = PI / 3, 0.4
     after = turned(clean_s, phi, gamma)
-    change = list_sum(setup_s, after, DIRS, SIZE, sites)
-    link_by_link = -4 * math.atan(math.tan(phi / 4) * math.cos(gamma))
+    change = {size: list_sum(setup_s, after, DIRS, size, sites) for size in (4, SIZE, 16)}
+    formula = link_by_link(phi, gamma)
     whole = -math.atan2(math.sin(phi) * math.cos(gamma), math.cos(phi))
-    assert close(change, -0.200342929) and abs(cup_sum(setup_s, after)) < 1e-12
+    assert close(formula, -4 * math.atan(math.tan(phi / 4) * math.cos(gamma)), 1e-15)
+    assert close(change[4], -0.200155177) and close(change[SIZE], -0.200342929) and close(change[16], -0.200480649)
+    assert 0 < change[16] - formula < 3e-5 < change[SIZE] - formula < change[4] - formula
+    assert abs(cup_sum(setup_s, after)) < 1e-12
     print("g. two straight lines: before the turn every phase of the formula, W and K are 0 (1e-12); 104 of the 248 "
           "flat hypercubes hold a turned link")
-    print("   gamma = pi / 3, phi = 0.4: the sum of the list 1 2 3 4 changes by %+.9f; -phi cos gamma = %+.9f; link by "
-          "link, -4 atan(tan(phi / 4) cos gamma) = %+.9f; the whole holonomy, -atan2(sin phi cos gamma, cos phi) = "
-          "%+.9f; K stays 0 (1e-12)" % (change, -phi * math.cos(gamma), link_by_link, whole))
+    print("   gamma = pi / 3, phi = 0.4: the sum of the list 1 2 3 4 changes by %+.9f, %+.9f, %+.9f at 4, 8, 16 "
+          "intervals; link by link, -4 atan(tan(phi / 4) cos gamma) = %+.9f, and the three are %+.6f, %+.6f, %+.6f "
+          "from it; -phi cos gamma = %+.9f; the whole holonomy, -atan2(sin phi cos gamma, cos phi) = %+.9f; K stays 0 "
+          "(1e-12)" % (change[4], change[SIZE], change[16], formula, change[4] - formula, change[SIZE] - formula,
+                       change[16] - formula, -phi * math.cos(gamma), whole))
     print("ALL CHECKS PASSED")
     if not long_run:
         return
@@ -591,7 +690,8 @@ def main(long_run, processes):
     def clock():
         return "%.0f s" % (time.time() - t_start)
 
-    print("long: all 96 versions on all flat hypercubes, %d intervals, %d process%s; nothing is asserted below"
+    print("long: all 96 versions on all flat hypercubes, %d intervals (l, m, n: other numbers of intervals), %d "
+          "process%s; nothing is asserted below"
           % (SIZE, processes, "" if processes == 1 else "es"))
     sys.stdout.flush()
     whole_c = candidate(setup, links, SIZE, processes)
@@ -632,8 +732,10 @@ def main(long_run, processes):
     before = candidate(setup_s, clean_s, SIZE, processes, only=todo)
     print("k. the turn of the holonomy (the %d hypercubes that hold a turned link; the others do not change): before "
           "the turn the largest phase is %.1e and S = %+.9f   [%s]" % (len(todo), before["largest"], before["S"], clock()))
+    kept = {}
     for label, gamma, phi in (("0", 0.0, 0.4), ("pi / 3", PI / 3, 0.4), ("pi / 3", PI / 3, 0.8), ("pi / 2", PI / 2, 0.4)):
         res = candidate(setup_s, turned(clean_s, phi, gamma), SIZE, processes, only=todo)
+        kept[(label, phi)] = res
         c = math.cos(gamma)
         print("   gamma = %s, phi = %.1f: the change of S %+.9f (of the list 1 2 3 4 %+.9f, of K %+.1e); "
               "-phi cos gamma %+.9f; link by link %+.9f; the whole holonomy %+.9f; the four means differ by %.1e   [%s]"
@@ -641,6 +743,9 @@ def main(long_run, processes):
                  -4 * math.atan(math.tan(phi / 4) * c), -math.atan2(math.sin(phi) * c, math.cos(phi)),
                  max(res["blocks"]) - min(res["blocks"]), clock()))
         sys.stdout.flush()
+    long_intervals(setup, links, whole_c, first, processes, clock)
+    long_turns(setup_s, clean_s, todo, processes, clock)
+    long_turned(setup_s, clean_s, todo, kept, before, processes, clock)
     print("long: done")
 
 

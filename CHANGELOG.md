@@ -5,6 +5,26 @@ message. A version is committed after all tests have passed in the Wolfram
 Language; the record of the runs, with the number of tests, is in Section 9 of
 docs/DESIGN.ja.md (Japanese). Commits that are not versions are left out.
 
+## 1.0.7 (2026-12-31)
+
+A correction of the subsection on 't Hooft loops for links that do not commute
+in docs/guide/nonabelian.md, and more checks in
+reference/su2thooftversions_reference.py. Version 1.0.6 computed the turn of the
+holonomy with 8 intervals of the integration and said that what is left
+after -phi cos(gamma) is neither of two closed formulas. That was the error of
+the integration, 2e-4, which the agreement of the versions with one another did
+not show. With 16 and 32 intervals the change goes to the link-by-link formula:
+minus the sum, over the turned links of a column, of the phase of the diagonal
+element of the link in the basis in which the flux of the line is diagonal (2e-6
+from it at 32 intervals for the list 1 2 3 4 of the axes, 2e-5 at 16 intervals
+for the sum over the versions). Version 1.0.6 also left open whether the mean
+over the 24 lists of the axes alone would do. It does not: with a noise the four
+means over the 24 lists differ by 4.9e-5 at 16 intervals and move by less
+than 5e-6 from 8 to 16 intervals, so the reflections are needed in the mean. The
+sum itself and its agreement with the first-order formula do not change. The
+reference now computes the turn at 4, 8 and 16 intervals, and more with the
+argument long. No change in the functions or the tests.
+
 ## 1.0.6 (2026-12-31)
 
 A Python reference, reference/su2thooftversions_reference.py, with a subsection

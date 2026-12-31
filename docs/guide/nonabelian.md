@@ -1498,31 +1498,69 @@ Turning the holonomy along a line. Take the two straight lines of the subsection
 on 't Hooft lines, with the field of the lines themselves (no phase and no `K`
 anywhere), and multiply the links in the direction 4 on the 8 columns through
 the corners of the cubes of one line by `Exp[I (phi / 4) n.sigma]`, with `n` at
-the angle `gamma` from `sigma_3`:
+the angle `gamma` from `sigma_3`. Version 1.0.6 computed this turn with 8
+intervals of the integration only, and that was not enough. The table gives the
+change of the sum of the list 1 2 3 4 minus the link-by-link formula
+`-4 ArcTan[Cos[phi / 4], Sin[phi / 4] Cos[gamma]]`, with 8, 16 and 32 intervals:
 
-| `gamma`, `phi` | change of `S` | `-phi Cos[gamma]` | link by link | whole holonomy |
+| `gamma`, `phi` | link by link | 8 | 16 | 32 |
 |---|---|---|---|---|
-| 0, 0.4 | -0.400000 | -0.4 | -0.4 | -0.4 |
-| `Pi / 3`, 0.4 | -0.200314 | -0.2 | -0.200501 | -0.208329 |
-| `Pi / 3`, 0.8 | -0.403833 | -0.4 | -0.404040 | -0.475433 |
-| `Pi / 2`, 0.4 | 0.000000 | 0 | 0 | 0 |
+| `Pi / 3`, 0.4 | -0.200501 | 1.58e-4 | 2.06e-5 | 1.85e-6 |
+| `Pi / 3`, 0.8 | -0.404040 | 1.71e-4 | 2.26e-5 | 2.19e-6 |
+| `Pi / 6`, 0.4 | -0.346699 | 1.57e-4 | 2.00e-5 |  |
+| `Pi / 4`, 0.4 | -0.283315 | 1.58e-4 | 2.02e-5 |  |
+| `5 Pi / 12`, 0.4 | -0.103851 | 1.59e-4 | 2.12e-5 |  |
+| `Pi / 3`, 0.1 | -0.050008 | 9.88e-5 | 1.28e-5 |  |
+| `Pi / 3`, 1.6 | -0.833318 | 3.08e-4 | 3.80e-5 |  |
+| `Pi / 3`, 3.2 | -1.901730 | 1.40e-3 | 1.59e-4 | 1.85e-5 |
+| `Pi / 3`, 4.8 | -3.639558 | 4.20e-3 | 4.99e-4 | 6.05e-5 |
 
-The last two columns are `-4 ArcTan[Tan[phi / 4] Cos[gamma]]` and
-`-ArcTan[Cos[phi], Sin[phi] Cos[gamma]]`. To first order the change is
-`-phi Cos[gamma]`. What is left, -0.000314 and -0.003833, is not made by the
-choice of the version (the list 1 2 3 4 alone gives -0.200343 and -0.403869),
-and it is neither of the two closed formulas.
+The change goes to the formula as the intervals grow. The formula is minus the
+sum, over the four turned links of a column, of the phase of
+`Cos[phi / 4] + I Sin[phi / 4] Cos[gamma]`: the diagonal element of the turned
+link in the basis in which `sigma_3`, the direction of the flux of the line, is
+diagonal. To first order it is `-phi Cos[gamma]` (-0.2 and -0.4 in the first two
+rows). The formula for the whole holonomy,
+`-ArcTan[Cos[phi], Sin[phi] Cos[gamma]]` (-0.208329 and -0.475433 there), is not
+met. A hypercube holds links of the direction 4 of one time only, so the change
+is a sum over the four times of one function of the turn of the links of that
+time; the table says what that function is, for this kind of turn.
 
-Limits: one lattice, `4^4`; 8 intervals; three seeds, and two loops with a
-noise; nothing is proven. That every version of Eq. (49) is a sum of terms of
-the cubes is a numerical statement (the section on another orientation of the
-axes). The mean over the versions and `K` are choices; `K` is one covariant
-term, and others agree with it for commuting links. The covariance of `S` holds
-by construction and was not tested. Whether the 24 lists alone would do is open:
-the four means over the 24 lists differ by 5e-5 at most with a noise, and
-by 1e-10 after a commuting turn. For rough fields a phase near `Pi` makes the
-mean over the versions ambiguous. The cost is 96 times that of one version. The
-predictions that failed: that the four means differ by more than 1e-4, and that
-what is left of the turn grows by a factor between 6 and 10 when `phi` is
-doubled (it grows by 12.2). The first `S1` of the table was computed after its
+`S`, with all 96 versions, changes by -0.200314 and -0.403833 at 8 intervals
+(the numbers of version 1.0.6) and by -0.200479 and -0.404017 at 16 intervals,
+for `phi` = 0.4 and 0.8 at `gamma = Pi / 3`: 1.9e-4 and 2.1e-4 from the formula
+at 8 intervals, 2.2e-5 and 2.3e-5 at 16. After the turn the versions differ from
+one another only by such errors: for `phi` = 0.4 the standard deviation of
+the 96 sums is 1.5e-4 at 8 intervals and 1.7e-5 at 16. For `gamma` = 0 the
+change is `-phi`, and for `gamma = Pi / 2` it is 0 (-0.400000 and 0.000000 at 8
+intervals, for `phi` = 0.4). Version 1.0.6 said here that what is left after
+`-phi Cos[gamma]` is neither of the two closed formulas. That was the error of
+the integration; that the versions agree with one another to 4e-5 at 8 intervals
+did not show it.
+
+More intervals with the noise 0.1 on loop C. The four means over the 24 lists
+(the roles 2 and 3 reflected or not) differ by 1.1e-4, 4.0e-5 and 4.9e-5 at 4, 8
+and 16 intervals, and from 8 to 16 intervals each of them moves by less
+than 5e-6. So the 24 lists alone do not do, which version 1.0.6 left open: at 16
+intervals the reflection of the role 2 moves the mean over the 24 lists
+by -2.5e-5 and that of the role 3 by -2.4e-5, and the reflections are needed in
+the mean. `S` moves by 4e-7 from 8 to 16 intervals, and `S - S1` stays 0.002990.
+
+Limits: one lattice, `4^4`; 8 intervals where nothing else is said; three seeds,
+and two loops with a noise; nothing is proven. That every version of Eq. (49) is
+a sum of terms of the cubes is a numerical statement (the section on another
+orientation of the axes). The mean over the versions and `K` are choices; `K` is
+one covariant term, and others agree with it for commuting links. The covariance
+of `S` holds by construction and was not tested. That the 24 lists alone do not
+do was seen at 16 intervals for one configuration. The link-by-link formula was
+met for one kind of turn: the same on eight columns, with the flux of the line
+along one direction everywhere. In the last two rows of the table the difference
+is still falling at 32 intervals, and that the limit is the formula is an
+extrapolation there. What takes the place of the diagonal element when the
+direction of the flux changes from site to site was not looked at. For rough
+fields a phase near `Pi` makes the mean over the versions ambiguous. The cost
+is 96 times that of one version. The predictions that failed: that the four
+means differ by more than 1e-4 at 8 intervals, that their difference is an error
+of the integration, and that what is left of the turn after `-phi Cos[gamma]`
+at 8 intervals stays at 16. The first `S1` of the table was computed after its
 `S`. The authors were not asked.
