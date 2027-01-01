@@ -5,6 +5,40 @@ message. A version is committed after all tests have passed in the Wolfram
 Language; the record of the runs, with the number of tests, is in Section 9 of
 docs/DESIGN.ja.md (Japanese). Commits that are not versions are left out.
 
+## 1.0.13 (2027-01-01)
+
+Corrections to version 1.0.12; a Python reference and documents only, no
+function and no test was added. The table of version 1.0.11, for the fields with
+an action below 6/11, was read as the probability of the charge 1 with the other
+variables summed: the guide and the reference of versions 1.0.11 and 1.0.12 said
+that the choices c and lambda move that probability between about 1e-7 and
+about 0.5, and the entry of version 1.0.11 in CHANGELOG.md gives 1e-7 to 3e-7 as
+the probability when the factor of the cubes enters the choice between the ways.
+No column of the table is that probability: in all of them the angles of the
+cubes are at the saddle point, and only the integers of the four hypercubes that
+hold the plaquette are summed. With the angles of the cubes integrated (the
+Gaussian form of version 1.0.3) and one more integer on any of the 256
+hypercubes of 4^4, the weight of the charge 1 over that of no change is 3.2e-03
+for kappa = 20 and lambda = 5, and 1.6e-05 for lambda = 20 (at the size 0.59,
+for the second way in one direction; 3.0e-03 and 1.4e-05 on the trivial field).
+For lambda = 5 that is more than ten thousand times the column with lambda = 5
+(1.5e-07 at that size) and of the size of the column c = 1 (0.00417); for
+lambda = 20 it is less than a hundredth of the column c = 1. The numbers of the
+table are unchanged: at the six sizes with the charge 1 at the saddle point and
+an action below 6/11 on 12^4, the columns for c go from 0.0027 (c = 1) to 0.54
+(c = 0.001).
+
+Two wordings of version 1.0.12 are replaced by numbers. It said that nearly all
+of the column c = 1 is that of the second way of the plaquette: the part of the
+second way is 100 % at the size 0.554, 91 % at 0.59 and 81 % at 0.609. It said
+that with the first way alone the probability is 0 below the jump of the charge
+at the saddle point: at the size 0.554 it is 2.6e-08, through the integers.
+docs/guide/nonabelian.md and docs/DESIGN.ja.md are corrected and now say what
+each column of the table is; the entry of version 1.0.12 in CHANGELOG.md has the
+first of the two wordings. reference/su2window_reference.py has the numbers (two
+more lines in the usual run, two more with the argument long). The three points
+were found when version 1.0.12 was checked.
+
 ## 1.0.12 (2027-01-01)
 
 Corrections to version 1.0.11; a Python reference and documents only, no

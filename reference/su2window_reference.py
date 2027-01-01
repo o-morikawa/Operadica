@@ -51,15 +51,36 @@ on 4^4:
    is 0 at the size 0.554; on 4^4 the action is above 6/11 at the sizes 0.600
    and above, on 12^4 at the size 0.620)
 
-With the first way alone it is 0.99995 to 0.99996 at the sizes above 0.5580
-and 0 below, with the second way alone 0.00236 to 0.00553.  The probability
-of the charge 1 on the fields of the window is not 0, and the choices c and
-lambda move it between about 1e-7 and about 0.5.  For c = 1 it is not
-particular to the window: nearly all of it is that of the second way (part
-b), and it is 0.00236 at the size 0.554, below the jump, where Q_s is 0
+With the first way alone it is 0.99995 to 0.99996 at the sizes above 0.5580;
+below, at the size 0.554, it is 2.6e-08 (through the integers; long;
+v1.0.13).  With the second way alone it is 0.00236 to 0.00553.  For c = 1
+the column is not particular to the window: the part of the second way is
+100 %, 91 % and 81 % at the sizes 0.554, 0.59 and 0.609 (long; v1.0.13), and
+the column is 0.00236 at the size 0.554, below the jump, where Q_s is 0
 (v1.0.12).  With 416 directions of the second way in place of 104, the
 column c = 1 changes from 0.00417 to 0.00404 at the size 0.59, and the
 columns c = 0.1, 0.01, 0.001 by 1.3 %, 0.1 % and 0.3 % (long; v1.0.12).
+
+What the columns are (v1.0.13).  In all of them the angles of the cubes are
+at the saddle point, and the integers of the four hypercubes that hold p0
+are summed; the other integers are 0.  In the columns for c the two ways of
+p0 are weighted with the factors of the plaquette alone; in the last column
+also with the factor exp(2 lambda m-) of the four cubes that hold p0, with
+lambda = 5.  No column is the probability with the other variables (the
+other integers, the angles of the cubes) summed; v1.0.11 and v1.0.12 took
+the last one for its lower end when they said that the choices c and lambda
+move the probability between about 1e-7 and about 0.5.  What the other
+integers add is in part e: with the angles of the cubes integrated
+(all_gaussian of su2weights_reference.py) and one more integer on any of the
+256 hypercubes, the weight over that of no change is 3.2e-03 for lambda = 5
+and 1.6e-05 for lambda = 20 (the second way in one direction, whose charge
+is 0 with the integers 0 and 1 with one more, at the size 0.59), and 3.0e-03
+and 1.4e-05 on the trivial field (part a).  For lambda = 5 that is more than
+ten thousand times the last column and of the size of the column c = 1; for
+lambda = 20 it is less than a hundredth of the column c = 1.  It is a sum
+over the hypercubes, 256 here; larger lattices were not computed, the
+Gaussian form was not compared with the exact W3 on these fields, and only
+changes of one integer are in it.
 
 What this says, and what it does not (rewritten in v1.0.12).  With these
 weights the probability does not depend on the coupling; for the fields of
@@ -69,12 +90,13 @@ as the documents of v1.0.11 said.  With the other variables summed, fields
 of a smaller action have a probability of the charge 1 that is not 0 and
 does not depend on the coupling either: the size 0.554 above, through the
 second way of p0, and the trivial field, whose action is 0, where one
-integer 1 on one hypercube has the weight exp(-kappa M_ii) = 5.6e-08 (kappa
-= lambda = 20; part a).  So for these weights, whose parameters are fixed
-numbers, the smallest action of a field that can have the charge 1 is 0, and
-the count with 6/11 does not apply to the summed charge as it stands: what
-it says depends on how the weights depend on the coupling.  The paper gives
-no form of the weights, and the authors were not asked.
+integer 1 on one hypercube has the weight exp(-kappa M_ii) = 5.6e-08 for
+kappa = lambda = 20 and 1.2e-05 for lambda = 5 (part a).  So for these
+weights, whose parameters are fixed numbers, the smallest action of a field
+that can have the charge 1 is 0, and the count with 6/11 does not apply to
+the summed charge as it stands: what it says depends on how the weights
+depend on the coupling.  The paper gives no form of the weights, and the
+authors were not asked.
 
 The exponent of W4 over kappa (kappa = lambda) is 0.1667, 0.1614 and 0.1563
 for the sizes 0.57, 0.59, 0.609 of the window, 0.2022 and 0.0584 for the
@@ -83,7 +105,8 @@ on the trivial field.
 
 Checked here:
  a. the trivial field: M_ii for kappa / lambda = 0.25, 1, 4, and the weight
-    exp(-kappa M_ii) of one integer for kappa = lambda = 20 (v1.0.12);
+    exp(-kappa M_ii) of one integer for kappa = 20 with lambda = 20
+    (v1.0.12) and with lambda = 5 (v1.0.13);
  b. the size 0.59: P(Q = 1) for c = 1, 0.1, 0.01, 0.001 and for c = 1 with
     lambda = 5, the share of the first way, that the mean of Q^2 is
     P(Q = 1), and the parts of P(Q = 1) for c = 1 that come from the two
@@ -91,13 +114,18 @@ Checked here:
  c. the exponent of W4 for the size 0.59 of the window and for the centre
     of a hypercube at the size 0.92;
  d. the sizes at which the action is 6/11 on 4^4, 8^4 and 12^4, and the
-    action on 4^4 at the sizes of the table (v1.0.12).
+    action on 4^4 at the sizes of the table (v1.0.12);
+ e. the size 0.59, every cube Gaussian: the weight of one integer changed
+    on any of the 256 hypercubes over that of no change, for lambda = 5 and
+    20, for the second way in one direction and for the first way (v1.0.13).
 
 With the argument long: P(Q = 1) at the sizes 0.554, 0.562 (v1.0.12), 0.57,
 0.58, 0.60, 0.609 and 0.62, the exponent of W4 for 7 more fields (the window
 at 0.57 and 0.609, the centre of a hypercube at 0.95 and 1.2, of a cube at
-0.76 and 0.78, of a link at 0.3), and P(Q = 1) at the size 0.59 with 416
-directions (v1.0.12).  About 15 minutes in all; nothing is asserted there.
+0.76 and 0.78, of a link at 0.3), P(Q = 1) at the size 0.59 with 416
+directions (v1.0.12), the part of the second way for c = 1 at the sizes of
+the table, and the first way alone at the size 0.554 (v1.0.13).  About 15
+minutes in all; nothing is asserted there.
 
 Not in this file: the sum over the ways of other plaquettes, the angles of
 the cubes beyond the saddle point together with the two ways, the exponent
@@ -124,6 +152,7 @@ MORE = (("plaquette", inst.PLAQUETTE, 0.57, ()), ("plaquette", inst.PLAQUETTE, 0
         ("hypercube", inst.HYPERCUBE, 0.95, ((1, 1, 1, 1),)), ("hypercube", inst.HYPERCUBE, 1.2, ()),
         ("cube", inst.CUBE, 0.76, wt.PAIR), ("cube", inst.CUBE, 0.78, wt.PAIR), ("link", inst.LINK, 0.3, ()))
 TABLE = (0.554, 0.562, 0.57, 0.58, 0.59, 0.60, 0.609, 0.62)                    # the sizes of the table
+DIRECTION = (52.5, 33.75)                                                      # a direction of wt.FINE_GRID (polar angle, azimuth)
 # wt.FINE_GRID with every cell of the polar angle halved and twice the azimuths: 416 directions
 FINER_GRID = wt.sphere_grid([(7.5 * i, 7.5 * (i + 1), tuple(5.625 + 11.25 * j for j in range(8)), 8) for i in range(16)]
                             + [(120.0 + 1.25 * i, 121.25 + 1.25 * i, tuple(7.5 + 15.0 * j for j in range(6)), 16) for i in range(48)])
@@ -202,6 +231,10 @@ def main(long_run):
     assert abs(weight / 5.6e-08 - 1) < 0.05 and count == 256 and wt.KAPPA == wt.LAMBDA == 20
     print("   for kappa = lambda = %g the weight of that integer is exp(-kappa M_ii) = %.1e; there are %d hypercubes, and %d times the "
           "weight is %.1e" % (wt.KAPPA, weight, count, count, count * weight))
+    weaker = math.exp(-wt.KAPPA * m_ii[2])
+    assert abs(weaker / 1.2e-05 - 1) < 0.05 and RATIOS[2] == 4.0 and weaker > 100 * weight
+    print("   for kappa = %g and lambda = %g it is %.1e, and %d times the weight is %.1e"
+          % (wt.KAPPA, wt.KAPPA / RATIOS[2], weaker, count, count * weaker))
 
     # b ---------------------------------------------------------------
     print("b. centre of the plaquette %s, its two ways, %d directions of the second way and the integers of its 4 hypercubes summed, "
@@ -218,6 +251,7 @@ def main(long_run):
     assert abs(from_second + from_first - r["p"][0]) < 1e-9 and same([from_second, from_first], (0.00378, 0.00039), 2e-5)
     assert from_second > 9 * from_first
     print("   for c = 1, %.5f of it is from the second way and %.5f from the first way" % (from_second, from_first))
+    p_one, column = r["p"][0], r["p"][4]
 
     # c ---------------------------------------------------------------
     print("c. the exponent of W4 over kappa for the charge 1 (the first way, the integers 0): Q, S / 8 pi^2 on 12^4, the sum of a^2, "
@@ -241,10 +275,39 @@ def main(long_run):
           "(6/11 = %.4f)"
           % (tuple(edges) + (", ".join("%.3f" % rho for rho in TABLE), ", ".join("%.4f" % s for s in small), act.THRESHOLD)))
 
+    # e ---------------------------------------------------------------
+    assert any(g[:2] == DIRECTION and g[3] == 8 for g in wt.FINE_GRID)
+    phases, nus = wt.lattice_inputs(inst.PLAQUETTE, 0.59)
+    held, ms = wt.holder_phases(0.59, wt.direction(*DIRECTION), 8)
+    second_phases, second_nus = list(phases), list(nus)
+    for site, value in zip(wt.HOLDERS, held):
+        second_phases[wt.INDEX[site]] = value
+    for (site, mu), value in zip(wt.P0_CUBES, ms):
+        second_nus[wt.cube_index(site, mu)] = value
+    more, less = [], []
+    for lam in (5.0, 20.0):
+        dist, base = wt.all_gaussian(second_phases, second_nus, wt.KAPPA, lam)
+        assert base == 0
+        more.append(dist[1] / dist[0])
+        dist, base = wt.all_gaussian(phases, nus, wt.KAPPA, lam)
+        assert base == 1
+        less.append(dist[0] / dist[1])
+    assert all(abs(x / w - 1) < 0.05 for x, w in zip(more + less, (3.2e-03, 1.6e-05, 4.6e-02, 9.5e-04)))
+    assert more[0] > 1e4 * column and p_one / 2 < more[0] < 2 * p_one and more[1] < p_one / 100
+    assert abs(more[0] / (count * weaker) - 1) < 0.2 and abs(more[1] / (count * weight) - 1) < 0.2
+    print("e. rho = 0.590, every cube Gaussian, one integer changed on any of the %d hypercubes, weight over that of no change, for "
+          "lambda = 5 and 20 (kappa = %g): the second way in the direction (%g, %g), charge 0 to 1: %.1e, %.1e; the first way, "
+          "charge 1 to 0: %.1e, %.1e" % ((count, wt.KAPPA) + DIRECTION + tuple(more) + tuple(less)))
+
     if long_run:
+        part, below = {0.59: from_second / p_one}, None
         for rho in TABLE:
             if rho != 0.59:
-                print("(long) " + window_line(rho, window(rho)))
+                row = window(rho)
+                print("(long) " + window_line(rho, row))
+                part[rho] = (1 - row["share"][0]) * row["second"] / row["p"][0]
+                if rho == TABLE[0]:
+                    below = row["first"]
                 sys.stdout.flush()
         for name, centre, rho, finest in MORE:
             print("(long) " + cost_line(name, centre, rho, cost(centre, rho, finest)))
@@ -253,6 +316,9 @@ def main(long_run):
         r = window(0.59, FINER_GRID)
         print("(long) %d directions, rho = 0.590: the second way alone %.5f; c = 1: %.5f, c = 0.1: %.5f, c = 0.01: %.5f, "
               "c = 0.001: %.5f; c = 1 with lambda = 5: %.2e" % ((len(FINER_GRID), r["second"]) + tuple(r["p"])))
+        print("(long) for c = 1, the part of P(Q = 1) that is from the second way, at the sizes %s: %s"
+              % (", ".join("%.3f" % rho for rho in TABLE), ", ".join("%.0f %%" % (100 * part[rho]) for rho in TABLE)))
+        print("(long) the first way alone at the size %.3f: P(Q = 1) = %.1e" % (TABLE[0], below))
 
     print("ALL CHECKS PASSED")
 
