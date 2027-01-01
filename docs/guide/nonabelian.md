@@ -1151,11 +1151,12 @@ The authors were not asked.
 **SU(2) lattice gauge fields: the charge of the fields with an action
 below 6/11, once the other variables are summed** (a Python reference only,
 `reference/su2window_reference.py`; no function was added; the predictions were
-written first; of twelve, two failed and one held in part). The fields are those
-of the subsection on the Wilson action above: the instanton with its centre at
-the centre of the plaquette `p0` and a size between 0.558 and 0.609. It has the
-charge 1 at the saddle point (all plaquettes interpolated in the first way, the
-integers of the hypercubes 0) and a Wilson action below 6/11 of that of the
+written first; of twelve, two failed and one held in part; what the numbers say
+was rewritten in version 1.0.12). The fields are those of the subsection on the
+Wilson action above: the instanton with its centre at the centre of the
+plaquette `p0` and a size between 0.558 and 0.609. It has the charge 1 at the
+saddle point (all plaquettes interpolated in the first way, the integers of the
+hypercubes 0) and, on `12^4`, a Wilson action below 6/11 of that of the
 instanton. The weights are those of this section, a choice made here:
 `W4 = Exp[-kappa q^2]` with `kappa = 20`, the first way of `p0` with the factor
 `f+ = (2 + tr u_p)/4` and the second way with `c (2 - tr u_p)/4`, and, where
@@ -1164,26 +1165,56 @@ hold `p0` (`W3` with the angle of the cube at its saddle point and
 `|nu_c| = m-`). The numbers `kappa`, `lambda` and `c` are fixed: they do not
 depend on the coupling. With the two ways of `p0`, the 104 directions of the
 second way and the integers of the four hypercubes that hold `p0` summed, the
-probability of the total charge 1 is (on `4^4`; the action is that on `12^4`
-over that of the instanton; the size 0.590 is in the usual run of the reference,
-the others need the argument `long`; the size 0.620 is outside the window):
+probability of the total charge 1 is in the table. It is computed on `4^4`; the
+two columns of the action are the Wilson action over that of the instanton on
+`12^4` and on `4^4`; the size 0.590 is in the usual run of the reference, the
+others need the argument `long`. The first row is below the jump of the charge
+at the saddle point, which is then 0; in the last row the action is above 6/11
+on `12^4` as well.
 
-| size | action | `f+` | `c = 1` | `c = 0.1` | `c = 0.01` | `c = 0.001` | `c = 1`, `lambda = 5` |
-|---|---|---|---|---|---|---|---|
-| 0.570 | 0.5005 | 0.00109 | 0.00296 | 0.00338 | 0.00757 | 0.04759 | 9.8e-08 |
-| 0.580 | 0.5123 | 0.00360 | 0.00347 | 0.00498 | 0.01992 | 0.14785 | 1.2e-07 |
-| 0.590 | 0.5239 | 0.00748 | 0.00417 | 0.00762 | 0.04091 | 0.28179 | 1.5e-07 |
-| 0.600 | 0.5352 | 0.01263 | 0.00498 | 0.01139 | 0.07123 | 0.42140 | 2.0e-07 |
-| 0.609 | 0.5451 | 0.01828 | 0.00593 | 0.01603 | 0.10683 | 0.53546 | 2.7e-07 |
-| 0.620 | 0.5569 | 0.02639 | 0.00737 | 0.02358 | 0.16063 | 0.65078 | 4.3e-07 |
+| size | action, `12^4` | action, `4^4` | `f+` | `c = 1` | `c = 0.1` | `c = 0.01` | `c = 0.001` | `c = 1`, `lambda = 5` |
+|---|---|---|---|---|---|---|---|---|
+| 0.554 | 0.4810 | 0.4980 | 0.00013 | 0.00236 | 0.00235 | 0.00231 | 0.00193 | 3.6e-08 |
+| 0.562 | 0.4908 | 0.5088 | 0.00012 | 0.00269 | 0.00273 | 0.00317 | 0.00755 | 8.7e-08 |
+| 0.570 | 0.5005 | 0.5194 | 0.00109 | 0.00296 | 0.00338 | 0.00757 | 0.04759 | 9.8e-08 |
+| 0.580 | 0.5123 | 0.5325 | 0.00360 | 0.00347 | 0.00498 | 0.01992 | 0.14785 | 1.2e-07 |
+| 0.590 | 0.5239 | 0.5454 | 0.00748 | 0.00417 | 0.00762 | 0.04091 | 0.28179 | 1.5e-07 |
+| 0.600 | 0.5352 | 0.5580 | 0.01263 | 0.00498 | 0.01139 | 0.07123 | 0.42140 | 2.0e-07 |
+| 0.609 | 0.5451 | 0.5692 | 0.01828 | 0.00593 | 0.01603 | 0.10683 | 0.53546 | 2.7e-07 |
+| 0.620 | 0.5569 | 0.5827 | 0.02639 | 0.00737 | 0.02358 | 0.16063 | 0.65078 | 4.3e-07 |
 
-With the first way alone it is 0.99995 to 0.99996, with the second way
-alone 0.0029 to 0.0055. So these fields keep the charge 1 with a probability
-that is not 0, and that the choices `c` and `lambda` move between about 1e-7 and
-about 0.5. With these weights the probability does not depend on the coupling,
-so that in the count of the subsection on the Wilson action it is a factor in
-front and leaves the comparison with 6/11 as it is. How the weights of the paper
-depend on the coupling was not looked at.
+The upper end of these sizes depends on the lattice: the action is 6/11 at the
+size 0.5901 on `4^4`, 0.6075 on `8^4` and 0.6093 on `12^4`. On `4^4`, where the
+probability is computed, the sizes 0.600 and 0.609 have an action above 6/11
+(version 1.0.11 did not say this).
+
+With the first way alone the probability is 0.99995 to 0.99996 at the sizes
+above the jump and 0 below it, with the second way alone 0.0024 to 0.0055. At
+the six sizes with the charge 1 at the saddle point and an action below 6/11 on
+`12^4` it is not 0, and the choices `c` and `lambda` move it between about 1e-7
+and about 0.5. For `c = 1` it is not particular to these fields: nearly all of
+it is that of the second way (0.00378 of the 0.00417 at the size 0.590), and it
+is 0.0024 at the size 0.554, where the charge at the saddle point is 0. The
+directions of the second way are a grid: with 416 directions in place of 104, at
+the size 0.590, the column `c = 1` changes from 0.00417 to 0.00404, and the
+columns `c = 0.1`, `c = 0.01` and `c = 0.001` by 1.3 %, 0.1 % and 0.3 %
+(`long`), so that the last digits of the table are not converged.
+
+What this says, and what it does not (rewritten in version 1.0.12). With these
+weights the probability does not depend on the coupling; for these fields it is
+a factor in front in the count of the subsection on the Wilson action.
+Version 1.0.11 went on to say that the comparison with 6/11 stays as it is. That
+does not follow. With the other variables summed, fields of a smaller action
+have a probability of the charge 1 that is not 0 and does not depend on the
+coupling either: the size 0.554 of the table, through the second way of the
+plaquette; and the trivial field, whose action is 0 and where the second way has
+the weight 0, where one integer 1 on one hypercube has the weight
+`Exp[-kappa M]` with `M` = 0.834 (the angles of the cubes integrated), which
+is 5.6e-08 for `kappa = lambda = 20`. So for the weights chosen here, whose
+parameters are fixed numbers, the smallest action of a field that can have the
+charge 1 is 0, and the count with 6/11 does not apply to the summed charge as it
+stands: what it says depends on how the weights depend on the coupling. The
+paper gives no form of the weights, and the authors were not asked.
 
 What the charge 1 costs in `W4`: with the first way and the integers 0, the
 exponent of `W4` over `kappa` is the sum of `a^2`, with `a` the phase of a
@@ -1194,8 +1225,8 @@ centre of a hypercube at the size 0.92 and 0.0584 at the size 1.2; for one
 integer 1 on the trivial field it is 0.83448. Limits: the ways of one plaquette
 and four integers were summed, with the angles of the cubes at the saddle point;
 the exponent is that of one way of carrying the charge (the first way, the
-integers 0); one family of fields on `4^4`; other forms of the weights were not
-tried.
+integers 0); one family of fields, and the probability on `4^4` only; other
+forms of the weights, and weights that depend on the coupling, were not tried.
 
 ## SU(2): Eq. (49) for another orientation of the axes
 

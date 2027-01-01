@@ -5,6 +5,40 @@ message. A version is committed after all tests have passed in the Wolfram
 Language; the record of the runs, with the number of tests, is in Section 9 of
 docs/DESIGN.ja.md (Japanese). Commits that are not versions are left out.
 
+## 1.0.12 (2027-01-01)
+
+Corrections to version 1.0.11; a Python reference and documents only, no
+function and no test was added. Version 1.0.11 said that the probability of the
+charge 1 on the fields with an action below 6/11 does not depend on the
+coupling, and that the comparison with 6/11 of version 1.0.10 therefore stays as
+it is. The first part holds, for those fields; the second does not follow. With
+the other variables summed, and with the weights chosen in version 1.0.3, whose
+parameters are fixed numbers, fields of a smaller action have a probability of
+the charge 1 that is not 0 and does not depend on the coupling either: 0.0024
+for c = 1 at the size 0.554, just below the jump of the charge at the saddle
+point (through the second way of the plaquette), and, on the trivial field,
+whose action is 0, the weight exp(-kappa M) = 5.6e-08 of one integer on one
+hypercube (kappa = lambda = 20, M = 0.834). So for these weights the smallest
+action of a field that can have the charge 1 is 0, and the count with 6/11 does
+not apply to the summed charge as it stands: what it says depends on how the
+weights depend on the coupling. The paper gives no form of the weights, and the
+authors were not asked. The sentence was in the entry of version 1.0.11 in
+CHANGELOG.md, in docs/guide/nonabelian.md and in docs/DESIGN.ja.md; the last two
+are corrected.
+
+Three notes are added to the same subsections. For c = 1 the probability 0.003
+to 0.006 of version 1.0.11 is not particular to the fields with an action
+below 6/11: nearly all of it is that of the second way of the plaquette (0.00378
+of the 0.00417 at the size 0.59), and it is 0.0024 just below the jump. The
+action is 6/11 at the size 0.609 on 12^4 but at 0.590 on 4^4, where the
+probability is computed, so that on 4^4 the sizes 0.600 and 0.609 of the table
+of version 1.0.11 have an action above 6/11. With 416 directions of the second
+way in place of 104 the column c = 1 changes by 3.1 % (0.00417 to 0.00404 at the
+size 0.59) and the columns c = 0.1, 0.01 and 0.001 by 1.3 % at most.
+reference/su2window_reference.py has these numbers (three more lines in the
+usual run, three more with the argument long). All four points were found when
+version 1.0.11 was checked.
+
 ## 1.0.11 (2027-01-01)
 
 The charge of the fields of version 1.0.10 that have an action below 6/11 of
