@@ -33,6 +33,10 @@ What is computed.
     integrated, in the Gaussian form of su2weights_reference.py with
     |nu_c| = m-), for kappa / lambda = 0.25, 1, 4.  For comparison, the
     same for one integer 1 on the trivial field: M_ii.
+ 3. The whole sum at the size 0.59 (v1.0.14): P(Q = 1) with the angles of
+    all cubes integrated in that Gaussian form, and the two ways of p0, the
+    directions of the second way and the change of one integer on any of
+    the 256 hypercubes summed.
 
 What was found (the predictions were written first; where they failed is
 said in docs/DESIGN.ja.md).  P(Q = 1), on 4^4, with S / 8 pi^2 on 12^4 and
@@ -61,26 +65,42 @@ the column is 0.00236 at the size 0.554, below the jump, where Q_s is 0
 column c = 1 changes from 0.00417 to 0.00404 at the size 0.59, and the
 columns c = 0.1, 0.01, 0.001 by 1.3 %, 0.1 % and 0.3 % (long; v1.0.12).
 
-What the columns are (v1.0.13).  In all of them the angles of the cubes are
-at the saddle point, and the integers of the four hypercubes that hold p0
-are summed; the other integers are 0.  In the columns for c the two ways of
-p0 are weighted with the factors of the plaquette alone; in the last column
-also with the factor exp(2 lambda m-) of the four cubes that hold p0, with
-lambda = 5.  No column is the probability with the other variables (the
-other integers, the angles of the cubes) summed; v1.0.11 and v1.0.12 took
-the last one for its lower end when they said that the choices c and lambda
-move the probability between about 1e-7 and about 0.5.  What the other
-integers add is in part e: with the angles of the cubes integrated
-(all_gaussian of su2weights_reference.py) and one more integer on any of the
-256 hypercubes, the weight over that of no change is 3.2e-03 for lambda = 5
-and 1.6e-05 for lambda = 20 (the second way in one direction, whose charge
-is 0 with the integers 0 and 1 with one more, at the size 0.59), and 3.0e-03
-and 1.4e-05 on the trivial field (part a).  For lambda = 5 that is more than
-ten thousand times the last column and of the size of the column c = 1; for
-lambda = 20 it is less than a hundredth of the column c = 1.  It is a sum
-over the hypercubes, 256 here; larger lattices were not computed, the
-Gaussian form was not compared with the exact W3 on these fields, and only
-changes of one integer are in it.
+What the columns are (v1.0.13; the comparison with the column c = 1 that
+stood here is withdrawn, v1.0.14).  In all of them the angles of the cubes
+are at the saddle point, and the integers of the four hypercubes that hold
+p0 are summed; the other integers are 0.  In the columns for c the two ways
+of p0 are weighted with the factors of the plaquette alone: the value of W3
+at the saddle point, exp(2 lambda m-) for each cube, does not enter, which
+is another choice than W3 of su2weights_reference.py.  The last column has
+that value for the four cubes that hold p0, with lambda = 5.  No column is
+the probability with the other variables (the other integers, the angles of
+the cubes) summed; v1.0.11 and v1.0.12 took the last one for its lower end
+when they said that the choices c and lambda move the probability between
+about 1e-7 and about 0.5.
+
+The whole sum (v1.0.14; part f).  At the size 0.59, with the angles of all
+cubes integrated in the Gaussian form of su2weights_reference.py, and with
+the two ways of p0, the 104 directions and the change of one integer on any
+of the 256 hypercubes summed, P(Q = 1) is, with W3 as in
+su2weights_reference.py (its value at the saddle point enters the weights of
+the ways), 3.18e-03, 3.18e-03, 3.19e-03, 3.27e-03 for lambda = 5 and
+1.52e-05, 1.52e-05, 1.52e-05, 1.52e-05 for lambda = 20 (c = 1, 0.1, 0.01,
+0.001).  It comes from the integers: for c = 1 the first way gives 8.6e-08
+of it and the directions whose charge is 1 with the integers 0 give 9.2e-07
+(lambda = 5; 3.6e-23 and 2.2e-22 for lambda = 20).  It is 1.05 (for both
+lambda) times the value 256 exp(-kappa M_ii) of the trivial field (part a).
+At the eight sizes of the table it is 3.09e-03 to 3.21e-03 for lambda = 5
+and 1.47e-05 to 1.54e-05 for lambda = 20 (c = 1; long).  Part e has the
+weight of one more integer for one of the directions.  With W3 over its
+value at the saddle point, which is the choice of the columns for c, the
+whole sum is 4.1e-02, 5.6e-02, 1.8e-01, 6.4e-01 for lambda = 5 and 1.6e-02,
+2.6e-02, 1.1e-01, 5.2e-01 for lambda = 20 (long).  That is a guide only: 79
+and 78 per cent of the value for c = 1 come from directions with a cube
+whose m- is below 0.3, where the Gaussian form was not checked, and with 416
+directions the values for c = 1 are 4.00e-02 and 1.57e-02 in place of
+4.09e-02 and 1.64e-02 (long).  Limits of the whole sum: the Gaussian form,
+which was not compared with the exact W3 on these fields; changes of one
+integer only; 4^4.
 
 What this says, and what it does not (rewritten in v1.0.12).  With these
 weights the probability does not depend on the coupling; for the fields of
@@ -91,7 +111,9 @@ of a smaller action have a probability of the charge 1 that is not 0 and
 does not depend on the coupling either: the size 0.554 above, through the
 second way of p0, and the trivial field, whose action is 0, where one
 integer 1 on one hypercube has the weight exp(-kappa M_ii) = 5.6e-08 for
-kappa = lambda = 20 and 1.2e-05 for lambda = 5 (part a).  So for these
+kappa = lambda = 20 and 1.2e-05 for lambda = 5 (part a).  At the size 0.59
+itself the whole sum is, with W3 as in su2weights_reference.py, 1.05 (for
+both lambda) times 256 times that weight (part f; v1.0.14).  So for these
 weights, whose parameters are fixed numbers, the smallest action of a field
 that can have the charge 1 is 0, and the count with 6/11 does not apply to
 the summed charge as it stands: what it says depends on how the weights
@@ -117,22 +139,29 @@ Checked here:
     action on 4^4 at the sizes of the table (v1.0.12);
  e. the size 0.59, every cube Gaussian: the weight of one integer changed
     on any of the 256 hypercubes over that of no change, for lambda = 5 and
-    20, for the second way in one direction and for the first way (v1.0.13).
+    20, for the second way in one direction and for the first way (v1.0.13);
+ f. the size 0.59, the whole sum with W3 as in su2weights_reference.py:
+    P(Q = 1) for c = 1, 0.1, 0.01, 0.001 and lambda = 5, 20; its parts; its
+    ratio to the value of the trivial field; and that the sum, which takes
+    the other ways from the first by an update of rank 4, has the weights of
+    part e in it (v1.0.14).
 
 With the argument long: P(Q = 1) at the sizes 0.554, 0.562 (v1.0.12), 0.57,
 0.58, 0.60, 0.609 and 0.62, the exponent of W4 for 7 more fields (the window
 at 0.57 and 0.609, the centre of a hypercube at 0.95 and 1.2, of a cube at
 0.76 and 0.78, of a link at 0.3), P(Q = 1) at the size 0.59 with 416
 directions (v1.0.12), the part of the second way for c = 1 at the sizes of
-the table, and the first way alone at the size 0.554 (v1.0.13).  About 15
-minutes in all; nothing is asserted there.
+the table, and the first way alone at the size 0.554 (v1.0.13), the whole
+sum at the other sizes of the table, with W3 over its value at the saddle
+point, and with 416 directions (v1.0.14).  About 16 minutes in all; nothing
+is asserted there.
 
 Not in this file: the sum over the ways of other plaquettes, the angles of
-the cubes beyond the saddle point together with the two ways, the exponent
-of W4 for the second way, other forms of the weights, P(Q = 1) on other
-lattices, weights that depend on the coupling.
+the cubes beyond the Gaussian form, changes of more than one integer in the
+whole sum, the exponent of W4 for the second way, other forms of the
+weights, P(Q = 1) on other lattices, weights that depend on the coupling.
 
-Run:  python3 reference/su2window_reference.py      (about 100 seconds)
+Run:  python3 reference/su2window_reference.py      (about 105 seconds)
       python3 reference/su2window_reference.py long
 
 Standard library only; floating point.  Prints ALL CHECKS PASSED.
@@ -156,6 +185,9 @@ DIRECTION = (52.5, 33.75)                                                      #
 # wt.FINE_GRID with every cell of the polar angle halved and twice the azimuths: 416 directions
 FINER_GRID = wt.sphere_grid([(7.5 * i, 7.5 * (i + 1), tuple(5.625 + 11.25 * j for j in range(8)), 8) for i in range(16)]
                             + [(120.0 + 1.25 * i, 121.25 + 1.25 * i, tuple(7.5 + 15.0 * j for j in range(6)), 16) for i in range(48)])
+C_VALUES, LAMBDAS = (1.0, 0.1, 0.01, 0.001), (5.0, 20.0)                       # c and lambda of the whole sum
+HOLDER_INDEX = [wt.INDEX[site] for site in wt.HOLDERS]                         # the 4 hypercubes that hold p0
+P0_CUBE_INDEX = [wt.cube_index(site, mu) for site, mu in wt.P0_CUBES]          # the 4 cubes that hold p0
 
 
 def window(rho, grid=None):
@@ -164,7 +196,7 @@ def window(rho, grid=None):
     f_plus = (1 + math.cos(angle)) / 2
     d1, z1 = wt.sector(first[0], rest)
     sectors = [(w, wt.sector(phases, rest), sum(ms) - sum(first[1])) for w, phases, ms in second]
-    out = {"f": f_plus, "first": d1.get(1, 0.0), "p": [], "share": [], "excess": 0.0}
+    out = {"f": f_plus, "first": d1.get(1, 0.0), "p": [], "share": [], "excess": 0.0, "ways": (first, second)}
     for c, lam in CHOICES:
         weights = [w * z2 * math.exp(2 * lam * dm) for w, (d2, z2), dm in sectors]
         den2 = sum(weights)
@@ -221,6 +253,106 @@ def same(values, wanted, tol):
     return len(values) == len(wanted) and all(abs(v - w) <= tol for v, w in zip(values, wanted))
 
 
+def small_inverse(matrix):
+    """the inverse and the determinant of a small matrix (Gauss-Jordan elimination with pivoting)"""
+    n = len(matrix)
+    rows = [list(row) + [1.0 if i == j else 0.0 for j in range(n)] for i, row in enumerate(matrix)]
+    det = 1.0
+    for i in range(n):
+        pivot = max(range(i, n), key=lambda k: abs(rows[k][i]))
+        if pivot != i:
+            rows[i], rows[pivot] = rows[pivot], rows[i]
+            det = -det
+        det *= rows[i][i]
+        rows[i] = [v / rows[i][i] for v in rows[i]]
+        for k in range(n):
+            if k != i:
+                factor = rows[k][i]
+                rows[k] = [v - factor * u for v, u in zip(rows[k], rows[i])]
+    return [row[n:] for row in rows], det
+
+
+def first_way_inputs(phases, nus, first):
+    """the phases of the 256 hypercubes and m- of the 1024 cubes, with those of p0 as holder_phases gives them for the first way"""
+    phases, nus = list(phases), list(nus)
+    for h, p in zip(HOLDER_INDEX, first[0]):
+        phases[h] = p
+    for c, m in zip(P0_CUBE_INDEX, first[1]):
+        nus[c] = m
+    return phases, nus
+
+
+def whole_base(inputs, lam):
+    """what the whole sum needs of M = K^-1 for the first way: its diagonal, M a, and M on the 4 cubes and the 4 hypercubes of p0.
+    The other ways differ from the first in m- of these 4 cubes, which changes K by a matrix of rank 4, and in 4 phases"""
+    phases, nus = inputs
+    weights = [wt.KAPPA / (4 * math.pi ** 2) / (lam * nu) for nu in nus]
+    a = [p / TWO_PI for p in phases]
+    columns = []
+    for c in P0_CUBE_INDEX:
+        rhs = [0.0] * len(a)
+        rhs[wt.PLUS[c]] += 1.0
+        rhs[wt.MINUS[c]] -= 1.0
+        columns.append(solved(rhs, weights))
+    return {"lam": lam, "a": a, "ms": [nus[c] for c in P0_CUBE_INDEX], "ma": solved(a, weights), "cubes": columns,
+            "diag": [solved(wt.unit_vector(i), weights)[i] for i in range(len(a))],
+            "holders": [solved(wt.unit_vector(h), weights) for h in HOLDER_INDEX],
+            "g": [[col[wt.PLUS[c]] - col[wt.MINUS[c]] for col in columns] for c in P0_CUBE_INDEX]}
+
+
+def whole_way(base, ph4, ms4):
+    """one way of p0 (the 4 phases of its hypercubes, m- of its 4 cubes), every cube Gaussian: the charge with the integers 0;
+    the weights of one integer more and of one less on any hypercube over that of no change; the logarithm of the weight of no
+    change over that of the first way, without the values of W3 at the saddle point; the logarithm of the ratio of those values"""
+    lam, n = base["lam"], len(base["a"])
+    ms4 = [max(m, 1e-6) for m in ms4]
+    dw = [wt.KAPPA / (4 * math.pi ** 2) / lam * (1 / m - 1 / m0) for m, m0 in zip(ms4, base["ms"])]
+    inverse, det = small_inverse([[(1.0 if i == j else 0.0) + base["g"][i][j] * dw[j] for j in range(4)] for i in range(4)])
+    t = [[dw[i] * inverse[i][j] for j in range(4)] for i in range(4)]         # K^-1 = M - (M U) t (M U)^T, det K / det K0 = det
+    a, m0a = list(base["a"]), list(base["ma"])
+    for h, col, p in zip(HOLDER_INDEX, base["holders"], ph4):
+        d = p / TWO_PI - base["a"][h]
+        a[h] += d
+        m0a = [x + d * y for x, y in zip(m0a, col)]
+    ua = [sum(x * y for x, y in zip(col, a)) for col in base["cubes"]]
+    tu = [sum(t[j][k] * ua[k] for k in range(4)) for j in range(4)]
+    ma = [m0a[i] - sum(base["cubes"][j][i] * tu[j] for j in range(4)) for i in range(n)]
+    diag = [base["diag"][i] - sum(base["cubes"][j][i] * t[j][k] * base["cubes"][k][i] for j in range(4) for k in range(4))
+            for i in range(n)]
+    up = sum(math.exp(-wt.KAPPA * (d + 2 * x)) for d, x in zip(diag, ma))
+    down = sum(math.exp(-wt.KAPPA * (d - 2 * x)) for d, x in zip(diag, ma))
+    log = -wt.KAPPA * sum(x * y for x, y in zip(a, ma)) - 0.5 * math.log(det)
+    log -= 0.5 * sum(math.log(m / m0) for m, m0 in zip(ms4, base["ms"]))
+    return int(round(sum(a))), up, down, log, 2 * lam * (sum(ms4) - sum(base["ms"]))
+
+
+def whole(first, second, f_plus, inputs, lam):
+    """the ways of p0 for the whole sum: (the factor of the plaquette without c, what whole_way gives, the smallest m- of the 4
+    cubes), for the first way and then for each direction of the second"""
+    base = whole_base(inputs, lam)
+    return ([(f_plus, whole_way(base, first[0], first[1]), min(first[1]))]
+            + [((1 - f_plus) * w, whole_way(base, ph4, ms4), min(ms4)) for w, ph4, ms4 in second])
+
+
+def whole_p(ways, c, with_saddle):
+    """P(Q = 1) of the whole sum; its parts from the first way, from the directions whose charge is 1 with the integers 0 and from
+    one integer changed; and the part of it from directions with a cube whose m- is below 0.3.  with_saddle: W3 as in
+    su2weights_reference.py; without, W3 over its value at the saddle point"""
+    logs = [math.log(plaq * (1.0 if i == 0 else c)) + v[3] + (v[4] if with_saddle else 0.0) for i, (plaq, v, low) in enumerate(ways)]
+    top = max(logs)
+    z = [math.exp(x - top) for x in logs]
+    one = [(1.0 if v[0] == 1 else 0.0) + (v[1] if v[0] == 0 else 0.0) + (v[2] if v[0] == 2 else 0.0) for plaq, v, low in ways]
+    den = sum(x * (1 + v[1] + v[2]) for x, (plaq, v, low) in zip(z, ways))
+    rest = list(zip(z[1:], one[1:], ways[1:]))
+    parts = [z[0] * one[0] / den, sum(x * o for x, o, w in rest if w[1][0] == 1) / den,
+             sum(x * o for x, o, w in rest if w[1][0] != 1) / den]
+    return sum(parts), parts, sum(x * o for x, o, w in rest if w[2] < 0.3) / den / sum(parts)
+
+
+def numbers(values, form="%.2e"):
+    return ", ".join(form % v for v in values)
+
+
 def main(long_run):
     # a ---------------------------------------------------------------
     m_ii = bare()
@@ -252,6 +384,7 @@ def main(long_run):
     assert from_second > 9 * from_first
     print("   for c = 1, %.5f of it is from the second way and %.5f from the first way" % (from_second, from_first))
     p_one, column = r["p"][0], r["p"][4]
+    (first, second), f_plus = r["ways"], r["f"]
 
     # c ---------------------------------------------------------------
     print("c. the exponent of W4 over kappa for the charge 1 (the first way, the integers 0): Q, S / 8 pi^2 on 12^4, the sum of a^2, "
@@ -299,13 +432,39 @@ def main(long_run):
           "lambda = 5 and 20 (kappa = %g): the second way in the direction (%g, %g), charge 0 to 1: %.1e, %.1e; the first way, "
           "charge 1 to 0: %.1e, %.1e" % ((count, wt.KAPPA) + DIRECTION + tuple(more) + tuple(less)))
 
+    # f ---------------------------------------------------------------
+    inputs = first_way_inputs(phases, nus, first)
+    assert max(abs(x - y) for x, y in zip(inputs[0] + inputs[1], phases + nus)) < 1e-9
+    sums = {lam: whole(first, second, f_plus, inputs, lam) for lam in LAMBDAS}
+    k = [g[:2] for g in wt.FINE_GRID].index(DIRECTION) + 1
+    assert LAMBDAS == (5.0, 20.0) and all(sums[lam][k][1][0] == 0 and sums[lam][0][1][0] == 1 for lam in LAMBDAS)
+    assert all(abs(sums[lam][k][1][1] / x - 1) < 1e-6 for lam, x in zip(LAMBDAS, more))          # one more, as all_gaussian in part e
+    assert all(abs(sums[lam][0][1][2] / y - 1) < 1e-6 for lam, y in zip(LAMBDAS, less))          # one less, the first way
+    as_is = {lam: [whole_p(sums[lam], c, True) for c in C_VALUES] for lam in LAMBDAS}
+    totals = [[v[0] for v in as_is[lam]] for lam in LAMBDAS]
+    wanted = (3.18e-03, 3.18e-03, 3.19e-03, 3.27e-03, 1.52e-05, 1.52e-05, 1.52e-05, 1.52e-05)
+    assert all(abs(x / w - 1) < 0.02 for x, w in zip(totals[0] + totals[1], wanted))
+    assert max(totals[0]) < 1.05 * min(totals[0]) and max(totals[1]) < 1.0001 * min(totals[1])
+    parts = [as_is[lam][0][1] for lam in LAMBDAS]
+    assert all(p[0] < 1e-4 * p[2] and p[1] < 1e-3 * p[2] and v[0][2] < 0.01 for p, v in zip(parts, (as_is[5.0], as_is[20.0])))
+    ratios = [totals[0][0] / (count * weaker), totals[1][0] / (count * weight)]
+    assert all(1.0 < x < 1.1 for x in ratios)
+    print("f. rho = 0.590, the whole sum (every cube Gaussian; the two ways of p0, %d directions and one integer changed on any of "
+          "the %d hypercubes summed), W3 as in su2weights_reference.py, kappa = %g; P(Q = 1) for c = %s: lambda = 5: %s; "
+          "lambda = 20: %s"
+          % (len(second), count, wt.KAPPA, ", ".join("%g" % c for c in C_VALUES), numbers(totals[0]), numbers(totals[1])))
+    print("   for c = 1, of it (lambda = 5; lambda = 20): the first way %.1e; %.1e, the directions with the charge 1 %.1e; %.1e, "
+          "one integer changed %.2e; %.2e; P(Q = 1) over %d times the weight of part a: %.2f; %.2f"
+          % (parts[0][0], parts[1][0], parts[0][1], parts[1][1], parts[0][2], parts[1][2], count, ratios[0], ratios[1]))
+
     if long_run:
-        part, below = {0.59: from_second / p_one}, None
+        part, below, kept = {0.59: from_second / p_one}, None, {}
         for rho in TABLE:
             if rho != 0.59:
                 row = window(rho)
                 print("(long) " + window_line(rho, row))
                 part[rho] = (1 - row["share"][0]) * row["second"] / row["p"][0]
+                kept[rho] = (row["ways"], row["f"])
                 if rho == TABLE[0]:
                     below = row["first"]
                 sys.stdout.flush()
@@ -319,6 +478,26 @@ def main(long_run):
         print("(long) for c = 1, the part of P(Q = 1) that is from the second way, at the sizes %s: %s"
               % (", ".join("%.3f" % rho for rho in TABLE), ", ".join("%.0f %%" % (100 * part[rho]) for rho in TABLE)))
         print("(long) the first way alone at the size %.3f: P(Q = 1) = %.1e" % (TABLE[0], below))
+        at = {0.59: [totals[0][0], totals[1][0]]}
+        for rho in TABLE:
+            if rho != 0.59:
+                (first_r, second_r), f_r = kept[rho]
+                inputs_r = first_way_inputs(*wt.lattice_inputs(inst.PLAQUETTE, rho), first_r)
+                at[rho] = [whole_p(whole(first_r, second_r, f_r, inputs_r, lam), 1.0, True)[0] for lam in LAMBDAS]
+                sys.stdout.flush()
+        print("(long) the whole sum for c = 1, W3 as in su2weights_reference.py, at the sizes %s: lambda = 5: %s; lambda = 20: %s"
+              % (", ".join("%.3f" % rho for rho in TABLE), numbers([at[rho][0] for rho in TABLE]),
+                 numbers([at[rho][1] for rho in TABLE])))
+        free = {lam: [whole_p(sums[lam], c, False) for c in C_VALUES] for lam in LAMBDAS}
+        print("(long) the whole sum at the size 0.590 with W3 over its value at the saddle point (a guide only), for c = %s: "
+              "lambda = 5: %s; lambda = 20: %s; for c = 1, the part from directions with a cube of m- below 0.3: %.0f %%; %.0f %%"
+              % (", ".join("%g" % c for c in C_VALUES), numbers([v[0] for v in free[5.0]], "%.1e"),
+                 numbers([v[0] for v in free[20.0]], "%.1e"), 100 * free[5.0][0][2], 100 * free[20.0][0][2]))
+        finer = {lam: whole(r["ways"][0], r["ways"][1], r["f"], inputs, lam) for lam in LAMBDAS}
+        pairs = [(whole_p(finer[lam], 1.0, flag)[0], whole_p(sums[lam], 1.0, flag)[0]) for flag in (True, False) for lam in LAMBDAS]
+        print("(long) %d directions, the whole sum at the size 0.590 for c = 1, for lambda = 5; 20 (with 104 directions in brackets): "
+              "W3 as in su2weights_reference.py: %.2e (%.2e); %.2e (%.2e); W3 over its value at the saddle point: %.2e (%.2e); "
+              "%.2e (%.2e)" % ((len(FINER_GRID),) + tuple(x for pair in pairs for x in pair)))
 
     print("ALL CHECKS PASSED")
 

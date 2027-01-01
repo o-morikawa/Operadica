@@ -5,6 +5,44 @@ message. A version is committed after all tests have passed in the Wolfram
 Language; the record of the runs, with the number of tests, is in Section 9 of
 docs/DESIGN.ja.md (Japanese). Commits that are not versions are left out.
 
+## 1.0.14 (2027-01-02)
+
+The whole sum for a field with an action below 6/11, and corrections to
+version 1.0.13; a Python reference and documents only, no function and no test
+was added. Version 1.0.13 said that no column of the table of version 1.0.11 is
+the probability of the charge 1 with the other variables summed. That sum is now
+computed at the size 0.59: the angles of all cubes integrated in the Gaussian
+form of version 1.0.3, and the two ways of the plaquette, the 104 directions of
+the second way and the change of one integer on any of the 256 hypercubes of 4^4
+summed. With W3 as in version 1.0.3, whose value at the saddle point enters the
+weights of the two ways, P(Q = 1) is 3.18e-03 to 3.27e-03 for lambda = 5
+and 1.52e-05 for lambda = 20, for c from 1 to 0.001 (kappa = 20). It comes from
+the integers: for c = 1 and lambda = 5 the first way gives 8.6e-08 of it and the
+directions whose charge is 1 with the integers 0 give 9.2e-07. It is 1.05 times
+the value of the trivial field, 256 times the weight of one integer there, for
+both values of lambda. Limits: the Gaussian form, which was not compared with
+the exact W3 on these fields; changes of one integer only; 4^4. The sum was
+first computed outside the repository when version 1.0.13 was checked;
+reference/su2window_reference.py has it now (two more lines in the usual run,
+three more with the argument long).
+
+Corrections to version 1.0.13. Its entry in CHANGELOG.md,
+docs/guide/nonabelian.md and docs/DESIGN.ja.md compared the weight of one more
+integer with the column c = 1 of that table ("of the size of" it for lambda = 5,
+"less than a hundredth of" it for lambda = 20). The columns for c have another
+choice of W3, in which its value at the saddle point does not enter the weights
+of the two ways, so that the comparison says nothing about the whole sum; it is
+withdrawn, and the documents now name that choice. The whole sum with that
+choice is in the output of the reference with the argument long and in
+docs/DESIGN.ja.md, as a guide only: for c = 1, 79 % and 78 % of it (lambda = 5
+and 20) come from directions of the second way with a cube whose m- is
+below 0.3, where the Gaussian form was not checked. The subsection of
+version 1.0.3 on the weights says that P(Q = 1) is below 0.00005 for lambda = 5
+when the value of W3 at the saddle point is included; that value, too, has the
+angles of the cubes at the saddle point and the integers of only four hypercubes
+summed, and the documents now say so. Both points were found when version 1.0.13
+was checked.
+
 ## 1.0.13 (2027-01-01)
 
 Corrections to version 1.0.12; a Python reference and documents only, no

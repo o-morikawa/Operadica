@@ -1122,7 +1122,12 @@ their sum drops from 3.68 to 1.60 (the weight of the first way is zero there, so
 the total weight stays continuous). With the value of `W3` at the saddle point
 included, these factors take part in deciding which way has the larger weight;
 `P(Q = 1)` is then at most 0.012 for `lambda = 1` and below 0.00005 for
-`lambda = 5`, at the sizes tried.
+`lambda = 5`, at the sizes tried. All the values of this paragraph have the
+angles of the cubes at the saddle point and the integers of only the four
+hypercubes that hold the plaquette summed (said here since version 1.0.14); with
+the angles integrated and the other integers summed as well, `P(Q = 1)` at the
+size 0.59 is 3.18e-03 for `c = 1` and `lambda = 5` (the subsection on the fields
+with an action below 6/11, below).
 
 A reading: at the three kinds of sizes where the charge at the saddle point
 jumps (for smooth fields that charge is the one of the construction of
@@ -1149,29 +1154,29 @@ The authors were not asked.
 ### The fields with an action below 6/11, with the weights
 
 **SU(2) lattice gauge fields: the charge of the fields with an action
-below 6/11, once the ways of a plaquette and four integers are summed** (a
-Python reference only, `reference/su2window_reference.py`; no function was
-added; the predictions were written first; of twelve, two failed and one held in
-part; what the numbers say was rewritten in versions 1.0.12 and 1.0.13). The
-fields are those of the subsection on the Wilson action above: the instanton
-with its centre at the centre of the plaquette `p0` and a size between 0.558
-and 0.609. It has the charge 1 at the saddle point (all plaquettes interpolated
-in the first way, the integers of the hypercubes 0) and, on `12^4`, a Wilson
-action below 6/11 of that of the instanton. The weights are those of this
-section, a choice made here: `W4 = Exp[-kappa q^2]` with `kappa = 20`, the first
-way of `p0` with the factor `f+ = (2 + tr u_p)/4` and the second way with
-`c (2 - tr u_p)/4`, and, where `lambda` is given, the factor `Exp[2 lambda m-]`
-of each of the four cubes that hold `p0` (`W3` with the angle of the cube at its
-saddle point and `|nu_c| = m-`). The numbers `kappa`, `lambda` and `c` are
-fixed: they do not depend on the coupling. The table has the probability of the
-total charge 1 with the two ways of `p0`, the 104 directions of the second way
-and the integers of the four hypercubes that hold `p0` summed, the angles of the
-cubes at the saddle point and the other integers 0. It is computed on `4^4`; the
-two columns of the action are the Wilson action over that of the instanton on
-`12^4` and on `4^4`; the size 0.590 is in the usual run of the reference, the
-others need the argument `long`. The first row is below the jump of the charge
-at the saddle point, which is then 0; in the last row the action is above 6/11
-on `12^4` as well.
+below 6/11, with the other variables summed** (a Python reference only,
+`reference/su2window_reference.py`; no function was added; the predictions were
+written first; of twelve, two failed and one held in part; what the numbers say
+was rewritten in versions 1.0.12 and 1.0.13; the whole sum at one size is of
+version 1.0.14). The fields are those of the subsection on the Wilson action
+above: the instanton with its centre at the centre of the plaquette `p0` and a
+size between 0.558 and 0.609. It has the charge 1 at the saddle point (all
+plaquettes interpolated in the first way, the integers of the hypercubes 0) and,
+on `12^4`, a Wilson action below 6/11 of that of the instanton. The weights are
+those of this section, a choice made here: `W4 = Exp[-kappa q^2]` with
+`kappa = 20`, the first way of `p0` with the factor `f+ = (2 + tr u_p)/4` and
+the second way with `c (2 - tr u_p)/4`, and, where `lambda` is given, the factor
+`Exp[2 lambda m-]` of each of the four cubes that hold `p0` (`W3` with the angle
+of the cube at its saddle point and `|nu_c| = m-`). The numbers `kappa`,
+`lambda` and `c` are fixed: they do not depend on the coupling. The table has
+the probability of the total charge 1 with the two ways of `p0`, the 104
+directions of the second way and the integers of the four hypercubes that hold
+`p0` summed, the angles of the cubes at the saddle point and the other
+integers 0. It is computed on `4^4`; the two columns of the action are the
+Wilson action over that of the instanton on `12^4` and on `4^4`; the size 0.590
+is in the usual run of the reference, the others need the argument `long`. The
+first row is below the jump of the charge at the saddle point, which is then 0;
+in the last row the action is above 6/11 on `12^4` as well.
 
 | size | action, `12^4` | action, `4^4` | `f+` | `c = 1` | `c = 0.1` | `c = 0.01` | `c = 0.001` | `c = 1`, `lambda = 5` |
 |---|---|---|---|---|---|---|---|---|
@@ -1192,13 +1197,15 @@ probability is computed, the sizes 0.600 and 0.609 have an action above 6/11
 What the columns are (version 1.0.13). In all of them the angles of the cubes
 are at the saddle point, and the integers of the four hypercubes that hold `p0`
 are summed; the other integers are 0. In the four columns for `c` the two ways
-of `p0` are weighted with the factors of the plaquette alone; in the last column
-also with the factor `Exp[2 lambda m-]` of the four cubes, with `lambda = 5`. No
-column is the probability with the other variables (the other integers, the
-angles of the cubes) summed. At the six sizes with the charge 1 at the saddle
-point and an action below 6/11 on `12^4`, the columns for `c` go from 0.0027
-(`c = 1`, size 0.562) to 0.54 (`c = 0.001`, size 0.609), and the last column
-from 8.7e-08 to 2.7e-07.
+of `p0` are weighted with the factors of the plaquette alone: the value of `W3`
+at the saddle point, `Exp[2 lambda m-]` for each cube, does not enter, which is
+another choice than `W3` of this section (version 1.0.14 says so). The last
+column has that value for the four cubes, with `lambda = 5`. No column is the
+probability with the other variables (the other integers, the angles of the
+cubes) summed. At the six sizes with the charge 1 at the saddle point and an
+action below 6/11 on `12^4`, the columns for `c` go from 0.0027 (`c = 1`,
+size 0.562) to 0.54 (`c = 0.001`, size 0.609), and the last column from 8.7e-08
+to 2.7e-07.
 
 With the first way alone the value is 0.99995 to 0.99996 at the sizes above the
 jump; at the size 0.554, below it, it is 2.6e-08, through the integers (`long`).
@@ -1208,24 +1215,43 @@ at 0.570, 0.580 and 0.590, 86 % and 81 % at 0.600 and 0.609 (`long`). The column
 is 0.0024 at the size 0.554, where the charge at the saddle point is 0: it is
 not particular to the fields with the charge 1 there.
 
-What the other integers add (version 1.0.13; versions 1.0.11 and 1.0.12 took the
-last column for the lower end of the probability and said that the choices `c`
-and `lambda` move it between about 1e-7 and about 0.5). With the angles of the
-cubes integrated, in the Gaussian form of this section, and one more integer on
-any of the 256 hypercubes, the weight over that of no change is 3.2e-03 for
-`kappa = 20`, `lambda = 5` and 1.6e-05 for `lambda = 20` (at the size 0.590, for
-the second way in one direction, whose charge is 0 with the integers 0 and 1
-with one more); on the trivial field it is 3.0e-03 and 1.4e-05. For `lambda = 5`
-that is more than ten thousand times the last column (1.5e-07 at that size) and
-of the size of the column `c = 1` (0.00417); for `lambda = 20` it is less than a
-hundredth of the column `c = 1`. It is a sum over the hypercubes, 256 on `4^4`;
-larger lattices were not computed, the Gaussian form was not compared with the
-exact `W3` on these fields, and only changes of one integer are in it.
+The whole sum (version 1.0.14; first computed outside the repository when
+version 1.0.13 was checked). At the size 0.590, with the angles of all cubes
+integrated in the Gaussian form of this section, and with the two ways of `p0`,
+the 104 directions and the change of one integer on any of the 256 hypercubes
+summed, `P(Q = 1)` is, with `W3` as in this section (`kappa = 20`):
+
+| `lambda` | `c = 1` | `c = 0.1` | `c = 0.01` | `c = 0.001` |
+|---|---|---|---|---|
+| 5 | 3.18e-03 | 3.18e-03 | 3.19e-03 | 3.27e-03 |
+| 20 | 1.52e-05 | 1.52e-05 | 1.52e-05 | 1.52e-05 |
+
+With `W3` as in this section its value at the saddle point, `Exp[2 lambda m-]`
+for each cube, enters the weights of the ways. The sum comes from the integers:
+for `c = 1` the first way gives 8.6e-08 of it and the directions whose charge
+is 1 with the integers 0 give 9.2e-07, for `lambda = 5` (3.6e-23 and 2.2e-22 for
+`lambda = 20`). It is 1.05 times the value of the trivial field, 256 times the
+weight of one integer there, for both values of `lambda`. At the eight sizes of
+the table it is 3.09e-03 to 3.21e-03 for `lambda = 5` and 1.47e-05 to 1.54e-05
+for `lambda = 20` (`c = 1`; `long`). For one of the directions alone, the weight
+of one more integer over that of no change is 3.2e-03 (`lambda = 5`) and 1.6e-05
+(`lambda = 20`).
+
+Version 1.0.13 compared the weight of one more integer with the column `c = 1`
+of the first table; that column has another choice of `W3`, and the comparison
+is withdrawn. The whole sum with the choice of the columns for `c` (`W3` over
+its value at the saddle point) is in the output of the reference with the
+argument `long` and in `docs/DESIGN.ja.md`, as a guide only: for `c = 1`, 79 %
+and 78 % of it (`lambda = 5` and 20) come from directions with a cube whose `m-`
+is below 0.3, where the Gaussian form was not checked. With 416 directions the
+values of the table for `c = 1` are again 3.18e-03 and 1.52e-05 (`long`). Limits
+of the whole sum: the Gaussian form, which was not compared with the exact `W3`
+on these fields; changes of one integer only; `4^4`.
 
 The directions of the second way are a grid: with 416 directions in place
 of 104, at the size 0.590, the column `c = 1` changes from 0.00417 to 0.00404,
 and the columns `c = 0.1`, `c = 0.01` and `c = 0.001` by 1.3 %, 0.1 % and 0.3 %
-(`long`), so that the last digits of the table are not converged.
+(`long`), so that the last digits of the first table are not converged.
 
 What this says, and what it does not (rewritten in version 1.0.12). With these
 weights the probability does not depend on the coupling; for these fields it is
@@ -1238,11 +1264,13 @@ plaquette; and the trivial field, whose action is 0 and where the second way has
 the weight 0, where one integer 1 on one hypercube has the weight
 `Exp[-kappa M]` with `M` = 0.834 (the angles of the cubes integrated), which
 is 5.6e-08 for `kappa = lambda = 20` (with `M` = 0.567, 1.2e-05 for
-`lambda = 5`). So for the weights chosen here, whose parameters are fixed
-numbers, the smallest action of a field that can have the charge 1 is 0, and the
-count with 6/11 does not apply to the summed charge as it stands: what it says
-depends on how the weights depend on the coupling. The paper gives no form of
-the weights, and the authors were not asked.
+`lambda = 5`). At the size 0.590 itself the whole sum is, with `W3` as in this
+section, 1.05 times 256 times that weight (version 1.0.14). So for the weights
+chosen here, whose parameters are fixed numbers, the smallest action of a field
+that can have the charge 1 is 0, and the count with 6/11 does not apply to the
+summed charge as it stands: what it says depends on how the weights depend on
+the coupling. The paper gives no form of the weights, and the authors were not
+asked.
 
 What the charge 1 costs in `W4`: with the first way and the integers 0, the
 exponent of `W4` over `kappa` is the sum of `a^2`, with `a` the phase of a
@@ -1250,12 +1278,12 @@ hypercube over `2 Pi`, when the angles of the cubes are at the saddle point.
 With those angles integrated as in this section (`kappa = lambda`) it
 is 0.1667, 0.1614 and 0.1563 for the sizes 0.57, 0.59 and 0.609, 0.2022 for the
 centre of a hypercube at the size 0.92 and 0.0584 at the size 1.2; for one
-integer 1 on the trivial field it is 0.83448. Limits: in the table the ways of
-one plaquette and four integers were summed, with the angles of the cubes at the
-saddle point; the exponent is that of one way of carrying the charge (the first
-way, the integers 0); one family of fields, and the probability on `4^4` only;
-other forms of the weights, and weights that depend on the coupling, were not
-tried.
+integer 1 on the trivial field it is 0.83448. Limits: in the first table the
+ways of one plaquette and four integers were summed, with the angles of the
+cubes at the saddle point; the exponent is that of one way of carrying the
+charge (the first way, the integers 0); one family of fields, and the
+probability on `4^4` only; other forms of the weights, and weights that depend
+on the coupling, were not tried.
 
 ## SU(2): Eq. (49) for another orientation of the axes
 
