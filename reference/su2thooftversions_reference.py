@@ -59,10 +59,14 @@ written first):
     D - S1 and KA - S1 for the same five (below 4e-5, and 0.0003 to 0.005 in size).  Then (v1.0.9) the noise is
     halved four times, from 0.1 to 0.00625, for four of them: D - S1 falls by 8.0 each time (third order).
     KA - S1 falls by 3.78, 4.13, 5.80 and 4.05 at the last halving (second order; the third of these is still on
-    its way), but by 1.36, 4.84, 8.10 and 4.34 at the first: at the noise 0.1 KA - S1 is not yet dominated by its
-    second order, so that two noises do not show an order.  What S does is in the parts j and o of the argument
-    long.  (v1.0.8 said here that S - S1 and S - KA both fall by 4 to 5 when the noise is halved; for the one
-    pair of noises that it had they fall by 3.80 and 4.96.)
+    its way), but by 1.36, 4.84, 8.10 and 4.34 at the first, so that two noises do not show an order.  Over the
+    square of the noise, KA - S1 is +0.0344, -0.2163, +0.0942 and -0.5424 at the noise 0.1 and
+    +0.1623, -0.1452, +0.0107 and -0.4596 at 0.00625 (v1.0.10): at the noise 0.1 it is 0.21, 1.49, 8.8 and 1.18
+    times as much.  (v1.0.9 said of all four that KA - S1 is not yet dominated by its second order at the noise 0.1;
+    these numbers bear that out for the first and the third only, and for loop B the two values differ by less
+    than a fifth.)  What S does is in the parts j and o of the argument long.  (v1.0.8 said here that S - S1 and
+    S - KA both fall by 4 to 5 when the noise is halved; for the one pair of noises that it had they fall by 3.80
+    and 4.96.)
  g. Turning the holonomy.  Two straight lines (su2thooft_reference.py); the links in the direction 4 on the eight
     columns of the corners of the cubes of line 1 are multiplied by exp(i (phi / 4) n.sigma), n at the angle gamma
     from sigma_3.  Before the turn every phase is 0.  The change of the sum of the list 1 2 3 4 for gamma = pi / 3,
@@ -761,7 +765,7 @@ def main(long_run, processes):
     print("   two other formulas, minus S1, for the same five: D, with the phase of the diagonal element of the noise "
           "factor in place of the component of its exponent, %s; KA, the sum of K over all 256 hypercubes, %s"
           % (", ".join("%+.2e" % d for d, _ in other), ", ".join("%+.9f" % k for _, k in other)))
-    falls = []
+    falls, over = [], []
     for name, seed in (("loop C", SEED), ("loop C", 1), ("loop C", 2), ("loop B", SEED)):
         st, cl, ang = (setup, clean, a) if name == "loop C" else (setup_b, clean_b, a_b)
         d_s, k_s = [], []
@@ -770,6 +774,7 @@ def main(long_run, processes):
             d_s.append(first_order(st, diagonal(field, ang)) - base)
             k_s.append(cup_sum(st, field, st.sites) - base)
         falls.append(([x / y for x, y in zip(d_s, d_s[1:])], [x / y for x, y in zip(k_s, k_s[1:])]))
+        over.append((k_s[0] / 0.1 ** 2, k_s[-1] / 0.00625 ** 2))
     wanted_falls = ((1.36, 2.98, 3.54, 3.78), (4.84, 4.48, 4.26, 4.13), (8.10, 7.33, 6.57, 5.80), (4.34, 4.19, 4.10, 4.05))
     assert all(abs(x - 8) < 0.03 for d_f, _ in falls for x in d_f)
     assert all(abs(x - w) < 0.006 for (_, k_f), ws in zip(falls, wanted_falls) for x, w in zip(k_f, ws))
@@ -777,6 +782,10 @@ def main(long_run, processes):
           "D - S1 falls by %.2f to %.2f, and KA - S1 by %s"
           % (SEED, min(x for d_f, _ in falls for x in d_f), max(x for d_f, _ in falls for x in d_f),
              "; ".join(", ".join("%.2f" % x for x in k_f) for _, k_f in falls)))
+    wanted_over = ((0.0344, 0.1623), (-0.2163, -0.1452), (0.0942, 0.0107), (-0.5424, -0.4596))
+    assert all(abs(x - w) < 6e-5 for pair, ws in zip(over, wanted_over) for x, w in zip(pair, ws))
+    print("   KA - S1 over the square of the noise, at the noise 0.1 and at 0.00625, for the same four: %s"
+          % "; ".join("%+.4f and %+.4f" % pair for pair in over))
 
     # g. turning the holonomy
     setup_s, a_s = straight()

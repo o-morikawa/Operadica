@@ -7,8 +7,8 @@ record of each comparison with a paper, the roadmap and the record of the test
 runs. What the functions of each layer do is described in the guides in
 [guide/](guide/).
 
-State at version 1.0.9: 19 layers, 387 public symbols, 473 tests in 20 files, 91
-Python references. From version 1.0.0 on the names, the arguments and the
+State at version 1.0.10: 19 layers, 387 public symbols, 473 tests in 20 files,
+92 Python references. From version 1.0.0 on the names, the arguments and the
 conventions of the public functions are not changed within a major version.
 
 ## 1. Aim
@@ -202,6 +202,7 @@ example without a value in the text, only the absence of messages is known.
   not determined. For SU(2) it has the interpolation of Zhang and Chen and the
   saddle point of the Chern-Simons phase, by numerical integration. Python
   references compare that saddle point with the construction of Luescher,
+  compute the Wilson action of an instanton where its charge there jumps,
   explore how `|nu_c|` has to vanish (with a product of factors for it) and
   what the sums over the variables beyond the links do, with weights chosen
   there, and write the phases away from 't Hooft loops with the cup products

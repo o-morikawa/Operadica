@@ -5,6 +5,39 @@ message. A version is committed after all tests have passed in the Wolfram
 Language; the record of the runs, with the number of tests, is in Section 9 of
 docs/DESIGN.ja.md (Japanese). Commits that are not versions are left out.
 
+## 1.0.10 (2027-01-01)
+
+The Wilson action of the lattice instanton at the sizes at which its charge at
+the saddle point jumps, in a new Python reference
+(reference/su2action_reference.py) and a subsection of docs/guide/nonabelian.md;
+no function and no test was added. The field is that of SU2InstantonLinks (the
+instanton in the singular gauge, cut to the periodic lattice). Over the action
+of the instanton in the continuum, its Wilson action at the jump of the charge
+is 0.684 with the centre at the centre of a hypercube, 0.597 at the centre of a
+cube and 0.486 at the centre of a plaquette, on 16^4
+(on 4^4: 0.774, 0.647, 0.503; the cut of the field at the boundary adds to it).
+The number 6/11 = 0.545 of the one-loop count for fields of the size of the
+lattice spacing (dislocations) lies between the second and the third. So this
+family has fields with the charge 1 at the saddle point and an action below 6/11
+of that of the instanton: the centre at the centre of a plaquette, the sizes
+from 0.558 to 0.609. With the centre at the centre of a link the charge stays 1
+and the action does not fall below 6 / pi^2 = 0.608. This is one family of
+fields, with all plaquettes interpolated in the first way and no minimisation of
+the action; the weights and the sums over the other variables of the paper are
+not in it. The predictions were written first; three of thirteen failed, among
+them that the action at the jump is below 6/11 for the first two positions.
+
+Corrections to version 1.0.9, in the subsection on 't Hooft loops for links that
+do not commute. The entry of version 1.0.9 in CHANGELOG.md says that at the
+noise 0.1 the difference of KA and the first-order formula is not yet dominated
+by its second order. That holds for two of the four configurations only: over
+the square of the noise, the difference at the noise 0.1 is 0.21, 1.49, 8.8
+and 1.18 times its value at the noise 0.00625, and for the last of these (loop
+B) the two differ by less than a fifth. reference/su2thooftversions_reference.py
+now prints these values. The share of KA in the second order of the sum, about
+half, is the number of one loop and one seed and not a general ratio; the
+documents now say so.
+
 ## 1.0.9 (2027-01-01)
 
 The ground of a statement of version 1.0.8, and corrections, in

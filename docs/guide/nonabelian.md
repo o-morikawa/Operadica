@@ -550,7 +550,8 @@ paragraphs; the field is the singular gauge cut to the lattice, without images;
 the sizes 0.755 and 0.908 and the jumps by Pi and `Pi / 2` are read from the
 numbers (the jumps to within 0.5 percent); on a site the value depends on taking
 the eight links there as 1; the sizes at which the construction of Luescher is
-not defined, for two of these positions, are in a subsection below.
+not defined, for two of these positions, and the Wilson action of the field at
+the sizes of the jumps are in subsections below.
 
 ### The two values of the charge on the two branches of the second way
 
@@ -685,6 +686,71 @@ of the terms of Eq. (64) (terms on the plaquettes that mix the gauges of two
 cells were left out), and that the multiple of `2 Pi` is not 0 near the centre
 of the instanton of the size 1.2. The sizes at which an instanton falls through
 the lattice in the literature were not compared, and the authors were not asked.
+
+### The Wilson action of the instanton where its charge jumps
+
+**SU(2) lattice gauge fields: the Wilson action of the instanton where its
+charge at the saddle point jumps** (a Python reference only,
+`reference/su2action_reference.py`; no function was added; the predictions were
+written first, and three of thirteen failed). The field is the one of
+`SU2InstantonLinks` above, with its centre kept at the middle of a periodic
+lattice `L^4`. Its Wilson action over the action of the instanton in the
+continuum is `S / (8 Pi^2)`, that is, `1 / (2 Pi^2)` times the sum of
+`1 - Tr[u_p] / 2` over the plaquettes. The plaquettes that go round the lattice
+see the cut of the field at the boundary; their part of the sum (the seam) falls
+with `L`. At the sizes at which the charge at the saddle point jumps from 1
+to 0:
+
+| centre at the centre of | size | `4^4` | `8^4` | `12^4` | `16^4` | on the seam, `4^4` and `16^4` |
+|---|---|---|---|---|---|---|
+| a hypercube | 0.9078 | 0.7741 | 0.6957 | 0.6864 | 0.6841 | 0.1479, 0.0019 |
+| a cube | 0.7551 | 0.6470 | 0.6027 | 0.5981 | 0.5969 | 0.0878, 0.0009 |
+| a plaquette | 0.5580 | 0.5034 | 0.4874 | 0.4859 | 0.4856 | 0.0339, 0.0003 |
+
+The number to compare with is 6/11 = 0.5455. With the one-loop lattice spacing
+of SU(2), `a` proportional to `Exp[-3 Pi^2 beta / 11]` with `beta = 4 / g^2`,
+fields of the size of the lattice spacing with the action `s 8 Pi^2 / g^2` have
+a density per physical volume proportional to `Exp[(6/11 - s) 8 Pi^2 / g^2]`,
+which grows in the continuum limit when `s` is below 6/11. DeGrand, Hasenfratz
+and Zhu (Nucl. Phys. B 475 (1996) 321) state this condition for the smallest
+action of the small fields that carry a charge, the dislocations, and cite Pugh
+and Teper (Phys. Lett. B 224 (1989) 159) and Goeckeler, Kronfeld, Laursen,
+Schierholz and Wiese (Phys. Lett. B 233 (1989) 192) for it; these two papers
+were not opened. The action at the jump is above 6/11 for the centre of the
+hypercube and of the cube and below it for the centre of the plaquette, on every
+lattice (on `24^4`, with the argument `long` of the reference: 0.6830, 0.5964
+and 0.4854).
+
+The action grows with the size at each of the five positions of the subsection
+on the jumps (the sizes 0.3, 0.6, 0.9 and 1.2 on `12^4`), and it is 6/11 at the
+sizes 0.757, 0.704 and 0.609 for the three positions of the table (`long`). So
+where the charge is 1, the action is above 6/11 for the first two positions; for
+the third, the sizes between 0.558 and 0.609 have the charge 1 and an action
+below 6/11 of that of the instanton. With the centre at the centre of a link,
+where the charge is 1 for every size that was tried, the action goes to
+`6 / Pi^2`, 0.6079, as the size goes to 0 (one link equal to -1, six plaquettes
+equal to -1; it is 0.607928 at the size 0.02) and grows from there. On the lines
+from the centre of the hypercube, 7/8 of the way to the centre of a cube, of a
+plaquette, of a link and to a site, the action at the jump
+is 0.632, 0.588, 0.648 and 0.904 (`12^4`; 0.686 at the centre of the hypercube):
+of the positions that were looked at, only the centre of the plaquette is
+below 6/11.
+
+What this says, and what it does not. It is one family of fields and nothing was
+minimised, so that 0.486 is an upper bound on the smallest action of a field
+with the charge 1 at the saddle point. That bound is below 6/11: by the count
+above, the Wilson action does not make such fields rare in the continuum limit.
+These fields have the plaquette at the centre near -1, next to the place where
+the first way of interpolating is not defined, and the charge here is the one
+with all plaquettes interpolated in the first way. The sums over the two ways
+and over the other variables of the paper, with weights, are not in it (the
+section on weights below has them for weights chosen there), and what the count
+says for them was not looked at. The count is of one loop and leaves out the
+factors in front; the actions of dislocations in the literature, for other
+definitions of the charge, were not compared; whether the paper speaks of
+dislocations was not checked. The two predictions that failed on the main
+question: an action at the jump below 6/11 for the centre of the hypercube and
+for the centre of the cube.
 
 ## SU(2): the places where the interpolation into a cube is not defined
 
@@ -1570,11 +1636,16 @@ first order; one pair of noises does not show an order. With the noise halved
 four times, from 0.1 to 0.00625 (loop C with three seeds, loop B), `D - S1`
 falls by 8.0 each time (third order). `KA - S1` falls by 3.78, 4.13, 5.80
 and 4.05 at the last halving (second order; the third of these is still on its
-way), but by 1.36, 4.84, 8.10 and 4.34 at the first: at the noise 0.1 `KA - S1`
-is not yet dominated by its second order. For `S` itself, loop C with the first
-seed at two smaller noises, with the differences over the square of the noise
-`s` (the argument `long` of the reference; at 8 intervals, and at 16 where it
-was computed):
+way), but by 1.36, 4.84, 8.10 and 4.34 at the first. Over the square of the
+noise, `KA - S1` is 0.0344, -0.2163, 0.0942 and -0.5424 at the noise 0.1
+and 0.1623, -0.1452, 0.0107 and -0.4596 at 0.00625, so that at the noise 0.1 it
+is 0.21, 1.49, 8.8 and 1.18 times as much. Version 1.0.9 said here of all four
+that `KA - S1` is not yet dominated by its second order at the noise 0.1; these
+numbers bear that out for the first and the third only, and for loop B the two
+values differ by less than a fifth. For `S` itself, loop C with the first seed
+at two smaller noises, with the differences over the square of the noise `s`
+(the argument `long` of the reference; at 8 intervals, and at 16 where it was
+computed):
 
 | noise | `(S - S1) / s^2` | 16 intervals | `(S - KA) / s^2` | 16 intervals | `(KA - S1) / s^2` |
 |---|---|---|---|---|---|
@@ -1585,12 +1656,16 @@ was computed):
 
 `(KA - S1) / s^2` rises by steps that halve, to about 0.17. `(S - S1) / s^2`
 is 0.299 to 0.324 at 16 intervals: `S - S1` is of second order, and `KA` has
-about half of it (0.47 at the noise 0.0125). So the statement of version 1.0.8
-holds for this loop and seed: `KA` is not `S` beyond first order, and neither is
-`D`. At the noise 0.0125 `S` moves by 1.6e-6 from 8 to 16 intervals, and
-by 1.15e-6 at 0.025; the first is 0.010 in these ratios, so the 8-interval
-ratios of the last row are not good to better than that. Other seeds and loop B
-were not computed at the smaller noises.
+about half of it (0.47 at the noise 0.0125). That share is the number of this
+loop and seed and not a general ratio: at the noise 0.1, `(KA - S1) / (S - S1)`
+is 0.115 for it and 2.83, -1.79 and 1.27 for the second seed, the third seed and
+loop B (from the differences of the table of `S - S1` and `S - KA` above; higher
+orders are in these numbers). So the statement of version 1.0.8 holds for this
+loop and seed: `KA` is not `S` beyond first order, and neither is `D`. At the
+noise 0.0125 `S` moves by 1.6e-6 from 8 to 16 intervals, and by 1.15e-6
+at 0.025; the first is 0.010 in these ratios, so the 8-interval ratios of the
+last row are not good to better than that. Other seeds and loop B were not
+computed at the smaller noises.
 
 Under the turn of the holonomy above (`gamma = Pi / 3`, `phi` = 0.4) `KA`
 changes by `-phi Cos[gamma]`, -0.200000 (to 1e-9), without the third order of
