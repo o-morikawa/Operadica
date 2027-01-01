@@ -5,6 +5,29 @@ message. A version is committed after all tests have passed in the Wolfram
 Language; the record of the runs, with the number of tests, is in Section 9 of
 docs/DESIGN.ja.md (Japanese). Commits that are not versions are left out.
 
+## 1.0.9 (2027-01-01)
+
+The ground of a statement of version 1.0.8, and corrections, in
+reference/su2thooftversions_reference.py and in the subsection on 't Hooft loops
+for links that do not commute of docs/guide/nonabelian.md. Version 1.0.8 said
+that the sum KA of the covariant term over all hypercubes agrees with the sum of
+version 1.0.6 to first order in the noise and not to second order. It had two
+sizes of the noise for one seed (the difference fell by 4.96 when the noise was
+halved), and two sizes do not show an order: with the noise halved four times,
+the difference of KA and the first-order formula falls by 3.78 to 5.80 at the
+last halving and by 1.36 to 8.10 at the first, where it is not yet dominated by
+its second order. The reference now prints these ratios, and with the argument
+long it computes the sum at the noises 0.025 and 0.0125 for one loop and one
+seed, at 8 and at 16 intervals of the integration. Over the square of the noise,
+the sum minus the first-order formula is 0.299 to 0.324 at 16 intervals (second
+order), and KA has about half of that second order. So the statement of
+version 1.0.8 holds for this loop and seed. At the noise 0.0125 the sum moves
+by 1.6e-6 from 8 to 16 intervals, which is 0.010 in these ratios. Also
+corrected: in the list of references of docs/DESIGN.ja.md, the run times and the
+description of the argument long, which were those of version 1.0.6; in the
+reference, a sentence that gave the ratios 3.80 and 4.96 as 4 to 5. No change in
+the functions or the tests.
+
 ## 1.0.8 (2027-01-01)
 
 A correction of one sentence of version 1.0.7, and a comparison of the sum with

@@ -1564,17 +1564,44 @@ hypercubes, flat or not: the cup product of the flux vectors everywhere.
 | loop C, noise 0.1, a third seed | -0.000526 | -0.001467 |
 | loop B, noise 0.1 | -0.004257 | 0.001167 |
 
-Halving the noise divides `S - KA` by 4.96. So `KA` is not `S` beyond first
-order, and neither is `D`. Under the turn of the holonomy above
-(`gamma = Pi / 3`, `phi` = 0.4) `KA` changes by `-phi Cos[gamma]`, -0.200000
-(to 1e-9), without the third order of the link-by-link formula; `D` changes by
-the link-by-link formula, by its construction. So the third order comes from
-Eq. (49) on the flat hypercubes, and not from the cup product of the flux
-vectors. No closed formula for `S` beyond first order is known. Formulas that
-project the links on a direction of the flux taken site by site from the
-plaquettes were worse than `S1` in an exploration (not in the reference): at
-corners of the hypercubes of the loop where the flux of the loop is weaker than
-the noise, that direction came out 1.3 to 1.6 rad from `sigma_3`.
+Halving the noise divides `S - KA` by 4.96 for the one pair of noises in this
+table. Version 1.0.8 concluded from that number that `KA` is not `S` beyond
+first order; one pair of noises does not show an order. With the noise halved
+four times, from 0.1 to 0.00625 (loop C with three seeds, loop B), `D - S1`
+falls by 8.0 each time (third order). `KA - S1` falls by 3.78, 4.13, 5.80
+and 4.05 at the last halving (second order; the third of these is still on its
+way), but by 1.36, 4.84, 8.10 and 4.34 at the first: at the noise 0.1 `KA - S1`
+is not yet dominated by its second order. For `S` itself, loop C with the first
+seed at two smaller noises, with the differences over the square of the noise
+`s` (the argument `long` of the reference; at 8 intervals, and at 16 where it
+was computed):
+
+| noise | `(S - S1) / s^2` | 16 intervals | `(S - KA) / s^2` | 16 intervals | `(KA - S1) / s^2` |
+|---|---|---|---|---|---|
+| 0.1 | 0.2990 | 0.2990 | 0.2646 | 0.2646 | 0.0344 |
+| 0.05 | 0.3145 |  | 0.2132 |  | 0.1013 |
+| 0.025 | 0.3194 | 0.3212 | 0.1835 | 0.1853 | 0.1359 |
+| 0.0125 | 0.3133 | 0.3237 | 0.1599 | 0.1703 | 0.1534 |
+
+`(KA - S1) / s^2` rises by steps that halve, to about 0.17. `(S - S1) / s^2`
+is 0.299 to 0.324 at 16 intervals: `S - S1` is of second order, and `KA` has
+about half of it (0.47 at the noise 0.0125). So the statement of version 1.0.8
+holds for this loop and seed: `KA` is not `S` beyond first order, and neither is
+`D`. At the noise 0.0125 `S` moves by 1.6e-6 from 8 to 16 intervals, and
+by 1.15e-6 at 0.025; the first is 0.010 in these ratios, so the 8-interval
+ratios of the last row are not good to better than that. Other seeds and loop B
+were not computed at the smaller noises.
+
+Under the turn of the holonomy above (`gamma = Pi / 3`, `phi` = 0.4) `KA`
+changes by `-phi Cos[gamma]`, -0.200000 (to 1e-9), without the third order of
+the link-by-link formula; `D` changes by the link-by-link formula, by its
+construction. So the third order comes from Eq. (49) on the flat hypercubes, and
+not from the cup product of the flux vectors. No closed formula for `S` beyond
+first order is known. Formulas that project the links on a direction of the flux
+taken site by site from the plaquettes were worse than `S1` in an exploration
+(not in the reference): at corners of the hypercubes of the loop where the flux
+of the loop is weaker than the noise, that direction came out 1.3 to 1.6 rad
+from `sigma_3`.
 
 Limits: one lattice, `4^4`; 8 intervals where nothing else is said; three seeds,
 and two loops with a noise; nothing is proven. That every version of Eq. (49) is

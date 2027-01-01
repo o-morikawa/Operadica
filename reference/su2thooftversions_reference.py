@@ -55,10 +55,14 @@ written first):
  e. The versions with the noise 0.1.  On one flat hypercube the 96 versions differ; the reflection of the role 1
     changes nothing (1e-12) and that of the role 4 next to nothing (1e-6), that of the role 2 does.  The sum over
     the 248 flat hypercubes of the list 1 2 3 4 and of the list 3 1 2 4, which is the copy rotated by (1 2 3).
- f. S1.  For a noise along sigma_3 it is W of the formula (1e-11).  Its values for five configurations.  D differs
-    from S1 at third order (below 4e-5 here), and KA at second order (0.0003 to 0.005 in size).  Neither is S: with
-    the values of S of the argument long, S - S1 is 0.0005 to 0.004 in size and S - KA 0.0005 to 0.003, and both
-    fall by 4 to 5 when the noise is halved.
+ f. S1.  For a noise along sigma_3 it is W of the formula (1e-11).  Its values for five configurations, and
+    D - S1 and KA - S1 for the same five (below 4e-5, and 0.0003 to 0.005 in size).  Then (v1.0.9) the noise is
+    halved four times, from 0.1 to 0.00625, for four of them: D - S1 falls by 8.0 each time (third order).
+    KA - S1 falls by 3.78, 4.13, 5.80 and 4.05 at the last halving (second order; the third of these is still on
+    its way), but by 1.36, 4.84, 8.10 and 4.34 at the first: at the noise 0.1 KA - S1 is not yet dominated by its
+    second order, so that two noises do not show an order.  What S does is in the parts j and o of the argument
+    long.  (v1.0.8 said here that S - S1 and S - KA both fall by 4 to 5 when the noise is halved; for the one
+    pair of noises that it had they fall by 3.80 and 4.96.)
  g. Turning the holonomy.  Two straight lines (su2thooft_reference.py); the links in the direction 4 on the eight
     columns of the corners of the cubes of line 1 are multiplied by exp(i (phi / 4) n.sigma), n at the angle gamma
     from sigma_3.  Before the turn every phase is 0.  The change of the sum of the list 1 2 3 4 for gamma = pi / 3,
@@ -72,13 +76,16 @@ written first):
     formula, by its construction.
 
 With the argument long (nothing is asserted there; a number of processes can be given as a second argument,
-python3 reference/su2thooftversions_reference.py long 4: 91 minutes with 4 processes where it was run; one
-process was not timed):
+python3 reference/su2thooftversions_reference.py long 4: with 4 processes the parts h to n took 91 minutes where
+they were run, for v1.0.7, and the jobs of the part o 56 minutes, for v1.0.9; the whole was not run again
+for v1.0.9, and the lines of the part o are those of a script that calls the same functions; one process was not
+timed):
 at 8 intervals, all 96 versions on all flat hypercubes, and so S, for loop C with the noise 0.1 and 0.05 and two
 more seeds, for loop B, for loop C with every link that is not a link of a hypercube of the loop set to 1, and for
 four turns of the holonomy (there only the hypercubes that hold a turned link); then (v1.0.7) loop C with the
 noise 0.1 at 4 and at 16 intervals, the list 1 2 3 4 for nine turns at 8 and 16 intervals (four of them at 32 too),
-and S for two turns at 16 intervals.  The numbers of the documents are from that run:
+and S for two turns at 16 intervals; then (v1.0.9, the part o) loop C with the noise 0.025 and 0.0125 at 8 and
+at 16 intervals.  The numbers of the documents are from these runs:
   loop C, noise 0.1 (seed 20261230), 8 intervals: the 96 sums run from -0.092116 to +0.038526; their mean is
   -0.026818374, the sum of K +0.056190716, S = +0.029372342; S1 = +0.026382430.  With the noise 0.05:
   S - S1 = +0.000786, against +0.002990: the ratio is 3.80, and second order would give 4.  Seeds 1 and 2:
@@ -95,6 +102,12 @@ and S for two turns at 16 intervals.  The numbers of the documents are from that
   -0.404040294 of the link-by-link formula, and the list 1 2 3 4 is 2e-6 from the formula at 32 intervals.  After
   the turn the versions differ from one another only by such errors (the standard deviation of the 96 sums is
   1.5e-4 at 8 and 1.7e-5 at 16 intervals); with the noise they differ really.
+  Smaller noises (the part o; loop C, seed 20261230): over the square of the noise, S - S1 is 0.2990, 0.3145,
+  0.3194, 0.3133 at the noises 0.1, 0.05, 0.025, 0.0125 and S - KA is 0.2646, 0.2132, 0.1835, 0.1599 (8 intervals);
+  at 16 intervals S - S1 is 0.2990, 0.3212, 0.3237 and S - KA 0.2646, 0.1853, 0.1703 at 0.1, 0.025, 0.0125.  KA - S1
+  over the square of the noise is 0.0344, 0.1013, 0.1359, 0.1534, with steps that halve: it goes to about 0.17.  So
+  S - S1 is of second order and KA has about half of it (0.47 at the noise 0.0125), for this loop and seed.  At the
+  noise 0.0125 S moves by 1.6e-6 from 8 to 16 intervals and at 0.025 by 1.15e-6; the first is 0.010 in these ratios.
 
 Limits.  One lattice, 4^4; 8 intervals where nothing else is said (a: 16 uniform intervals); three seeds, two loops
 with noise; no proof.  That every version is a sum of terms of the cubes is a numerical statement
@@ -107,12 +120,13 @@ The link-by-link formula was met for one kind of turn (the same on eight columns
 along one direction everywhere); for turns of 0.8 and 1.2 for each link the list 1 2 3 4 is 1.8e-5 and 6.0e-5 from
 it at 32 intervals, and still approaching.  For rough fields a phase near pi makes the mean over the versions
 ambiguous (here the phases are below 0.07 with the noise).  The cost is 96 times that of one version.  No closed
-formula for S beyond first order in the noise is known: D and KA are not it, and formulas that project the links on
+formula for S beyond first order in the noise is known: D has none of the second order of S - S1 and KA
+about half of it (the part o: one loop, one seed), and formulas that project the links on
 a direction of the flux taken site by site from the plaquettes were worse in an exploration (not in this file):
 at corners of the hypercubes of the loop where the flux of the loop is weaker than the noise, that direction came
 out 1.3 to 1.6 rad from sigma_3.
 
-Run:  python3 reference/su2thooftversions_reference.py      (about 65 seconds)
+Run:  python3 reference/su2thooftversions_reference.py      (about 70 seconds)
       python3 reference/su2thooftversions_reference.py long [processes]
 
 Standard library only; floating point, and fractions for c (i).  Prints ALL CHECKS PASSED.
@@ -452,6 +466,61 @@ TURNS = (("pi / 6", PI / 6, 0.4), ("pi / 4", PI / 4, 0.4), ("5 pi / 12", 5 * PI 
 FINEST = (0.4, 0.8, 3.2, 4.8)             # the turns about pi / 3 that are computed at 32 intervals too
 
 
+SMALL = (0.025, 0.0125)                   # the smaller noises of the part o
+SMALL_JOBS = ((0.025, SIZE), (0.0125, SIZE), (0.0125, 4), (0.0125, 16), (0.025, 16))
+
+
+def small_lines(setup, clean, got, times):
+    """o: the lines; got[(noise, intervals)] is the result of candidate, times[(noise, intervals)] the clock when it
+    was done"""
+    noises = (0.1, 0.05) + SMALL
+    s1 = {s: first_order(setup, noise_z(clean, s, SEED)) for s in noises}
+    ka = {s: cup_sum(setup, noisy(clean, s, SEED), setup.sites) for s in noises}
+
+    def over(s, size):
+        return (got[(s, size)]["S"] - s1[s]) / s ** 2, (got[(s, size)]["S"] - ka[s]) / s ** 2
+
+    def falls(values):
+        return ", ".join("%.2f" % (x / y) for x, y in zip(values, values[1:]))
+
+    print("o. smaller noises: loop C, seed %d.  S1 and KA are formulas; S - S1, S - KA and KA - S1 are given over the "
+          "square of the noise too" % SEED)
+    for s in noises:
+        big = got[(s, SIZE)]["S"]
+        print("   noise %.4f, %d intervals: S = %+.9f, S1 = %+.9f, KA = %+.9f; S - S1 = %+.3e, S - KA = %+.3e, KA - S1 = "
+              "%+.3e; over the square of the noise %+.4f, %+.4f, %+.4f%s"
+              % ((s, SIZE, big, s1[s], ka[s], big - s1[s], big - ka[s], ka[s] - s1[s]) + over(s, SIZE)
+                 + ((ka[s] - s1[s]) / s ** 2, times.get((s, SIZE), ""))))
+    print("   halving the noise, from %s, divides S - S1 by %s, S - KA by %s and KA - S1 by %s (%d intervals)"
+          % (" to ".join("%g" % s for s in noises), falls([got[(s, SIZE)]["S"] - s1[s] for s in noises]),
+             falls([got[(s, SIZE)]["S"] - ka[s] for s in noises]), falls([ka[s] - s1[s] for s in noises]), SIZE))
+    for s, size in ((0.1, 16), (0.025, 16), (0.0125, 16), (0.0125, 4)):
+        if (s, size) in got:
+            print("   noise %.4f, %2d intervals: S = %+.9f, %+.2e from %d intervals; S - S1 and S - KA over the square of "
+                  "the noise %+.4f, %+.4f%s"
+                  % ((s, size, got[(s, size)]["S"], got[(s, size)]["S"] - got[(s, SIZE)]["S"], SIZE) + over(s, size)
+                     + (times.get((s, size), ""),)))
+    if all((s, 16) in got for s in SMALL):
+        print("   at 16 intervals, halving the noise from %g to %g divides S - S1 by %.2f and S - KA by %.2f; the four "
+              "means over the 24 lists differ by %s at %d intervals and by %s at 16; the largest phase is %s"
+              % (SMALL[0], SMALL[1],
+                 (got[(SMALL[0], 16)]["S"] - s1[SMALL[0]]) / (got[(SMALL[1], 16)]["S"] - s1[SMALL[1]]),
+                 (got[(SMALL[0], 16)]["S"] - ka[SMALL[0]]) / (got[(SMALL[1], 16)]["S"] - ka[SMALL[1]]),
+                 ", ".join("%.1e" % (max(got[(s, SIZE)]["blocks"]) - min(got[(s, SIZE)]["blocks"])) for s in SMALL), SIZE,
+                 ", ".join("%.1e" % (max(got[(s, 16)]["blocks"]) - min(got[(s, 16)]["blocks"])) for s in SMALL),
+                 ", ".join("%.4f" % got[(s, SIZE)]["largest"] for s in SMALL)))
+    sys.stdout.flush()
+
+
+def long_small(setup, clean, got, processes, clock):
+    """o: loop C at smaller noises; got holds the results at the noises 0.1 and 0.05 (and 0.1 at 16 intervals)"""
+    times = {}
+    for s, size in SMALL_JOBS:
+        got[(s, size)] = candidate(setup, noisy(clean, s, SEED), size, processes)
+        times[(s, size)] = "   [%s]" % clock()
+    small_lines(setup, clean, got, times)
+
+
 def long_intervals(setup, links, coarse, first, processes, clock, sizes=(4, 16)):
     """l: loop C with the noise at other numbers of intervals; coarse is the result at SIZE intervals"""
     def line(size, res):
@@ -477,6 +546,7 @@ def long_intervals(setup, links, coarse, first, processes, clock, sizes=(4, 16))
           % (SIZE, sizes[-1], ", ".join("%+.2e" % (x - y) for x, y in zip(b, coarse["blocks"])),
              fine["mean"] - coarse["mean"], min(steps), max(steps), sizes[-1], b[2] - b[0], b[1] - b[0], b[3] - b[0]))
     sys.stdout.flush()
+    return fine
 
 
 def long_turns(setup_s, clean_s, todo, processes, clock, turns=TURNS, sizes=(SIZE, 16), finest=32):
@@ -691,6 +761,22 @@ def main(long_run, processes):
     print("   two other formulas, minus S1, for the same five: D, with the phase of the diagonal element of the noise "
           "factor in place of the component of its exponent, %s; KA, the sum of K over all 256 hypercubes, %s"
           % (", ".join("%+.2e" % d for d, _ in other), ", ".join("%+.9f" % k for _, k in other)))
+    falls = []
+    for name, seed in (("loop C", SEED), ("loop C", 1), ("loop C", 2), ("loop B", SEED)):
+        st, cl, ang = (setup, clean, a) if name == "loop C" else (setup_b, clean_b, a_b)
+        d_s, k_s = [], []
+        for s in (0.1, 0.05, 0.025, 0.0125, 0.00625):
+            base, field = first_order(st, noise_z(cl, s, seed)), noisy(cl, s, seed)
+            d_s.append(first_order(st, diagonal(field, ang)) - base)
+            k_s.append(cup_sum(st, field, st.sites) - base)
+        falls.append(([x / y for x, y in zip(d_s, d_s[1:])], [x / y for x, y in zip(k_s, k_s[1:])]))
+    wanted_falls = ((1.36, 2.98, 3.54, 3.78), (4.84, 4.48, 4.26, 4.13), (8.10, 7.33, 6.57, 5.80), (4.34, 4.19, 4.10, 4.05))
+    assert all(abs(x - 8) < 0.03 for d_f, _ in falls for x in d_f)
+    assert all(abs(x - w) < 0.006 for (_, k_f), ws in zip(falls, wanted_falls) for x, w in zip(k_f, ws))
+    print("   the noise halved four times, from 0.1 to 0.00625 (loop C with the seeds %d, 1, 2; loop B): each time "
+          "D - S1 falls by %.2f to %.2f, and KA - S1 by %s"
+          % (SEED, min(x for d_f, _ in falls for x in d_f), max(x for d_f, _ in falls for x in d_f),
+             "; ".join(", ".join("%.2f" % x for x in k_f) for _, k_f in falls)))
 
     # g. turning the holonomy
     setup_s, a_s = straight()
@@ -729,7 +815,7 @@ def main(long_run, processes):
     def clock():
         return "%.0f s" % (time.time() - t_start)
 
-    print("long: all 96 versions on all flat hypercubes, %d intervals (l, m, n: other numbers of intervals), %d "
+    print("long: all 96 versions on all flat hypercubes, %d intervals (l, m, n, o: other numbers of intervals too), %d "
           "process%s; nothing is asserted below"
           % (SIZE, processes, "" if processes == 1 else "es"))
     sys.stdout.flush()
@@ -758,6 +844,7 @@ def main(long_run, processes):
           % (len(keep), len(links), len(touch), min(changes), max(changes), cut_c["mean"] - whole_c["mean"],
              cut_c["plain"] - whole_c["plain"], clock()))
     sys.stdout.flush()
+    got = {(0.1, SIZE): whole_c}
     print("j. S against S1:")
     print("   loop C, 0.10, seed %d: S = %+.9f, S1 = %+.9f, S - S1 = %+.6f" % (SEED, whole_c["S"], first, whole_c["S"] - first))
     for name, st, cl, s, seed in (("loop C", setup, clean, 0.05, SEED), ("loop C", setup, clean, 0.1, 1),
@@ -768,6 +855,8 @@ def main(long_run, processes):
               % (name, s, seed, res["S"], res["mean"], res["K"], s1[(name, s, seed)], res["S"] - s1[(name, s, seed)],
                  max(res["blocks"]) - min(res["blocks"]), res["largest"], clock()))
         sys.stdout.flush()
+        if name == "loop C" and seed == SEED:
+            got[(s, SIZE)] = res
     before = candidate(setup_s, clean_s, SIZE, processes, only=todo)
     print("k. the turn of the holonomy (the %d hypercubes that hold a turned link; the others do not change): before "
           "the turn the largest phase is %.1e and S = %+.9f   [%s]" % (len(todo), before["largest"], before["S"], clock()))
@@ -782,9 +871,10 @@ def main(long_run, processes):
                  -4 * math.atan(math.tan(phi / 4) * c), -math.atan2(math.sin(phi) * c, math.cos(phi)),
                  max(res["blocks"]) - min(res["blocks"]), clock()))
         sys.stdout.flush()
-    long_intervals(setup, links, whole_c, first, processes, clock)
+    got[(0.1, 16)] = long_intervals(setup, links, whole_c, first, processes, clock)
     long_turns(setup_s, clean_s, todo, processes, clock)
     long_turned(setup_s, clean_s, todo, kept, before, processes, clock)
+    long_small(setup, clean, got, processes, clock)
     print("long: done")
 
 
