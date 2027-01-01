@@ -53,6 +53,13 @@ positions looked at, the action at the jump is below 6/11 only at the centre
 of the plaquette: there, for the sizes just above 0.5580, Q_s is 1 and the
 Wilson action is below 6/11 of the action of the instanton.
 
+The action grows with the size at the sizes up to 1.2 that were looked at
+(part c: 0.3, 0.6, 0.9, 1.2 on 12^4; with long, steps of 0.05 on 8^4).  At
+the sizes 2, 5, 10 it is larger still, but what grows there is the part on
+the seam: for the centre of a hypercube on 12^4 it is 1.031, 2.649, 7.956,
+of which 0.096, 1.894, 7.660 on the seam, and without the seam it falls
+(part f; v1.0.11).
+
 Checked here:
  a. a large instanton: the size 2 on 16^4 has S / 8 pi^2 within 6 % of 1,
     with and without the seam;
@@ -60,17 +67,20 @@ Checked here:
     there on 4^4, 8^4, 12^4 and 16^4, with the part on the seam and the
     slope in the size;
  c. the action against the size for the five positions of the centre, on
-    12^4: it grows with the size;
+    12^4: it grows with the size (the sizes 0.3, 0.6, 0.9, 1.2);
  d. the centre of a link: the action goes to 6 / pi^2 as the size goes to 0,
     and grows with the size;
  e. the centre 7/8 of the way to the centre of a cube, a plaquette, a link
-    and to a site: the size of the jump and the action there.
+    and to a site: the size of the jump and the action there;
+ f. the centre of a hypercube at the sizes 2, 5, 10 on 12^4: the action
+    grows, and without the seam it falls (v1.0.11).
 
 With the argument long: the three jumps on 24^4, the other points of the
 four lines (1/4, 1/2, 3/4 of the way), and the size at which the action is
 (6/11) 8 pi^2 for the centre on the centre of a hypercube, a cube, a
-plaquette and on a site (12^4).  About 3 minutes in all; nothing is
-asserted there.
+plaquette and on a site (12^4); the smallest step of the action on 8^4 when
+the size goes from 0.1 to 1.2 in steps of 0.05, for the five positions
+(v1.0.11).  About 3 minutes in all; nothing is asserted there.
 
 Run:  python3 reference/su2action_reference.py      (about 50 seconds)
       python3 reference/su2action_reference.py long
@@ -201,6 +211,14 @@ def main(long_run):
         (0.79360, 0.632171), (0.65977, 0.588487), (0.48809, 0.648063), (0.30988, 0.903794))))
     assert ends[3][1] > rows[0][4] > ends[2][1] > ends[0][1] > ends[1][1] > THRESHOLD
 
+    # f ---------------------------------------------------------------
+    large = [action(12, inst.HYPERCUBE, rho)[:2] for rho in (2.0, 5.0, 10.0)]
+    assert all(same(row, wanted, 6e-4) for row, wanted in zip(large, ((1.031, 0.096), (2.649, 1.894), (7.956, 7.660))))
+    assert large[0][0] < large[1][0] < large[2][0] and large[0][0] - large[0][1] > large[1][0] - large[1][1] > large[2][0] - large[2][1]
+    print("f. the centre of a hypercube, the sizes 2, 5, 10 on 12^4: S / 8 pi^2 = %s, of which on the seam %s; without the seam %s"
+          % (", ".join("%.3f" % s for s, seam in large), ", ".join("%.3f" % seam for s, seam in large),
+             ", ".join("%.3f" % (s - seam) for s, seam in large)))
+
     if long_run:
         print("(long) the three jumps on 24^4: %s"
               % ", ".join("%.6f (on the seam %.6f)" % action(24, centre, rho)[:2] for name, centre, rho in JUMPS))
@@ -215,6 +233,12 @@ def main(long_run):
             sys.stdout.flush()
         print("(long) the size at which S / 8 pi^2 = 6/11 on 12^4: %s"
               % ", ".join("%.4f (%s)" % (crossing(centre, 12, 0.3, 1.2), name) for name, centre in CENTRES if name != "link"))
+        steps = []
+        for name, centre in CENTRES:
+            values = [action(8, centre, 0.1 + 0.05 * i)[0] for i in range(23)]
+            steps.append("%+.4f (%s)" % (min(b - a for a, b in zip(values, values[1:])), name))
+        print("(long) the smallest step of S / 8 pi^2 on 8^4 when the size goes from 0.1 to 1.2 in steps of 0.05: %s"
+              % ", ".join(steps))
 
     print("ALL CHECKS PASSED")
 

@@ -692,10 +692,10 @@ the lattice in the literature were not compared, and the authors were not asked.
 **SU(2) lattice gauge fields: the Wilson action of the instanton where its
 charge at the saddle point jumps** (a Python reference only,
 `reference/su2action_reference.py`; no function was added; the predictions were
-written first, and three of thirteen failed). The field is the one of
-`SU2InstantonLinks` above, with its centre kept at the middle of a periodic
-lattice `L^4`. Its Wilson action over the action of the instanton in the
-continuum is `S / (8 Pi^2)`, that is, `1 / (2 Pi^2)` times the sum of
+written first; three of thirteen failed and one held in part). The field is the
+one of `SU2InstantonLinks` above, with its centre kept at the middle of a
+periodic lattice `L^4`. Its Wilson action over the action of the instanton in
+the continuum is `S / (8 Pi^2)`, that is, `1 / (2 Pi^2)` times the sum of
 `1 - Tr[u_p] / 2` over the plaquettes. The plaquettes that go round the lattice
 see the cut of the field at the boundary; their part of the sum (the seam) falls
 with `L`. At the sizes at which the charge at the saddle point jumps from 1
@@ -722,7 +722,8 @@ lattice (on `24^4`, with the argument `long` of the reference: 0.6830, 0.5964
 and 0.4854).
 
 The action grows with the size at each of the five positions of the subsection
-on the jumps (the sizes 0.3, 0.6, 0.9 and 1.2 on `12^4`), and it is 6/11 at the
+on the jumps (the sizes 0.3, 0.6, 0.9 and 1.2 on `12^4`; with `long`, also
+from 0.1 to 1.2 in steps of 0.05 on `8^4`), and it is 6/11 at the
 sizes 0.757, 0.704 and 0.609 for the three positions of the table (`long`). So
 where the charge is 1, the action is above 6/11 for the first two positions; for
 the third, the sizes between 0.558 and 0.609 have the charge 1 and an action
@@ -734,7 +735,12 @@ from the centre of the hypercube, 7/8 of the way to the centre of a cube, of a
 plaquette, of a link and to a site, the action at the jump
 is 0.632, 0.588, 0.648 and 0.904 (`12^4`; 0.686 at the centre of the hypercube):
 of the positions that were looked at, only the centre of the plaquette is
-below 6/11.
+below 6/11. At the sizes 2, 5 and 10 the action is larger still, but what grows
+there is its part on the seam: for the centre of the hypercube on `12^4` it
+is 1.031, 2.649 and 7.956, of which 0.096, 1.894 and 7.660 on the seam, and
+without the seam it falls (0.935, 0.756, 0.296). Version 1.0.10 said without
+this that the action is above 6/11 where the charge is 1; for these larger sizes
+that holds with the seam, on the periodic lattice.
 
 What this says, and what it does not. It is one family of fields and nothing was
 minimised, so that 0.486 is an upper bound on the smallest action of a field
@@ -744,11 +750,11 @@ These fields have the plaquette at the centre near -1, next to the place where
 the first way of interpolating is not defined, and the charge here is the one
 with all plaquettes interpolated in the first way. The sums over the two ways
 and over the other variables of the paper, with weights, are not in it (the
-section on weights below has them for weights chosen there), and what the count
-says for them was not looked at. The count is of one loop and leaves out the
-factors in front; the actions of dislocations in the literature, for other
-definitions of the charge, were not compared; whether the paper speaks of
-dislocations was not checked. The two predictions that failed on the main
+section on weights below has them for weights chosen there; its last subsection
+has the charge of these fields with those weights). The count is of one loop and
+leaves out the factors in front; the actions of dislocations in the literature,
+for other definitions of the charge, were not compared; whether the paper speaks
+of dislocations was not checked. The two predictions that failed on the main
 question: an action at the jump below 6/11 for the centre of the hypercube and
 for the centre of the cube.
 
@@ -1139,6 +1145,57 @@ jump (it is above), how soon it is near 1 above the jump, and how the width
 changes with `kappa`; in the second, how close to the zero it is 1/2, and the
 slopes for `p = 1`; in the third, its values at the jump and at the size 0.70.
 The authors were not asked.
+
+### The fields with an action below 6/11, with the weights
+
+**SU(2) lattice gauge fields: the charge of the fields with an action
+below 6/11, once the other variables are summed** (a Python reference only,
+`reference/su2window_reference.py`; no function was added; the predictions were
+written first; of twelve, two failed and one held in part). The fields are those
+of the subsection on the Wilson action above: the instanton with its centre at
+the centre of the plaquette `p0` and a size between 0.558 and 0.609. It has the
+charge 1 at the saddle point (all plaquettes interpolated in the first way, the
+integers of the hypercubes 0) and a Wilson action below 6/11 of that of the
+instanton. The weights are those of this section, a choice made here:
+`W4 = Exp[-kappa q^2]` with `kappa = 20`, the first way of `p0` with the factor
+`f+ = (2 + tr u_p)/4` and the second way with `c (2 - tr u_p)/4`, and, where
+`lambda` is given, the factor `Exp[2 lambda m-]` of each of the four cubes that
+hold `p0` (`W3` with the angle of the cube at its saddle point and
+`|nu_c| = m-`). The numbers `kappa`, `lambda` and `c` are fixed: they do not
+depend on the coupling. With the two ways of `p0`, the 104 directions of the
+second way and the integers of the four hypercubes that hold `p0` summed, the
+probability of the total charge 1 is (on `4^4`; the action is that on `12^4`
+over that of the instanton; the size 0.590 is in the usual run of the reference,
+the others need the argument `long`; the size 0.620 is outside the window):
+
+| size | action | `f+` | `c = 1` | `c = 0.1` | `c = 0.01` | `c = 0.001` | `c = 1`, `lambda = 5` |
+|---|---|---|---|---|---|---|---|
+| 0.570 | 0.5005 | 0.00109 | 0.00296 | 0.00338 | 0.00757 | 0.04759 | 9.8e-08 |
+| 0.580 | 0.5123 | 0.00360 | 0.00347 | 0.00498 | 0.01992 | 0.14785 | 1.2e-07 |
+| 0.590 | 0.5239 | 0.00748 | 0.00417 | 0.00762 | 0.04091 | 0.28179 | 1.5e-07 |
+| 0.600 | 0.5352 | 0.01263 | 0.00498 | 0.01139 | 0.07123 | 0.42140 | 2.0e-07 |
+| 0.609 | 0.5451 | 0.01828 | 0.00593 | 0.01603 | 0.10683 | 0.53546 | 2.7e-07 |
+| 0.620 | 0.5569 | 0.02639 | 0.00737 | 0.02358 | 0.16063 | 0.65078 | 4.3e-07 |
+
+With the first way alone it is 0.99995 to 0.99996, with the second way
+alone 0.0029 to 0.0055. So these fields keep the charge 1 with a probability
+that is not 0, and that the choices `c` and `lambda` move between about 1e-7 and
+about 0.5. With these weights the probability does not depend on the coupling,
+so that in the count of the subsection on the Wilson action it is a factor in
+front and leaves the comparison with 6/11 as it is. How the weights of the paper
+depend on the coupling was not looked at.
+
+What the charge 1 costs in `W4`: with the first way and the integers 0, the
+exponent of `W4` over `kappa` is the sum of `a^2`, with `a` the phase of a
+hypercube over `2 Pi`, when the angles of the cubes are at the saddle point.
+With those angles integrated as in this section (`kappa = lambda`) it
+is 0.1667, 0.1614 and 0.1563 for the sizes 0.57, 0.59 and 0.609, 0.2022 for the
+centre of a hypercube at the size 0.92 and 0.0584 at the size 1.2; for one
+integer 1 on the trivial field it is 0.83448. Limits: the ways of one plaquette
+and four integers were summed, with the angles of the cubes at the saddle point;
+the exponent is that of one way of carrying the charge (the first way, the
+integers 0); one family of fields on `4^4`; other forms of the weights were not
+tried.
 
 ## SU(2): Eq. (49) for another orientation of the axes
 

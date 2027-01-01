@@ -5,6 +5,35 @@ message. A version is committed after all tests have passed in the Wolfram
 Language; the record of the runs, with the number of tests, is in Section 9 of
 docs/DESIGN.ja.md (Japanese). Commits that are not versions are left out.
 
+## 1.0.11 (2027-01-01)
+
+The charge of the fields of version 1.0.10 that have an action below 6/11 of
+that of the instanton, once the two ways of the plaquette at the centre and the
+integers of its hypercubes are summed with the weights of version 1.0.3 (a
+choice; the paper gives no form of the weights): a new Python reference
+(reference/su2window_reference.py) and a subsection of docs/guide/nonabelian.md;
+no function and no test was added. These fields keep the charge 1 with a
+probability that is not 0: 0.003 to 0.006 for c = 1 and 0.05 to 0.54 for c
+= 0.001 (c is the factor in front of the second way), and 1e-7 to 3e-7 for c = 1
+when the factor of the cubes enters the choice between the ways. The parameters
+of these weights are fixed numbers; with them the probability does not depend on
+the coupling, and the comparison with 6/11 of version 1.0.10 stays as it is. How
+the weights of the paper depend on the coupling was not looked at. The exponent
+of W4 over kappa for the charge 1 is 0.16 to 0.17 on these fields, and 0.83 for
+one integer on the trivial field. The predictions were written first; of twelve,
+two failed and one held in part.
+
+Corrections to version 1.0.10. Its guide says that the action grows with the
+size, so that it is above 6/11 where the charge is 1 for the centre of a
+hypercube and of a cube. The sizes looked at went up to 1.2. At the sizes 2, 5
+and 10 the action is larger still, but what grows there is its part on the seam
+(the plaquettes that go round the lattice): for the centre of a hypercube
+on 12^4 it is 7.956 at the size 10, of which 7.660 on the seam.
+reference/su2action_reference.py now has these sizes, and the documents say so.
+Of the thirteen predictions of version 1.0.10, three failed and one held in
+part; the entry of version 1.0.10 in CHANGELOG.md and the guide named only the
+three.
+
 ## 1.0.10 (2027-01-01)
 
 The Wilson action of the lattice instanton at the sizes at which its charge at
