@@ -5,6 +5,31 @@ message. A version is committed after all tests have passed in the Wolfram
 Language; the record of the runs, with the number of tests, is in Section 9 of
 docs/DESIGN.ja.md (Japanese). Commits that are not versions are left out.
 
+## 1.0.15 (2027-01-02)
+
+Corrections to version 1.0.14; a Python reference and documents only, no
+function and no test was added. Version 1.0.14 said that the whole sum at the
+size 0.59 is 1.05 times the value of the trivial field. That is its value for
+c = 1, for lambda = 5 and for lambda = 20; for c = 0.001 and lambda = 5 it
+is 1.08 times that value, the first way then giving 8.6e-05 of the sum. The
+documents now name c where they give the ratio (the entry of version 1.0.14 in
+CHANGELOG.md gave it after the values for c from 1 to 0.001). P(Q = -1) of the
+same sum is 3.07e-03 for lambda = 5 and 1.47e-05 for lambda = 20 (c = 1),
+beside 3.18e-03 and 1.52e-05 for P(Q = 1), which fits the charge coming from the
+integers. The note that version 1.0.14 added to the subsection of version 1.0.3
+on the weights gave a number for lambda = 5 only. For lambda = 1 the whole sum
+was not computed, and a sum with the change of one integer only does not apply:
+on the trivial field, 256 times the weight of one integer is 3.17 for kappa = 20
+and lambda = 1 (the Gaussian form), above 1. The comparison that version 1.0.14
+withdrew stood also in the description at the head of
+reference/su2window_reference.py of version 1.0.13, which the entry of
+version 1.0.14 did not name. In that file the description of the function
+whole_way called the logarithm of a weight a ratio to the first way; only its
+determinant and its factors m- are taken over those of the first way, and the
+constant that is left is the same for all ways, so that no value changes.
+reference/su2window_reference.py has two more lines in the usual run. The four
+points were found when version 1.0.14 was checked.
+
 ## 1.0.14 (2027-01-02)
 
 The whole sum for a field with an action below 6/11, and corrections to

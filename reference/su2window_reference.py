@@ -87,20 +87,24 @@ the ways), 3.18e-03, 3.18e-03, 3.19e-03, 3.27e-03 for lambda = 5 and
 1.52e-05, 1.52e-05, 1.52e-05, 1.52e-05 for lambda = 20 (c = 1, 0.1, 0.01,
 0.001).  It comes from the integers: for c = 1 the first way gives 8.6e-08
 of it and the directions whose charge is 1 with the integers 0 give 9.2e-07
-(lambda = 5; 3.6e-23 and 2.2e-22 for lambda = 20).  It is 1.05 (for both
-lambda) times the value 256 exp(-kappa M_ii) of the trivial field (part a).
-At the eight sizes of the table it is 3.09e-03 to 3.21e-03 for lambda = 5
-and 1.47e-05 to 1.54e-05 for lambda = 20 (c = 1; long).  Part e has the
-weight of one more integer for one of the directions.  With W3 over its
-value at the saddle point, which is the choice of the columns for c, the
-whole sum is 4.1e-02, 5.6e-02, 1.8e-01, 6.4e-01 for lambda = 5 and 1.6e-02,
-2.6e-02, 1.1e-01, 5.2e-01 for lambda = 20 (long).  That is a guide only: 79
-and 78 per cent of the value for c = 1 come from directions with a cube
-whose m- is below 0.3, where the Gaussian form was not checked, and with 416
-directions the values for c = 1 are 4.00e-02 and 1.57e-02 in place of
-4.09e-02 and 1.64e-02 (long).  Limits of the whole sum: the Gaussian form,
-which was not compared with the exact W3 on these fields; changes of one
-integer only; 4^4.
+(lambda = 5; 3.6e-23 and 2.2e-22 for lambda = 20).  For c = 1 it is 1.05
+(for both lambda) times the value 256 exp(-kappa M_ii) of the trivial field
+(part a); for c = 0.001 and lambda = 5 it is 1.08 times that value, the
+first way then giving 8.6e-05 of the sum (v1.0.15; v1.0.14 gave 1.05 with no
+c).  At the eight sizes of the table it is 3.09e-03 to 3.21e-03 for
+lambda = 5 and 1.47e-05 to 1.54e-05 for lambda = 20 (c = 1; long).  Part e
+has the weight of one more integer for one of the directions.  P(Q = -1) of
+this sum is 3.07e-03 for lambda = 5 and 1.47e-05 for lambda = 20 (c = 1;
+v1.0.15), beside 3.18e-03 and 1.52e-05 for P(Q = 1): this fits the charge
+coming from the integers.  With W3 over its value at the saddle point, which
+is the choice of the columns for c, the whole sum is 4.1e-02, 5.6e-02,
+1.8e-01, 6.4e-01 for lambda = 5 and 1.6e-02, 2.6e-02, 1.1e-01, 5.2e-01 for
+lambda = 20 (long).  That is a guide only: 79 and 78 per cent of the value
+for c = 1 come from directions with a cube whose m- is below 0.3, where the
+Gaussian form was not checked, and with 416 directions the values for c = 1
+are 4.00e-02 and 1.57e-02 in place of 4.09e-02 and 1.64e-02 (long).  Limits
+of the whole sum: the Gaussian form, which was not compared with the exact
+W3 on these fields; changes of one integer only; 4^4.
 
 What this says, and what it does not (rewritten in v1.0.12).  With these
 weights the probability does not depend on the coupling; for the fields of
@@ -112,13 +116,14 @@ does not depend on the coupling either: the size 0.554 above, through the
 second way of p0, and the trivial field, whose action is 0, where one
 integer 1 on one hypercube has the weight exp(-kappa M_ii) = 5.6e-08 for
 kappa = lambda = 20 and 1.2e-05 for lambda = 5 (part a).  At the size 0.59
-itself the whole sum is, with W3 as in su2weights_reference.py, 1.05 (for
-both lambda) times 256 times that weight (part f; v1.0.14).  So for these
-weights, whose parameters are fixed numbers, the smallest action of a field
-that can have the charge 1 is 0, and the count with 6/11 does not apply to
-the summed charge as it stands: what it says depends on how the weights
-depend on the coupling.  The paper gives no form of the weights, and the
-authors were not asked.
+itself the whole sum is, with W3 as in su2weights_reference.py and c = 1,
+1.05 (for both lambda) times 256 times that weight (part f; v1.0.14; 1.08
+times for c = 0.001 and lambda = 5, v1.0.15).  So for these weights, whose
+parameters are fixed numbers, the smallest action of a field that can have
+the charge 1 is 0, and the count with 6/11 does not apply to the summed
+charge as it stands: what it says depends on how the weights depend on the
+coupling.  The paper gives no form of the weights, and the authors were not
+asked.
 
 The exponent of W4 over kappa (kappa = lambda) is 0.1667, 0.1614 and 0.1563
 for the sizes 0.57, 0.59, 0.609 of the window, 0.2022 and 0.0584 for the
@@ -128,7 +133,9 @@ on the trivial field.
 Checked here:
  a. the trivial field: M_ii for kappa / lambda = 0.25, 1, 4, and the weight
     exp(-kappa M_ii) of one integer for kappa = 20 with lambda = 20
-    (v1.0.12) and with lambda = 5 (v1.0.13);
+    (v1.0.12), with lambda = 5 (v1.0.13) and with lambda = 1, where 256
+    times the weight is 3.17, above 1, so that a sum with the change of
+    one integer only does not apply there (v1.0.15);
  b. the size 0.59: P(Q = 1) for c = 1, 0.1, 0.01, 0.001 and for c = 1 with
     lambda = 5, the share of the first way, that the mean of Q^2 is
     P(Q = 1), and the parts of P(Q = 1) for c = 1 that come from the two
@@ -142,9 +149,10 @@ Checked here:
     20, for the second way in one direction and for the first way (v1.0.13);
  f. the size 0.59, the whole sum with W3 as in su2weights_reference.py:
     P(Q = 1) for c = 1, 0.1, 0.01, 0.001 and lambda = 5, 20; its parts; its
-    ratio to the value of the trivial field; and that the sum, which takes
-    the other ways from the first by an update of rank 4, has the weights of
-    part e in it (v1.0.14).
+    ratio to the value of the trivial field, for c = 1 (v1.0.14) and for
+    each c (v1.0.15); P(Q = -1) for c = 1 (v1.0.15); and that the sum,
+    which takes the other ways from the first by an update of rank 4, has
+    the weights of part e in it (v1.0.14).
 
 With the argument long: P(Q = 1) at the sizes 0.554, 0.562 (v1.0.12), 0.57,
 0.58, 0.60, 0.609 and 0.62, the exponent of W4 for 7 more fields (the window
@@ -303,7 +311,9 @@ def whole_base(inputs, lam):
 def whole_way(base, ph4, ms4):
     """one way of p0 (the 4 phases of its hypercubes, m- of its 4 cubes), every cube Gaussian: the charge with the integers 0;
     the weights of one integer more and of one less on any hypercube over that of no change; the logarithm of the weight of no
-    change over that of the first way, without the values of W3 at the saddle point; the logarithm of the ratio of those values"""
+    change, without the values of W3 at the saddle point and up to a constant that is the same for all ways (the determinant and
+    the factors m- are taken over those of the first way, the exponent is not); the logarithm of the ratio of those values to
+    those of the first way"""
     lam, n = base["lam"], len(base["a"])
     ms4 = [max(m, 1e-6) for m in ms4]
     dw = [wt.KAPPA / (4 * math.pi ** 2) / lam * (1 / m - 1 / m0) for m, m0 in zip(ms4, base["ms"])]
@@ -349,6 +359,16 @@ def whole_p(ways, c, with_saddle):
     return sum(parts), parts, sum(x * o for x, o, w in rest if w[2] < 0.3) / den / sum(parts)
 
 
+def whole_minus(ways, c):
+    """P(Q = -1) of the whole sum, W3 as in su2weights_reference.py: the ways whose charge is 0 with the integers 0, with one
+    integer less (and the ways with the charge -1, or with -2 and one integer more, if there are any)"""
+    logs = [math.log(plaq * (1.0 if i == 0 else c)) + v[3] + v[4] for i, (plaq, v, low) in enumerate(ways)]
+    top = max(logs)
+    z = [math.exp(x - top) for x in logs]
+    minus = [(1.0 if v[0] == -1 else 0.0) + (v[2] if v[0] == 0 else 0.0) + (v[1] if v[0] == -2 else 0.0) for plaq, v, low in ways]
+    return sum(x * m for x, m in zip(z, minus)) / sum(x * (1 + v[1] + v[2]) for x, (plaq, v, low) in zip(z, ways))
+
+
 def numbers(values, form="%.2e"):
     return ", ".join(form % v for v in values)
 
@@ -367,6 +387,11 @@ def main(long_run):
     assert abs(weaker / 1.2e-05 - 1) < 0.05 and RATIOS[2] == 4.0 and weaker > 100 * weight
     print("   for kappa = %g and lambda = %g it is %.1e, and %d times the weight is %.1e"
           % (wt.KAPPA, wt.KAPPA / RATIOS[2], weaker, count, count * weaker))
+    m_one = solved(wt.unit_vector(0), [wt.KAPPA / (4 * math.pi ** 2)] * (4 * count))[0]             # lambda = 1: kappa / lambda = 20
+    softest = math.exp(-wt.KAPPA * m_one)
+    assert abs(m_one - 0.21964) < 2e-5 and abs(count * softest / 3.17 - 1) < 0.02 and count * softest > 1 and m_one < m_ii[2]
+    print("   for kappa = %g and lambda = 1: M_ii = %.5f, the weight is %.1e, and %d times the weight is %.2f, above 1: there a sum "
+          "with the change of one integer only does not apply" % (wt.KAPPA, m_one, softest, count, count * softest))
 
     # b ---------------------------------------------------------------
     print("b. centre of the plaquette %s, its two ways, %d directions of the second way and the integers of its 4 hypercubes summed, "
@@ -456,6 +481,19 @@ def main(long_run):
     print("   for c = 1, of it (lambda = 5; lambda = 20): the first way %.1e; %.1e, the directions with the charge 1 %.1e; %.1e, "
           "one integer changed %.2e; %.2e; P(Q = 1) over %d times the weight of part a: %.2f; %.2f"
           % (parts[0][0], parts[1][0], parts[0][1], parts[1][1], parts[0][2], parts[1][2], count, ratios[0], ratios[1]))
+    by_c = [[v[0] / (count * w) for v in as_is[lam]] for lam, w in zip(LAMBDAS, (weaker, weight))]
+    assert same(by_c[0] + by_c[1], (1.0500, 1.0502, 1.0528, 1.0782, 1.0505, 1.0505, 1.0505, 1.0505), 2e-3)
+    assert by_c[0][3] > by_c[0][0] + 0.02 and max(by_c[1]) - min(by_c[1]) < 1e-4 and abs(by_c[0][0] - ratios[0]) < 1e-12
+    first_small = as_is[5.0][3][1][0]                                                            # the first way, c = 0.001, lambda = 5
+    assert abs(first_small / 8.6e-05 - 1) < 0.05 and C_VALUES[3] == 0.001
+    assert abs(first_small / (parts[0][0] / C_VALUES[3]) - 1) < 0.01                             # it grows as 1 / c
+    minus = [whole_minus(sums[lam], 1.0) for lam in LAMBDAS]
+    assert all(abs(x / w - 1) < 0.02 for x, w in zip(minus, (3.07e-03, 1.47e-05)))
+    assert all(0.9 * t[0] < x < t[0] for x, t in zip(minus, totals))                             # a little below P(Q = 1)
+    print("   P(Q = 1) over %d times the weight of part a, for c = %s: lambda = 5: %s; lambda = 20: %s; for c = 0.001 and "
+          "lambda = 5 the first way gives %.1e of P(Q = 1); P(Q = -1) for c = 1: %.2e (lambda = 5), %.2e (lambda = 20)"
+          % (count, ", ".join("%g" % c for c in C_VALUES), numbers(by_c[0], "%.4f"), numbers(by_c[1], "%.4f"), first_small,
+             minus[0], minus[1]))
 
     if long_run:
         part, below, kept = {0.59: from_second / p_one}, None, {}

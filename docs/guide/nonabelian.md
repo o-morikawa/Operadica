@@ -1127,7 +1127,10 @@ angles of the cubes at the saddle point and the integers of only the four
 hypercubes that hold the plaquette summed (said here since version 1.0.14); with
 the angles integrated and the other integers summed as well, `P(Q = 1)` at the
 size 0.59 is 3.18e-03 for `c = 1` and `lambda = 5` (the subsection on the fields
-with an action below 6/11, below).
+with an action below 6/11, below). For `lambda = 1` that sum was not computed,
+and a sum with the change of one integer only does not apply: on the trivial
+field, 256 times the weight of one integer is 3.17 for `kappa = 20` and
+`lambda = 1` (the Gaussian form), above 1 (version 1.0.15).
 
 A reading: at the three kinds of sizes where the charge at the saddle point
 jumps (for smooth fields that charge is the one of the construction of
@@ -1230,12 +1233,17 @@ With `W3` as in this section its value at the saddle point, `Exp[2 lambda m-]`
 for each cube, enters the weights of the ways. The sum comes from the integers:
 for `c = 1` the first way gives 8.6e-08 of it and the directions whose charge
 is 1 with the integers 0 give 9.2e-07, for `lambda = 5` (3.6e-23 and 2.2e-22 for
-`lambda = 20`). It is 1.05 times the value of the trivial field, 256 times the
-weight of one integer there, for both values of `lambda`. At the eight sizes of
-the table it is 3.09e-03 to 3.21e-03 for `lambda = 5` and 1.47e-05 to 1.54e-05
-for `lambda = 20` (`c = 1`; `long`). For one of the directions alone, the weight
-of one more integer over that of no change is 3.2e-03 (`lambda = 5`) and 1.6e-05
-(`lambda = 20`).
+`lambda = 20`). For `c = 1` it is 1.05 times the value of the trivial field, 256
+times the weight of one integer there, for both values of `lambda`; for
+`c = 0.001` and `lambda = 5` it is 1.08 times that value, the first way then
+giving 8.6e-05 of the sum (version 1.0.15; version 1.0.14 gave 1.05 with no
+`c`). At the eight sizes of the table it is 3.09e-03 to 3.21e-03 for
+`lambda = 5` and 1.47e-05 to 1.54e-05 for `lambda = 20` (`c = 1`; `long`). For
+one of the directions alone, the weight of one more integer over that of no
+change is 3.2e-03 (`lambda = 5`) and 1.6e-05 (`lambda = 20`). `P(Q = -1)` of the
+whole sum is 3.07e-03 for `lambda = 5` and 1.47e-05 for `lambda = 20` (`c = 1`;
+version 1.0.15), beside 3.18e-03 and 1.52e-05 for `P(Q = 1)`: this fits the
+charge coming from the integers.
 
 Version 1.0.13 compared the weight of one more integer with the column `c = 1`
 of the first table; that column has another choice of `W3`, and the comparison
@@ -1265,7 +1273,8 @@ the weight 0, where one integer 1 on one hypercube has the weight
 `Exp[-kappa M]` with `M` = 0.834 (the angles of the cubes integrated), which
 is 5.6e-08 for `kappa = lambda = 20` (with `M` = 0.567, 1.2e-05 for
 `lambda = 5`). At the size 0.590 itself the whole sum is, with `W3` as in this
-section, 1.05 times 256 times that weight (version 1.0.14). So for the weights
+section and `c = 1`, 1.05 times 256 times that weight (version 1.0.14; 1.08
+times for `c = 0.001` and `lambda = 5`, version 1.0.15). So for the weights
 chosen here, whose parameters are fixed numbers, the smallest action of a field
 that can have the charge 1 is 0, and the count with 6/11 does not apply to the
 summed charge as it stands: what it says depends on how the weights depend on
